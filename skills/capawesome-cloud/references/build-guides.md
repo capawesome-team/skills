@@ -114,7 +114,16 @@ What the user must have done before (only a person can do it):
 
 Steps:
 
-1. Create `.npmrc` in the project root, or add these two lines to it. The file holds a reference to a variable, not the key, so it can be committed:
+1. Choose the file for the two registry lines. Check whether the project `.npmrc` already has a token line for the registry. The command prints only a count, or nothing if the file does not exist:
+
+```bash
+test -f .npmrc && grep -c '^//npm.registry.capawesome.io/:_authToken' .npmrc
+```
+
+- It prints `1` or more: the project already uses its `.npmrc` for this. Keep it and write nothing.
+- Otherwise: create the separate file `.npmrc.capawesome` in the project root with the two lines below. Do not write them into the project `.npmrc`. A token line there wins over the npm configuration of the user account, which is how the `capacitor-plugins` skill sets up local installs, and every local `npm install` would fail with `401 Unauthorized`.
+
+The file holds a reference to a variable, not the key, so it can be committed:
 
 ```
 @capawesome-team:registry=https://npm.registry.capawesome.io
@@ -134,13 +143,19 @@ npx @capawesome/cli apps:environments:create --app-id <APP_ID> --name production
 npx @capawesome/cli apps:environments:set --app-id <APP_ID> --name production --secret-file .env.capawesome
 ```
 
+Only with the separate file `.npmrc.capawesome`: also add the environment variable `NPM_CONFIG_USERCONFIG`, so that the build reads that file. If the file is not in the root of the repository, adjust the path:
+
+```bash
+npx @capawesome/cli apps:environments:set --app-id <APP_ID> --name production --variable "NPM_CONFIG_USERCONFIG=/tmp/capawesome/repo/.npmrc.capawesome"
+```
+
 4. Use the environment in every build and in every automation with `--environment production`. Also make it the default environment of the app, so that builds started in the Console have it preselected:
 
 ```bash
 npx @capawesome/cli apps:update --app-id <APP_ID> --environment production
 ```
 
-For the local installation of a Premium SDK read the `capacitor-plugins` skill.
+For the local installation of a Premium SDK read the `capacitor-plugins` skill. There the user configures npm for the user account with two `npm config set` commands.
 
 ## Other Private npm Packages
 

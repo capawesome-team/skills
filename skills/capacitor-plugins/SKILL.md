@@ -23,11 +23,11 @@ Install, configure, and use Capacitor plugins from official, Capawesome, communi
 ## Agent Behavior
 
 - **Guide step-by-step.** Walk the user through the process one step at a time. Never present multiple unrelated questions at once.
-- **Auto-detect before asking.** Check the project for platforms (`android/`, `ios/`), build tools (`vite.config.ts`, `angular.json`, `webpack.config.js`), framework, existing npm registry config, and `package.json` dependencies. Only ask the user when something cannot be detected.
+- **Auto-detect before asking.** Check the project for platforms (`android/`, `ios/`), build tools (`vite.config.ts`, `angular.json`, `webpack.config.js`), framework, existing npm registry config (only with the commands of Step 4), and `package.json` dependencies. Only ask the user when something cannot be detected.
 - **One decision at a time.** When a step requires user input (e.g., encryption yes/no), ask that single question, wait for the answer, then continue to the next step.
 - **Present clear options.** When asking a question, provide concrete choices (e.g., "Do you need SQLite encryption? (yes/no)") instead of open-ended questions.
-- **Keep secrets out of the chat.** Never ask the user to paste a license key, a token or a password into the chat. Never print one. Never put one into a command or write its value into a file.
-- **Three rules of this skill win over any documentation.** Plugin documentation often shows `npm install` without a version, `npx cap sync` right after it, and `npm config set` for a license key. Follow this skill there: the version rule of Step 5, the single sync of Step 9 and the Premium SDK setup of Step 4.
+- **Keep secrets out of the chat.** Never ask the user to paste a license key, a token or a password into the chat. Never read or print one, also through an MCP tool. Never put one into a command or write its value into a file.
+- **Three rules of this skill win over any documentation.** Plugin documentation often shows `npm install` without a version, `npx cap sync` right after it, and two `npm config set` commands for a license key. Follow this skill there: the version rule of Step 5, the single sync of Step 9, and Step 4, where only the user runs the two commands.
 
 ## MCP Servers
 
@@ -83,9 +83,9 @@ Do this step only if the reference file contains this exact line:
 
 If the line is missing, skip to Step 5. The scope `@capawesome-team` alone does not make a package a Premium SDK. Some free plugins use the same scope.
 
-If the line is there, read `references/premium-sdk-setup.md` now and follow its parts 4.1 to 4.5 before any install. The file checks the npm configuration of the project. It tells the user the two steps in the Capawesome Cloud Console: select the SDK on the Billing page and create a license key. It adds the registry `https://npm.registry.capawesome.io` to the project `.npmrc` and passes the license key to npm through an environment variable. It also covers CI and the npm errors `401` and `403`.
+If the line is there, read `references/premium-sdk-setup.md` now and follow its parts 4.1 to 4.3 before any install. The file checks whether npm is configured for the registry `https://npm.registry.capawesome.io`. If it is not, the file tells the user the two steps in the Capawesome Cloud Console (select the SDK on the Billing page, create a license key) and the two `npm config set` commands that the user runs in their own terminal with the license key. After that, Step 5 installs the package like any other plugin. The file also covers CI and the npm errors `401` and `403`.
 
-Never run `npm config set` for the registry or the license key. Never open a `.npmrc` file with a read tool or an edit tool, and never print its content.
+Never ask for the license key and never run a command that contains it. Never open, search or edit a `.npmrc` file, and never print its content. Use only the commands of that file.
 
 ### Step 5: Install the Plugin
 
@@ -440,7 +440,7 @@ Every Capacitor Firebase plugin needs the Firebase SDK setup first. Read `refere
 - **Installation fails**: Verify the package name is correct and the plugin version is compatible with the project's Capacitor version. Check `@capacitor/core` version in `package.json`.
 - **`npm install` stops with `ERESOLVE` (peer dependency conflict)**: A package of the command does not fit a package of the project. Most often the plugin version does not fit the Capacitor version. Apply the version rule of Step 5. To see what a version needs, run `npm view <package-name>@<version> peerDependencies` and compare the range of `@capacitor/core` with the project. A second package of the command, such as `firebase`, can need an older version too. Never add `--force` or `--legacy-peer-deps` without asking the user.
 - **Installation of a Premium SDK fails with `401 Unauthorized` or `403 Forbidden`**: Use the table under "Install errors" in `references/premium-sdk-setup.md`. With a valid license key, the usual cause is that the organization has not selected the SDK on the Billing page of the Capawesome Cloud Console (https://console.cloud.capawesome.io/organizations/_/billing).
-- **`npm install` or `npm ci` fails with `401` for `@capawesome-team` packages on another machine or in CI**: The project `.npmrc` reads the license key from `CAPAWESOME_NPM_REGISTRY_TOKEN` and the variable is not set there. See 4.4 and 4.5 in `references/premium-sdk-setup.md`.
+- **`npm install` or `npm ci` fails with `401` for `@capawesome-team` packages on another machine or in CI**: The npm configuration of Step 4 exists only for the user account on the computer of the user. Another machine or a pipeline needs its own setup. See 4.3 in `references/premium-sdk-setup.md`.
 - **`npx cap sync` fails**: Ensure all native dependencies are installed. On iOS with CocoaPods, run `cd ios/App && pod install`. On Android, sync Gradle files.
 - **Android build fails**: Check that required Gradle variables are set in `android/variables.gradle`. Verify permissions are added to `android/app/src/main/AndroidManifest.xml`.
 - **iOS build fails**: Check that required `ios/App/App/Info.plist` entries are present. Verify the deployment target meets the plugin's minimum requirement.
