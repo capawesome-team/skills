@@ -212,9 +212,9 @@ To install one, three things must be true:
 
 1. The organization has selected the SDK on the **Billing** page of the Capawesome Cloud Console.
 2. The organization has a license key from the **License keys** page.
-3. npm in the project sends the license key to the registry `https://npm.registry.capawesome.io`.
+3. npm is configured for the registry `https://npm.registry.capawesome.io` with the license key.
 
-The step "Set Up Access to a Premium SDK" (Step 4) of the [capacitor-plugins](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-plugins/SKILL.md) skill holds the exact setup. Its file [premium-sdk-setup.md](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-plugins/references/premium-sdk-setup.md) describes it. Follow it before any install of a Premium SDK. Never run `npm config set` for the registry or the key, never print a license key and never write its value into a file.
+The step "Set Up Access to a Premium SDK" (Step 4) of the [capacitor-plugins](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-plugins/SKILL.md) skill holds the exact setup. Its file [premium-sdk-setup.md](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-plugins/references/premium-sdk-setup.md) describes it. Follow it before any install of a Premium SDK. In it the user runs two `npm config set` commands with the license key in their own terminal. Never ask for the key, never run a command that contains it, never print it and never write its value into a file.
 
 ### Installing a Plugin
 

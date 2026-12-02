@@ -27,7 +27,7 @@ Set up in-app purchases and subscriptions in Capacitor apps, covering store conf
 - **One decision at a time.** When a step requires user input, ask that single question, wait for the answer, then continue.
 - **Present clear options.** Provide concrete choices (e.g., "Which purchases plugin do you want to use? (1) Capawesome Purchases (2) RevenueCat") instead of open-ended questions.
 - **Hand store work to the user.** App Store Connect, Google Play Console, and the Capawesome Cloud Console need a signed-in person. Give the user the exact steps from the reference file and wait for confirmation.
-- **Never print a license key.** Do not run a command that echoes the registry token and never run `npm config set` for the registry or the key. Use the Premium SDK setup that `references/capawesome-purchases-setup.md` points to.
+- **Never handle a license key.** Do not ask for it in the chat, and never run a command that contains it or echoes the registry token. Use the Premium SDK setup that `references/capawesome-purchases-setup.md` points to. In it the user runs the two `npm config set` commands in their own terminal.
 
 ## MCP Servers
 

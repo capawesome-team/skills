@@ -17,18 +17,18 @@ The plugin has no configuration in `capacitor.config.ts`.
 
 The plugin is a Premium SDK. It is installed from the private registry `https://npm.registry.capawesome.io`. A license key of the organization can install only the Premium SDKs that the organization has selected.
 
-This file holds no registry check of its own. Run the Premium SDK setup of the `capacitor-plugins` skill now. It is the step "Set Up Access to a Premium SDK" (Step 4) of its `SKILL.md`, and its file `references/premium-sdk-setup.md` describes it. Read that file and follow it to its end before any install. It checks the npm configuration of the project, tells the user what to do in the Capawesome Cloud Console, and passes the license key to npm without printing it.
+This file holds no registry check of its own. Run the Premium SDK setup of the `capacitor-plugins` skill now. It is the step "Set Up Access to a Premium SDK" (Step 4) of its `SKILL.md`, and its file `references/premium-sdk-setup.md` describes it. Read that file and follow it to its end before any install. It checks the npm configuration, tells the user what to do in the Capawesome Cloud Console, and gives the user the two commands that configure npm. The user runs them in their own terminal, so the license key never reaches the chat.
 
 Use these values in that setup:
 
 - SDK name: **Purchases**
 - Package: `@capawesome-team/capacitor-purchases`
 
-If the `capacitor-plugins` skill is not available, tell the user to add it with `npx skills add capawesome-team/skills --skill capacitor-plugins`. Wait until it is there. Never fall back to `npm config set` for the registry or the license key.
+If the `capacitor-plugins` skill is not available, tell the user to add it with `npx skills add capawesome-team/skills --skill capacitor-plugins`. Wait until it is there. Never ask for the license key and never run a command that contains it.
 
 ## Step 2: Install the Plugin
 
-The Premium SDK setup can end with the user running the install in an own terminal. Check `package.json` first. If `@capawesome-team/capacitor-purchases` is already listed under `dependencies`, skip the command.
+Run the install yourself once the Premium SDK setup reports that npm is configured. If `package.json` already lists `@capawesome-team/capacitor-purchases` under `dependencies`, skip the command.
 
 ```bash
 npm install @capawesome-team/capacitor-purchases
