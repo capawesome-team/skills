@@ -7,18 +7,11 @@ Capacitor plugin for image compression supporting PNG, JPEG, and WebP formats.
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/file-compressor/
 
-**Availability:** [Capawesome Insiders](https://capawesome.io/insiders/) only
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-First, set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Then install:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-file-compressor
@@ -37,7 +30,7 @@ Add the following to `android/app/proguard-rules.pro`:
 
 #### Variables
 
-Optional variable in `android/app/variables.gradle`:
+Optional variable in `android/variables.gradle`:
 
 - `$androidxDocumentFileVersion` version of `androidx.documentfile:documentfile` (default: `1.1.0`)
 
@@ -61,7 +54,7 @@ const compressImage = async () => {
 ## Key Options
 
 - `path`: File path to compress (Android/iOS). Use `blob` on Web.
-- `mimeType`: Output format (default: `'image/jpeg'`). Android supports `image/jpeg` and `image/webp`. iOS supports `image/jpeg` only.
+- `mimeType`: Output format (default: `'image/jpeg'`). Android and Web support `image/jpeg` and `image/webp`. iOS supports `image/jpeg` only.
 - `quality`: Value from `0.0` (max compression) to `1.0` (least compression). Default: `0.6`.
 - `width` / `height`: Target dimensions for the resulting image.
 

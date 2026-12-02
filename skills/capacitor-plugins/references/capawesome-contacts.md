@@ -7,18 +7,11 @@ Capacitor plugin to read, write, and select device contacts.
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/contacts/
 
-**Availability:** [Capawesome Insiders](https://capawesome.io/insiders/) only
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-First, set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Then install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-contacts
@@ -31,16 +24,20 @@ npx cap sync
 
 #### Permissions
 
-Add to `AndroidManifest.xml` before or after the `application` tag:
+Add to `android/app/src/main/AndroidManifest.xml` before or after the `application` tag:
 
 ```xml
+<!-- Required if you want to read contacts. -->
 <uses-permission android:name="android.permission.READ_CONTACTS" />
+<!-- Required if you want to write contacts. -->
 <uses-permission android:name="android.permission.WRITE_CONTACTS" />
 ```
 
+`pickContacts(...)` requires `READ_CONTACTS` below Android 17. With the `property` option the user selects a single phone number, email address or postal address, which never requires a permission. Apps that only need contact selection should use that option and omit `READ_CONTACTS`, as required by Google Play's Contacts Permissions policy.
+
 #### Proguard
 
-If using Proguard, add to `proguard-rules.pro`:
+If using Proguard, add to `android/app/proguard-rules.pro`:
 
 ```
 -keep class io.capawesome.capacitorjs.plugins.** { *; }
@@ -60,7 +57,6 @@ Add to `ios/App/App/Info.plist`:
 #### Entitlements
 
 To access the `note` field of a contact, the app must have the `com.apple.developer.contacts.notes` entitlement. See [Apple documentation](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.contacts.notes).
-
 ## Usage
 
 ### Create a contact
@@ -92,9 +88,16 @@ const { contacts } = await Contacts.getContacts({
 ### Pick contacts
 
 ```typescript
+import { ContactProperty, Contacts } from '@capawesome-team/capacitor-contacts';
+
 const { contacts } = await Contacts.pickContacts({
-  fields: ['id', 'givenName', 'familyName', 'emailAddresses'],
-  multiple: true // Web only
+  fields: ['id', 'givenName', 'familyName', 'emailAddresses'], // Android and iOS only
+  multiple: true // On Android only supported on Android 17 and newer
+});
+
+// Select a single property. Needs no permission. Android and iOS only.
+const result = await Contacts.pickContacts({
+  property: ContactProperty.PhoneNumber
 });
 ```
 
@@ -126,7 +129,8 @@ await Contacts.requestPermissions();
 
 ## Notes
 
-- Supports CRUD operations for contacts and contact groups (groups on iOS only).
+- Supports CRUD operations for contacts and contact groups. Groups (`createGroup(...)`, `getGroups()`, `getGroupById(...)`, `deleteGroupById(...)`) are iOS only.
+- `ContactProperty` values: `EmailAddress`, `PhoneNumber`, `PostalAddress`. With `property`, the result only contains the `id`, the `displayName` and the selected property, and `multiple` is ignored.
 - Partial updates: missing properties are preserved, `null` values delete fields, `undefined` values are ignored.
 - `getContacts()` does not return photos to avoid performance issues. Use `getContactById()` for individual contact photos.
 - Pagination via `limit` (default: 20) and `offset` (default: 0) in `getContacts()`.

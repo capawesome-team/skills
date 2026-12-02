@@ -57,9 +57,13 @@ vi.mock('@capacitor/core', () => ({
 
 ### Framework-Specific Test Runners
 
-- **Angular**: `ng test` (Karma/Jasmine) or Jest via `@angular-builders/jest`.
-- **React**: `vitest` or `jest` (included with Create React App).
-- **Vue**: `vitest` (recommended by Vue CLI and Vite).
+Use the test runner the project already has. Read the `test` script and the `devDependencies` in `package.json`:
+
+- **Angular**: `ng test`. Angular 21 and later use the Vitest builder by default. Older projects use Karma/Jasmine, or Jest via `@angular-builders/jest`.
+- **React**: `vitest` or `jest`.
+- **Vue**: `vitest`.
+
+Use `jest.fn()` in a Jest project and `vi.fn()` in a Vitest project. The examples above show both.
 
 ## End-to-End (E2E) Testing
 
@@ -104,42 +108,50 @@ For testing native functionality on real devices or emulators:
 For native features, manual testing on physical devices is often the most reliable approach:
 
 ```bash
-# Build and deploy to a connected device
-npx cap run android --target <device-id>
-npx cap run ios --target <device-id>
-
 # List available devices
 npx cap run android --list
 npx cap run ios --list
+
+# Build and deploy to a connected device
+npx cap run android --target <device-id>
+npx cap run ios --target <device-id>
 ```
 
-Use `npx cap run --live-reload` to iterate quickly (see `references/live-reload.md`).
+Always pass `--target`. Without it the command asks for a device in the terminal.
+
+Use `npx cap run <platform> --live-reload` to iterate quickly (see `references/live-reload.md`).
 
 ## Debugging
 
+The web content of a development (debug) build is debuggable without any configuration. The option `webContentsDebuggingEnabled` is only needed to debug a **release** build. Never ship a store build with it set to `true`.
+
 ### Android WebView Debugging
 
-1. Enable WebView debugging in `capacitor.config.ts`:
-   ```typescript
-   android: {
-     webContentsDebuggingEnabled: true,
-   }
-   ```
-2. Run the app on a device or emulator.
-3. Open `chrome://inspect` in Chrome on the development machine.
-4. The WebView appears under **Remote Target**. Click **inspect** to open DevTools.
+1. Run a debug build of the app on a device or emulator.
+2. Open `chrome://inspect` in Chrome on the development machine.
+3. The WebView appears under **Remote Target**. Click **inspect** to open DevTools.
+
+To debug a release build, set this in `capacitor.config.ts` and run `npx cap sync android`:
+
+```typescript
+android: {
+  webContentsDebuggingEnabled: true,
+}
+```
 
 ### iOS WebView Debugging
 
-1. Enable WebView debugging in `capacitor.config.ts`:
-   ```typescript
-   ios: {
-     webContentsDebuggingEnabled: true,
-   }
-   ```
-2. Run the app on a simulator or device.
-3. Open Safari on macOS > **Develop** menu > select the device > select the WebView.
-4. Safari Web Inspector opens with full debugging capabilities.
+1. Run a debug build of the app on a simulator or device.
+2. Open Safari on macOS > **Develop** menu > select the device > select the WebView.
+3. Safari Web Inspector opens with full debugging capabilities.
+
+To debug a release build on iOS 16.4 and later, set this in `capacitor.config.ts` and run `npx cap sync ios`:
+
+```typescript
+ios: {
+  webContentsDebuggingEnabled: true,
+}
+```
 
 ### Native Logging
 

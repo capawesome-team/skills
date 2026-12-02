@@ -12,7 +12,9 @@ npm install ../path/to/plugin-root
 npx cap sync
 ```
 
-This creates a symlink in `node_modules` pointing to the local plugin directory.
+This creates a symlink in `node_modules` pointing to the local plugin directory. The `package.json` of the app then lists the plugin with a `file:` path. `npx cap sync` prints the plugin in its list of found Capacitor plugins. If the plugin is missing in that list, check the `capacitor` field in the `package.json` of the plugin (see `publishing.md`).
+
+A generated plugin also has an `example-app/` folder with a small Capacitor app for testing. Read `example-app/package.json` for its scripts. The folder is not published to npm.
 
 ### Rebuild After Changes
 
@@ -28,9 +30,11 @@ Then sync and run the app:
 ```bash
 cd /path/to/capacitor-app
 npx cap sync
-npx cap run android
-npx cap run ios
+npx cap run android --target <android-target-id>
+npx cap run ios --target <ios-target-id>
 ```
+
+Get the target IDs with `npx cap run android --list` and `npx cap run ios --list`. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
 For native code changes (Swift/Java/Kotlin), no `npm run build` is needed. Just run `npx cap sync` and rebuild the native project.
 
@@ -64,19 +68,21 @@ npm run verify:web
 ## Linting and Formatting
 
 ```bash
-npm run lint       # Check for lint errors
-npm run fmt        # Auto-format with Prettier
+npm run lint       # Check with ESLint, Prettier and SwiftLint
+npm run fmt        # Auto-fix and format with ESLint, Prettier and SwiftLint
 ```
 
 ## Unit Tests (iOS)
 
-The scaffold generates a test file at `ios/Tests/<ClassName>PluginTests/<ClassName>PluginTests.swift`. Run iOS tests via:
+The scaffold generates a test file at `ios/Tests/<ClassName>PluginTests/<ClassName>Tests.swift`. The test target is declared in `Package.swift`.
 
-```bash
-npm run verify:ios
-```
+`npm run verify:ios` builds the Swift package. It runs `xcodebuild -scheme <PluginName> -destination generic/platform=iOS`, where `<PluginName>` is the `name` in `Package.swift`.
 
-Or open `ios/Plugin.xcworkspace` in Xcode and run the test target.
+To run the tests in Xcode, the user can open `Package.swift` in Xcode and run the test target. A plugin with the old structure has the file `ios/Plugin.xcworkspace` for this.
+
+## Unit Tests (Android)
+
+The scaffold generates a unit test in `android/src/test/` and an instrumented test in `android/src/androidTest/`. `npm run verify:android` builds the plugin and runs the unit tests. It runs `cd android && ./gradlew clean build test && cd ..`.
 
 ## Documentation Generation
 

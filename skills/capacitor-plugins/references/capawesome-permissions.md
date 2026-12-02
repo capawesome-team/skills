@@ -17,7 +17,7 @@ npx cap sync
 
 The plugin itself declares **no permissions** and requires **no Info.plist keys**. Your app must declare exactly the permissions it actually uses. If a permission is not declared, `request(...)` rejects with a clear error message.
 
-### Android — `AndroidManifest.xml`
+### Android — `android/app/src/main/AndroidManifest.xml`
 
 Add the manifest entries for the permissions you use (before or after the `application` tag):
 
@@ -35,7 +35,12 @@ Add the manifest entries for the permissions you use (before or after the `appli
 | `PHOTOS`          | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE` (`android:maxSdkVersion="32"`) |
 | `REMINDERS`       | Not available on Android.                                                                                      |
 
-All entries use the `android.permission.` prefix, e.g. `<uses-permission android:name="android.permission.CAMERA" />`.
+All entries use the `android.permission.` prefix, e.g. `<uses-permission android:name="android.permission.CAMERA" />`. Two entries carry an extra attribute:
+
+```xml
+<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+```
 
 ### iOS — `ios/App/App/Info.plist`
 

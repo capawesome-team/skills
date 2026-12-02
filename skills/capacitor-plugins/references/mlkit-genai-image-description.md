@@ -2,6 +2,8 @@
 
 Unofficial Capacitor plugin for ML Kit GenAI Image Description. Generates a natural-language description of an image on the device via Gemini Nano.
 
+**Package:** `@capacitor-mlkit/genai-image-description`
+
 **Platforms:** Android
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-image-description/
 
@@ -16,9 +18,14 @@ npx cap sync
 
 ### Android
 
-Requires `minSdkVersion` 26 or higher in `android/variables.gradle`.
+Requires API level 26 or higher. If `minSdkVersion` in `android/variables.gradle` is lower than `26`, raise it:
 
-Optional `variables.gradle` variable: `mlkitGenaiImageDescriptionVersion` (default: `1.0.0-beta1`).
+```diff
+-    minSdkVersion = 24
++    minSdkVersion = 26
+```
+
+Optional `android/variables.gradle` variable: `mlkitGenaiImageDescriptionVersion` (default: `1.0.0-beta1`).
 
 ### iOS
 

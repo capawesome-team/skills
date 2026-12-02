@@ -25,7 +25,7 @@ import {
 ## Requirements
 
 These hooks only work inside components that are:
-1. Rendered as the `component` of a `Route` inside `IonRouterOutlet`.
+1. Rendered as the `element` of a `Route` inside `IonRouterOutlet` (Ionic 9, React Router 6), or as its `component` (Ionic 8 and older, React Router 5).
 2. Wrapped in an `IonPage` component.
 
 If the component is not a direct page component, the hooks will not fire. Child components of a page should receive data via props or context instead of using these hooks directly.
@@ -153,6 +153,26 @@ const Dashboard: React.FC = () => {
 };
 ```
 
+### Dependencies
+
+Each lifecycle hook takes an optional dependency array as second argument. It is passed to the `useEffect` that the hook uses, so the callback sees current values:
+
+```typescript
+const [data, setData] = useState('foo');
+
+useIonViewDidEnter(() => {
+  console.log('ionViewDidEnter event fired', data);
+}, [data]);
+```
+
+### Class Components
+
+A class component gets the lifecycle methods through the `withIonLifeCycle` higher order component from `@ionic/react`. Define `ionViewWillEnter()`, `ionViewDidEnter()`, `ionViewWillLeave()` or `ionViewDidLeave()` on the class and export it wrapped:
+
+```typescript
+export default withIonLifeCycle(HomePage);
+```
+
 ## Firing Order
 
 When navigating from Page A to Page B:
@@ -160,8 +180,8 @@ When navigating from Page A to Page B:
 1. `useIonViewWillLeave` (Page A)
 2. `useIonViewWillEnter` (Page B)
 3. Page transition animation runs
-4. `useIonViewDidLeave` (Page A)
-5. `useIonViewDidEnter` (Page B)
+4. `useIonViewDidEnter` (Page B)
+5. `useIonViewDidLeave` (Page A). It fires only after the new page has entered.
 
 On initial app load (first page mount):
 
@@ -173,4 +193,5 @@ On initial app load (first page mount):
 
 - **Using `useEffect` for per-visit data fetching**: Since Ionic keeps pages in the DOM, `useEffect` with `[]` only runs once, not on every visit. Use `useIonViewWillEnter` instead.
 - **Using lifecycle hooks in non-page components**: The hooks only fire in components directly rendered by a `Route` inside `IonRouterOutlet`. Extract the logic into the page component and pass data down.
+- **Reading router state on a hidden page**: Pages stay mounted, so `useLocation` on a previous page also changes when the user navigates on. Guard access to location state, for example `state.testObject?.childKey`.
 - **Missing `IonPage` wrapper**: If the page component does not render `IonPage` as the root element, the lifecycle hooks will not fire.

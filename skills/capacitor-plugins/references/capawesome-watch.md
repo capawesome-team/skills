@@ -4,18 +4,12 @@ Capacitor plugin for communicating with native Apple Watch and Wear OS apps. Pro
 
 **Package:** `@capawesome-team/capacitor-watch`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/watch/
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-watch
@@ -52,7 +46,21 @@ project(':capawesome-watch-sdk').projectDir = new File('../node_modules/@capawes
 </resources>
 ```
 
-5. Create a listener service in the watch module that extends `WatchListenerService` (overriding `onMessageReceived`, `onStateReceived`, `onUserInfoReceived`) and register it **inside** the `application` tag of the watch module's `AndroidManifest.xml`:
+5. Create a listener service in the watch module that extends `WatchListenerService`:
+
+```kotlin
+class MyWatchListenerService : WatchListenerService() {
+    override fun onMessageReceived(data: JSONObject, reply: ((JSONObject) -> Unit)?) {
+        reply?.invoke(JSONObject().put("text", "Hello back!"))
+    }
+
+    override fun onStateReceived(data: JSONObject) {}
+
+    override fun onUserInfoReceived(data: JSONObject) {}
+}
+```
+
+6. Register the service **inside** the `application` tag of the watch module's `AndroidManifest.xml` (`android/wear/src/main/AndroidManifest.xml`):
 
 ```xml
 <service android:name=".MyWatchListenerService" android:exported="true">
@@ -64,7 +72,19 @@ project(':capawesome-watch-sdk').projectDir = new File('../node_modules/@capawes
 </service>
 ```
 
-6. Send data from the watch with the `CapawesomeWatch(context)` class. Its methods (`sendMessage`, `sendMessageForReply`, `updateState`, `transferUserInfo`) are `suspend` functions and must be called from a coroutine.
+7. Send data from the watch with the `CapawesomeWatch(context)` class. Its methods are `suspend` functions and must be called from a coroutine:
+
+```kotlin
+val watch = CapawesomeWatch(context)
+val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+scope.launch {
+    watch.sendMessage(JSONObject().put("text", "Hello from the watch!"))
+    val reply = watch.sendMessageForReply(JSONObject().put("text", "Hello from the watch!"))
+    watch.updateState(JSONObject().put("counter", 42))
+    watch.transferUserInfo(JSONObject().put("sentAt", System.currentTimeMillis()))
+}
+```
 
 #### Capability
 
@@ -74,7 +94,7 @@ Optionally set `plugins.Watch.capability` (string) in `capacitor.config.ts` to c
 
 Optionally set in `android/variables.gradle`:
 
-- `playServicesWearableVersion`: version of `com.google.android.gms:play-services-wearable` (default: `20.0.1`)
+- `$playServicesWearableVersion` version of `com.google.android.gms:play-services-wearable` (default: `20.0.1`)
 
 #### Proguard
 
@@ -90,7 +110,7 @@ No phone-side changes are required. The plugin activates the `WCSession` on load
 
 #### watchOS companion app
 
-A watchOS app target is required to exchange data. It **cannot be created by editing files** and must be created in Xcode:
+A watchOS app target is required to exchange data. It **cannot be created by editing files** and must be created in Xcode. Ask the user to do steps 1 to 4. Then write the code of step 5:
 
 1. Open `ios/App/App.xcodeproj` (or `ios/App/App.xcworkspace` if the app uses CocoaPods) in Xcode.
 2. Select **File > New > Target…**, choose the **watchOS** tab and the **Watch App for Existing iOS App** template. The **Project** dropdown at the bottom must point to the app's project.

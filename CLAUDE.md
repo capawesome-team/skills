@@ -29,7 +29,7 @@ Each `SKILL.md` has YAML front matter (`name`, `description`) followed by:
 
 Key conventions:
 - **Always quote the `description` field** in YAML front matter with double quotes to prevent YAML parsing errors (colons and other special characters in unquoted values break parsers).
-- Upgrade skills try automated upgrade first (`npx cap migrate`), then provide manual fallback steps.
+- App upgrade skills apply every step by hand and never run `npx cap migrate`. Plugin upgrade skills run the official migration tool of the step first, then provide manual fallback steps.
 - Upgrade skills cover both Android and iOS platform specifics.
 - Reference files are cross-referenced from `SKILL.md` via relative paths.
 - Skill names use kebab-case.

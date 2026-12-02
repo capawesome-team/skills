@@ -57,7 +57,7 @@ Passkeys require iOS 15 or higher.
 
 #### Associated Domains
 
-Add the `webcredentials` service to the Associated Domains entitlement of your app (`ios/App/App/App.entitlements`):
+The app needs the **Associated Domains** capability with the `webcredentials` service. Add the entry to its entitlement by the rule in [ios-entitlements.md](ios-entitlements.md):
 
 ```xml
 <key>com.apple.developer.associated-domains</key>

@@ -2,6 +2,8 @@
 
 Capacitor plugin for Bluetooth Low Energy (central role).
 
+**Package:** `@capacitor-community/bluetooth-le`
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://github.com/capacitor-community/bluetooth-le
 

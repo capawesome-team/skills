@@ -2,6 +2,8 @@
 
 Check and update the Android Security Provider to protect against known SSL/TLS vulnerabilities.
 
+**Package:** `@capacitor-community/security-provider`
+
 **Platforms:** Android
 **Documentation:** https://github.com/capacitor-community/android-security-provider
 

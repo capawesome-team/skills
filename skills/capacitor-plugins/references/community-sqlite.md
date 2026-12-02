@@ -2,6 +2,8 @@
 
 Capacitor plugin for native SQLite databases with optional encryption via SQLCipher.
 
+**Package:** `@capacitor-community/sqlite`
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://github.com/capacitor-community/sqlite
 

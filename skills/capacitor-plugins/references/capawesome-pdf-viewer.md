@@ -23,7 +23,22 @@ On Web, all methods reject as unimplemented. Browsers ship a built-in PDF viewer
 
 This plugin uses the following project variable (defined in your app's `android/variables.gradle` file):
 
-- `$androidPdfViewerVersion` version of `com.github.mhiew:android-pdf-viewer` (default: `3.2.0-beta.3`)
+- `$androidPdfViewerVersion` version of `io.github.oothp:android-pdf-viewer` (default: `3.2.0-beta06`)
+
+#### Share Button (optional)
+
+Only needed if the `showShareButton` option is used. The directories that hold the PDF files must be listed in `android/app/src/main/res/xml/file_paths.xml`. If the file does not exist, create it with this content. If it exists, add the missing entries:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="files" path="." />
+    <cache-path name="cache" path="." />
+    <external-files-path name="external-files" path="." />
+    <external-cache-path name="external-cache" path="." />
+    <external-path name="external" path="." />
+</paths>
+```
 
 ## Usage
 
@@ -35,7 +50,8 @@ import { PdfViewer } from '@capawesome/capacitor-pdf-viewer';
 await PdfViewer.open({
   path: 'file:///data/user/0/.../cache/document.pdf',
   title: 'Invoice',
-  page: 3,
+  page: 3, // 1-based. Default: 1
+  showShareButton: true, // Default: false. Since 0.1.2
 });
 
 await PdfViewer.close();

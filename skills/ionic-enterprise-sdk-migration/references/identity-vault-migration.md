@@ -4,6 +4,15 @@ Migrate from `@ionic-enterprise/identity-vault` to `@capawesome-team/capacitor-v
 
 Use `@capawesome-team/capacitor-biometrics` in addition only when the app calls Identity Vault's `Device` class directly to inspect biometric hardware, enrollment, or lockout state.
 
+The public guide is [Alternative to the Ionic Identity Vault Plugin](https://capawesome.io/blog/alternative-to-ionic-identity-vault-plugin/). The API references are the [Vault](https://capawesome.io/docs/sdks/capacitor/vault/) and [Biometrics](https://capawesome.io/docs/sdks/capacitor/biometrics/) plugin documentation.
+
+Requirements of the Capawesome plugins:
+
+- Capacitor 8 or later.
+- `@capawesome-team/capacitor-vault` 0.2.5 or later. This guide reads error codes from `error.code`, which older versions do not set.
+- Vault and Biometrics are two Premium SDKs. Each one that is used must be selected (Step 2 of `SKILL.md`).
+- The secure vault exists on Android and iOS only. On the web, values are stored unencrypted in `localStorage`, for development only.
+
 ## Feature Mapping
 
 ### Vault class → Vault plugin
@@ -27,7 +36,9 @@ Use `@capawesome-team/capacitor-biometrics` in addition only when the app calls 
 | Auto-lock after background    | `lockAfterBackgrounded` config  | `lockAfterBackgrounded` option (ms)                    |
 | Lock event                   | `vault.onLock(cb)`              | `Vault.addListener('lock', cb)`                        |
 | Unlock event                 | `vault.onUnlock(cb)`            | `Vault.addListener('unlock', cb)`                      |
-| Update configuration         | `vault.updateConfig(config)`    | Re-call `Vault.initialize(options)`. `type` is fixed at creation and cannot change. Switching to or from `CustomPasscode` rejects with `VaultTypeMismatch` (0.2.5 or later) once the vault holds values or a passcode. |
+| Update configuration         | `vault.updateConfig(config)`    | Re-call `Vault.initialize(options)`. `type` and `invalidateOnBiometricEnrollment` are fixed at creation. Other values for them are ignored for a vault that exists. Switching to or from `CustomPasscode` rejects with `VaultTypeMismatch` (0.2.5 or later) once the vault holds values or a passcode. |
+| Multiple vaults              | Several `Vault` instances, each with its own `key` | `vaultId` option on every method (default `'default'`) |
+| Key invalidation when the biometric set changes | Built in             | `invalidateOnBiometricEnrollment: true` in `Vault.initialize`. `unlock()` then rejects with `ErrorCode.KeyInvalidated` |
 | Set custom passcode          | `vault.setCustomPasscode(passcode)` in `onPasscodeRequested` | `Vault.setPasscode({ passcode })` |
 | Unlock with custom passcode  | `vault.unlock()` → `onPasscodeRequested` | `Vault.unlock({ passcode })`                  |
 | Failed passcode limit        | `shouldClearVaultAfterTooManyFailedAttempts: true` + `customPasscodeInvalidUnlockAttempts` (default `5`) | `failedUnlockCountLimit` option of `Vault.setPasscode` |
@@ -45,6 +56,14 @@ Use `@capawesome-team/capacitor-biometrics` in addition only when the app calls 
 | Biometric strength level      | `Device.getBiometricStrengthLevel()` | `Biometrics.getBiometricStrengthLevel()` → `{ strengthLevel }` |
 | Standalone biometric prompt   | `Device.showBiometricPrompt(config)` | `Biometrics.authenticate(options)`                 |
 
+Notes on the Biometrics methods:
+
+- `isAllowed()`, `isLockedOut()`, and `getBiometricTypes()` need `@capawesome-team/capacitor-biometrics` 0.5.4 or later.
+- `getBiometricStrengthLevel()` is only available on Android.
+- `isAllowed()` always resolves to `true` on Android. On iOS it is `false` only after the user denied the Face ID permission.
+- On Android, `isLockedOut()` is `true` only if the last `authenticate()` call of the running app process failed with a lockout.
+- `authenticate()` rejects when the user cancels. Its options are `title`, `subtitle`, `cancelButtonText`, `iosFallbackButtonText`, `allowDeviceCredential`, and `androidBiometricStrength`.
+
 ### Vault type mapping
 
 | Identity Vault config                                            | Capawesome `VaultType`                 |
@@ -53,6 +72,53 @@ Use `@capawesome-team/capacitor-biometrics` in addition only when the app calls 
 | `VaultType.DeviceSecurity` + `DeviceSecurityType.SystemPasscode` | `VaultType.DevicePasscode`             |
 | `VaultType.DeviceSecurity` + `DeviceSecurityType.Both`           | `VaultType.BiometricOrDevicePasscode`  |
 | `VaultType.CustomPasscode`                                       | `VaultType.CustomPasscode`             |
+
+If the app uses an Identity Vault `type` that is not in this table, stop and ask the user. Do not guess a mapping.
+
+### Check the Android version before using the mapping
+
+`VaultType.DevicePasscode` and `VaultType.BiometricOrDevicePasscode` need Android 11 (API 30) or later. The plugin itself and Capacitor 8 allow API 24. Do this check for both strategies, before any code is changed:
+
+1. Read `minSdkVersion` in `android/variables.gradle`.
+2. If it is 30 or higher, or the mapped type is `VaultType.Biometric` or `VaultType.CustomPasscode`, go on.
+3. If it is below 30 and the mapped type is `VaultType.DevicePasscode` or `VaultType.BiometricOrDevicePasscode`, **stop and tell the user**: on Android 7 to 10, `Vault.initialize()` rejects with `AUTHENTICATOR_UNAVAILABLE` for these two types. Neither the vault nor the data migration of step 2 works there. The migration fails at every app start, and the old data of these devices is lost once Identity Vault is removed.
+
+Ask the user to choose one of these. Do not choose for them:
+
+- **Raise `minSdkVersion` to 30** in `android/variables.gradle`. Devices with Android 7 to 10 then get no newer version of the app.
+- **Fall back to `VaultType.CustomPasscode` on a device that does not support the mapped type.** The app then needs its own screens to set and to enter a passcode (see "Custom passcode vaults" in step 4). The function below does this. It follows the Vault plugin documentation.
+- **Use `VaultType.CustomPasscode` on all devices**, with the same screens.
+- **Use `VaultType.Biometric` on all devices.** It works from API 24, but only on a device with an enrolled strong biometric. On every other device `initialize()` rejects in the same way, so this choice alone does not cover all devices.
+
+```typescript
+import { ErrorCode, Vault, VaultType } from '@capawesome-team/capacitor-vault';
+
+// Returns the type the vault was initialized with, so that the app knows which unlock screen to show.
+async function initializeVault(): Promise<VaultType> {
+  try {
+    await Vault.initialize({ type: VaultType.BiometricOrDevicePasscode, title: 'Authenticate' });
+    return VaultType.BiometricOrDevicePasscode;
+  } catch (error) {
+    if (
+      error.code === ErrorCode.AuthenticatorUnavailable ||
+      error.code === ErrorCode.VaultTypeMismatch
+    ) {
+      // Nothing was changed by the rejected call. The same vault can get another type.
+      await Vault.initialize({ type: VaultType.CustomPasscode });
+      return VaultType.CustomPasscode;
+    }
+    throw error;
+  }
+}
+```
+
+Rules for the fallback:
+
+- Replace `VaultType.BiometricOrDevicePasscode` in the function with the mapped type of the app.
+- Call `initializeVault()` at every app start in place of the `Vault.initialize()` call of step 3, and do not store its result.
+- When it returns `VaultType.CustomPasscode`, use the custom passcode code of step 4 on that device.
+- In the data migration of step 2, call `initializeVault()` in place of `Vault.initialize()`. When it returns `VaultType.CustomPasscode`, keep point 3 of the function (the old vault is unlocked as before) and replace point 4 with point 4 of the custom passcode variant. The passcode comes from the setup screen of the app.
+- The fallback also covers a device without a screen lock or without an enrolled biometric, where `initialize()` rejects with the same error code.
 
 ## Key Differences
 
@@ -63,6 +129,9 @@ Use `@capawesome-team/capacitor-biometrics` in addition only when the app calls 
 - **Vault id**: This guide uses the `'default'` vault, so no call passes `vaultId`. If the app uses more than one Identity Vault, use each legacy `key` as the `vaultId` and pass that `vaultId` to every `Vault` call for that vault. A call without `vaultId` targets the `'default'` vault.
 - **Custom passcode vaults**: The Capawesome plugin never asks for the passcode. The app passes it in. See step 4.
 - **Two plugins only when needed**: Add the Biometrics plugin only if the app uses the Identity Vault `Device` class. For pure vault storage/unlock, the Vault plugin alone is sufficient.
+- **Initialize first**: Call `Vault.initialize(...)` once per app session before any other `Vault` method. `Vault.exists()` also reports a vault of an earlier session when `initialize()` has not been called yet in the current one.
+- **Android version for device passcode types**: `VaultType.DevicePasscode` and `VaultType.BiometricOrDevicePasscode` need Android 11 (API 30) or later. On older versions `initialize()` rejects with `ErrorCode.AuthenticatorUnavailable`. `VaultType.Biometric` and `VaultType.CustomPasscode` work on all supported Android versions. The check in "Check the Android version before using the mapping" is mandatory.
+- **Face ID usage description**: The file `ios/App/App/Info.plist` must hold the key `NSFaceIDUsageDescription`. Check that it is there after the installation.
 
 ## Choose a Migration Strategy First
 
@@ -80,7 +149,7 @@ Confirm the choice, then follow the steps below. **Skip step 2 entirely for a ha
 
 Install the Capawesome Vault plugin (and the Biometrics plugin if the `Device` class is used) via the `capacitor-plugins` skill, or follow the installation instructions in `references/capawesome-vault.md` and `references/capawesome-biometrics.md` in the `capacitor-plugins` skill.
 
-- **Preserve existing data:** keep `@ionic-enterprise/identity-vault` installed for now. It is needed to export the old data in step 2 and is removed later in step 9. Install `@capawesome-team/capacitor-vault` version 0.2.2 or later. Earlier versions crash the app at launch on iOS when Identity Vault is installed too.
+- **Preserve existing data:** keep `@ionic-enterprise/identity-vault` installed for now. It is needed to export the old data in step 2 and is removed later in step 9. Versions of `@capawesome-team/capacitor-vault` before 0.2.2 crash the app at launch on iOS when Identity Vault is installed too. Run `npx cap sync` after installing or updating either plugin.
 - **Hard cutover:** uninstall Identity Vault now and skip step 2:
 
   ```bash
@@ -142,6 +211,11 @@ async function migrateIdentityVaultData(): Promise<void> {
 
 Match the `key`, `type`, and `deviceSecurityType` of the legacy vault to the app's original Identity Vault configuration, and map the new `type` with the vault type mapping table. Pass the same options to `Vault.initialize()` as in step 3. Run `migrateIdentityVaultData()` early in app startup, before any code reads from the new vault. If it rejects, for example because the user canceled or entered a wrong passcode, do not continue to the new vault. Run it again instead. A later successful run replaces everything stored in the new vault in the meantime.
 
+Two notes on the safety of this function:
+
+- **The flag in `localStorage` can get lost**, because the system can clear web storage. That does no harm here. The old vault is emptied in point 5, so a run without the flag finds an empty old vault in point 2, sets the flag again, and changes nothing. Keep `legacyVault.clear()` before the flag is set. Without it, a lost flag would copy old values over newer ones.
+- **A device on which `Vault.initialize()` rejects with `ErrorCode.AuthenticatorUnavailable` never finishes the copy.** The old vault stays untouched, but its data is lost once Identity Vault is removed in step 9. Do the check of the section "Check the Android version before using the mapping" before writing this function, and use the vault type that the user chose there.
+
 **If the Identity Vault uses `VaultType.CustomPasscode`**, create the legacy vault with `type: IdentityVaultType.CustomPasscode` and without `deviceSecurityType`, and replace steps 3 and 4 of the function above. Keep the passcode the user enters to unlock the legacy vault, and create the new vault with the same passcode. The user keeps their passcode, and `setPasscode()` leaves the new vault unlocked for `importData()`:
 
 ```typescript
@@ -166,6 +240,8 @@ Match the `key`, `type`, and `deviceSecurityType` of the legacy vault to the app
 ```
 
 Replace `showPasscodeScreen()` with the screen the app already shows in its `onPasscodeRequested` handler. If the legacy vault sets `shouldClearVaultAfterTooManyFailedAttempts: true`, also pass `failedUnlockCountLimit` to `setPasscode()` with the legacy `customPasscodeInvalidUnlockAttempts` value (default `5`).
+
+**Test the data migration before the release.** `importData()` only accepts string values and replaces everything that is stored in the new vault. Ask the user to run this test on a real Android and a real iOS device: install the current store version of the app, store data in it, update to the new build, unlock once, and check that every value reads back the same as before. If a value comes back in another form, convert it between `exportVault()` and `importData()`.
 
 ### 3. Initialize the vault
 
@@ -217,6 +293,12 @@ try {
 } catch (error) {
   if (error.code === ErrorCode.UnlockCanceled) {
     // User canceled authentication — keep locked or sign out
+  } else if (error.code === ErrorCode.AuthenticatorLockedOut) {
+    // Too many failed biometric attempts. The user must unlock the device with its passcode first.
+  } else if (error.code === ErrorCode.KeyInvalidated) {
+    // The key is gone, for example because the biometric set changed. All values are lost.
+    await Vault.destroy();
+    // Call Vault.initialize(...) again and let the user sign in again.
   } else {
     throw error;
   }
@@ -226,7 +308,7 @@ await Vault.lock();
 const { isLocked } = await Vault.isLocked();
 ```
 
-For all error codes, see `references/capawesome-vault.md` in the `capacitor-plugins` skill.
+`ErrorCode.AuthenticatorLockedOut` exists from version 0.2.4. For all error codes, see the [Vault plugin documentation](https://capawesome.io/docs/sdks/capacitor/vault/) or `references/capawesome-vault.md` in the `capacitor-plugins` skill.
 
 **Custom passcode vaults.** Identity Vault calls `onPasscodeRequested` during `unlock()`, and `isPasscodeSetRequest` tells whether to show the setup or the unlock screen. Replace this with an explicit `Vault.exists()` check. Reuse the app's existing setup and unlock screens. Initialize the vault as in step 3 with `type: VaultType.CustomPasscode` first.
 
@@ -384,10 +466,14 @@ const { isLockedOut: lockedOut } = await Biometrics.isLockedOut();
 
 > For a hard cutover, Identity Vault was already removed in step 1 — skip this step.
 
-Only after the data migration (step 2) has shipped and run on devices, remove the Identity Vault package and the temporary migration code:
+Do not remove Identity Vault in the release that ships `migrateIdentityVaultData()`. The copy only runs on a device that opens that release. The removal belongs to a later release, and the user decides when:
 
-```bash
-npm uninstall @ionic-enterprise/identity-vault
-```
+1. Tell the user: every device that never opens a release with the copy code loses its stored data once the copy code and the old plugin are removed. The same holds for a device on which the copy never finished. The agent cannot measure how many devices have run the copy. The user decides when to remove them, for example after a minimum-version check has forced all users onto the transition release.
+2. Stop here. Do the next two points only when the user asks for the removal, and never in the release that first ships the copy code.
+3. Delete the `migrateIdentityVaultData()` function, its call, and its imports. Never delete them earlier to make a build pass.
+4. Uninstall the package and sync:
 
-Then delete the `migrateIdentityVaultData()` function and its imports, and run `npx cap sync`.
+   ```bash
+   npm uninstall @ionic-enterprise/identity-vault
+   npx cap sync
+   ```

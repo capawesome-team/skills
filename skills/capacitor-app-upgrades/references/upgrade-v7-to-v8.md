@@ -1,18 +1,30 @@
 # Upgrade: Capacitor 7 → 8
 
-> **Note:** Do not run `npx cap migrate`. It is interactive and cannot be invoked by an agent. Apply all steps below manually.
+> **Note:** Do not run `npx cap migrate`. Apply all steps below by hand, so that every change is visible and uses the version of this step.
 
 ## Step 1: Update Capacitor Dependencies
 
 Update all `@capacitor/*` packages to v8:
 
 ```bash
-npm i @capacitor/core@latest
-npm i -D @capacitor/cli@latest
-npm i @capacitor/android@latest @capacitor/ios@latest
+npm i @capacitor/core@8
+npm i -D @capacitor/cli@8
+npm i @capacitor/android@8 @capacitor/ios@8
 ```
 
-Update any official Capacitor plugins to their latest v8 versions as well.
+Always name the version `8` in these commands. It installs the newest Capacitor 8 release. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this step covers.
+
+Confirm the result:
+
+```bash
+npm ls @capacitor/core @capacitor/cli
+```
+
+Both packages must show a version that starts with `8.`.
+
+Update any official Capacitor plugins to their latest v8 versions as well (see Step 7).
+
+Capacitor 8 requires Node.js 22 or later, Xcode 26.0 or later and Android Studio Otter 2025.2.1 or later.
 
 ## Step 2: Update Android Project Variables
 
@@ -122,22 +134,34 @@ In `ios/App/Podfile`:
 
 ## Step 5: Handle Capacitor Config Breaking Changes
 
-- `android.adjustMarginsForEdgeToEdge` has been removed. Use the new `@capacitor/system-bars` plugin instead.
+- `android.adjustMarginsForEdgeToEdge` has been removed. Delete the option from the Capacitor config file. Edge-to-edge insets are now handled by the System Bars plugin. This plugin is bundled with `@capacitor/core`, so there is no package to install. Import it with `import { SystemBars } from '@capacitor/core';` and configure it under `plugins.SystemBars` in the Capacitor config file. In the web code, use the CSS values `env(safe-area-inset-*)` for the insets. See the [System Bars documentation for Capacitor 8](https://capacitorjs.com/docs/v8/apis/system-bars).
 - `appendUserAgent` on iOS: a bug that appended two whitespaces has been fixed. If the previous behavior is needed, add an extra whitespace on `ios.appendUserAgent` (not on root `appendUserAgent`).
 
-## Step 6: Handle Android Breaking Change
+## Step 6: Handle Native Breaking Changes
+
+### 6a: Android
 
 `bridge_layout_main.xml` has been removed. If referenced anywhere, use `capacitor_bridge_layout_main.xml` instead.
+
+### 6b: iOS
+
+Capacitor now emits the `CAPBridgeViewController` notifications for `viewDidAppear` and `viewWillTransition` itself. If the app has a `CAPBridgeViewController` extension that emits these events, remove the extension.
+
+### 6c: Capacitor CLI
+
+The Capacitor CLI now creates new iOS projects with Swift Package Manager (SPM) by default. Existing apps are not changed. If the `ios` folder is deleted and added again, `npx cap add ios` creates an SPM project. To get a CocoaPods project, run `npx cap add ios --packagemanager CocoaPods`.
 
 ## Step 7: Update Official Plugins
 
 Update all official Capacitor plugins to v8:
 
 ```bash
-npm i @capacitor/app@latest @capacitor/haptics@latest @capacitor/keyboard@latest @capacitor/status-bar@latest
+npm i @capacitor/app@8 @capacitor/haptics@8 @capacitor/keyboard@8 @capacitor/status-bar@8
 ```
 
-Repeat for all `@capacitor/*` plugins used in the project.
+Repeat for all `@capacitor/*` plugins used in the project. Always name the version `8`. Do not use the `latest` tag and do not leave the version out. Both can install a plugin version for a newer Capacitor major version.
+
+A few official plugins have their own version numbers and no major version `8`. If `npm i <package>@8` fails with `ETARGET`, list the versions with `npm view <package> versions` and read the peer dependency of a version with `npm view <package>@<version> peerDependencies`. Install the version that the plugin documentation names for Capacitor 8. If the documentation does not name one, pick the newest version whose `@capacitor/core` peer dependency allows version 8 and name the exact version in the command, for example `npm i <package>@<version>`. If it is not clear which version is built for Capacitor 8, ask the user.
 
 ### Official Plugin Breaking Changes
 
@@ -202,9 +226,20 @@ npx cap sync
 Build and run on both platforms to verify:
 
 ```bash
-npx cap run android
-npx cap run ios
+npx cap run android --target <android-target-id>
+npx cap run ios --target <ios-target-id>
 ```
+
+Get the target IDs with `npx cap run android --list` and `npx cap run ios --list`. Without `--target` the CLI asks for a device in the terminal when more than one is available.
+
+## Step 9: Adopt the iOS UIScene Lifecycle (Capacitor 8.5)
+
+Capacitor 8.5 moved iOS apps to the UIScene lifecycle. The steps above do not change the iOS entry point files. If the folder `ios/` exists, continue with `upgrade-v8-to-v8-5.md`. The signal is the key `UIApplicationSceneManifest` in `ios/App/App/Info.plist`:
+
+- If `Info.plist` has no key `UIApplicationSceneManifest`, the app is on the old lifecycle. Apply the whole file. This is required to build the app with Xcode 27.
+- If the key exists, apply only the check for `UISceneStoryboardFile` in Step 4 of that file, then its Step 8.
+
+Do **not** decide by the file `ios/App/App/SceneDelegate.swift`. It can exist while the manifest is missing. Step 1 of that file lists all cases.
 
 ## Error Handling
 

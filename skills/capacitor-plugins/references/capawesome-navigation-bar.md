@@ -5,7 +5,6 @@ Customize the appearance and visibility of the Android system navigation bar (ba
 **Package:** `@capawesome/capacitor-navigation-bar`
 **Platforms:** Android
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/navigation-bar/
-**Capawesome Insiders:** No
 
 > iOS does not expose a customizable system navigation bar, so all methods are Android-only.
 
@@ -41,7 +40,7 @@ export default config;
 ```
 
 - `color`: hex color or `'transparent'`.
-- `dividerColor`: hex color (Android 9+ only).
+- `dividerColor`: hex color, or `'transparent'` to hide the divider (Android 9+ only).
 - `style`: `'LIGHT'`, `'DARK'`, or `'DEFAULT'`.
 
 ## Usage

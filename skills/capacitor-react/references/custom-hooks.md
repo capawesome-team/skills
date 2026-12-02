@@ -8,7 +8,8 @@ Monitor network connectivity:
 
 ```typescript
 import { useEffect, useState } from 'react';
-import { Network, ConnectionStatus } from '@capacitor/network';
+import { Network } from '@capacitor/network';
+import type { ConnectionStatus } from '@capacitor/network';
 
 export const useNetwork = () => {
   const [status, setStatus] = useState<ConnectionStatus>({
@@ -114,7 +115,8 @@ Get and watch the device position:
 
 ```typescript
 import { useEffect, useState, useCallback } from 'react';
-import { Geolocation, Position } from '@capacitor/geolocation';
+import { Geolocation } from '@capacitor/geolocation';
+import type { Position } from '@capacitor/geolocation';
 
 export const useGeolocation = () => {
   const [position, setPosition] = useState<Position | null>(null);
@@ -143,32 +145,30 @@ export const useGeolocation = () => {
 
 ## useCamera
 
-Capture photos with loading/error handling:
+Capture or pick photos with loading/error handling.
+
+This hook uses `Camera.takePhoto()` and `Camera.chooseFromGallery()`. Both need `@capacitor/camera` 8.1.0 or later. This version deprecated `Camera.getPhoto()` and `Camera.pickImages()`. The new API has no prompt that lets the user choose between camera and gallery (`CameraSource.Prompt`). Build that choice in the UI of the app and call the matching function of the hook.
 
 ```typescript
 import { useState, useCallback } from 'react';
-import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
+import { Camera } from '@capacitor/camera';
+import type { MediaResult } from '@capacitor/camera';
 
 interface UseCameraOptions {
   quality?: number;
-  resultType?: CameraResultType;
-  source?: CameraSource;
 }
 
 export const useCamera = (options?: UseCameraOptions) => {
-  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [photo, setPhoto] = useState<MediaResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const quality = options?.quality ?? 90;
 
   const takePhoto = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await Camera.getPhoto({
-        quality: options?.quality ?? 90,
-        resultType: options?.resultType ?? CameraResultType.Uri,
-        source: options?.source ?? CameraSource.Prompt,
-      });
+      const result = await Camera.takePhoto({ quality });
       setPhoto(result);
       return result;
     } catch (err) {
@@ -178,11 +178,32 @@ export const useCamera = (options?: UseCameraOptions) => {
     } finally {
       setLoading(false);
     }
-  }, [options?.quality, options?.resultType, options?.source]);
+  }, [quality]);
 
-  return { photo, error, loading, takePhoto };
+  const pickFromGallery = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { results } = await Camera.chooseFromGallery({ quality });
+      const result = results[0] ?? null;
+      setPhoto(result);
+      return result;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to pick photo';
+      setError(message);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, [quality]);
+
+  return { photo, error, loading, takePhoto, pickFromGallery };
 };
 ```
+
+Show the photo with `photo.webPath` as the `src` of an `<img>` element.
+
+If the project has `@capacitor/camera` older than 8.1.0, call `Camera.getPhoto({ quality, resultType: CameraResultType.Uri, source: CameraSource.Camera })` in `takePhoto` and use the type `Photo`.
 
 ## usePreferences
 

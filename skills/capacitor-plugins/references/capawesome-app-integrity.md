@@ -22,13 +22,13 @@ The Play Integrity API must be set up in the Google Play Console before you can 
 
 #### Variables
 
-This project variable can be set in `android/app/variables.gradle`:
+This project variable can be set in `android/variables.gradle`:
 
 - `$playIntegrityVersion` version of `com.google.android.play:integrity` (default: `1.6.0`)
 
 ### iOS
 
-App Attest requires the App Attest capability. Add the following entitlement to `ios/App/App/App.entitlements`:
+App Attest requires the **App Attest** capability. Add its entitlement by the rule in [ios-entitlements.md](ios-entitlements.md):
 
 ```xml
 <key>com.apple.developer.devicecheck.appattest-environment</key>

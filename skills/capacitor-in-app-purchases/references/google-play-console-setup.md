@@ -2,68 +2,83 @@
 
 Configure in-app purchase products and subscriptions in Google Play Console.
 
+These steps need a signed-in person. Give them to the user one at a time and wait for confirmation.
+
 ## Prerequisites
 
 - The app must be created in Google Play Console.
-- The app must have been uploaded to at least the **internal testing track** (a signed APK or AAB). Products cannot be created until a build has been uploaded.
-- All compliance and metadata steps in Google Play Console must be completed.
+- A signed build that contains the purchases plugin must be uploaded to a track. The internal testing track is enough. Google Play only lets an app offer in-app products when the uploaded build declares the `com.android.vending.BILLING` permission.
+- The app content declarations and the store listing must be complete.
 
-## Step 1: Complete App Configuration
+## Step 1: Upload a Signed Build
+
+Install the purchases plugin first (Step 5 of the skill), then build a signed Android App Bundle and upload it to the internal testing track. To build and sign in the cloud, use the `capawesome-cloud` skill.
+
+## Step 2: Complete App Configuration
 
 In [Google Play Console](https://play.google.com/console), select the app and ensure:
 
 1. **App content** declarations are complete (privacy policy, ads declaration, content rating, target audience, etc.).
 2. **Store listing** has all required fields filled.
-3. At least one **signed build** (APK or AAB) has been uploaded to any track (internal testing is sufficient).
 
-## Step 2: Create In-App Products
+## Step 3: Create One-Time Products
 
-Navigate to **Monetize** > **In-app products**.
+Decide on the product IDs first. Use the same ID for equivalent products on both stores, for example `coins_100`, so the backend needs one mapping. A product ID cannot be changed or reused once it exists.
 
-1. Click **Create product**.
-2. Fill in all required fields:
-   - **Product ID** — Unique identifier (e.g., `com.example.app.coins_100`). Cannot be changed after creation. Use the same product ID as the equivalent App Store Connect product for cross-platform consistency.
+Navigate to **Monetize with Play** > **Products** and create a one-time product.
+
+1. Fill in all required fields:
+   - **Product ID** — Unique identifier (e.g., `coins_100`).
    - **Name** — Display name shown to users.
    - **Description** — Product description shown to users.
    - **Default price** — Set the price. Google auto-converts to other currencies based on the default.
    - **Tax and compliance settings** — Configure as required for the product type.
-3. Click **Save** and then **Activate** the product. The product must be in **Active** status to be purchasable.
+2. Save and **activate** the product. The product must be active to be purchasable.
 
-Google Play does not distinguish between consumable and non-consumable at the product level. Consumption is handled in code by calling `finishTransaction()` for consumables after delivering the content.
+Google Play does not distinguish between consumable and non-consumable at the product level. Both are one-time products. The code decides when it finishes the transaction:
 
-## Step 3: Create Subscriptions
+- **Consumable**: `finishTransaction({ transactionId, isConsumable: true })` consumes the purchase, so it can be bought again.
+- **Non-consumable**: `finishTransaction({ transactionId })` acknowledges the purchase, and it stays owned.
 
-Navigate to **Monetize** > **Subscriptions**.
+See `references/capawesome-purchases-implementation.md`.
 
-1. Click **Create subscription**.
-2. Fill in all required fields:
-   - **Product ID** — Unique identifier (e.g., `com.example.app.premium_monthly`). Use the same product ID as the equivalent App Store Connect subscription.
+## Step 4: Create Subscriptions
+
+Navigate to **Monetize with Play** > **Products** and create a subscription.
+
+1. Fill in all required fields:
+   - **Product ID** — Unique identifier (e.g., `premium`).
    - **Name** — Display name.
    - **Description** — Subscription description.
-3. Add one or more **Base plans**:
+2. Add one or more **Base plans**:
    - **Plan ID** — Unique identifier for this base plan (e.g., `monthly`, `annual`).
    - **Billing period** — Weekly, monthly, 3 months, 6 months, or annually.
    - **Price** — Set the price per territory.
    - **Renewal type** — Auto-renewing or prepaid.
-4. Optionally add **Offers** within a base plan:
+3. Optionally add **Offers** within a base plan:
    - **Free trial** — A period before billing starts.
    - **Introductory price** — A discounted price for new subscribers.
    - **Developer-determined offer** — Custom offers targeting specific user segments.
-5. **Activate** each base plan. The subscription and its base plans must be Active.
+4. **Activate** each base plan. The subscription and its base plans must be active.
 
-## Step 4: Set Up Real-Time Developer Notifications (Optional)
+The base plan ID and the offer ID are passed to the purchase as `basePlanId` and `offerId`.
+
+## Step 5: Set Up Real-Time Developer Notifications (Optional)
 
 For subscription lifecycle events (renewals, cancellations, billing issues):
 
-1. Navigate to **Monetize** > **Monetization setup**.
-2. Under **Real-time developer notifications**, enter a **Topic name** (Google Cloud Pub/Sub topic).
-3. Set up a Google Cloud Pub/Sub subscription to receive notifications.
-4. The backend receives notifications for events like `SUBSCRIPTION_RENEWED`, `SUBSCRIPTION_CANCELED`, `SUBSCRIPTION_EXPIRED`, `SUBSCRIPTION_PAUSED`, etc.
+1. Navigate to **Monetization setup**.
+2. Connect a Google Cloud Pub/Sub topic under **Real-time developer notifications**. See [Configure Real-time developer notifications](https://developer.android.com/google/play/billing/getting-ready#configure-rtdn).
+3. Set up a Google Cloud Pub/Sub subscription so the backend receives the notifications.
+4. The backend receives notifications for events like `SUBSCRIPTION_RENEWED`, `SUBSCRIPTION_CANCELED`, `SUBSCRIPTION_EXPIRED`, `SUBSCRIPTION_PAUSED`, etc. Google lists all events in the [notification reference](https://developer.android.com/google/play/billing/rtdn-reference#sub).
+
+For server-side validation, invite a service account under **Users and permissions** and grant it the **View financial data, orders, and cancellation survey responses** and **Manage orders and subscriptions** permissions.
 
 ## Important Notes
 
-- Products and subscriptions must be in **Active** status to appear in the billing API.
+- Products, subscriptions and base plans must be active to appear in the billing API.
 - The app must be installed from Google Play (not sideloaded) for purchases to work, even in testing.
+- Google Play refunds a purchase that is not acknowledged within three days. `finishTransaction(...)` acknowledges it.
 - Product IDs are permanent and cannot be reused after deletion.
 - Changes to product pricing may take several hours to propagate.
-- For testing, add tester email addresses under **License testing** in Google Play Console settings.
+- For testing, add tester email addresses under **Settings** > **License testing**. See `references/testing.md`.

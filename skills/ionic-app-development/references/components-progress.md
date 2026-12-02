@@ -24,6 +24,10 @@ A horizontal bar that indicates progress or an indeterminate loading state.
 | `--background` | Track background (or buffer bar fill). |
 | `--progress-background` | Active progress bar background. |
 
+### CSS Shadow Parts
+
+`progress`, `stream`, `track`
+
 Usage:
 
 ```html

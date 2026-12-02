@@ -20,10 +20,10 @@ The Android project that `npx cap add android` generates sets `minifyEnabled fal
 | ----------- | ------- |
 | Capacitor   | 6+      |
 | Android Gradle Plugin | 8.0+ (8.10+ for the `r8.json` check in Step 6) |
-| JDK         | 17 for Capacitor 6 and 7, 21 for Capacitor 8 |
+| JDK         | 17 for Capacitor 6, 21 for Capacitor 7 and 8 |
 | `adb`       | installed, with a device or emulator connected for Step 5 |
 
-The project must be a Capacitor **app** (not a plugin) with an existing `android/` directory.
+The project must be a Capacitor **app** (not a plugin) with an existing `android/` directory. Capacitor 9 is not covered by this skill yet.
 
 ## Agent Behavior
 
@@ -41,10 +41,10 @@ The project must be a Capacitor **app** (not a plugin) with an existing `android
 3. Read the AGP version from `android/build.gradle`:
 
    ```groovy
-   classpath 'com.android.tools.build:gradle:8.13.2'
+   classpath 'com.android.tools.build:gradle:8.13.0'
    ```
 
-   If the major version is below 8, abort and direct the user to the `capacitor-app-upgrades` skill first. Record whether the version is 8.10 or newer (this decides whether Step 6 applies).
+   The Capacitor templates use AGP 8.2.1 (Capacitor 6), 8.7.2 (Capacitor 7) and 8.13.0 (Capacitor 8). If the major version is below 8, abort and direct the user to the `capacitor-app-upgrades` skill first. Record whether the version is 8.10 or newer (this decides whether Step 6 applies).
 
 4. Read the `release` build type in `android/app/build.gradle`. Record the values of `minifyEnabled`, `shrinkResources` (if present) and the `proguardFiles` line.
 5. Read `android/app/proguard-rules.pro` and record every existing rule.
@@ -207,4 +207,5 @@ Summarize for the user:
 - **`capacitor-app-development`** — General Android troubleshooting and app configuration.
 - **`capacitor-plugins`** — Per-plugin reference files, including the ProGuard rules a plugin documents.
 - **`capacitor-app-upgrades`** — Upgrade Capacitor and AGP to a version this skill supports.
-- **`capawesome-cloud`** — Capawesome Cloud runs the Gradle build as is, so a project with `minifyEnabled true` produces the minified app bundle with the mapping file embedded.
+- **`capawesome-cloud`** — Capawesome Cloud runs the Gradle build as is, so a project with `minifyEnabled true` produces the minified app bundle with the mapping file embedded. App Store Publishing can then submit it to the Play internal testing track, where Play Console shows the DEX code optimization score for that upload.
+- **`capacitor-mcp`**: Connect an MCP client to the hosted Capacitor MCP server for the current Capacitor documentation.

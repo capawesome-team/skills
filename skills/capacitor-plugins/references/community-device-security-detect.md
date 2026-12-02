@@ -2,6 +2,8 @@
 
 Capacitor community plugin for detecting device security status, including root/jailbreak detection and lock screen checks.
 
+**Package:** `@capacitor-community/device-security-detect`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/device-security-detect
 

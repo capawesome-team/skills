@@ -16,6 +16,14 @@ npx cap sync
 
 ### Android
 
+#### Variables
+
+This plugin uses the following project variable (defined in `android/variables.gradle`):
+
+- `$androidxActivityVersion` version of `androidx.activity:activity` (default: `1.13.0`)
+
+#### Permissions
+
 Add permissions to `android/app/src/main/AndroidManifest.xml` before or after the `application` tag:
 
 ```xml
@@ -27,7 +35,7 @@ Add permissions to `android/app/src/main/AndroidManifest.xml` before or after th
 
 ### iOS (Mac Catalyst only)
 
-To use with Mac Catalyst, add to your entitlements:
+To use the plugin with Mac Catalyst, the app needs this entitlement. It lets the app read files that the user selects. Add the key by the rule in [ios-entitlements.md](ios-entitlements.md). If the rule sends the user to Xcode, the capability to add is **App Sandbox**, with read access to files that the user selects:
 
 ```xml
 <key>com.apple.security.files.user-selected.read-only</key>
@@ -82,10 +90,12 @@ const pickDirectory = async () => {
 - `pickImages`/`pickVideos`/`pickMedia` options: `limit`, `readData`, `skipTranscoding` (iOS, default true), `ordered` (iOS 15+).
 - `copyFile`: Copy a file from one path to another with optional `overwrite` flag.
 - `convertHeicToJpeg`: Convert HEIC to JPEG (iOS only).
+- `convertRawToJpeg`: Convert a RAW image to JPEG (iOS only).
 
 ## Notes
 
-- `pickDirectory()` is only available on Android and iOS.
+- `pickDirectory()` is only available on Android and iOS. On iOS the result also holds a `bookmark` (base64-encoded security-scoped bookmark) to retain access to the directory across app launches.
+- The `pickerDismissed` event is only available on iOS.
 - `pickImages()`/`pickVideos()`/`pickMedia()` are only available on Android and iOS.
 - On iOS 13 and older, media pickers allow selecting only one item.
 - Reading large files with `readData: true` can cause app crashes; prefer the fetch API with blob instead.

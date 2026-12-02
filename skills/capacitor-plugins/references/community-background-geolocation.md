@@ -2,6 +2,8 @@
 
 Capacitor plugin for receiving geolocation updates even while the app is backgrounded.
 
+**Package:** `@capacitor-community/background-geolocation`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/background-geolocation
 

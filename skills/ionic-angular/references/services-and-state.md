@@ -2,6 +2,10 @@
 
 Patterns for managing state and business logic in Ionic Angular applications using Angular services.
 
+The examples use the Ionic 9 import path `@ionic/angular`. In a project on Ionic 7.5 to 8 with standalone components, write `@ionic/angular/standalone`. In a project that uses `IonicModule` on Ionic 9, write `@ionic/angular/lazy`.
+
+Page state in the examples is kept in signals. A new Ionic 9 app on Angular 21 or later is zoneless, and there a plain field that is set in a subscription or after `await` does not update the view. See `references/lifecycle.md`.
+
 ## Service Basics
 
 Services in Ionic Angular follow standard Angular patterns. Use `@Injectable({ providedIn: 'root' })` for singleton services available app-wide:
@@ -29,13 +33,13 @@ export class DataService {
 
 ### Setup
 
-**Standalone apps** — provide `HttpClient` in `app.config.ts`:
+**Standalone apps** — add `provideHttpClient()` to the `providers` array where the app is bootstrapped. That is `src/main.ts` in an Ionic starter and `src/app/app.config.ts` in a project made with the Angular CLI:
 
 ```typescript
 import { ApplicationConfig } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -99,37 +103,39 @@ export class ItemService {
 ### Using the Service in a Page
 
 ```typescript
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ViewWillEnter } from '@ionic/angular';
 import { ItemService, Item } from '../services/item.service';
 
 @Component({ /* ... */ })
 export class ItemListPage implements ViewWillEnter {
   private itemService = inject(ItemService);
-  items: Item[] = [];
-  loading = false;
-  error: string | null = null;
+  readonly items = signal<Item[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
 
   ionViewWillEnter() {
     this.loadItems();
   }
 
   private loadItems() {
-    this.loading = true;
-    this.error = null;
+    this.loading.set(true);
+    this.error.set(null);
     this.itemService.getAll().subscribe({
       next: (items) => {
-        this.items = items;
-        this.loading = false;
+        this.items.set(items);
+        this.loading.set(false);
       },
-      error: (err) => {
-        this.error = 'Failed to load items.';
-        this.loading = false;
+      error: () => {
+        this.error.set('Failed to load items.');
+        this.loading.set(false);
       },
     });
   }
 }
 ```
+
+Read the signals in the template with a call: `@for (item of items(); track item.id) { ... }`.
 
 Use `ionViewWillEnter` instead of `ngOnInit` to refresh data on every page visit (Ionic caches pages in the DOM).
 
@@ -240,6 +246,7 @@ Consume in a component:
 
 ```typescript
 import { Component, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../services/cart.service';
 
 @Component({
@@ -249,6 +256,7 @@ import { CartService } from '../services/cart.service';
     <p>Total: {{ cartService.totalPrice() | currency }}</p>
   `,
   standalone: true,
+  imports: [CurrencyPipe],
 })
 export class CartComponent {
   cartService = inject(CartService);
@@ -260,14 +268,15 @@ export class CartComponent {
 Show loading indicators while fetching data:
 
 ```typescript
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { LoadingController } from '@ionic/angular';
-import { ItemService } from '../services/item.service';
+import { ItemService, Item } from '../services/item.service';
 
 @Component({ /* ... */ })
 export class ItemListPage {
   private loadingCtrl = inject(LoadingController);
   private itemService = inject(ItemService);
+  readonly items = signal<Item[]>([]);
 
   async loadItems() {
     const loading = await this.loadingCtrl.create({
@@ -277,7 +286,7 @@ export class ItemListPage {
 
     this.itemService.getAll().subscribe({
       next: (items) => {
-        this.items = items;
+        this.items.set(items);
         loading.dismiss();
       },
       error: () => {
@@ -288,8 +297,6 @@ export class ItemListPage {
   }
 }
 ```
-
-For standalone, import `LoadingController` from `@ionic/angular/standalone`.
 
 ## Error Handling with Toast
 
@@ -323,7 +330,7 @@ export class BasePage {
 }
 ```
 
-For standalone, import `ToastController` from `@ionic/angular/standalone`.
+A toast without `duration` stays open. The default duration can be set for the whole app with the `toastDuration` config option: `provideIonicAngular({ toastDuration: 3000 })`.
 
 ## Environment-Based Configuration
 

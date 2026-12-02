@@ -25,12 +25,12 @@ const goBack = () => {
 ```
 
 Methods:
-- `push(path, animation?)` — Navigate forward.
-- `replace(path, animation?)` — Replace current route.
-- `back(animation?)` — Go back one page.
-- `forward(animation?)` — Go forward one page.
-- `navigate(path, direction, action, animation?)` — Full navigation control.
-- `canGoBack()` — Check if back navigation is possible.
+- `push(location, routerAnimation?)` — Navigate forward. Same as `navigate(location, 'forward', 'push', animation)`.
+- `replace(location, routerAnimation?)` — Replace the current page. The pages beneath it stay, so the back button still returns to the previous page. Same as `navigate(location, 'none', 'replace', animation)`. No transition plays unless an animation is passed.
+- `back(routerAnimation?)` — Go back one page.
+- `forward(routerAnimation?)` — Go forward one page.
+- `navigate(location, routerDirection?, routerAction?, routerAnimation?)` — Full navigation control. `routerDirection` is `'forward'`, `'back'`, `'root'` or `'none'`. `routerAction` is `'push'`, `'pop'` or `'replace'`. To clear the navigation stack, call `navigate(location, 'root', 'replace')`.
+- `canGoBack(deep?)` — Check if back navigation is possible.
 
 This composable can be used alongside Vue Router's `useRouter()`. Use `useIonRouter` when Ionic-specific transition control is needed. Use `useRouter` for standard Vue Router features (route guards, query params, named routes).
 
@@ -74,14 +74,15 @@ const { isOpen, keyboardHeight } = useKeyboard();
 
 <template>
   <div>
-    <p v-if="isOpen.value">Keyboard is open ({{ keyboardHeight.value }}px)</p>
+    <p v-if="isOpen">Keyboard is open ({{ keyboardHeight }}px)</p>
   </div>
 </template>
 ```
 
-- `isOpen` — A Vue `ref<boolean>` indicating whether the keyboard is visible.
-- `keyboardHeight` — A Vue `ref<number>` with the keyboard height in pixels.
+- `isOpen` — A Vue `Ref<boolean>` indicating whether the keyboard is visible.
+- `keyboardHeight` — A Vue `Ref<number>` with the keyboard height in pixels.
 - Returns an `unregister()` method to stop listening.
+- In the template, write `isOpen` and `keyboardHeight` without `.value`. Vue unwraps top-level refs there. In the script, read `isOpen.value` and `keyboardHeight.value`, for example inside `watch(keyboardHeight, () => { ... })`.
 
 Only provides meaningful values on native platforms (iOS/Android) via Capacitor or Cordova.
 

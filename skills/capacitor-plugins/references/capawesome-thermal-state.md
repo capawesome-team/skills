@@ -33,5 +33,6 @@ await ThermalState.removeAllListeners();
 
 - The thermal state is one of `nominal`, `fair`, `serious`, or `critical`. Use it to progressively reduce your app's workload (e.g. lower the frame rate, pause prefetching, defer background/ML work) before the OS throttles it.
 - **Android requires API level 29 (Android 10) or newer.** On older versions, `getThermalState()` rejects as unavailable and the `thermalStateChange` event is never emitted.
+- Android mapping: `THERMAL_STATUS_NONE` is `nominal`, `THERMAL_STATUS_LIGHT` is `fair`, `THERMAL_STATUS_MODERATE` is `serious`. `THERMAL_STATUS_SEVERE`, `THERMAL_STATUS_CRITICAL`, `THERMAL_STATUS_EMERGENCY` and `THERMAL_STATUS_SHUTDOWN` are all `critical`.
 - The device is only observed while at least one listener is attached.
 - On Web, all methods reject as unimplemented.

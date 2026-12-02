@@ -2,6 +2,8 @@
 
 Capacitor community plugin for enabling Firebase Cloud Messaging capabilities.
 
+**Package:** `@capacitor-community/fcm`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/fcm
 

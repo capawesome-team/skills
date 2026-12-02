@@ -76,6 +76,7 @@ A pull-to-refresh component that triggers a refresh when the user pulls down on 
 | `ionPullStart` | Emitted when pulling starts. |
 | `ionPullEnd` | Emitted when refresher returns to inactive state. |
 | `ionRefresh` | Emitted when pull exceeds threshold. Call `complete()` when done. |
+| `ionStart` | Deprecated. Use `ionPullStart`. |
 
 ### ion-refresher Methods
 
@@ -127,6 +128,7 @@ A drag handle and container for reordering list items.
 | `ionReorderStart` | Emitted when user starts dragging. |
 | `ionReorderEnd` | Emitted when user releases. Includes `from`/`to` indices and `complete` method. |
 | `ionReorderMove` | Emitted continuously during drag. |
+| `ionItemReorder` | Deprecated. Use `ionReorderEnd`. |
 
 ### ion-reorder-group Methods
 
@@ -148,7 +150,7 @@ Usage pattern:
 
 ```html
 <ion-list>
-  <ion-reorder-group [disabled]="false" (ionItemReorder)="handleReorder($event)">
+  <ion-reorder-group [disabled]="false" (ionReorderEnd)="handleReorder($event)">
     <ion-item>
       <ion-label>Item 1</ion-label>
       <ion-reorder slot="end"></ion-reorder>
@@ -160,3 +162,14 @@ Usage pattern:
   </ion-reorder-group>
 </ion-list>
 ```
+
+The handler must call `complete()`, or the list stays in the dragged state:
+
+```typescript
+handleReorder(event: CustomEvent) {
+  // Pass the data array to get it back in the new order.
+  this.items = event.detail.complete(this.items);
+}
+```
+
+The usage patterns in this file use the Angular event syntax. In React write `onIonReorderEnd={handleReorder}`, in Vue `@ionReorderEnd="handleReorder"`.

@@ -5,18 +5,11 @@ Discover and advertise services on the local network using mDNS/DNS-SD (Zeroconf
 **Package:** `@capawesome-team/capacitor-zeroconf`
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/zeroconf/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-zeroconf
@@ -29,9 +22,9 @@ npx cap sync
 
 #### Permissions
 
-No configuration is required. The plugin declares `INTERNET`, `ACCESS_NETWORK_STATE` and `ACCESS_LOCAL_NETWORK` itself.
+No configuration is required. The plugin declares the permissions it needs in its own manifest, so nothing is added to `android/app/src/main/AndroidManifest.xml`.
 
-`ACCESS_LOCAL_NETWORK` is only enforced on Android 16+ for apps that target SDK 37 or higher. Use `requestPermissions()` before starting a discovery, or use the system picker (see below), which requires no permission at all.
+Starting with Android 17 (API level 37), access to the local network needs the `ACCESS_LOCAL_NETWORK` permission. The plugin declares it. The app only has to request it at runtime with `requestPermissions()` once it targets SDK 37 or newer. The permission exists on Android 16 (API level 36) and newer. On older versions `checkPermissions()` and `requestPermissions()` always report `granted`. As an alternative, use the system picker (see below), which requires no permission at all.
 
 #### Proguard
 
@@ -49,14 +42,18 @@ If using Proguard, add to `android/app/proguard-rules.pro`:
 
 ```xml
 <key>NSLocalNetworkUsageDescription</key>
-<string>We need access to the local network to discover services.</string>
+<string>The app needs access to the local network to find nearby devices.</string>
 <key>NSBonjourServices</key>
 <array>
   <string>_http._tcp</string>
 </array>
 ```
 
-The plugin validates both entries at runtime and rejects with an actionable error naming the exact entry to add.
+Add one `<string>` entry for every service type the app uses. The plugin reads both entries at runtime and rejects `startDiscovery(...)`, `startAdvertising(...)` and `requestPermissions(...)` with an error that names the exact entry to add.
+
+#### Entitlements
+
+The `com.apple.developer.networking.multicast` entitlement is not required for normal use. Never add it by default. It is only needed to browse for service types that are not known at build time, and Apple must approve it.
 
 ## Usage
 
@@ -121,6 +118,9 @@ const { localNetwork } = await Zeroconf.checkPermissions();
 if (localNetwork !== 'granted') {
   await Zeroconf.requestPermissions();
 }
+
+// If the permission was denied, send the user to the native app settings.
+await Zeroconf.openAppSettings();
 ```
 
 ### Use the system picker (Android)
@@ -140,6 +140,8 @@ const { id } = await Zeroconf.startDiscovery({
 - Service types must be of the form `_<service>._tcp` or `_<service>._udp` (a trailing dot is optional). Service type enumeration (`_services._dns-sd._udp`) and subtypes are not supported.
 - `startAdvertising()` returns the actually registered name, which may differ from the requested one if the responder renamed the service because of a conflict. Later renames are delivered via `advertisingNameChange`.
 - With `autoResolve: true` (default), a resolved service replaces the one from `serviceFound`; both carry the same `id`.
-- On iOS, there is no API to read the local network permission, so `checkPermissions()` returns `prompt` until a denial is observed and never returns `granted`.
+- Events: `serviceFound`, `serviceResolved`, `serviceUpdated`, `serviceLost`, `discoveryFailed`, `advertisingNameChange`.
+- Several discoveries can run at the same time. Stop one with `stopDiscoveryById()` or all with `stopAllDiscoveries()`. The same holds for `stopAdvertisingById()` and `stopAllAdvertising()`.
+- On iOS, there is no API to read the local network permission, so `checkPermissions()` returns `prompt` until a denial is observed and never returns `granted`. `requestPermissions()` only triggers the one-time system prompt.
 - `androidUsePicker` requires Android 17 (SDK 37) or higher, returns only the service the user selected, and needs no permission. It is ignored on iOS.
 - The Android emulator does not support mDNS, and the iOS Simulator does not enforce local network privacy. Test on real devices on the same network.

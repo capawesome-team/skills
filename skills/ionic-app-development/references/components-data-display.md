@@ -38,8 +38,9 @@ Expandable/collapsible content sections.
 | --- | --- | --- | --- |
 | `animated` | `boolean` | `true` | Animate expand/collapse. |
 | `disabled` | `boolean` | `false` | Disable all accordions. |
-| `expand` | `"compact" \| "inset"` | `undefined` | Display mode. |
-| `multiple` | `boolean` | `false` | Allow multiple open. |
+| `expand` | `"compact" \| "inset"` | `'compact'` | Display mode. |
+| `mode` | `"ios" \| "md"` | `undefined` | Platform styles. |
+| `multiple` | `boolean` | `undefined` | Allow multiple open. |
 | `readonly` | `boolean` | `false` | Prevent interaction. |
 | `value` | `string \| string[] \| null` | `undefined` | Currently open accordion value(s). |
 
@@ -143,7 +144,7 @@ A row element that can contain text, icons, inputs, and other content. The build
 | --- | --- | --- | --- |
 | `button` | `boolean` | `false` | Render as a button. |
 | `color` | `string` | `undefined` | Color from palette. |
-| `detail` | `boolean` | varies | Show detail arrow. |
+| `detail` | `boolean` | `undefined` | Show detail arrow. Behaves as `false` unless the mode is `ios` and `href` or `button` is set. |
 | `detailIcon` | `string` | `'chevronForward'` | Detail arrow icon. |
 | `disabled` | `boolean` | `false` | Prevent interaction. |
 | `download` | `string` | `undefined` | Download URL as file. |
@@ -152,9 +153,11 @@ A row element that can contain text, icons, inputs, and other content. The build
 | `mode` | `"ios" \| "md"` | `undefined` | Platform styles. |
 | `rel` | `string` | `undefined` | Link relationship. |
 | `routerAnimation` | `AnimationBuilder` | `undefined` | Navigation animation. |
-| `routerDirection` | `"back" \| "forward" \| "root"` | `undefined` | Navigation direction. |
+| `routerDirection` | `"back" \| "forward" \| "root"` | `'forward'` | Navigation direction. |
 | `target` | `string` | `undefined` | Link target. |
 | `type` | `"button" \| "reset" \| "submit"` | `'button'` | Button type. |
+
+The properties `counter`, `counterFormatter`, `fill` and `shape` and the slots `helper` and `error` no longer exist on `ion-item` (removed in Ionic 8). Set them on `ion-input`, `ion-textarea` or `ion-select` instead (`helperText` and `errorText` for the slots).
 
 ### Slots
 
@@ -175,7 +178,7 @@ A row element that can contain text, icons, inputs, and other content. The build
 
 ### CSS Custom Properties
 
-`--background`, `--background-activated`, `--background-activated-opacity`, `--background-focused`, `--background-focused-opacity`, `--background-hover`, `--background-hover-opacity`, `--border-color`, `--border-radius`, `--border-style`, `--border-width`, `--color`, `--color-activated`, `--color-focused`, `--color-hover`, `--detail-icon-color`, `--detail-icon-font-size`, `--detail-icon-opacity`, `--inner-border-width`, `--inner-box-shadow`, `--inner-padding-bottom`, `--inner-padding-end`, `--inner-padding-start`, `--inner-padding-top`, `--min-height`, `--padding-bottom`, `--padding-end`, `--padding-start`, `--padding-top`, `--transition`
+`--background`, `--background-activated`, `--background-activated-opacity`, `--background-focused`, `--background-focused-opacity`, `--background-hover`, `--background-hover-opacity`, `--border-color`, `--border-radius`, `--border-style`, `--border-width`, `--color`, `--color-activated`, `--color-focused`, `--color-hover`, `--detail-icon-color`, `--detail-icon-font-size`, `--detail-icon-opacity`, `--inner-border-width`, `--inner-box-shadow`, `--inner-padding-bottom`, `--inner-padding-end`, `--inner-padding-start`, `--inner-padding-top`, `--min-height`, `--padding-bottom`, `--padding-end`, `--padding-start`, `--padding-top`, `--ripple-color`, `--transition`
 
 ---
 
@@ -198,7 +201,7 @@ A list item that reveals option buttons when swiped.
 | Method | Signature | Description |
 | --- | --- | --- |
 | `close` | `close() => Promise<void>` | Close the sliding item. |
-| `closeOpened` | `closeOpened() => Promise<void>` | Close all sliding items in the list. |
+| `closeOpened` | `closeOpened() => Promise<boolean>` | Close all sliding items in the list. |
 | `getOpenAmount` | `getOpenAmount() => Promise<number>` | Get open amount in pixels. |
 | `getSlidingRatio` | `getSlidingRatio() => Promise<number>` | Get ratio of open amount to width. |
 | `open` | `open(side?: Side) => Promise<void>` | Open to a specific side. |
@@ -208,6 +211,10 @@ A list item that reveals option buttons when swiped.
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `side` | `"start" \| "end"` | `'end'` | Side to reveal on. |
+
+### ion-item-options Events
+
+`ionSwipe`: Emitted when the item has been fully swiped.
 
 ### ion-item-option Properties
 
@@ -222,6 +229,18 @@ A list item that reveals option buttons when swiped.
 | `rel` | `string` | `undefined` | Link relationship. |
 | `target` | `string` | `undefined` | Link target. |
 | `type` | `"button" \| "reset" \| "submit"` | `'button'` | Button type. |
+
+### ion-item-option Slots
+
+(default), `start`, `end`, `top`, `bottom`, `icon-only`.
+
+### ion-item-option CSS Shadow Parts
+
+`container`, `inner`, `native`
+
+### ion-item-option CSS Custom Properties
+
+`--background`, `--color`
 
 ---
 

@@ -27,7 +27,7 @@ Uses the [android-youtube-player](https://github.com/PierfrancescoSoffritti/andr
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidYoutubePlayerVersion` version of `com.pierfrancescosoffritti.androidyoutubeplayer:core` (default: `13.0.0`)
+- `$androidYoutubePlayerVersion` version of `com.pierfrancescosoffritti.androidyoutubeplayer:core` (default: `13.1.0`)
 
 #### Permissions
 
@@ -35,11 +35,11 @@ No action required. The plugin adds `android.permission.ACCESS_NETWORK_STATE` to
 
 ### iOS
 
-Uses the [YoutubePlayerView](https://github.com/mukeshydv/YoutubePlayerView) library. Both Swift Package Manager and CocoaPods are supported. No additional configuration is required.
+The plugin renders the player in a `WKWebView` with the official YouTube IFrame Player API. Both Swift Package Manager and CocoaPods are supported. No additional configuration is required.
 
 ### Web
 
-The YouTube IFrame Player API is loaded from YouTube at runtime, so an active network connection is required. If the app enforces a Content Security Policy, allow the YouTube domains (e.g. `https://www.youtube.com` for `script-src` and `frame-src`).
+The YouTube IFrame Player API is loaded from YouTube at runtime, so an active network connection is required. If the app enforces a Content Security Policy, allow the YouTube domains (e.g. `https://www.youtube.com` for `script-src` and `frame-src`, and `https://www.youtube-nocookie.com` for `frame-src` if the `host` option is set).
 
 ## Usage
 
@@ -130,5 +130,9 @@ await YoutubePlayer.addListener('playerError', (event) => {
 - On iOS, `mute()` is emulated by setting the volume to `0`; `unmute()` restores the last volume set via `setVolume(...)` (or `100`). A `setVolume(...)` call while muted is only applied on the next `unmute()`.
 - On iOS, `playbackRateChange` is only emitted for `setPlaybackRate(...)` calls. On Android, `getCurrentTime(...)` and `getDuration(...)` are answered from the most recent values pushed by the player.
 - `currentTimeChange` fires about 10 times per second on Android and about twice per second on iOS and Web.
-- Player options: `autoplay`, `ccLoadPolicy`, `controls`, `end`, `fullscreen`, `ivLoadPolicy`, `mute`, `rel`, `start`. `rate` must be one of `0.25`, `0.5`, `0.75`, `1`, `1.25`, `1.5`, `1.75` or `2`; `volume` is `0`–`100`.
+- Player options: `autoplay`, `ccLoadPolicy`, `controls`, `end`, `fullscreen`, `hl`, `host`, `ivLoadPolicy`, `mute`, `rel`, `start`. `rate` must be one of `0.25`, `0.5`, `0.75`, `1`, `1.25`, `1.5`, `1.75` or `2`; `volume` is `0`–`100`.
+- `host` (since 0.1.2) must be `https://www.youtube.com` (default) or `https://www.youtube-nocookie.com` for the privacy-enhanced mode of YouTube. That mode does not stop YouTube from storing cookies, because the IFrame Player API script always loads from `https://www.youtube.com`.
+- `hl` (since 0.1.4, iOS and Web only) sets the language of the player interface, such as `de` or `pt-BR`. Without it the player uses the device language.
+- On iOS, a video that may not be played in embedded players can be reported with the error code `unknown` instead of `not-embeddable`.
+- `cueVideo(...)` loads a video without starting playback.
 - Using the plugin means agreeing to the YouTube Terms of Service and the YouTube API Services Terms of Service. This project is not affiliated with, endorsed by, sponsored by, or approved by Google LLC or YouTube LLC.

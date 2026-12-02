@@ -1,5 +1,15 @@
 # Advanced Guides
 
+## Contents
+
+- Auto-Increment Build Numbers
+- Custom iOS Provisioning Profiles for Multiple Targets
+- Premium SDKs in Cloud Builds
+- Other Private npm Packages
+- Git Access and Git LFS in Build Scripts
+- Override Java Version
+- Web Build Script
+
 ## Auto-Increment Build Numbers
 
 Use `CI_BUILD_NUMBER` with Trapeze to automatically increment build numbers.
@@ -26,6 +36,10 @@ platforms:
 
 The default value `1` is used for local development. In Capawesome Cloud, `CI_BUILD_NUMBER` auto-increments with each build.
 
+On Android the mapping reaches the phone module only. A Wear OS, Android TV, or Automotive module needs a version code of its own.
+
+If the app uses versioned Live Update channels (`production-<VERSION_CODE>`), every build with a new build number subscribes to a new channel. Create that channel and upload the bundle to it after each native release.
+
 ### Combine with Version Name
 
 ```yaml
@@ -47,7 +61,11 @@ Set `VERSION_NAME` (e.g., `1.0.0`) in the Capawesome Cloud environment.
 
 ### Custom Starting Number
 
-Set the next build number in [App Settings](https://console.cloud.capawesome.io/apps/_/settings). Must be at least 1 higher than the previous build number.
+Set the next build number of the app. It must be greater than the latest build number:
+
+```bash
+npx @capawesome/cli apps:update --app-id <APP_ID> --next-build-number <NUMBER>
+```
 
 Alternatively, add an offset in the build script:
 
@@ -63,22 +81,72 @@ Replace `1000` with the desired offset.
 
 ## Custom iOS Provisioning Profiles for Multiple Targets
 
-For apps with multiple targets using non-standard bundle ID patterns (e.g., VPN apps with separate extension bundle IDs), set `IOS_PROVISIONING_PROFILE_MAP`:
+Capawesome Cloud reads all provisioning profiles of the signing certificate of the build, ignores profiles that do not fit the build type, and matches the rest to the targets by bundle ID. The part of a bundle ID after the bundle ID of the main app is taken as the target name: a profile for `com.example.app.Widget` goes to the target `Widget` of the app `com.example.app`. No setup is needed when every extra target follows this pattern.
 
-1. Add environment variable `IOS_PROVISIONING_PROFILE_MAP` to the build environment.
-2. Set value to a JSON object mapping bundle IDs to target names:
+If the bundle ID of a target does not start with the bundle ID of the main app, or if the rest of it is not the target name, set the environment variable `IOS_PROVISIONING_PROFILE_MAP` to a JSON object that maps bundle IDs to target names. Only the targets that the automatic detection cannot find are needed.
+
+App extensions with other bundle IDs:
 
 ```json
 {"com.example.wireguard":"WireGuardExtension","com.example.tunnelprovider":"PacketTunnel"}
 ```
 
-Automatic detection works for standard patterns where extension bundle IDs are prefixed with the main app bundle ID (e.g., `com.example.app.widget`).
+A watchOS companion app (`com.example.app.watchkitapp`, target `App Watch App`):
 
-## Private npm Packages
+```json
+{"com.example.app.watchkitapp":"App Watch App"}
+```
 
-To install private npm packages during builds:
+Set the variable in the environment of the build (see `environments.md`) and select that environment for the build.
 
-1. Add an environment secret (e.g., `NPM_REGISTRY_TOKEN`) with the auth token from the npm registry provider.
+A build fails with `Provisioning profile "<name>" has app ID "<id>", which does not match the bundle ID "<id>"` when a target has no profile of its own. Check that the profile of the target is uploaded to the certificate of the build, that it was created for the bundle ID of the target, that its type fits the build type, and that the mapping names the exact target.
+
+## Premium SDKs in Cloud Builds
+
+The Capawesome Premium SDKs (`@capawesome-team/*` packages) are installed from the private registry `https://npm.registry.capawesome.io` with a license key. A cloud build needs the key as an environment secret.
+
+The Premium SDKs that an organization can use depend on its plan. The organization selects them in the Billing settings of the Console. See https://capawesome.io/pricing/.
+
+What the user must have done before (only a person can do it):
+
+1. Selected the Premium SDKs of the organization on the **Billing** page of the Console (`https://console.cloud.capawesome.io/organizations/<ORGANIZATION_ID>/billing`). A license key can only install the selected SDKs.
+2. Created a license key on the **License keys** page (`https://console.cloud.capawesome.io/organizations/<ORGANIZATION_ID>/license-keys`).
+
+Steps:
+
+1. Create `.npmrc` in the project root, or add these two lines to it. The file holds a reference to a variable, not the key, so it can be committed:
+
+```
+@capawesome-team:registry=https://npm.registry.capawesome.io
+//npm.registry.capawesome.io/:_authToken=${CAPAWESOME_NPM_REGISTRY_TOKEN}
+```
+
+2. Ask the user to create a file `.env.capawesome` in the project root with the line `CAPAWESOME_NPM_REGISTRY_TOKEN=<LICENSE_KEY>`. Do not read or print the file. Make sure Git ignores it:
+
+```diff
++.env.capawesome
+```
+
+3. Store the key as a secret of an environment:
+
+```bash
+npx @capawesome/cli apps:environments:create --app-id <APP_ID> --name production --json
+npx @capawesome/cli apps:environments:set --app-id <APP_ID> --name production --secret-file .env.capawesome
+```
+
+4. Use the environment in every build and in every automation with `--environment production`. Also make it the default environment of the app, so that builds started in the Console have it preselected:
+
+```bash
+npx @capawesome/cli apps:update --app-id <APP_ID> --environment production
+```
+
+For the local installation of a Premium SDK read the `capacitor-plugins` skill.
+
+## Other Private npm Packages
+
+To install private npm packages from another registry during builds:
+
+1. Add an environment secret (e.g., `NPM_REGISTRY_TOKEN`) with the auth token from the npm registry provider. Use `--secret-file` as shown above.
 
 2. Create `.npmrc` in the project root:
 
@@ -87,14 +155,32 @@ To install private npm packages during builds:
 //your-registry.example.com/:_authToken=${NPM_REGISTRY_TOKEN}
 ```
 
-Replace `@your-scope`, the registry URL, and `${NPM_REGISTRY_TOKEN}` with actual values.
+Replace `@your-scope`, the registry URL, and `NPM_REGISTRY_TOKEN` with the actual values.
 
 ### Separate Local and CI Config
 
 If local development breaks with the new `.npmrc`:
 
 1. Create `.npmrc.capawesome` with the registry config.
-2. Add environment variable `NPM_CONFIG_USERCONFIG` with value `/tmp/capawesome/repo/.npmrc.capawesome`.
+2. Add the environment variable `NPM_CONFIG_USERCONFIG` with the value `/tmp/capawesome/repo/.npmrc.capawesome`. If the file is not in the root of the repository, adjust the path.
+
+## Git Access and Git LFS in Build Scripts
+
+Capawesome Cloud clones only the commit that is built. Git commands in build scripts can reach the linked repository without extra setup, for example to fetch tags for versioning:
+
+```bash
+git fetch --tags origin
+git describe --tags
+```
+
+To reach another repository, store a token as an environment secret and use it in the build script.
+
+Git LFS files are downloaded with the checkout. To skip all of them, set the variable `GIT_LFS_SKIP_SMUDGE` to `1` in the environment or as an ad hoc variable. To skip only some paths, add `fetchexclude` to a `.lfsconfig` file in the repository:
+
+```ini
+[lfs]
+    fetchexclude = design/**,videos/**
+```
 
 ## Override Java Version
 
@@ -105,7 +191,7 @@ Capawesome Cloud auto-detects Java version from the Android Gradle Plugin versio
 | 8.0.0 – 8.7.1        | 17           |
 | >= 8.7.2              | 21           |
 
-To override, set `JAVA_VERSION` environment variable to the major version (e.g., `17` or `21`).
+To override, set `JAVA_VERSION` environment variable to the major version (e.g., `17` or `21`). For one build: `--variable JAVA_VERSION=17` on `apps:builds:create`.
 
 ## Web Build Script
 

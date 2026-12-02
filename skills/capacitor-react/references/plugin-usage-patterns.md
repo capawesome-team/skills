@@ -5,21 +5,19 @@
 Import Capacitor plugins as ES modules and call their methods in event handlers, effects, or custom hooks:
 
 ```typescript
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Camera } from '@capacitor/camera';
 
 const PhotoButton: React.FC = () => {
   const takePhoto = async () => {
-    const image = await Camera.getPhoto({
-      quality: 90,
-      resultType: CameraResultType.Uri,
-      source: CameraSource.Camera,
-    });
-    console.log('Photo URI:', image.webPath);
+    const photo = await Camera.takePhoto({ quality: 90 });
+    console.log('Photo path:', photo.webPath);
   };
 
   return <button onClick={takePhoto}>Take Photo</button>;
 };
 ```
+
+`Camera.takePhoto()` needs `@capacitor/camera` 8.1.0 or later. This version deprecated `Camera.getPhoto()`. With an older version of the plugin, call `Camera.getPhoto({ quality: 90, resultType: CameraResultType.Uri, source: CameraSource.Camera })` instead.
 
 ## Event Listeners in useEffect
 
@@ -27,7 +25,8 @@ Register Capacitor event listeners inside `useEffect` and clean up on unmount:
 
 ```typescript
 import { useEffect, useState } from 'react';
-import { Network, ConnectionStatus } from '@capacitor/network';
+import { Network } from '@capacitor/network';
+import type { ConnectionStatus } from '@capacitor/network';
 
 const NetworkStatus: React.FC = () => {
   const [status, setStatus] = useState<ConnectionStatus | null>(null);
@@ -73,7 +72,8 @@ Wrap plugin calls with loading and error state:
 
 ```typescript
 import { useState } from 'react';
-import { Geolocation, Position } from '@capacitor/geolocation';
+import { Geolocation } from '@capacitor/geolocation';
+import type { Position } from '@capacitor/geolocation';
 
 const LocationButton: React.FC = () => {
   const [position, setPosition] = useState<Position | null>(null);
@@ -114,7 +114,7 @@ const LocationButton: React.FC = () => {
 Check and request permissions before using a plugin:
 
 ```typescript
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Camera } from '@capacitor/camera';
 
 const useCamera = () => {
   const takePhoto = async () => {
@@ -131,11 +131,7 @@ const useCamera = () => {
       }
     }
 
-    return Camera.getPhoto({
-      quality: 90,
-      resultType: CameraResultType.Uri,
-      source: CameraSource.Camera,
-    });
+    return Camera.takePhoto({ quality: 90 });
   };
 
   return { takePhoto };

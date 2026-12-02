@@ -7,18 +7,11 @@ Capacitor plugin to obtain static air pressure in hectopascals (hPa).
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/barometer/
 
-**Availability:** [Capawesome Insiders](https://capawesome.io/sponsors/insiders/) only
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-First, set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Then install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-barometer
@@ -31,7 +24,7 @@ npx cap sync
 
 #### Proguard
 
-If using Proguard, add to `proguard-rules.pro`:
+If using Proguard, add to `android/app/proguard-rules.pro`:
 
 ```
 -keep class io.capawesome.capacitorjs.plugins.** { *; }

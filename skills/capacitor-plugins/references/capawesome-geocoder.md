@@ -7,23 +7,18 @@ Capacitor plugin for geocoding (address to coordinates) and reverse geocoding (c
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/geocoder/
 
-**Availability:** [Capawesome Insiders](https://capawesome.io/insiders/) only
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-First, set up the Capawesome npm registry:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Then install:
-
-```bash
-npm install @capawesome-team/capacitor-geocoder universal-geocoder
+npm install @capawesome-team/capacitor-geocoder universal-geocoder@0.14
 npx cap sync
 ```
+
+Keep the version of `universal-geocoder`. The plugin only accepts version 0.14 (`^0.14.2`).
 
 No platform-specific configuration required.
 

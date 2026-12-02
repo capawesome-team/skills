@@ -86,31 +86,47 @@ const { result } = await InAppBrowser.executeScript({ script: 'document.title' }
 await InAppBrowser.postMessage({ data: { name: 'Capawesome' } });
 
 // Web page -> app via window.CapacitorInAppBrowser.postMessage(...).
-await InAppBrowser.addListener('messageReceived', event => {
+await InAppBrowser.addListener('browserMessageReceived', event => {
   console.log('Message received', event.data);
 });
 ```
 
-### Listen to navigation events and manage session data
+### Listen to navigation events and manage the cache and cookies
 
 ```typescript
 import { InAppBrowser } from '@capawesome/capacitor-in-app-browser';
 
 await InAppBrowser.addListener('browserClosed', () => console.log('closed'));
 await InAppBrowser.addListener('browserPageLoaded', () => console.log('loaded'));
-await InAppBrowser.addListener('browserPageNavigationCompleted', event => {
-  console.log('Navigated to', event.url);
+await InAppBrowser.addListener('browserNavigationCompleted', event => {
+  console.log('Navigation completed', event.url);
+});
+await InAppBrowser.addListener('browserUrlChanged', event => {
+  console.log('URL changed', event.url);
 });
 
 await InAppBrowser.clearCache();
-await InAppBrowser.clearSessionData();
+await InAppBrowser.clearCookies(); // All cookies
+await InAppBrowser.clearCookies({ url: 'https://capawesome.io' }); // Only the cookies of one URL
 const { cookies } = await InAppBrowser.getCookies({ url: 'https://capawesome.io' });
+```
+
+### Load a page in a hidden web view and show it later
+
+```typescript
+import { InAppBrowser } from '@capawesome/capacitor-in-app-browser';
+
+await InAppBrowser.addListener('browserPageLoaded', async () => {
+  await InAppBrowser.show();
+});
+await InAppBrowser.openInWebView({ url: 'https://capawesome.io', visible: false });
 ```
 
 ## Notes
 
 - On Web, only `openInExternalBrowser(...)` is supported. All other methods are Android/iOS only.
-- `executeScript(...)`, `postMessage(...)`, `browserPageNavigationCompleted`, and `messageReceived` are only available for browsers opened with `openInWebView(...)`.
+- `executeScript(...)`, `postMessage(...)`, `show()`, `browserNavigationCompleted`, and `browserMessageReceived` are only available for browsers opened with `openInWebView(...)`.
+- On iOS, `getCookies(...)` only returns cookies from the shared data store. Cookies from a web view opened with `dataStore: 'isolated'` are not included.
 - System browser: visited URLs cannot be tracked by design. On Android, `browserPageLoaded` is not emitted for the system browser, and `browserClosed` fires when the user returns to the app.
 - Embedded web view: the `dataStore` option (`'isolated'` | `'shared'`) is iOS-only; on Android the web view always uses the app-global `shared` store. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed via `close(...)`.
 - External browser: no events are emitted and `close(...)` has no effect.

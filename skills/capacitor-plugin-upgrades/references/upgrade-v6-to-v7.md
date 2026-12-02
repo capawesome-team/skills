@@ -5,7 +5,7 @@
 Run the official migration tool from the plugin's root directory:
 
 ```bash
-npx @capacitor/plugin-migration-v6-to-v7@latest
+npx --yes @capacitor/plugin-migration-v6-to-v7@latest
 ```
 
 If the automated upgrade completes successfully, skip to **Step 9**.
@@ -59,6 +59,8 @@ In `android/build.gradle`:
 
 ### 5a: Update Gradle plugin to 8.7.2
 
+In `android/build.gradle`:
+
 ```diff
  dependencies {
 -    classpath 'com.android.tools.build:gradle:8.2.1'
@@ -79,6 +81,8 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 
 ### 6a: Update to Java 21
 
+In `android/build.gradle`:
+
 ```diff
  compileOptions {
 -    sourceCompatibility JavaVersion.VERSION_17
@@ -90,6 +94,8 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 
 ### 6b: Update Kotlin version (if used)
 
+In `android/build.gradle`:
+
 ```diff
 -ext.kotlin_version = project.hasProperty("kotlin_version") ? rootProject.ext.kotlin_version : '1.9.10'
 +ext.kotlin_version = project.hasProperty("kotlin_version") ? rootProject.ext.kotlin_version : '1.9.25'
@@ -98,6 +104,8 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 ## Step 7: Update iOS Configuration
 
 ### 7a: Update CocoaPods podspec
+
+In the plugin's `.podspec` file in the plugin root:
 
 ```diff
 -s.ios.deployment_target = '13.0'
@@ -122,12 +130,27 @@ Update the Capacitor SPM dependency:
  ],
 ```
 
-### 7c: Update Podfile (if plugin has a test app)
+### 7c: Update plugins with the old structure
+
+Apply this step only if the file `ios/Podfile` exists in the plugin (old plugin structure with `ios/Plugin.xcodeproj`).
+
+In `ios/Podfile`:
 
 ```diff
 -platform :ios, '13.0'
 +platform :ios, '14.0'
 ```
+
+In `ios/Plugin.xcodeproj/project.pbxproj`, update **all** occurrences of the deployment target:
+
+```diff
+-IPHONEOS_DEPLOYMENT_TARGET = 13.0;
++IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+```
+
+### 7d: Add SPM support (optional)
+
+If the plugin has no `Package.swift` yet, use the `capacitor-plugin-spm-support` skill to add Swift Package Manager support.
 
 ## Step 8: Update npm Tooling (optional)
 

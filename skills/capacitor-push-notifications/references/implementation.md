@@ -1,10 +1,27 @@
 # Push Notification Implementation
 
+API reference: https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messaging/
+
+## Platform Support
+
+| API | Android | iOS | Web |
+| --- | ------- | --- | --- |
+| `checkPermissions()`, `requestPermissions()` | Yes | Yes | Yes |
+| `isSupported()` | Always `true` | Always `true` | Yes |
+| `getToken(...)`, `deleteToken()` | Yes | Yes | Yes |
+| `notificationReceived` listener | Yes | Yes | Yes |
+| `notificationActionPerformed` listener | Yes | Yes | No |
+| `tokenReceived` listener | Yes | Yes | No |
+| `apnsTokenReceived` listener (plugin 8.2.0+) | No | Yes | No |
+| `subscribeToTopic(...)`, `unsubscribeFromTopic(...)` | Yes | Yes | No |
+| `getDeliveredNotifications()`, `removeDeliveredNotifications(...)`, `removeAllDeliveredNotifications()` | Yes | Yes | No |
+| `createChannel(...)`, `deleteChannel(...)`, `listChannels()` | SDK 26+ | No | No |
+
 ## Core Implementation
 
 ### Request Permissions
 
-Request notification permissions before retrieving the FCM token. On Android 12 and below, permissions are granted by default. On Android 13+ and iOS, the user must explicitly grant permission.
+Request notification permissions before retrieving the FCM token. On Android 12 and below, permissions are granted by default, so the methods only need to be called on Android 13+. On Android 13+ and iOS, the user must explicitly grant permission.
 
 ```typescript
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
@@ -22,13 +39,13 @@ Check current permission status without prompting:
 ```typescript
 const checkPermissions = async (): Promise<string> => {
   const result = await FirebaseMessaging.checkPermissions();
-  return result.receive; // 'prompt' | 'granted' | 'denied'
+  return result.receive; // 'prompt' | 'prompt-with-rationale' | 'granted' | 'denied'
 };
 ```
 
 ### Get FCM Token
 
-Retrieve the device's FCM registration token. Send this token to your backend to target this device with push notifications.
+Register the app to receive push notifications and retrieve the FCM token. An FCM token belongs to one app installation. Send it to the backend to target this device with push notifications. The token can change over time, so request it on every app start and sync it to the backend.
 
 ```typescript
 const getToken = async (): Promise<string> => {
@@ -39,9 +56,11 @@ const getToken = async (): Promise<string> => {
 
 On **Web**, pass the VAPID key and service worker registration (see `references/web-setup.md`).
 
+`getToken()` also enables FCM auto initialization again if it was disabled.
+
 ### Delete FCM Token
 
-Unregister the device. Call this when the user signs out:
+Delete the FCM token and unregister the app to stop receiving push notifications. Call this when the user signs out:
 
 ```typescript
 const deleteToken = async (): Promise<void> => {
@@ -52,21 +71,30 @@ const deleteToken = async (): Promise<void> => {
 ### Listen for Notifications
 
 ```typescript
-// Fired when a notification is received while the app is in the foreground
+// Fired when a push notification is received
 await FirebaseMessaging.addListener('notificationReceived', (event) => {
   console.log('Notification received:', event.notification);
 });
 
-// Fired when the user taps on a notification
+// Fired when the user performs an action on a notification, for example taps it.
+// Android and iOS only.
 await FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
   console.log('Notification tapped:', event.notification);
   console.log('Action ID:', event.actionId);
 });
 ```
 
+When `notificationReceived` fires:
+
+- **Foreground**: for every push notification, on Android and iOS.
+- **Background on Android**: only for data push notifications.
+- **Background on iOS**: only for silent push notifications (messages with the `content-available` key).
+
+Fields of `event.notification`: `id`, `title`, `body`, `data`, plus `clickAction`, `link` and `tag` on Android, `subtitle` on iOS, and `image` on the Web. `notificationActionPerformed` also carries `actionId` and, on iOS, `inputValue`.
+
 ### Listen for Token Refresh
 
-The FCM token can change over time. Listen for updates and send the new token to your backend:
+The FCM token can change over time. Listen for updates and send the new token to your backend. Android and iOS only:
 
 ```typescript
 await FirebaseMessaging.addListener('tokenReceived', (event) => {
@@ -86,24 +114,27 @@ await FirebaseMessaging.removeAllListeners();
 A typical initialization flow combining the core methods:
 
 ```typescript
+import { Capacitor } from '@capacitor/core';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
 const initializePushNotifications = async (): Promise<void> => {
-  // Listen for token refresh
-  await FirebaseMessaging.addListener('tokenReceived', (event) => {
-    console.log('Token refreshed:', event.token);
-    // TODO: Send token to backend
-  });
+  if (Capacitor.isNativePlatform()) {
+    // Listen for token refresh
+    await FirebaseMessaging.addListener('tokenReceived', (event) => {
+      console.log('Token refreshed:', event.token);
+      // TODO: Send token to backend
+    });
 
-  // Listen for foreground notifications
+    // Listen for notification taps
+    await FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
+      console.log('Notification tapped:', event.notification);
+      // TODO: Navigate based on notification data
+    });
+  }
+
+  // Listen for incoming notifications
   await FirebaseMessaging.addListener('notificationReceived', (event) => {
-    console.log('Foreground notification:', event.notification);
-  });
-
-  // Listen for notification taps
-  await FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
-    console.log('Notification tapped:', event.notification);
-    // TODO: Navigate based on notification data
+    console.log('Notification received:', event.notification);
   });
 
   // Request permission
@@ -113,7 +144,7 @@ const initializePushNotifications = async (): Promise<void> => {
     return;
   }
 
-  // Get FCM token
+  // Get FCM token. On the Web, pass the options from `references/web-setup.md`.
   const { token } = await FirebaseMessaging.getToken();
   console.log('FCM token:', token);
   // TODO: Send token to backend
@@ -136,16 +167,18 @@ await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
 Create custom notification channels to let users control notification behavior per channel:
 
 ```typescript
-import { FirebaseMessaging, Importance } from '@capacitor-firebase/messaging';
+import { FirebaseMessaging, Importance, Visibility } from '@capacitor-firebase/messaging';
 
 await FirebaseMessaging.createChannel({
   id: 'orders',
   name: 'Order Updates',
   description: 'Notifications about order status changes',
   importance: Importance.High,
+  visibility: Visibility.Private,
   sound: 'notification_sound', // file in android/app/src/main/res/raw/
   vibration: true,
   lights: true,
+  lightColor: '#FF0000',
 });
 
 // Delete a channel
@@ -155,7 +188,19 @@ await FirebaseMessaging.deleteChannel({ id: 'orders' });
 const { channels } = await FirebaseMessaging.listChannels();
 ```
 
-### Delivered Notifications Management
+Values: `Importance` is `Min` (1), `Low` (2), `Default` (3), `High` (4) or `Max` (5). `Visibility` is `Secret` (-1), `Private` (0) or `Public` (1). A channel with an importance of at least `3` should have a sound. `lightColor` accepts `#RRGGBB` and `#RRGGBBAA`.
+
+### APNs Token (iOS Only)
+
+The `apnsTokenReceived` listener is called when the native APNs token is received. It exists since plugin version 8.2.0:
+
+```typescript
+await FirebaseMessaging.addListener('apnsTokenReceived', (event) => {
+  console.log('APNs token:', event.token); // uppercase hex-encoded string
+});
+```
+
+### Delivered Notifications Management (Android/iOS Only)
 
 ```typescript
 // Get all visible notifications
@@ -169,3 +214,5 @@ await FirebaseMessaging.removeDeliveredNotifications({
 // Remove all notifications
 await FirebaseMessaging.removeAllDeliveredNotifications();
 ```
+
+`getDeliveredNotifications()` and `removeAllDeliveredNotifications()` cover all delivered notifications, including local notifications, and not only FCM notifications. On Android, the `data` field of an FCM notification is not included in the result.

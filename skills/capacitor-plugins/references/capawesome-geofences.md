@@ -4,18 +4,13 @@ Capacitor plugin for monitoring OS-managed geofences (region monitoring). Detect
 
 **Package:** `@capawesome-team/capacitor-geofences`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/geofences/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-geofences
@@ -38,8 +33,8 @@ The plugin already declares `ACCESS_FINE_LOCATION`, `POST_NOTIFICATIONS`, and `R
 
 If needed, define these variables in `android/variables.gradle` to change the default dependency versions:
 
-- `androidxWorkVersion` — version of `androidx.work:work-runtime` (default: `2.11.2`)
-- `playServicesLocationVersion` — version of `com.google.android.gms:play-services-location` (default: `21.4.0`)
+- `$androidxWorkVersion` version of `androidx.work:work-runtime` (default: `2.11.2`)
+- `$playServicesLocationVersion` version of `com.google.android.gms:play-services-location` (default: `21.4.0`)
 
 #### Proguard
 

@@ -2,6 +2,8 @@
 
 Capacitor community plugin for displaying photos in a fullscreen viewer with zoom and sharing features.
 
+**Package:** `@capacitor-community/photoviewer`
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://github.com/capacitor-community/photoviewer
 

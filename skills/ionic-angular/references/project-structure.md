@@ -14,7 +14,7 @@ my-app/
 │   ├── app/
 │   │   ├── app.component.ts          # Root component
 │   │   ├── app.component.html        # Root template (contains <ion-app> and <ion-router-outlet>)
-│   │   ├── app.config.ts             # App configuration (provideIonicAngular, provideRouter)
+│   │   ├── app.config.ts             # Only in projects made with the Angular CLI: providers (provideIonicAngular, provideRouter)
 │   │   ├── app.routes.ts             # Root route definitions
 │   │   ├── home/
 │   │   │   ├── home.page.ts          # Page component (standalone)
@@ -33,7 +33,7 @@ my-app/
 │   │   └── environment.prod.ts       # Production environment config
 │   ├── global.scss                   # Global styles and Ionic theme variables
 │   ├── index.html                    # Main HTML entry point
-│   ├── main.ts                       # App bootstrap (bootstrapApplication)
+│   ├── main.ts                       # App bootstrap (bootstrapApplication). An Ionic starter lists the providers here.
 │   └── theme/
 │       └── variables.scss            # Ionic CSS custom properties (colors, fonts)
 ├── angular.json                      # Angular CLI workspace config
@@ -67,11 +67,21 @@ my-app/
 
 Key difference: NgModule projects have `app.module.ts`, `app-routing.module.ts`, and per-page `*.module.ts` + `*-routing.module.ts` files.
 
+To find the file that sets up Ionic in any project, run:
+
+```bash
+grep -rnE "provideIonicAngular|IonicModule.forRoot" src/
+```
+
+In Ionic 9, `IonicModule` is deprecated and is imported from `@ionic/angular/lazy`. In Ionic 7.5 to 8 it is imported from `@ionic/angular`.
+
+New projects from the Ionic CLI on Ionic 9 also contain `vitest.config.mts` and `src/test-setup.ts` for unit tests and `playwright.config.ts` for end-to-end tests. See `references/testing.md`.
+
 ## Key Files
 
 ### `ionic.config.json`
 
-Ionic CLI configuration. Contains the app name, integration type, and project type:
+Ionic CLI configuration. Contains the app name, integration type, and project type. For Angular projects the type is `angular` or `angular-standalone`:
 
 ```json
 {
@@ -79,7 +89,7 @@ Ionic CLI configuration. Contains the app name, integration type, and project ty
   "integrations": {
     "capacitor": {}
   },
-  "type": "angular"
+  "type": "angular-standalone"
 }
 ```
 
@@ -103,25 +113,42 @@ Imports Ionic core styles and optional utility classes. This file is referenced 
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+
+/* Dark palette. Pick one of dark.system.css, dark.always.css, dark.class.css */
+@import "@ionic/angular/css/palettes/dark.system.css";
+```
+
+`core.css` is required. `normalize.css`, `structure.css` and `typography.css` are recommended. The other files are optional utilities.
+
+The imports must not have a `~` prefix. Angular's current build pipeline does not support it:
+
+```diff
+-@import "~@ionic/angular/css/core.css";
++@import "@ionic/angular/css/core.css";
+```
+
+In `angular.json`, list `src/global.scss` before `src/theme/variables.scss` in the `styles` array, so that the theme overrides apply:
+
+```json
+"styles": ["src/global.scss", "src/theme/variables.scss"]
 ```
 
 ### `src/theme/variables.scss`
 
-Defines Ionic CSS custom properties for colors, fonts, and platform overrides:
+Holds the custom theme of the app. Since Ionic 8, the default color palette comes with `core.css`. Do not copy the default colors into this file. Define only the values that the app changes:
 
 ```scss
 :root {
-  --ion-color-primary: #3880ff;
-  --ion-color-secondary: #3dc2ff;
-  --ion-color-tertiary: #5260ff;
-  --ion-color-success: #2dd36f;
-  --ion-color-warning: #ffc409;
-  --ion-color-danger: #eb445a;
-  --ion-color-dark: #222428;
-  --ion-color-medium: #92949c;
-  --ion-color-light: #f4f5f8;
+  --ion-color-secondary: #006600;
+  --ion-color-secondary-rgb: 0, 102, 0;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #005a00;
+  --ion-color-secondary-tint: #1a751a;
 }
 ```
+
+A color needs all six variables. Set global values on `:root`, not on `body`, because the dark palette is applied to `:root`.
 
 ### `src/index.html`
 
@@ -164,5 +191,7 @@ ionic generate service services/my-service
 # Generate a new guard
 ionic generate guard guards/auth
 ```
+
+`ionic generate` uses the Angular CLI schematics of the project. Always pass the type and the name. Without them the command asks in the terminal. `ionic generate page` also adds a route to `app.routes.ts`. To see what a command would create without writing files, add `--dry-run`.
 
 The Ionic CLI detects whether the project uses standalone or NgModule and generates the appropriate files.

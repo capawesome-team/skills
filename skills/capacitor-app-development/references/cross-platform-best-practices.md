@@ -16,6 +16,8 @@ if (Capacitor.isNativePlatform()) {
 }
 ```
 
+With the Capawesome desktop platforms, `Capacitor.getPlatform()` returns `'electron'` or `'tauri'`, and `Capacitor.isNativePlatform()` returns `true` there as well. Code that means "Android or iOS only" must therefore check `getPlatform()` for `'android'` and `'ios'`.
+
 ## Plugin Availability
 
 Not all plugins are available on all platforms. Check availability before calling a plugin method:
@@ -33,10 +35,10 @@ if (Capacitor.isPluginAvailable('Camera')) {
 
 ## Responsive Design
 
-- Design for mobile-first, then adapt for larger screens (tablets, desktop via Electron or PWA).
+- Design for mobile-first, then adapt for larger screens (tablets, desktop via Electron, Tauri or PWA).
 - Use CSS media queries and flexible layouts.
 - Test on multiple screen sizes and orientations.
-- Use `env(safe-area-inset-*)` CSS variables for safe area handling (see `references/safe-area.md`).
+- Use the pattern `var(--safe-area-inset-top, env(safe-area-inset-top, 0px))` for safe area handling (see `references/safe-area.md`).
 
 ## Performance
 
@@ -129,3 +131,5 @@ On iOS, if a permission is denied, it cannot be re-requested programmatically. T
 - Run `npx cap sync` after every plugin install/uninstall and after every web build.
 - Keep native dependencies up to date alongside web dependencies.
 - Avoid modifying files in `android/app/src/main/assets/public/` or `ios/App/App/public/` directly — these are overwritten by `npx cap copy`.
+- Do not edit the contents of `ios/App/CapApp-SPM/` in a Swift Package Manager project. The Capacitor CLI changes them when plugins are synced.
+- Keep `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` and `@capacitor/ios` on the same version.

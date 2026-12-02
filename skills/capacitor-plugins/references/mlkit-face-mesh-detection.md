@@ -2,6 +2,8 @@
 
 Unofficial Capacitor plugin for ML Kit Face Mesh Detection. Generates 468 3D face mesh points.
 
+**Package:** `@capacitor-mlkit/face-mesh-detection`
+
 **Platforms:** Android only
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/face-mesh-detection/
 
@@ -16,7 +18,7 @@ npx cap sync
 
 ### Android
 
-Optional `variables.gradle` variable: `mlkitFaceMeshDetectionVersion` (default: `16.0.0-beta1`).
+Optional `android/variables.gradle` variable: `mlkitFaceMeshDetectionVersion` (default: `16.0.0-beta1`).
 
 ## Usage
 

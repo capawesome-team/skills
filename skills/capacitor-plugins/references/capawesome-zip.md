@@ -5,18 +5,11 @@ Zip and unzip files and directories with support for password-based encryption.
 **Package:** `@capawesome-team/capacitor-zip`
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/zip/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-zip
@@ -37,19 +30,22 @@ If using Proguard, add to `android/app/proguard-rules.pro`:
 
 #### Variables
 
-The `$zip4jVersion` variable in `android/app/variables.gradle` can override the default `net.lingala.zip4j:zip4j` version (default: `2.11.5`).
+The `$zip4jVersion` variable in `android/variables.gradle` can override the default `net.lingala.zip4j:zip4j` version (default: `2.11.5`).
 
 ### iOS
 
 #### Minimum Deployment Target
 
-If using Swift Package Manager, set the iOS deployment target to at least `16.0` in `ios/App/App.xcodeproj/project.pbxproj`:
+The iOS deployment target must be at least `16.0`. If `ios/App/Podfile` exists, the project uses CocoaPods. Otherwise it uses Swift Package Manager.
 
-```
-IPHONEOS_DEPLOYMENT_TARGET = 16.0
+With Swift Package Manager, replace **all** occurrences of a lower value in `ios/App/App.xcodeproj/project.pbxproj`. Leave a value of `16.0` or higher as it is:
+
+```diff
+-IPHONEOS_DEPLOYMENT_TARGET = 15.0;
++IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 ```
 
-If using CocoaPods, set in `ios/App/Podfile`:
+With CocoaPods, set in `ios/App/Podfile`:
 
 ```ruby
 platform :ios, '16.0'

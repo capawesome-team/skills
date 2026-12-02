@@ -2,6 +2,8 @@
 
 Capacitor community plugin for speech recognition.
 
+**Package:** `@capacitor-community/speech-recognition`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/speech-recognition
 

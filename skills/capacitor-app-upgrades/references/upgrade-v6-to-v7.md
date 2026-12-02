@@ -1,6 +1,6 @@
 # Upgrade: Capacitor 6 → 7
 
-> **Note:** Do not run `npx cap migrate`. It is interactive and cannot be invoked by an agent. Apply all steps below manually.
+> **Note:** Do not run `npx cap migrate`. Apply all steps below by hand, so that every change is visible and uses the version of this step.
 
 ## Step 1: Update Capacitor Dependencies
 
@@ -102,7 +102,11 @@ In `ios/App/Podfile`:
 
 ## Step 6: Update Official Plugins
 
-Update all `@capacitor/*` plugins to v7.
+Update all `@capacitor/*` plugins to v7. Install each plugin that is listed in `package.json` with the major version `7`, for example:
+
+```bash
+npm i @capacitor/app@7 @capacitor/haptics@7 @capacitor/keyboard@7 @capacitor/status-bar@7
+```
 
 ### Official Plugin Breaking Changes
 
@@ -163,9 +167,11 @@ Update all `@capacitor/*` plugins to v7.
 
 ```bash
 npx cap sync
-npx cap run android
-npx cap run ios
+npx cap run android --target <android-target-id>
+npx cap run ios --target <ios-target-id>
 ```
+
+Get the target IDs with `npx cap run android --list` and `npx cap run ios --list`. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
 ## Error Handling
 

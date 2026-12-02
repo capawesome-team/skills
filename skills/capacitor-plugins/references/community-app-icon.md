@@ -2,6 +2,8 @@
 
 Capacitor plugin for programmatically changing the app icon.
 
+**Package:** `@capacitor-community/app-icon`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/app-icon
 

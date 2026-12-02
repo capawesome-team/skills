@@ -4,18 +4,13 @@ Capacitor plugin for scanning barcodes and QR codes with a themeable native full
 
 **Package:** `@capawesome-team/capacitor-barcode-scanner`
 **Platforms:** Android, iOS, Web
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/barcode-scanner/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-barcode-scanner
@@ -32,10 +27,10 @@ The plugin declares the camera permission in its own manifest, so no changes to 
 
 Optionally define these variables in `android/variables.gradle` to override the default dependency versions (useful when other plugins cause dependency conflicts):
 
-```groovy
-androidxCameraVersion = '1.6.1'
-mlkitBarcodeScanningVersion = '17.3.0'
-```
+- `$androidxCameraVersion` version of the `androidx.camera` dependencies (default: `1.6.1`)
+- `$mlkitBarcodeScanningVersion` version of `com.google.mlkit:barcode-scanning` (default: `17.3.0`)
+
+The default versions are compatible with the 16 KB page size requirement of Google Play.
 
 #### Proguard
 

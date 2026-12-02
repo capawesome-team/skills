@@ -17,7 +17,7 @@ npx cap sync
 
 #### Variables
 
-Defined in your app's `variables.gradle`:
+Defined in `android/variables.gradle`:
 
 - `$androidPlayServicesBaseVersion` version of `com.google.android.gms:play-services-base` (default: `18.10.1`)
 

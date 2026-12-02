@@ -17,7 +17,7 @@ This plugin is Android-only. iOS provides no public API to read the ambient ligh
 
 ### Android
 
-If you use Proguard, add the following rule to your `proguard-rules.pro` file:
+If the app uses Proguard, add the following rule to `android/app/proguard-rules.pro`:
 
 ```
 -keep class io.capawesome.capacitorjs.plugins.** { *; }

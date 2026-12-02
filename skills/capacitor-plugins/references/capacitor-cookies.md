@@ -2,6 +2,8 @@
 
 Native cookie management by patching `document.cookie` to use native libraries.
 
+**Package:** `@capacitor/core` (bundled)
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capacitorjs.com/docs/apis/cookies
 
@@ -11,7 +13,7 @@ Bundled with `@capacitor/core`. No separate install needed.
 
 ## Configuration
 
-Enable in `capacitor.config.ts` (or `.json`):
+The patching of `document.cookie` is disabled by default. Enable it in `capacitor.config.json` (or `capacitor.config.ts`):
 
 ```json
 {
@@ -23,9 +25,19 @@ Enable in `capacitor.config.ts` (or `.json`):
 }
 ```
 
+- `enabled` (boolean, default `false`): Patch `document.cookie` to use native libraries.
+
 ### iOS
 
-iOS 14+ third-party cookies require domain whitelisting via `WKAppBoundDomains` in `ios/App/App/Info.plist` (up to 10 domains).
+As of iOS 14, third-party cookies do not work by default. To get better support, list the domains in `ios/App/App/Info.plist` (up to 10 domains):
+
+```xml
+<key>WKAppBoundDomains</key>
+<array>
+  <string>www.mydomain.com</string>
+  <string>api.mydomain.com</string>
+</array>
+```
 
 ## Usage
 
@@ -39,5 +51,12 @@ await CapacitorCookies.setCookie({
 });
 const cookies = await CapacitorCookies.getCookies({ url: 'https://example.com' });
 await CapacitorCookies.deleteCookie({ url: 'https://example.com', key: 'token' });
+await CapacitorCookies.clearCookies({ url: 'https://example.com' });
 await CapacitorCookies.clearAllCookies();
 ```
+
+## Notes
+
+- With `enabled: true`, reads and writes of `document.cookie` go through the native cookie store.
+- `setCookie()` also takes the optional `path` and `expires`.
+- `clearCookies()` clears the cookies of one URL. `clearAllCookies()` clears all cookies on the device.

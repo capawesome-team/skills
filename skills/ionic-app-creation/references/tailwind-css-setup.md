@@ -63,42 +63,61 @@ npm install tailwindcss @tailwindcss/postcss postcss
 
 ### B.2: Create PostCSS Config
 
-Create a `postcss.config.mjs` file in the project root:
+Create a `.postcssrc.json` file in the project root:
 
-```javascript
-export default {
-  plugins: {
-    "@tailwindcss/postcss": {},
-  },
-};
+```json
+{
+  "plugins": {
+    "@tailwindcss/postcss": {}
+  }
+}
 ```
 
-If a `postcss.config.js` or `.postcssrc.json` file already exists, update it instead of creating a new file.
+The Angular CLI reads only `.postcssrc.json` or `postcss.config.json`. It ignores JavaScript config files such as `postcss.config.js` and `postcss.config.mjs`. Then Tailwind does not run, and the build still succeeds. If one of the two JSON files already exists, add the plugin there and do not create a second file.
 
 ### B.3: Import Tailwind CSS
 
-Add the Tailwind CSS import to `src/global.scss` (or `src/styles.scss` if `global.scss` does not exist).
-
-Add this line at the **top** of the file:
+An Ionic Angular project uses Sass. Tailwind must be loaded with `@use` there, not with `@import`. Add this as the **first line** of `src/global.scss` (or of `src/styles.scss` if `global.scss` does not exist):
 
 ```diff
-+ @import "tailwindcss";
++ @use "tailwindcss";
 
-  /* Existing CSS content below */
+  /* Existing content below */
 ```
+
+If the main stylesheet is a plain CSS file (`src/global.css` or `src/styles.css`), add `@import "tailwindcss";` as the first line instead.
 
 ## Verify the Setup
 
-After completing the setup, run the development server:
-
-```bash
-ionic serve
-```
-
-Open the app in the browser and add a Tailwind utility class to any element to verify it works:
+After completing the setup, add a Tailwind utility class to any element:
 
 ```html
 <p class="text-3xl font-bold text-blue-500">Tailwind CSS is working!</p>
 ```
 
-If the text appears large, bold, and blue, Tailwind CSS is correctly configured. Remove the test markup after verification.
+Build the app:
+
+```bash
+ionic build
+```
+
+The build must finish without errors. This alone proves nothing, because the app also builds when Tailwind does not run. Check that the class is in the built CSS.
+
+Angular (output folder `www/`):
+
+```bash
+grep -rl --include='*.css' '\.text-3xl' www/
+```
+
+React and Vue (output folder `dist/`):
+
+```bash
+grep -rl --include='*.css' '\.text-3xl' dist/
+```
+
+The command must print at least one CSS file. If the project builds into another folder, use the `webDir` value of `capacitor.config.ts`. If the command prints nothing, Tailwind did not run:
+
+- Angular: check that the config file is named `.postcssrc.json` or `postcss.config.json` (Step B.2) and that `src/global.scss` starts with `@use "tailwindcss";` (Step B.3).
+- React and Vue: check that `tailwindcss()` is in the `plugins` array of `vite.config.ts` (Step A.2) and that the main CSS file starts with `@import "tailwindcss";` (Step A.3).
+
+To look at the result in the browser, run `ionic serve --no-open` in the background (the command does not exit) and open `http://localhost:8100`. The text must appear large, bold, and blue. Remove the test markup after verification.

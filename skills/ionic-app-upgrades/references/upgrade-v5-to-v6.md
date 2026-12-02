@@ -23,8 +23,8 @@ npm install @ionic/angular-server@6
 `Config.set()` and `setupConfig` have been removed. Configure Ionic via `IonicModule.forRoot()` in the app module:
 
 ```diff
- // app.module.ts
--import { IonicModule } from '@ionic/angular';
+ // src/app/app.module.ts
+ import { IonicModule } from '@ionic/angular';
 -import { setupConfig } from '@ionic/angular';
 -
 -setupConfig({ mode: 'ios' });
@@ -39,10 +39,15 @@ npm install @ionic/angular-server@6
 
 ### React
 
-Ionic 6 requires React 17+. Update React first, then install Ionic:
+Ionic 6 requires React 17+. Read the `react` version in `package.json`. If it is older than 17, install React 17 first. If it is 17 or newer, skip this command. Never use `react@latest` in this step. It installs the newest React major, which is a much bigger jump than this step needs:
 
 ```bash
-npm install react@latest react-dom@latest
+npm install react@17 react-dom@17
+```
+
+Then install Ionic:
+
+```bash
 npm install @ionic/react@6 @ionic/react-router@6
 ```
 
@@ -54,6 +59,8 @@ npm install @ionic/react@6 @ionic/react-router@6
 +import { setupIonicReact } from '@ionic/react';
 +setupIonicReact({ mode: 'ios' });
 ```
+
+`setupIonicReact()` must be called in the `App` component file (`src/App.tsx`) even if the app sets no custom config. Add the call if it is missing.
 
 #### Update controller imports
 
@@ -70,6 +77,8 @@ Ionic 6 requires Vue 3.0.6+. Update Vue and Vue Router, then install Ionic:
 npm install vue@3 vue-router@4
 npm install @ionic/vue@6 @ionic/vue-router@6
 ```
+
+If the project uses the Vue CLI (`@vue/cli-service` in `package.json`), it also needs Vue CLI 5 and upgraded Vue CLI plugins. See step 2 of the Vue section in [Updating from Ionic 5 to 6](https://ionicframework.com/docs/updating/6-0#vue).
 
 #### Remove `setupConfig`
 
@@ -131,6 +140,35 @@ This applies to all overlay components: `ion-modal`, `ion-action-sheet`, `ion-al
    </ion-tab-bar>
 +  <ion-router-outlet></ion-router-outlet>
  </ion-tabs>
+```
+
+Import `IonRouterOutlet` from `@ionic/vue` in that component.
+
+#### Rewrite child routes inside tabs as sibling routes
+
+In the router file (usually `src/router/index.ts`), a route below a tab must be a sibling of the tab route, not a child of it:
+
+```diff
+ {
+   path: '/tabs/',
+   component: Tabs,
+   children: [
+     {
+       path: 'tab1',
+       component: () => import('@/views/Tab1.vue'),
+-      children: [
+-        {
+-          path: 'view',
+-          component: () => import('@/views/Tab1View.vue'),
+-        },
+-      ],
+     },
++    {
++      path: 'tab1/view',
++      component: () => import('@/views/Tab1View.vue'),
++    },
+   ],
+ }
 ```
 
 ### Core (Vanilla JS)
@@ -219,11 +257,11 @@ Do not pass `null` to the `placeholder` property. Use `undefined` instead:
 
 ### Radio
 
-The `RadioChangeEventDetail` interface has been removed. Use `RadioGroupChangeEventDetail` instead if needed.
+The `RadioChangeEventDetail` interface has been removed. Remove every usage of it.
 
 ### Icon
 
-Ionic 6 ships with Ionicons 6. Review the [Ionicons 6 breaking changes](https://github.com/ionic-team/ionicons/blob/main/BREAKING.md) for icon name changes.
+Ionic 6 ships with Ionicons 6. Review the [Ionicons 6 breaking changes](https://github.com/ionic-team/ionicons/releases/tag/v6.0.0) and make the necessary changes.
 
 ## Step 3: Update Browser Support
 

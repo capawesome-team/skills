@@ -2,6 +2,8 @@
 
 Reduce fraudulent use of services by generating a DeviceCheck token for server-side verification with Apple.
 
+**Package:** `@capacitor-community/device-check`
+
 **Platforms:** iOS
 **Documentation:** https://github.com/capacitor-community/device-check
 

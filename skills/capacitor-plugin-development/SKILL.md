@@ -2,7 +2,7 @@
 name: capacitor-plugin-development
 description: "Guides the agent through creating and maintaining Capacitor plugins from scratch. Covers scaffolding a new plugin project, designing the TypeScript API, implementing native iOS (Swift) and Android (Java/Kotlin) bridges, implementing the web layer, defining TypeScript type definitions, plugin configuration values, plugin hooks, development workflow with local testing, documentation generation, and publishing to npm. Do not use for installing existing plugins into an app, upgrading existing plugins to newer Capacitor versions, adding SPM support to plugins, or non-Capacitor plugin frameworks."
 license: MIT
-compatibility: "Requires Node.js 18+ and npm 6+. Xcode 15+ on macOS is required for iOS and Android Studio Hedgehog 2023.1.1+ for Android."
+compatibility: "Requires Node.js 22+ and npm 6+. Xcode 26+ on macOS is required for iOS and Android Studio 2025.2.1+ for Android. A plugin for an older Capacitor major version needs the tool versions of that version."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-plugin-development
@@ -14,13 +14,17 @@ Create and maintain Capacitor plugins — scaffolding, native API bridging (iOS/
 
 ## Prerequisites
 
+This skill creates a Capacitor 8 plugin. It runs the plugin generator in the pinned version `0.22.0`, which creates a plugin for Capacitor 8. Capacitor 9 is not covered by this skill yet.
+
 | Requirement | Version |
 | --- | --- |
-| Node.js | LTS (18+) |
+| Node.js | 22+ |
 | npm | 6+ |
-| Xcode | 15+ (for iOS) |
-| Android Studio | Hedgehog 2023.1.1+ (for Android) |
-| Capacitor | 6+ |
+| Xcode | 26+ (for iOS) |
+| Android Studio | Otter 2025.2.1+ (for Android) |
+| Capacitor | 8 |
+
+To maintain an existing plugin on an older Capacitor major version, use the tool versions of that version. To move a plugin to a newer Capacitor major version, use the `capacitor-plugin-upgrades` skill.
 
 ## Agent Behavior
 
@@ -51,13 +55,16 @@ Read `references/scaffolding.md` and guide the user through generating a new plu
 Gather the following from the user (or infer from context):
 
 - Plugin npm package name
+- Directory for the plugin
 - Android package ID
 - Plugin class name
 - Repository URL
+- Author
 - License
 - Description
+- Android language (`java` or `kotlin`)
 
-Run the generator and verify the scaffold with `npm run verify`.
+Run the generator with **all** options and with the pinned version, as shown in `references/scaffolding.md`. In a shell without a terminal, the generator exits with an error when a value is missing or invalid. Do not use the `latest` tag of the generator. It can create a plugin for a newer Capacitor major version than this skill covers. After the run, confirm that `@capacitor/core` in `devDependencies` of the generated `package.json` is `^8.0.0`. Check the generated example app as described in the section "Check the Example App" of `references/scaffolding.md`. Then verify the scaffold with `npm run verify`.
 
 ### Step 3: Design the TypeScript API
 
@@ -94,11 +101,11 @@ Before implementing native code, determine the method types for each plugin meth
 
 | Type | TypeScript | iOS | Android |
 | --- | --- | --- | --- |
-| Returns a value | `Promise<T>` | `CAPPluginReturnPromise` | `@PluginMethod()` |
-| Returns void | `Promise<void>` | `CAPPluginReturnNone` | `@PluginMethod(returnType = PluginMethod.RETURN_NONE)` |
-| Callback (repeated) | `Promise<string>` | `CAPPluginReturnCallback` | `@PluginMethod(returnType = PluginMethod.RETURN_CALLBACK)` |
+| Promise (resolves once, with a value or with nothing) | `Promise<T>` or `Promise<void>` | `CAPPluginReturnPromise` | `@PluginMethod()` |
+| None (JavaScript gets no response) | `never` | `CAPPluginReturnNone` | `@PluginMethod(returnType = PluginMethod.RETURN_NONE)` |
+| Callback (repeated) | `(callback) => Promise<string>` | `CAPPluginReturnCallback` | `@PluginMethod(returnType = PluginMethod.RETURN_CALLBACK)` |
 
-Most methods use the "returns a value" type. Use "callback" only for continuous data streams (e.g., geolocation watching).
+Most methods use the promise type. This includes methods that return `Promise<void>`: JavaScript awaits them, so the native side must resolve or reject the call. Use "none" only for a method whose result JavaScript never awaits. Use "callback" only for continuous data streams (e.g., geolocation watching).
 
 ### Step 6: Implement the iOS Plugin
 
@@ -109,8 +116,8 @@ Read `references/ios-guide.md` and implement the iOS layer.
    - Extend `CAPPlugin` and conform to `CAPBridgedPlugin`.
    - Set `identifier`, `jsName`, and `pluginMethods` properties.
    - Implement each `@objc func` method, reading data from `CAPPluginCall` and calling `resolve()`, `reject()`, `unavailable()`, or `unimplemented()`.
-3. If the plugin requires third-party iOS dependencies, add them to the `.podspec` file.
-4. If the plugin requires permissions, implement `checkPermissions()` and `requestPermissions()`, and document the required `Info.plist` keys.
+3. If the plugin requires third-party iOS dependencies, add them to **both** `Package.swift` (Swift Package Manager) and the `.podspec` file (CocoaPods). A generated plugin supports both package managers.
+4. If the plugin requires permissions, override `checkPermissions()` and `requestPermissions()`, list both in `pluginMethods`, and document the required `Info.plist` keys.
 
 After implementation, verify:
 
@@ -121,6 +128,8 @@ npm run verify:ios
 ### Step 7: Implement the Android Plugin
 
 Read `references/android-guide.md` and implement the Android layer.
+
+A plugin that was generated with `--android-lang kotlin` has its sources in `android/src/main/kotlin/<package-path>/` with the file extension `.kt`.
 
 1. Create or update the **implementation class** (e.g., `android/src/main/java/<package-path>/Example.java`) with the platform logic.
 2. Create or update the **plugin class** (e.g., `android/src/main/java/<package-path>/ExamplePlugin.java`):
@@ -177,7 +186,8 @@ Read `references/publishing.md` and guide the user through the publishing proces
 
 1. Verify `package.json` fields are correct (name, version, description, files, capacitor).
 2. Run the pre-publish checklist.
-3. Publish to npm:
+3. Ask the user for confirmation. Publishing cannot be undone.
+4. Publish to npm:
 
 ```bash
 npm publish --access public
@@ -185,8 +195,10 @@ npm publish --access public
 
 ## Error Handling
 
-- **`npm init @capacitor/plugin@latest` fails**: Ensure Node.js LTS and npm 6+ are installed. Run `node -v` and `npm -v` to check.
-- **`npm run verify:ios` fails with "module not found"**: Run `cd ios && pod install --repo-update && cd ..` to install CocoaPods dependencies.
+- **The plugin generator fails**: Ensure Node.js 22+ and npm 6+ are installed. Run `node -v` and `npm -v` to check.
+- **The generated `package.json` has `@capacitor/core` in a major version other than 8**: The generator ran in another version than `0.22.0`. Delete the generated folder and run the pinned command from `references/scaffolding.md` again.
+- **The generator exits with "Refusing to prompt for missing/invalid options"**: An option is missing or invalid. Run it again with all options from `references/scaffolding.md`.
+- **`npm run verify:ios` fails with "module not found"**: In a generated plugin, `verify:ios` builds the Swift package from `Package.swift`. Check that the missing module is listed in `Package.swift`, both as a `.package(...)` entry in `dependencies` and as a `.product(...)` entry in the `dependencies` of the target. In a plugin with the old structure (the file `ios/Podfile` exists), run `cd ios && pod install --repo-update && cd ..` to install CocoaPods dependencies.
 - **`npm run verify:android` fails with build errors**: Open `android/` in Android Studio, sync Gradle, and check for missing dependencies or SDK version mismatches.
 - **`npm run build` fails with TypeScript errors**: Check `src/definitions.ts` for type mismatches. Ensure the web implementation in `src/web.ts` correctly implements the plugin interface.
 - **`registerPlugin()` name mismatch**: The first argument to `registerPlugin()` in `src/index.ts` must exactly match the `jsName` property on iOS and the `@CapacitorPlugin(name = "...")` value on Android. A mismatch causes the plugin to not load.

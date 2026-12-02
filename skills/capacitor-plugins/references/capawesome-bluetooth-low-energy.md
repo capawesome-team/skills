@@ -7,18 +7,11 @@ Capacitor plugin for Bluetooth Low Energy (BLE) communication in central and per
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/bluetooth-low-energy/
 
-**Availability:** [Capawesome Insiders](https://capawesome.io/insiders/) only
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-First, set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Then install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-bluetooth-low-energy
@@ -31,7 +24,7 @@ npx cap sync
 
 #### Features
 
-Add to `AndroidManifest.xml` before or after the `application` tag:
+Add to `android/app/src/main/AndroidManifest.xml` before or after the `application` tag:
 
 ```xml
 <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
@@ -41,15 +34,20 @@ Set `android:required="false"` if the app can function without BLE.
 
 #### Permissions
 
-Add to `AndroidManifest.xml` before or after the `application` tag:
+Add to `android/app/src/main/AndroidManifest.xml` before or after the `application` tag:
 
 ```xml
+<!-- Required if you want to support Android 11 and below. -->
 <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
 <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+<!-- Required if you want to advertise as a BLE device. -->
 <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+<!-- Required if you want to scan for BLE devices. -->
 <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<!-- Required if you want to be able to connect to paired Bluetooth devices. -->
 <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+<!-- Required if you want to start a foreground service. -->
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -57,7 +55,7 @@ Add to `AndroidManifest.xml` before or after the `application` tag:
 
 #### Services
 
-Add **inside** the `application` tag in `AndroidManifest.xml` (usually `android/app/src/main/AndroidManifest.xml`):
+Add **inside** the `application` tag in `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <service android:name="io.capawesome.capacitorjs.plugins.bluetoothle.BluetoothLowEnergyService" android:foregroundServiceType="connectedDevice" />
@@ -65,7 +63,7 @@ Add **inside** the `application` tag in `AndroidManifest.xml` (usually `android/
 
 #### Proguard
 
-If using Proguard, add to `proguard-rules.pro`:
+If using Proguard, add to `android/app/proguard-rules.pro`:
 
 ```
 -keep class io.capawesome.capacitorjs.plugins.** { *; }
@@ -82,9 +80,18 @@ Add to `ios/App/App/Info.plist`:
 <string>The app needs access to Bluetooth peripherals to communicate with Bluetooth devices.</string>
 ```
 
-#### Background BLE
+#### Background BLE (optional)
 
-To maintain BLE connections in the background, enable `Background Modes` capability with `bluetooth-central` in the Xcode project.
+To maintain BLE connections in the background, the `Background Modes` capability must be enabled with `bluetooth-central`. Add to `ios/App/App/Info.plist`:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+    <string>bluetooth-central</string>
+</array>
+```
+
+If the `UIBackgroundModes` array already exists, add only the `<string>bluetooth-central</string>` entry to it.
 
 ## Usage
 
@@ -141,9 +148,9 @@ await BluetoothLowEnergy.startCharacteristicNotifications({
 ## Notes
 
 - `initialize()` must be called before any other method. On iOS it prompts for Bluetooth permissions.
-- Supports both central and peripheral roles (`mode: 'central'` or `mode: 'peripheral'`).
+- Supports both central and peripheral roles (`mode: 'central'` or `mode: 'peripheral'`). The `mode` option of `initialize()` is only available on iOS.
 - Foreground service keeps connections alive in the background (Android only, use `startForegroundService()`).
 - Auto-reconnection supported via `autoReconnect: true` in `connect()` (Android, iOS 17.0+).
-- Headless task support on Android for running native code on BLE events.
+- Headless task support on Android for running native code on BLE events: create a Java class named `BluetoothLowEnergyHeadlessTask` in the same package as `MainActivity`. See the documentation page for the methods to implement.
 - Utility class `BluetoothLowEnergyUtils` provides helpers like `convertBytesToHex()`.
 - Events: `deviceScanned`, `deviceConnected`, `deviceDisconnected`, `characteristicChanged`, `characteristicWriteRequest`.

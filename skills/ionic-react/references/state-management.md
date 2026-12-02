@@ -80,7 +80,7 @@ export const useAuth = (): AuthContextType => {
 };
 ```
 
-Place the provider **outside** `IonReactRouter` so all pages have access:
+Place the provider **outside** `IonReactRouter` so all pages have access. The routes use the Ionic 9 syntax (React Router 6). In Ionic 8 and older write `<Route exact path="/login" component={Login} />`:
 
 ```typescript
 const App: React.FC = () => (
@@ -88,8 +88,8 @@ const App: React.FC = () => (
     <AuthProvider>
       <IonReactRouter>
         <IonRouterOutlet>
-          <Route exact path="/login" component={Login} />
-          <Route exact path="/home" component={Home} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/home" element={<Home />} />
         </IonRouterOutlet>
       </IonReactRouter>
     </AuthProvider>

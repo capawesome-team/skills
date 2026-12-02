@@ -19,7 +19,7 @@ On Web, all methods reject as unimplemented.
 
 ### Android
 
-This plugin uses the following project variable (defined in your app's `variables.gradle`):
+This plugin uses the following project variable (defined in `android/variables.gradle`):
 
 - `$androidxExifInterfaceVersion` version of `androidx.exifinterface:exifinterface` (default: `1.4.2`)
 

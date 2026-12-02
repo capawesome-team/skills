@@ -2,6 +2,13 @@
 
 Overlay components present content on top of the current page — dialogs, modals, popovers, toasts, and loading indicators.
 
+Every overlay can be used in two ways:
+
+- **Inline:** write the component in the template and control it with `isOpen` or `trigger`.
+- **Controller:** create it in code with `actionSheetController`, `alertController`, `loadingController`, `modalController`, `popoverController` or `toastController`. Angular injects `ModalController` and the other controller classes from `@ionic/angular`. React uses the hooks `useIonModal`, `useIonAlert` and so on. Vue imports the controllers from `@ionic/vue`.
+
+There is no picker controller in Ionic 9. `pickerController` and `ion-picker-legacy` are removed. Use the inline `ion-picker` from `references/components-form.md` inside an `ion-modal`.
+
 ## ion-action-sheet
 
 A dialog that slides up from the bottom, presenting a set of buttons for the user to choose from.
@@ -170,12 +177,12 @@ A dialog that slides up or appears as a card/sheet, presenting custom content.
 | `backdropBreakpoint` | `number` | `0` | Breakpoint (0-1) when backdrop fades in (sheet modals). |
 | `backdropDismiss` | `boolean` | `true` | Dismiss when backdrop is clicked. |
 | `breakpoints` | `number[]` | `undefined` | Snap points for sheet modals (0-1). |
-| `canDismiss` | `boolean \| (() => Promise<boolean>)` | `true` | Controls whether modal can be dismissed. |
+| `canDismiss` | `boolean \| ((data?: any, role?: string) => Promise<boolean>)` | `true` | Controls whether modal can be dismissed. |
 | `enterAnimation` | `AnimationBuilder` | `undefined` | Custom enter animation. |
 | `expandToScroll` | `boolean` | `true` | Scrolling expands sheet to next breakpoint. |
 | `focusTrap` | `boolean` | `true` | Trap focus within the modal. |
 | `handle` | `boolean` | `undefined` | Show drag handle for sheet modals. |
-| `handleBehavior` | `"cycle" \| "none"` | `'none'` | Handle interaction behavior. |
+| `handleBehavior` | `"cycle" \| "none"` | `'cycle'` | Handle interaction of a sheet modal. `"cycle"` makes the handle focusable and moves the sheet to the next breakpoint when the handle is pressed. Ionic 8 default: `'none'`. Set `handleBehavior="none"` to get the Ionic 8 behavior. |
 | `htmlAttributes` | `object` | `undefined` | Additional HTML attributes. |
 | `initialBreakpoint` | `number` | `undefined` | Starting breakpoint for sheet modals. |
 | `isOpen` | `boolean` | `false` | Controls presentation state. |
@@ -287,7 +294,7 @@ A floating overlay positioned relative to a trigger element.
 | `dismiss` | `dismiss(data?: any, role?: string, dismissParentPopover?: boolean) => Promise<boolean>` | Dismiss the popover. |
 | `onDidDismiss` | `onDidDismiss<T>() => Promise<OverlayEventDetail<T>>` | Resolves when dismissed. |
 | `onWillDismiss` | `onWillDismiss<T>() => Promise<OverlayEventDetail<T>>` | Resolves when about to dismiss. |
-| `present` | `present(event?: MouseEvent \| TouchEvent \| PointerEvent) => Promise<void>` | Present the popover. |
+| `present` | `present(event?: MouseEvent \| TouchEvent \| PointerEvent \| CustomEvent) => Promise<void>` | Present the popover. |
 
 ### Slots
 
@@ -321,7 +328,7 @@ A non-blocking notification that appears temporarily at the top, bottom, or midd
 | `buttons` | `(string \| ToastButton)[]` | `undefined` | Array of buttons. |
 | `color` | `string` | `undefined` | Color from palette. |
 | `cssClass` | `string \| string[]` | `undefined` | Custom CSS classes. |
-| `duration` | `number` | `0` | Milliseconds before auto-dismiss. 0 = no auto-dismiss. |
+| `duration` | `number` | `toastDuration` config option, else `0` | Milliseconds before auto-dismiss. 0 = no auto-dismiss. |
 | `enterAnimation` | `AnimationBuilder` | `undefined` | Custom enter animation. |
 | `header` | `string` | `undefined` | Header text. |
 | `htmlAttributes` | `object` | `undefined` | Additional HTML attributes. |
@@ -362,7 +369,7 @@ A non-blocking notification that appears temporarily at the top, bottom, or midd
 
 ### CSS Shadow Parts
 
-`button`, `container`, `content`, `header`, `icon`, `message`, `wrapper`
+`button`, `button cancel`, `container`, `content`, `header`, `icon`, `message`, `wrapper`
 
 ### CSS Custom Properties
 

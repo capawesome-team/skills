@@ -35,7 +35,7 @@ dependencyResolutionManagement {
 
 #### Variables
 
-Defined in your app's `variables.gradle`:
+Defined in `android/variables.gradle`:
 
 - `$flic2libVersion` version of `com.github.50ButtonsEach:flic2lib-android` (default: `2.0.1`)
 
@@ -54,7 +54,16 @@ Defined in your app's `variables.gradle`:
 
 #### Background Mode
 
-To receive button events while the app is in the background, enable the `Uses Bluetooth LE accessories` background mode in **Signing & Capabilities** and call `initialize({ iosBackground: true })`.
+To receive button events while the app is in the background, the `Uses Bluetooth LE accessories` background mode must be enabled. Add to `ios/App/App/Info.plist`:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+    <string>bluetooth-central</string>
+</array>
+```
+
+If the `UIBackgroundModes` array already exists, add only the `<string>bluetooth-central</string>` entry to it. Then call `initialize({ iosBackground: true })`.
 
 ## Usage
 

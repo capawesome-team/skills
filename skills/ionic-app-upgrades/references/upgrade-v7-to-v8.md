@@ -6,19 +6,19 @@ Determine the framework in use and install the correct packages.
 
 ### Angular
 
-Ionic 8 requires Angular 16+. Update Angular first using the [Angular Update Guide](https://angular.dev/update-guide), then install Ionic:
+Ionic 8 requires Angular 16+. Update Angular first using the [Angular Update Guide](https://angular.dev/update-guide), then install Ionic. Pin the major version. `@latest` installs Ionic 9.
 
 ```bash
-npm install @ionic/angular@latest
+npm install @ionic/angular@8
 ```
 
 If using `@ionic/angular-server` and `@ionic/angular-toolkit`:
 
 ```bash
-npm install @ionic/angular-server@latest @ionic/angular-toolkit@11
+npm install @ionic/angular-server@8 @ionic/angular-toolkit@11
 ```
 
-Note: `@ionic/angular-toolkit@11` requires Angular 17 as a minimum. If on Angular 16, use `@ionic/angular-toolkit@10`.
+Note: `@ionic/angular-toolkit@11` requires Angular 17 as a minimum. If on Angular 16, use `@ionic/angular-toolkit@10`. If the project is already on a newer Angular, use `@ionic/angular-toolkit@12.1` for Angular 18, `@12.2` for Angular 19 and `@12.3` for Angular 20.
 
 #### Update import for `IonBackButtonDelegate`
 
@@ -73,7 +73,9 @@ Remove the `legacy` property from all form control components if present:
 +<ion-input label="Name"></ion-input>
 ```
 
-Ensure all form controls use the modern label pattern (label as a property or slot) rather than wrapping in `ion-item` with a separate `ion-label`:
+Ensure all form controls use the modern label pattern rather than wrapping in `ion-item` with a separate `ion-label`. The pattern depends on the component.
+
+**`ion-input`, `ion-select` and `ion-textarea`** take the label as a property or as a slot:
 
 ```diff
 -<ion-item>
@@ -99,7 +101,21 @@ Or with the label slot:
 +</ion-item>
 ```
 
-Apply this pattern to all six form control components.
+Apply this pattern to `ion-input`, `ion-select` and `ion-textarea` only.
+
+**`ion-checkbox`, `ion-radio` and `ion-toggle`** have no `label` property and no `label` slot. Put the label text inside the element:
+
+```diff
+-<ion-item>
+-  <ion-label>Remember me</ion-label>
+-  <ion-checkbox slot="end"></ion-checkbox>
+-</ion-item>
++<ion-item>
++  <ion-checkbox>Remember me</ion-checkbox>
++</ion-item>
+```
+
+The same holds for `<ion-radio value="a">Option A</ion-radio>` and `<ion-toggle>Notifications</ion-toggle>`. Set the position of the label with `labelPlacement` (`start`, `end`, `fixed` or `stacked`) and the alignment with `justify`.
 
 ## Step 4: Update Component Changes
 
@@ -114,19 +130,21 @@ Remove the `size` and `accept` properties. Use CSS for input width instead of `s
 
 ### Item
 
-Remove the following properties from `ion-item`. These have been moved to `ion-input` and `ion-textarea`:
+Remove the following properties and slots from `ion-item`. These have been moved to `ion-input` and `ion-textarea`:
 
-- `counter` — use `counter` on `ion-input` or `ion-textarea` instead
-- `counterFormatter` — use `counterFormatter` on `ion-input` or `ion-textarea` instead
-- `helper` — use `helperText` on `ion-input` or `ion-textarea` instead
-- `error` — use `errorText` on `ion-input` or `ion-textarea` instead
-- `fill` — use `fill` on `ion-input`, `ion-textarea`, or `ion-select` instead
-- `shape` — use `shape` on `ion-input`, `ion-textarea`, or `ion-select` instead
+- `counter` property — use `counter` on `ion-input` or `ion-textarea` instead
+- `counterFormatter` property — use `counterFormatter` on `ion-input` or `ion-textarea` instead
+- `helper` slot — use the `helperText` property on `ion-input` or `ion-textarea` instead
+- `error` slot — use the `errorText` property on `ion-input` or `ion-textarea` instead
+- `fill` property — use `fill` on `ion-input`, `ion-textarea`, or `ion-select` instead
+- `shape` property — use `shape` on `ion-input`, `ion-textarea`, or `ion-select` instead
 
 ```diff
--<ion-item fill="outline" shape="round" counter="true" helper="Enter your name" error="Name is required">
+-<ion-item fill="outline" shape="round" counter="true">
 -  <ion-label>Name</ion-label>
--  <ion-input></ion-input>
+-  <ion-input maxlength="20"></ion-input>
+-  <ion-note slot="helper">Enter your name</ion-note>
+-  <ion-note slot="error">Name is required</ion-note>
 -</ion-item>
 +<ion-item>
 +  <ion-input
@@ -134,6 +152,7 @@ Remove the following properties from `ion-item`. These have been moved to `ion-i
 +    fill="outline"
 +    shape="round"
 +    counter="true"
++    maxlength="20"
 +    helperText="Enter your name"
 +    errorText="Name is required"
 +  ></ion-input>
@@ -153,21 +172,16 @@ The `getLength()` method now returns `Promise<number>` instead of `number`. Awai
 
 The legacy `ion-picker` has been moved to `ion-picker-legacy`. A new inline `ion-picker` component is available.
 
-If using the legacy picker, update the component name:
+If using the legacy picker, update the component name. Rename `ion-picker-column` to `ion-picker-legacy-column` in the same way:
 
 ```diff
 -<ion-picker></ion-picker>
 +<ion-picker-legacy></ion-picker-legacy>
 ```
 
-For controller-based usage:
+Only the component names change. Controller-based usage stays as it is: keep the `pickerController` import, the Angular `PickerController` and the React hook `useIonPicker` unchanged.
 
-```diff
--import { PickerController } from '@ionic/angular';
-+import { PickerLegacyController } from '@ionic/angular';
-```
-
-Note: `ion-picker-legacy` will be removed in a future release. Plan to migrate to the new inline `ion-picker` component.
+Note: `ion-picker-legacy` and the picker controller are removed in Ionic 9. If the target version is 9, migrate to the inline `ion-picker` component now. See `references/upgrade-v8-to-v9.md`.
 
 ### Toast
 
@@ -205,6 +219,14 @@ Replace manual dark palette definitions with imported CSS files.
 ```diff
 +@import '@ionic/angular/css/palettes/dark.system.css';
 ```
+
+**React and Vue:** import the same file from `@ionic/react` or `@ionic/vue` where the other Ionic CSS files are imported (`src/App.tsx` or `src/main.ts`):
+
+```diff
++import '@ionic/react/css/palettes/dark.system.css';
+```
+
+`dark.system.css` follows the system setting. `dark.always.css` always applies the dark palette. `dark.class.css` applies it when the `<html>` element has the class `ion-palette-dark`.
 
 Update any dark palette selectors from `body` to `:root`:
 

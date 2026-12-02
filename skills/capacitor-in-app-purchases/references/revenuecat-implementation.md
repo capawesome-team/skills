@@ -20,7 +20,7 @@ const configurePurchases = async () => {
 };
 ```
 
-Ask the user for their RevenueCat API key. The API key is platform-specific — use the Apple API key for iOS and the Google API key for Android. For cross-platform apps, use `Capacitor.getPlatform()` to select the correct key:
+Ask the user for their RevenueCat API key. Use the **public** API key of each platform only. Never put a RevenueCat secret API key into app code. The API key is platform-specific — use the Apple API key for iOS and the Google API key for Android. For cross-platform apps, use `Capacitor.getPlatform()` to select the correct key:
 
 ```typescript
 import { Capacitor } from '@capacitor/core';

@@ -31,7 +31,7 @@ Create `android/app/src/main/res/xml/file_paths.xml` to specify directories cont
 
 #### Variables
 
-Optional variable in `android/app/variables.gradle`:
+Optional variable in `android/variables.gradle`:
 
 - `$androidxDocumentFileVersion` version of `androidx.documentfile:documentfile` (default: `1.1.0`)
 

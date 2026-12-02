@@ -17,7 +17,7 @@ See the [documentation](https://capawesome.io/docs/ai/skills/) for installation 
 - 🤖 **Agent-optimized**: Every instruction is unambiguous and machine-actionable for AI agents.
 - 📱 **Cross-platform**: Covers both Android and iOS platform specifics.
 - 🔄 **Capacitor Upgrades**: Upgrade Capacitor apps and plugins across major versions (4 → 8).
-- 📦 **Plugin Setup**: Install and configure 160+ Capacitor plugins from official and community sources.
+- 📦 **Plugin Setup**: Install and configure 240+ Capacitor plugins from official and community sources.
 - ☁️ **Cloud Integration**: Set up native builds, live updates, and app store publishing with Capawesome Cloud.
 - 🚀 **Automated First**: Tries automated upgrade before falling back to manual steps.
 - 🐛 **Error Handling**: Common issues and fixes included in every skill.
@@ -99,7 +99,7 @@ Available plugins:
 | `capacitor-plugin-dev` | Create, upgrade, and add SPM support to Capacitor plugins. |
 | `ionic-core` | App creation, development, upgrades, expert reference, and MCP server setup. |
 | `ionic-frameworks` | Angular, React, and Vue patterns for Ionic. |
-| `capawesome-cloud` | MCP server, CLI setup, native builds, live updates, and app store publishing. |
+| `capawesome-cloud` | MCP server, CLI setup, native builds, live updates, automations, and app store publishing. |
 | `ionic-migrations` | Import Ionic Appflow apps into Capawesome Cloud and migrate Ionic Enterprise SDK plugins. |
 
 Install a plugin:
@@ -126,7 +126,7 @@ Upgrade a Capacitor app across major versions:
 Upgrade my Capacitor app from version 5 to version 7.
 ```
 
-Install and configure any of 160+ supported Capacitor plugins:
+Install and configure any of 240+ supported Capacitor plugins:
 
 ```plaintext
 Install and configure the @capawesome/capacitor-file-picker plugin in my project.
@@ -196,8 +196,8 @@ Migrate my app from Capgo to Capawesome Cloud.
 
 | Skill | Description |
 | ----- | ----------- |
-| [`capawesome-cli`](./skills/capawesome-cli/) | Install, configure, and use the Capawesome CLI for authentication, project linking, and CI/CD integration. |
-| [`capawesome-cloud`](./skills/capawesome-cloud/) | Set up and manage native builds, live updates, and app store publishing for Capacitor and Cordova apps using Capawesome Cloud. |
+| [`capawesome-cli`](./skills/capawesome-cli/) | Run, authenticate, and use the Capawesome CLI: every command in a form without terminal questions, Git linking, and CI/CD integration. |
+| [`capawesome-cloud`](./skills/capawesome-cloud/) | Set up and manage live updates, native builds, automations, and app store publishing for Capacitor and Cordova apps using Capawesome Cloud. |
 | [`capawesome-mcp`](./skills/capawesome-mcp/) | Connect an MCP client to the hosted Capawesome MCP Server for always-current documentation and Capawesome Cloud management. |
 
 ### Capgo
@@ -213,7 +213,7 @@ Migrate my app from Capgo to Capawesome Cloud.
 | [`ionic-angular`](./skills/ionic-angular/) | Angular-specific Ionic development patterns — navigation, lifecycle hooks, forms, and standalone vs NgModule architecture. |
 | [`ionic-app-creation`](./skills/ionic-app-creation/) | Create a new Ionic app with framework integration, Capacitor setup, and Tailwind CSS. |
 | [`ionic-app-development`](./skills/ionic-app-development/) | General Ionic Framework development — core concepts, component reference, CLI usage, layout, theming, and troubleshooting. |
-| [`ionic-app-upgrades`](./skills/ionic-app-upgrades/) | Upgrade an Ionic app to a newer major version (4 through 8). |
+| [`ionic-app-upgrades`](./skills/ionic-app-upgrades/) | Upgrade an Ionic app to a newer major version (4 through 9). |
 | [`ionic-expert`](./skills/ionic-expert/) | Comprehensive Ionic Framework expert skill — core concepts, components, theming, lifecycle, navigation, and framework-specific patterns. |
 | [`ionic-framework-mcp`](./skills/ionic-framework-mcp/) | Connect an MCP client to the hosted Ionic Framework MCP Server for the current component API reference and usage examples. |
 | [`ionic-react`](./skills/ionic-react/) | React-specific Ionic development patterns — components, IonReactRouter, lifecycle hooks, and state management. |

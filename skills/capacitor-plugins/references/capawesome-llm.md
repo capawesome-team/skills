@@ -4,18 +4,12 @@ Capacitor plugin for running on-device large language models using the system-pr
 
 **Package:** `@capawesome-team/capacitor-llm`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/llm/
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-llm

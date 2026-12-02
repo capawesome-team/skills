@@ -19,7 +19,7 @@ npx cap sync
 
 #### SDK Initialization
 
-Create `android/app/src/main/java/<your-package>/MainApplication.java`:
+The SDK must be initialized in the `Application` class of the app. If the app already has a custom `Application` class (check the `android:name` attribute of the `application` tag in `android/app/src/main/AndroidManifest.xml`), add only the `MobilePaymentsSdk.initialize(...)` call and its import to that class. Otherwise create `android/app/src/main/java/<your-package>/MainApplication.java`. Replace `com.example.app` with the package of the app and `YOUR_SQUARE_APPLICATION_ID` with the Square Application ID:
 
 ```java
 package com.example.app;
@@ -44,6 +44,12 @@ Register in `android/app/src/main/AndroidManifest.xml`:
     ...>
 ```
 
+#### Variables
+
+Optional variable in `android/variables.gradle`:
+
+- `$squareMobilePaymentsSdkVersion` version of `com.squareup.sdk:mobile-payments-sdk` (default: `2.3.4`)
+
 ### iOS
 
 #### SDK Initialization
@@ -55,7 +61,9 @@ Add to `ios/App/App/Info.plist`:
 <string>YOUR_SQUARE_APPLICATION_ID</string>
 ```
 
-Add to `AppDelegate.swift`:
+Replace `YOUR_SQUARE_APPLICATION_ID` with the Square Application ID. Never ship the placeholder.
+
+Add the import and the initialization to `ios/App/App/AppDelegate.swift`. Keep the code that the `application(_:didFinishLaunchingWithOptions:)` method already holds:
 
 ```swift
 import SquareMobilePaymentsSDK
@@ -74,12 +82,14 @@ func application(_ application: UIApplication, didFinishLaunchingWithOptions lau
 
 #### Build Phases
 
-Add a Run Script Phase in Xcode (must be the last build phase):
+The `App` target needs a new Run Script Phase that runs the Square SDK setup script. It must be the last build phase. This step needs Xcode (Build Phases tab, `+`, New Run Script Phase), so ask the user to add it with this script:
 
 ```
 FRAMEWORKS="${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}"
 "${FRAMEWORKS}/SquareMobilePaymentsSDK.framework/setup"
 ```
+
+More details: https://developer.squareup.com/docs/mobile-payments-sdk/ios
 
 #### Privacy Descriptions
 
@@ -144,6 +154,8 @@ SquareMobilePayments.addListener('paymentDidCancel', (event) => {
 
 - Payment methods: TAP (NFC), DIP (chip), SWIPE (magstripe), KEYED (manual entry).
 - Processing modes: `AUTO_DETECT`, `ONLINE_ONLY`, `OFFLINE_ONLY`.
-- Reader management: `startPairing()`, `stopPairing()`, `getReaders()`, `forgetReader()`.
-- iOS-specific: `linkAppleAccount()` and `isDeviceCapable()` for Tap to Pay on iPhone.
+- Reader management: `startPairing()`, `stopPairing()`, `isPairingInProgress()`, `getReaders()`, `forgetReader()`, `retryConnection()`.
+- Reader events: `readerPairingDidBegin`, `readerPairingDidSucceed`, `readerPairingDidFail`, `readerWasAdded`, `readerWasRemoved`, `readerDidChange`, `availableCardInputMethodsDidChange`.
+- Other methods: `isAuthorized()`, `deauthorize()`, `cancelPayment()`, `getAvailableCardInputMethods()`, `showSettings()`, `checkPermissions()` / `requestPermissions()`. `showMockReader()` and `hideMockReader()` only work in debug builds.
+- iOS-specific: `linkAppleAccount()`, `relinkAppleAccount()`, `isAppleAccountLinked()` and `isDeviceCapable()` for Tap to Pay on iPhone.
 - This plugin is not affiliated with or endorsed by Square, Inc.

@@ -146,9 +146,9 @@ const PopoverPage: React.FC = () => {
 };
 ```
 
-## Lists with Virtual Scrolling
+## Lists
 
-Use `IonList` with React rendering patterns for efficient lists. For very large lists, use `IonContent`'s built-in scroll features:
+Use `IonList` with React rendering patterns. Give every item a stable `key`:
 
 ```typescript
 import {
@@ -183,6 +183,40 @@ const ItemList: React.FC<ItemListProps> = ({ items }) => (
 );
 ```
 
+### Virtual Scrolling for Very Large Lists
+
+Ionic has no virtual scroll component. `ion-virtual-scroll` was removed in Ionic 7. Use `react-virtuoso`:
+
+```bash
+npm install react-virtuoso
+```
+
+```typescript
+import { IonContent, IonItem, IonLabel, IonPage } from '@ionic/react';
+import { Virtuoso } from 'react-virtuoso';
+
+const LongList: React.FC<{ items: Item[] }> = ({ items }) => (
+  <IonPage>
+    <IonContent scrollY={false}>
+      <Virtuoso
+        className="ion-content-scroll-host"
+        style={{ height: '100%' }}
+        totalCount={items.length}
+        itemContent={(index) => (
+          <div style={{ height: '56px' }}>
+            <IonItem>
+              <IonLabel>{items[index].name}</IonLabel>
+            </IonItem>
+          </div>
+        )}
+      />
+    </IonContent>
+  </IonPage>
+);
+```
+
+`scrollY={false}` and the class `ion-content-scroll-host` make the virtual scroller the scroll container of the page. They are needed so that collapsible large titles, `IonInfiniteScroll`, `IonRefresher` and `IonReorderGroup` keep working. The `div` with a fixed height around `IonItem` gives each item a size while the Ionic component loads. See the [React virtual scroll guide](https://ionicframework.com/docs/react/virtual-scroll).
+
 ## Pull-to-Refresh
 
 ```typescript
@@ -192,12 +226,13 @@ import {
   IonPage,
   IonRefresher,
   IonRefresherContent,
+  RefresherCustomEvent,
 } from '@ionic/react';
 
 const RefreshPage: React.FC = () => {
   const [data, setData] = useState<string[]>([]);
 
-  const handleRefresh = async (event: CustomEvent) => {
+  const handleRefresh = async (event: RefresherCustomEvent) => {
     const newData = await fetchData();
     setData(newData);
     event.detail.complete();
@@ -266,7 +301,7 @@ const InfiniteScrollPage: React.FC = () => {
 
 ## Forms with Ionic Components
 
-Ionic form components emit `ionChange` events. Use the `onIonChange` prop:
+Ionic form components emit `ionInput` (on every keystroke) and `ionChange` (when the value is committed). Use the `onIonInput` and `onIonChange` props:
 
 ```typescript
 import { useState } from 'react';
@@ -337,3 +372,37 @@ Key rules:
 - Use `onIonInput` for `IonInput` and `IonTextarea` to get the value as the user types.
 - Use `onIonChange` for `IonSelect`, `IonToggle`, `IonCheckbox`, `IonRadioGroup`, and `IonRange`.
 - Access the value via `e.detail.value` (or `e.detail.checked` for toggles/checkboxes).
+- In Ionic 9, `onIonChange` of `IonSelect` fires only when the value changes. Use `onIonDismiss` to react to the overlay closing.
+- In Ionic 9, never write `autocorrect="off"` on `IonInput` or `IonSearchbar`. The prop is a boolean now. Leave it out to keep autocorrect off, or write `autocorrect={true}` to turn it on.
+- `IonImg` is deprecated in Ionic 9. Use `<img loading="lazy" decoding="async" />`.
+
+## Calling Component Methods
+
+To call a method of an Ionic component, create a `ref` and call the method on `ref.current`:
+
+```typescript
+import { useRef } from 'react';
+import { IonButton, IonContent } from '@ionic/react';
+
+const content = useRef<HTMLIonContentElement>(null);
+
+const scrollToBottom = () => {
+  content.current?.scrollToBottom(300);
+};
+
+<IonContent ref={content}>
+  <IonButton onClick={scrollToBottom}>Scroll to Bottom</IonButton>
+</IonContent>
+```
+
+## Icons
+
+Import the icon data from `ionicons/icons` and pass it to the `icon` prop. Do not pass the icon name as a string:
+
+```typescript
+import { IonIcon } from '@ionic/react';
+import { heart, logoIonic } from 'ionicons/icons';
+
+<IonIcon icon={heart} />
+<IonIcon icon={logoIonic} />
+```

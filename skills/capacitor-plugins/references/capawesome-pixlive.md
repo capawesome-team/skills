@@ -13,7 +13,7 @@ npm install @capawesome/capacitor-pixlive
 npx cap sync
 ```
 
-**Requires third-party setup:** the PixLive SDK is proprietary software by [Vidinoti](https://www.vidinoti.com/) and is **not bundled with the plugin**. A PixLive Maker account and license key are required, and the native SDK binaries must be added to the app project manually (see below).
+**Requires third-party setup:** the PixLive SDK is proprietary software by [Vidinoti](https://www.vidinoti.com/) and is **not bundled with the plugin**. A PixLive Maker account and a PixLive Maker license key are required, and the native SDK binaries must be added to the app project manually (see below). The plugin itself is free. It needs no Capawesome license key.
 
 ## Configuration
 
@@ -29,11 +29,11 @@ No configuration is required. The plugin declares `CAMERA`, `ACCESS_FINE_LOCATIO
 
 ### iOS
 
-Only **CocoaPods** is supported as the iOS dependency manager. Swift Package Manager is not supported.
+CocoaPods and Swift Package Manager are both supported. Swift Package Manager needs plugin version 0.1.8 or later.
 
 #### SDK Setup
 
-Copy `VDARSDK.xcframework` into `ios/App/Frameworks/`.
+Copy `VDARSDK.xcframework` into `ios/App/Frameworks/`. This step is the same for CocoaPods and Swift Package Manager.
 
 ### Plugin Configuration
 

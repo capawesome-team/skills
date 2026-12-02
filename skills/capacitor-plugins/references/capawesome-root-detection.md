@@ -19,9 +19,9 @@ npx cap sync
 
 #### Variables
 
-This plugin uses the following project variable (defined in your app's `android/app/variables.gradle` file):
+This plugin uses the following project variable (defined in your app's `android/variables.gradle` file):
 
-- `$rootbeerVersion` version of `com.scottyab:rootbeer-lib` (default: `0.1.0`)
+- `$rootbeerVersion` version of `com.scottyab:rootbeer-lib` (default: `0.1.2`)
 
 ### iOS
 
@@ -54,4 +54,4 @@ const { enabled } = await RootDetection.isDeveloperModeEnabled(); // Android onl
 - For **server-verifiable** device and app integrity, use the App Integrity plugin (Play Integrity API on Android, App Attest on iOS).
 - `isDeveloperModeEnabled()` is only available on Android.
 - `isRooted()` maps to root detection on Android and jailbreak detection on iOS; `isEmulator()` maps to emulator detection on Android and simulator detection on iOS.
-- The `$rootbeerVersion` variable in `variables.gradle` can override the default `com.scottyab:rootbeer-lib` version.
+- The `$rootbeerVersion` variable in `android/variables.gradle` can override the default `com.scottyab:rootbeer-lib` version.

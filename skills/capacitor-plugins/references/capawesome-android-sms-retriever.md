@@ -20,7 +20,7 @@ npx cap sync
 
 #### Variables
 
-These project variables can be set in `android/app/variables.gradle`:
+These project variables can be set in `android/variables.gradle`:
 
 - `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.5.0`)
 - `$playServicesAuthApiPhoneVersion` version of `com.google.android.gms:play-services-auth-api-phone` (default: `18.3.0`)

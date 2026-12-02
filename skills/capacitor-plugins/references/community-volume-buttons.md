@@ -2,6 +2,8 @@
 
 Listen to hardware volume button presses.
 
+**Package:** `@capacitor-community/volume-buttons`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/volume-buttons
 

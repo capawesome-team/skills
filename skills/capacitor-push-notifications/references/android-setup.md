@@ -1,6 +1,10 @@
 # Android Configuration
 
+The Firebase project and the `google-services.json` file are covered in `references/firebase-setup.md`.
+
 ## Notification Icon
+
+If no icon is specified, Android uses the application icon. A push icon must be white pixels on a transparent background. An application icon usually does not look like this, so Android shows a white square or circle. Provide a separate icon for push notifications.
 
 Add a push notification icon to `android/app/src/main/AndroidManifest.xml` inside the `<application>` tag:
 
@@ -18,7 +22,7 @@ The icon must be **white pixels on a transparent background**. Place the PNG fil
 - `android/app/src/main/res/mipmap-xxhdpi/push_notification_icon.png`
 - `android/app/src/main/res/mipmap-xxxhdpi/push_notification_icon.png`
 
-If the user does not have a push notification icon yet, inform them that without a custom icon, Android will display the app icon as a white square.
+The file name must match the name in the `android:resource` attribute. If the user does not have a push notification icon yet, ask for one. Do not add the `<meta-data>` entry before the files exist, because the build fails on a missing resource.
 
 ## Notification Color (Optional)
 
@@ -34,7 +38,7 @@ Ensure the color resource exists in `android/app/src/main/res/values/colors.xml`
 
 ## Prevent Auto Initialization (Optional)
 
-To prevent FCM from automatically generating a registration token on app startup, add these entries to `android/app/src/main/AndroidManifest.xml` inside the `<application>` tag:
+When a registration token is generated, the library uploads the identifier and configuration data to Firebase. To prevent token autogeneration, disable Analytics collection and FCM auto initialization. Add these entries to `android/app/src/main/AndroidManifest.xml` inside the `<application>` tag:
 
 ```diff
  <application>
@@ -43,11 +47,13 @@ To prevent FCM from automatically generating a registration token on app startup
  </application>
 ```
 
-Only apply this if the user explicitly requests to control when token registration occurs.
+Only apply this if the user explicitly requests to control when token registration occurs. A call to `getToken()` enables auto initialization again.
 
 ## Firebase Messaging Version (Optional)
 
-If the user encounters dependency conflicts, set the Firebase Messaging version in `android/variables.gradle`:
+The plugin uses a default version of `com.google.firebase:firebase-messaging`: `25.0.1` in plugin version 8, `24.1.0` in plugin version 7, `23.4.1` in plugin version 6.
+
+Only if the user encounters dependency conflicts with other plugins, set the version in `android/variables.gradle`:
 
 ```diff
  ext {

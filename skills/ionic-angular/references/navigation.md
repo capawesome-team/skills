@@ -2,6 +2,8 @@
 
 Angular Router integration with Ionic components for page navigation, tabs, and modals.
 
+All Ionic imports in this file use the Ionic 9 path `@ionic/angular`. In a project on Ionic 7.5 to 8 with standalone components, write `@ionic/angular/standalone` instead. In a project that uses `IonicModule` on Ionic 9, import providers such as `NavController` and `ModalController` from `@ionic/angular/lazy`.
+
 ## Routing Setup
 
 ### Standalone (Angular 17+)
@@ -28,17 +30,23 @@ export const routes: Routes = [
 ];
 ```
 
-Register in `src/app/app.config.ts`:
+Register the routes where the app is bootstrapped. An Ionic starter does this in `src/main.ts`. A project made with the Angular CLI does it in `src/app/app.config.ts` with the same `providers` array:
 
 ```typescript
-import { ApplicationConfig } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
-import { routes } from './app.routes';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { RouteReuseStrategy, provideRouter } from '@angular/router';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
-export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes), provideIonicAngular({})],
-};
+import { routes } from './app/app.routes';
+import { AppComponent } from './app/app.component';
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    provideIonicAngular({}),
+    provideRouter(routes),
+  ],
+});
 ```
 
 ### NgModule
@@ -86,7 +94,7 @@ For standalone apps, import `IonApp` and `IonRouterOutlet` in `app.component.ts`
 
 ```typescript
 import { Component } from '@angular/core';
-import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 @Component({
   selector: 'app-root',
@@ -114,16 +122,16 @@ The `routerDirection` attribute controls the page transition animation:
 - `"back"` — slide-in-from-left animation.
 - `"root"` — no animation (instant swap).
 
-Import `RouterLink` in standalone components:
+In standalone components, import `RouterLink` for the link itself and `IonRouterLink` for `routerDirection` and `routerAction` on Ionic components. For `<a>` elements import `IonRouterLinkWithHref` instead of `IonRouterLink`:
 
 ```typescript
 import { RouterLink } from '@angular/router';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton, IonItem, IonLabel, IonRouterLink } from '@ionic/angular';
 
 @Component({
   // ...
   standalone: true,
-  imports: [IonButton, RouterLink],
+  imports: [IonButton, IonItem, IonLabel, RouterLink, IonRouterLink],
 })
 ```
 
@@ -159,7 +167,7 @@ export class HomePage {
 - `navigateRoot(url)` — set root page (no animation).
 - `back()` — pop the current page.
 
-For standalone, import `NavController` from `@ionic/angular/standalone`.
+Angular's `Router` (`this.router.navigate(['/detail', id])`) also works. Do not use `LocationStrategy.historyGo()` in apps with tabs or nested outlets. It follows the linear browser history and ignores the stack of each tab.
 
 ## Reading Route Parameters
 
@@ -234,11 +242,50 @@ const routes: Routes = [
 
 The `tab` attribute on `<ion-tab-button>` must match the child route `path`.
 
+`src/app/tabs/tabs.page.ts` with standalone components. The icons must be registered with `addIcons()`:
+
+```typescript
+import { Component } from '@angular/core';
+import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { homeOutline, settingsOutline } from 'ionicons/icons';
+
+@Component({
+  selector: 'app-tabs',
+  templateUrl: 'tabs.page.html',
+  standalone: true,
+  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
+})
+export class TabsPage {
+  constructor() {
+    addIcons({ homeOutline, settingsOutline });
+  }
+}
+```
+
+### Child Routes Within Tabs
+
+Write a route below a tab as a sibling of the tab route, with the tab path as prefix. Then the page renders inside the tabs and the tab stays selected:
+
+```typescript
+children: [
+  {
+    path: 'home',
+    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+  },
+  {
+    path: 'home/detail/:id',
+    loadComponent: () => import('./detail/detail.page').then((m) => m.DetailPage),
+  },
+],
+```
+
 ### Tab Navigation Rules
 
 - Each tab maintains its own navigation stack independently.
 - Never navigate between tabs programmatically. Users switch tabs via the tab bar only.
 - To share a view across tabs, use a modal instead of routing to another tab's page.
+- To show the same page in several tabs, add one route per tab that points to the same component.
 
 ## Side Menu Navigation
 
@@ -356,7 +403,8 @@ export class DetailPage {
 
     const { data, role } = await modal.onDidDismiss();
     if (role === 'confirm') {
-      // Handle confirmed data
+      // Handle confirmed data.
+      // In a zoneless app, write the result to a signal so the view updates.
     }
   }
 }
@@ -383,7 +431,7 @@ export class EditModalComponent {
 }
 ```
 
-For standalone, import `ModalController` from `@ionic/angular/standalone`.
+Code that runs after `await modal.onDidDismiss()` is an asynchronous callback. In a zoneless app (the default on Angular 21 or later), set the result through a signal or call `ChangeDetectorRef.markForCheck()`. See `references/lifecycle.md`.
 
 ## Linear vs. Non-Linear Routing
 

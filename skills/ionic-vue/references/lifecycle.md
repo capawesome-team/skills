@@ -134,6 +134,6 @@ Vue's standard hooks still work but behave differently due to DOM caching:
 |----------|-------------------------------|
 | `onMounted` | Fires once when the page is first created. Does **not** fire again on subsequent visits. |
 | `onUnmounted` | Fires only when the page is evicted from the DOM cache (not on every navigation away). |
-| `onActivated` | Not used — `IonRouterOutlet` does not use Vue's `<keep-alive>`. |
+| `onActivated` | Not used — `IonRouterOutlet` does not use Vue's `<keep-alive>`. Do not add `<keep-alive>`, `<transition>` or `<router-view>` to an Ionic Vue app. |
 
 **Recommendation:** Use `onMounted` for one-time setup (e.g., initializing a map). Use `onIonViewWillEnter` for data that must refresh every time the page is shown.

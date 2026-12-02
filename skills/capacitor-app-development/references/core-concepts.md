@@ -6,6 +6,8 @@ How Capacitor works and its fundamental architecture.
 
 Capacitor is a cross-platform native runtime that makes it possible to build web apps that run natively on iOS, Android, and the web (as a Progressive Web App). The web app runs in a native WebView, and Capacitor provides a bridge between the web layer and native APIs.
 
+Capacitor 8 officially supports iOS 15+, Android 7+ (with a WebView of version 60 or higher) and modern web browsers.
+
 ## Architecture
 
 A Capacitor app consists of three layers:
@@ -30,15 +32,18 @@ Plugins are the primary extension mechanism. Each plugin exposes a JavaScript AP
 
 - **Official plugins** (`@capacitor/*`) — Maintained by the Capacitor team.
 - **Community plugins** (`@capacitor-community/*`) — Maintained by the community.
-- **Third-party plugins** (e.g., `@capawesome/*`, `@capacitor-firebase/*`) — Maintained by third parties.
+- **Third-party plugins** (e.g., `@capawesome/*`, `@capawesome-team/*`, `@capacitor-firebase/*`, `@capacitor-mlkit/*`) — Maintained by third parties. Some `@capawesome-team/*` plugins are Premium SDKs that need a Capawesome Cloud plan. The `capacitor-plugins` skill marks them.
 
 Plugins that have no native implementation for a given platform fall back to a web implementation if one is provided.
+
+Some plugins ship with `@capacitor/core` and need no installation, for example `SystemBars`, `CapacitorHttp` and `CapacitorCookies`.
 
 ## Web Views
 
 - **iOS**: Uses `WKWebView`.
 - **Android**: Uses Android System WebView (Chromium-based).
-- **Electron**: Uses Chromium (via Electron).
+- **Electron** (via `@capawesome/capacitor-electron`): Uses the Chromium that Electron bundles.
+- **Tauri** (via `@capawesome/capacitor-tauri`): Uses the system webview (WKWebView, WebView2 or WebKitGTK).
 
 The WebView loads the web app from the device's local filesystem (not from a remote server by default), which provides fast load times and offline capability.
 
@@ -53,12 +58,15 @@ my-app/
     App/
       App/                  # iOS app source files
       App.xcodeproj/        # Xcode project file
-      Podfile                # CocoaPods dependencies (if using CocoaPods)
+      CapApp-SPM/           # Swift package managed by the Capacitor CLI (SPM projects)
+      Podfile               # CocoaPods dependencies (CocoaPods projects)
   src/                      # Web app source code
   www/ or dist/ or build/   # Built web assets (output directory)
   capacitor.config.ts       # Capacitor configuration
   package.json
 ```
+
+An iOS project has either `CapApp-SPM/` or a `Podfile`, never both. Do not edit the contents of `ios/App/CapApp-SPM/`. The Capacitor CLI changes them when plugins are synced.
 
 The `android/` and `ios/` directories are full native projects. They can be opened in Android Studio and Xcode respectively for native development, debugging, and building.
 

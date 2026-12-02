@@ -1,8 +1,8 @@
 ---
 name: ionic-appflow-migration
-description: "Guides the agent through migrating an existing Ionic Appflow project to Capawesome Cloud. Imports an Ionic Appflow organization export with the Capawesome CLI apps:import command — apps, signing certificates, environments, live update channels, native configurations, store destinations, build automations, and repository links — then covers the remaining work: swapping the Live Update SDK (@capacitor/live-updates or cordova-plugin-ionic), mapping configuration options, completing the manual follow-ups, updating CI/CD pipelines, and verifying builds, live updates, and store deployments. Includes a manual fallback for teams without Appflow organization admin access. Pure Cordova apps use @capawesome/cordova-live-update. Do not use for setting up Capawesome Cloud from scratch without an existing Appflow project, for non-Capacitor mobile frameworks, or for migrating Ionic Enterprise plugins (Auth Connect, Identity Vault, Secure Storage) — use the ionic-enterprise-sdk-migration skill instead."
+description: "Guides the agent through migrating an existing Ionic Appflow project to Capawesome Cloud. Imports an Appflow organization export with the Capawesome CLI apps:import command (apps, signing certificates, environments, live update channels, native configurations, store destinations, build automations, repository links), then covers the remaining work: linking Git repositories, checking the native build setup, swapping the Live Update SDK (@capacitor/live-updates or cordova-plugin-ionic), mapping configuration options and Appflow CLI commands, updating CI/CD pipelines, and verifying builds, live updates, and store deployments. Includes a feature mapping and a manual fallback without the export. Pure Cordova apps use @capawesome/cordova-live-update. Do not use for setting up Capawesome Cloud from scratch without an existing Appflow project, for other mobile frameworks, or for migrating Ionic Enterprise plugins (Auth Connect, Identity Vault, Secure Storage). Use the ionic-enterprise-sdk-migration skill for those."
 license: MIT
-compatibility: "Requires Node.js 18+, npm, network access, access to the project repository, the Capawesome CLI 4.21.0 or later, and a Capawesome Cloud account. The automated import additionally requires admin access to the Ionic Appflow organization."
+compatibility: "Requires Node.js 20 or later, npm 10 or later, network access, access to the project repository, the Capawesome CLI 4.25.0 or later, and a Capawesome Cloud account. The automated import also requires admin access to the Ionic Appflow organization."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/ionic-appflow-migration
@@ -12,19 +12,20 @@ metadata:
 
 Migrate an existing Ionic Appflow project to Capawesome Cloud.
 
-Most of the migration is automated: Ionic Appflow can export an organization as a zip file, and the Capawesome CLI imports it with a single command — apps, signing certificates, environments, live update channels, native configurations, store destinations, and build automations included. The remaining work is swapping the Live Update SDK in the app, connecting the Git provider, and updating CI/CD pipelines.
+Most of the migration is automated. Ionic Appflow exports an organization as a zip file. The Capawesome CLI imports that file with one command: apps, signing certificates, environments, live update channels, native configurations, store destinations, and build automations. The work that remains is linking the Git repository, swapping the Live Update SDK in the app, and updating CI/CD pipelines.
 
-Ionic Appflow reaches **end of life on December 31, 2027**, and new customer sales already stopped in February 2025. Existing customers keep access until the shutdown date, but every Appflow project needs a migration plan — migrating early leaves room for a gradual, low-risk rollout.
+Ionic stopped selling Appflow to new customers on February 11, 2025. The service ends on **December 31, 2027**. Existing customers keep access until that date. Appflow and Capawesome Cloud can run side by side during the move.
 
 The official guide for this migration is [Migrating from Ionic Appflow](https://capawesome.io/docs/cloud/migrations/ionic-appflow/). Where it disagrees with this skill, follow the documentation.
 
 ## Prerequisites
 
-1. A **Capacitor 6, 7, or 8** app currently using Ionic Appflow. For **pure Cordova apps** (without Capacitor), migrate live updates to the Cordova Live Update SDK ([`@capawesome/cordova-live-update`](https://github.com/capawesome-team/cordova-live-update)) instead — the import and all Capawesome Cloud steps apply to both.
-2. Node.js 18+ and npm installed.
-3. Access to the project's source code repository.
-4. A [Capawesome Cloud](https://console.cloud.capawesome.io) account and organization.
-5. **Admin access to the Ionic Appflow organization** — required to create the export. Without it, skip Steps 3 to 7 and use the [Manual Fallback](#manual-fallback-migrating-without-the-organization-export) instead.
+1. A **Capacitor 6, 7, or 8** app that uses Ionic Appflow. Capacitor 9 is not covered by this skill yet. A **pure Cordova app** (without Capacitor) works too. It moves its live updates to the Cordova Live Update SDK (`@capawesome/cordova-live-update`). The import and all Capawesome Cloud steps are the same for both.
+2. Node.js 20 or later and npm 10 or later.
+3. Access to the source code repository of the project.
+4. A [Capawesome Cloud](https://console.cloud.capawesome.io) account and an organization. The plans are listed on the [pricing page](https://capawesome.io/pricing/).
+5. Capawesome CLI 4.25.0 or later (checked in Step 2.1).
+6. **Admin access to the Ionic Appflow organization**. It is needed to create the export. Without it, skip Steps 3 to 7 and use the [Manual Fallback](#manual-fallback-migrating-without-the-organization-export).
 
 ## Hard Rule: Never Read the Export
 
@@ -33,22 +34,24 @@ The Ionic Appflow export is a complete credential dump — environment secrets, 
 - **NEVER unzip, extract, open, read, `cat`, `grep`, list, parse, or inspect** the export zip or any file inside it — including `manifest.json`, `app-detail.json`, any other JSON, keystores, `.p12` files, `.mobileprovision` files, and `json-key.json` — with any tool (shell commands, file reading, or code). Do **not** "check" its structure, and do **not** look up app names or IDs inside it.
 - **NEVER print, log, paste, summarize, or store** any content of the export, and **NEVER ask the user to paste** export contents, secret values, or passwords into the chat.
 - The **ONLY** allowed interaction with the export is passing its path to `npx @capawesome/cli apps:import --file <path>` and reading the CLI's own summary output. That summary contains non-sensitive values only (app names, resource counts, warnings, renames). Use `--dry-run` to discover the app names and IDs needed for `--include` — never the zip itself.
-- The same rule applies to the [Manual Fallback](#manual-fallback-migrating-without-the-organization-export): **never open** keystores, `.p12` files, provisioning profiles, service account keys, or environment secret values. Ask the user for **file paths** and pass them to the CLI (e.g. `apps:certificates:create --file`, `apps:environments:set --secret-file`) without opening them. Passwords and secret values must be supplied by the user directly to the CLI — through its interactive prompts or the user's own shell — and must never be typed, echoed, or relayed by the agent.
+- The same rule applies to the [Manual Fallback](#manual-fallback-migrating-without-the-organization-export): **never open** keystores, `.p12` files, provisioning profiles, service account keys, or files with secret values. Ask the user for **file paths** and pass them to the CLI without opening them. Passwords are typed by the user into the CLI in the user's own terminal. The agent never types, echoes, or relays a secret.
 - After the migration, **remind the user to delete the export zip**. The agent must not delete, move, copy, or rename it on its own.
 
 ## General Rules
 
-- Before running any `@capawesome/cli` command for the first time, run it with the `--help` flag to review all available options.
-- **Run the import exactly once.** A second run does not update existing apps — it creates renamed duplicates. Complete Step 2 (Git connection) before importing.
-- Never commit the export zip, and never add it to the repository — not even temporarily.
-- Do not remove Ionic Appflow configuration until the corresponding Capawesome Cloud feature is fully set up and verified. The import does not change anything in Ionic Appflow, so both platforms can run in parallel during the transition.
-- Determine the Capacitor version from `package.json` (`@capacitor/core`) before making any changes — it affects which plugin version and update strategy to use.
+- Every command in this skill is given with the options that avoid terminal questions. Fill in every placeholder before running a command. Run a command with `--help` when an option is unclear.
+- The shell of an agent is usually not a terminal. The CLI then asks no questions. It stops with an error when a required option is missing.
+- **Import each app only once.** A second import of the same app does not update it. It creates a renamed duplicate. Complete Step 2 before the import.
+- Never commit the export zip. Never add it to the repository, not even for a short time.
+- Do not remove Ionic Appflow configuration until the matching Capawesome Cloud feature is set up and verified. The import changes nothing in Ionic Appflow, so both platforms can run in parallel.
+- Read the Capacitor version from `package.json` (`@capacitor/core`) before any change. It decides which plugin version to install.
+- Never write a price into the project or into a message to the user. Link to the [pricing page](https://capawesome.io/pricing/) instead.
 
 ## MCP Server
 
 The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
 
-- **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out the Capawesome Cloud steps in this skill directly — creating apps, triggering builds, deploying to channels and stores, rolling back, and diagnosing failed jobs — as an alternative to the Capawesome CLI.
+- **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out most Capawesome Cloud steps in this skill directly, as an alternative to the Capawesome CLI. The import of the export is only available in the CLI.
 - **If they are not available**, mention once that the server can be added with the command below, then continue with this skill. Never block on it.
 
 ```bash
@@ -61,18 +64,18 @@ The documentation tools need no account and no token. See the `capawesome-mcp` s
 
 ### Step 1: Detect Ionic Appflow Usage
 
-Scan the project to determine which Appflow features are in use. This decides which of the later steps apply — the import itself always covers the Capawesome Cloud side.
+Scan the project to find out which Appflow features are in use. This decides which later steps apply. The import itself always covers the Capawesome Cloud side.
 
 #### 1.1 Check for Live Updates
 
 Search for these signals:
 
 1. `@capacitor/live-updates` in `package.json` (dependencies or devDependencies).
-2. `cordova-plugin-ionic` in `package.json` — this is the legacy Cordova SDK for Ionic Live Updates.
+2. `cordova-plugin-ionic` in `package.json` or as a `<plugin>` entry in `config.xml`. This is the legacy Cordova SDK for Ionic Live Updates.
 3. A `LiveUpdates` key inside the `plugins` object in `capacitor.config.ts` or `capacitor.config.json`.
 4. Imports of `@capacitor/live-updates` or `cordova-plugin-ionic` in TypeScript/JavaScript source files.
 
-If any signal is found, mark **Live Updates** as in use. Also record which SDK is in use (`@capacitor/live-updates` or `cordova-plugin-ionic`).
+If any signal is found, mark **Live Updates** as in use. Record which SDK is in use (`@capacitor/live-updates` or `cordova-plugin-ionic`) and whether the project is a Capacitor app (`@capacitor/core` in `package.json`) or a pure Cordova app (`config.xml` in the project root and no `@capacitor/core`).
 
 Record the current configuration values: `appId` (Ionic Appflow app ID), `autoUpdateMethod` (`background`, `always`, or `none`), `channel`, `enabled`, and `maxVersions`.
 
@@ -80,7 +83,7 @@ Record the current configuration values: `appId` (Ionic Appflow app ID), `autoUp
 
 Search for these signals:
 
-1. Appflow CLI build invocations in CI/CD configuration files (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`, `bitrise.yml`, `Jenkinsfile`, `azure-pipelines.yml`). The Appflow CLI binary is `appflow` (legacy: `ionic-cloud`), so grep for `appflow build` and `ionic-cloud build`.
+1. Appflow CLI build invocations in CI/CD configuration files (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`, `bitrise.yml`, `Jenkinsfile`, `azure-pipelines.yml`). The Appflow CLI binary is `appflow` (legacy: `ionic-cloud`), so grep for `appflow build` and `ionic-cloud build`.
 2. References to `dashboard.ionicframework.com` or `appflow.ionic.io` in CI/CD files or scripts.
 3. An `appflow.config.json`, `.appflow.yaml`, or similar Appflow configuration file in the project root.
 
@@ -104,29 +107,41 @@ Present the detected features to the user and ask:
 
 ### Step 2: Prepare Capawesome Cloud
 
-#### 2.1 Install and Authenticate the CLI
+#### 2.1 Check the CLI and the Login
 
 ```bash
-npx @capawesome/cli login
+npx @capawesome/cli doctor
+npx @capawesome/cli whoami
 ```
 
-The `apps:import` command requires **Capawesome CLI 4.21.0 or later**. Verify with `npx @capawesome/cli --version` and upgrade if the installed version is older.
+- `doctor` prints a line `CLI version: <version>`. This skill needs 4.25.0 or later. If the version is older, run every command of this skill as `npx @capawesome/cli@latest ...`.
+- `whoami` prints `Logged in as <email>.` when a login exists. If it prints `Not logged in.`, ask the user to run `npx @capawesome/cli login` in their own terminal. The login opens a browser or takes a pasted token, so it needs a person. Wait for the user's confirmation, then run `whoami` again. Never ask the user to paste a token into the chat.
 
-#### 2.2 Connect the Git Provider (Before the Import)
+#### 2.2 Find the Organization ID
 
-The import links each app's Git repository, but only if the target organization already has a connection for that provider. Without it, the import warns and continues **without linking** those repositories, and each one has to be linked manually afterwards.
+```bash
+npx @capawesome/cli organizations:list --json
+```
 
-Ask the user to connect the provider used by the apps' repositories — GitHub, GitLab, Bitbucket, Azure DevOps, Gitea, or a Git server over HTTP/S — at organization level in the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/git). See [Integrations](https://capawesome.io/docs/cloud/integrations/) for provider-specific setup.
+Use the `id` of the target organization as `<ORGANIZATION_ID>` below. If the list holds more than one organization, ask the user which one to import into.
 
-Wait for the user's confirmation before continuing. This cannot be done after the import without manual rework.
+#### 2.3 Connect the Git Provider (Before the Import)
 
-#### 2.3 Do Not Create Apps Manually
+The import links the Git repository of each app, but only if the target organization already has a connection for that provider. Without it, the import prints a warning and continues **without linking** those repositories.
 
-Do **not** run `apps:create`. The import creates every app from the export. An app created upfront causes a name conflict, and the imported app is renamed with a numeric suffix (e.g. `prod (2)`).
+Ask the user to connect the provider of the repositories (GitHub, GitLab, Bitbucket, Azure DevOps, Gitea, or a Git server over HTTP/S) at organization level in the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/git). See [Integrations](https://capawesome.io/docs/cloud/integrations/) for the setup of each provider. This step needs the Console and a person.
+
+Tell the user one limit: a Git (HTTP/S) connection has no webhooks, so automations do not run for a repository that is connected this way.
+
+Wait for the user's confirmation before continuing.
+
+#### 2.4 Do Not Create Apps Manually
+
+Do **not** run `apps:create`. The import creates every app from the export. An app created upfront causes a name conflict, and the imported app gets a numeric suffix (e.g. `prod (2)`).
 
 ### Step 3: Export the Ionic Appflow Organization
 
-The export cannot be triggered from the CLI. Instruct the user to perform these steps in the Appflow Dashboard:
+The export cannot be started from a CLI. Ask the user to do these steps in the Appflow Dashboard:
 
 1. Open the [Ionic Appflow Dashboard](https://dashboard.ionicframework.com) and select the organization.
 2. Navigate to **Settings** → **Account**.
@@ -143,93 +158,131 @@ Ask the user for the local path to the downloaded zip file and use it as `<EXPOR
 
 ### Step 4: Preview the Import
 
-Always run a dry run first. It creates nothing and prints exactly what the real import would do:
+Always run a dry run first. It creates nothing and prints what the real import would do:
 
 ```bash
-npx @capawesome/cli apps:import --file <EXPORT_ZIP> --dry-run
+npx @capawesome/cli apps:import --file <EXPORT_ZIP> --organization-id <ORGANIZATION_ID> --dry-run
 ```
 
 > **Hard rule:** The dry run is the only way to learn what the export contains. Never unzip or read the export to look up app names, IDs, or any other value.
 
-The CLI prompts for the target organization. Options:
+The output is a table with one row per app and the number of certificates, environments, channels, configurations, destinations, and automations it holds. Warnings and skipped apps follow below the table.
 
 | Option | Purpose |
 |---|---|
-| `--file <path>` | Path to the export file (`.zip`). Prompted if omitted. |
-| `--organization-id <id>` | Target organization. Prompted if omitted; **required** in non-interactive environments. |
-| `--include <apps>` | Import only specific apps, by name or ID from the export. Repeatable or comma-separated. Defaults to all apps. |
-| `--ionic-app-type <capacitor\|cordova>` | Resolves apps exported with the ambiguous app type `ionic`. Prompted per app when omitted; **required** in non-interactive environments, otherwise those apps are skipped. |
-| `--dry-run` | Preview without creating any resources. |
+| `--file <path>` | Path to the export file (`.zip`). Required when the shell is not a terminal. |
+| `--organization-id <id>` | Target organization. Required when the shell is not a terminal. |
+| `--include <apps>` | Import only these apps, by exact name or ID from the export. Repeat the option or separate the values with commas. Without it, all apps are imported. |
+| `--ionic-app-type <capacitor\|cordova>` | The real type of apps that were exported with the app type `ionic`. The value applies to every such app of the run. |
+| `--dry-run` | Preview without creating any resource. |
 | `--json` | Print the summary as JSON. |
 
-When `--include` is omitted and the export holds more than one app, the CLI prompts interactively which apps to import (all preselected). Because the export contains the whole organization, prefer `--include` when the user only wants specific apps:
+Act on the dry run before the real import:
 
-```bash
-npx @capawesome/cli apps:import --file <EXPORT_ZIP> --include "My App,My Other App" --dry-run
-```
+1. **Pick the apps.** The export holds the whole organization. Ask the user which apps to import and pass them with `--include "My App,My Other App"`.
+2. **Resolve the app type `ionic`.** Appflow used this type for Capacitor and for Cordova apps. Without `--ionic-app-type`, such an app is listed as skipped with the reason "ambiguous app type `ionic`". Ask the user which framework each of these apps uses. If all of them use the same one, add `--ionic-app-type capacitor` or `--ionic-app-type cordova`. If they differ, plan two imports: one with `--include` for the Capacitor apps and one for the Cordova apps.
+3. **Fix a missing Git connection now.** A warning `The organization has no ... git connection` means Step 2.3 is not done for that provider.
+4. **Tell the user about automations.** Imported automations keep their enabled state. Once the repository of an app is linked, a push to a matching branch starts a build in Capawesome Cloud, and a web automation publishes the result to its channels. If the user does not want that yet, the user turns the automations off on the **Automations** page of the app right after the import.
 
-Review the printed table and warnings together with the user before continuing. Resolve anything that is cheaper to fix now than later — most importantly a missing Git connection (Step 2.2).
+Run the dry run again with the final options and review the result with the user.
 
 ### Step 5: Run the Import
 
-Repeat the exact command from Step 4 — including any `--include`, `--organization-id`, and `--ionic-app-type` values — with only `--dry-run` removed:
+Repeat the last dry run command with the same `--include` and `--ionic-app-type` values. Remove `--dry-run` and add `--json`:
 
 ```bash
-npx @capawesome/cli apps:import --file <EXPORT_ZIP> [--include <apps>] [--organization-id <id>] [--ionic-app-type <type>]
+npx @capawesome/cli apps:import --file <EXPORT_ZIP> --organization-id <ORGANIZATION_ID> --include "<APPS>" --ionic-app-type <TYPE> --json
 ```
 
-> **Hard rule:** The CLI reads the export — the agent never does. Work only from the printed summary.
+Leave out `--include` to import all apps. Leave out `--ionic-app-type` if no app has the type `ionic`.
+
+> **Hard rule:** The CLI reads the export. The agent never does. Work only from the printed summary.
 
 The import creates, per app:
 
 | Ionic Appflow | Capawesome Cloud | Notes |
 |---|---|---|
-| App | App | Name conflicts and case-only duplicates get a numeric suffix (e.g. `prod (2)`) |
+| App | App | A name that is already taken gets a numeric suffix (e.g. `prod (2)`). Names that differ only in case count as taken. |
 | Live update channel | Channel | Same concept, same naming freedom |
-| Environment (variables & secrets) | Environment | Variables and secrets are both imported |
+| Environment (variables & secrets) | Environment | Variables and secrets are both imported. `OVERRIDE_NODE_VERSION` and `OVERRIDE_JAVA_VERSION` are renamed to `NODE_VERSION` and `JAVA_VERSION`. |
 | Signing certificate | Signing certificate | Keystores, `.p12` files, and provisioning profiles |
 | Native config | Configuration | App name and bundle ID overrides |
 | Destination | Destination | Store credentials incl. the Google service account key |
-| Native and web build automation | Automation | A web automation with multiple channels becomes one automation per channel |
-| Repository association | Git repository link | Requires the connected Git provider from Step 2.2 |
+| Native and web build automation | Automation | Trigger: push to the branch of the Appflow automation. A web automation with several channels keeps all its channels. The enabled state is kept. |
+| Repository association | Git repository link | Requires the connected Git provider from Step 2.3 |
 | Latest build number | Next build number | New builds continue the Appflow build numbering |
 
-Run this command **once**. Re-running it creates a second set of renamed apps instead of updating the existing ones.
+Progress lines come first. The JSON summary comes last and starts with a line that holds only `{`. Its fields:
+
+- `apps[]`: `id` (the **Capawesome Cloud app ID**), `name`, `sourceId` and `sourceName` (the Appflow values), `webUrl` (Console URL of the app), `created` (number of created resources per kind), `notes`, `renames`, `errors`.
+- `skippedApps[]`: `sourceId`, `sourceName`, `reason`.
+- `warnings[]`.
+
+The exit code is `1` if any resource failed. Save the `id` of each app. It replaces the Appflow app ID in the app configuration and in all CI/CD commands.
 
 ### Step 6: Review the Import Summary
 
-The CLI prints a table of created resources per app, followed by per-app notes, renames, errors, and the Console URL of each created app. The exit code is `1` if any resource failed.
-
-Walk through the output with the user and act on it:
+Walk through `notes`, `renames`, `errors`, `skippedApps`, and `warnings` with the user and act on them:
 
 | Message | Action |
 |---|---|
-| **Renames** (`... was renamed to ...`) | Note the new names. Every CI/CD workflow, script, or automation that references the old name must be updated (see Step 9). |
-| **Automation webhooks were not imported** | Capawesome Cloud supports webhooks at the app level instead of per automation. Add them in Step 7. |
-| **Native configurations contain Live Update plugin settings** | These belong in the app itself (`capacitor.config` / `config.xml`), not in a Capawesome Cloud configuration. Handled in Step 8. |
-| **Web previews are not supported** | Capawesome Cloud has no web preview equivalent. Tell the user and drop the feature. |
-| **Repository was not linked** | The Git provider is not connected. Connect it and link the repository manually in Step 7. |
-| **React Native / Flutter apps were skipped** | Support is coming. Keep the export until then and re-run the import later with `--include` for those apps only. |
-| **Unsupported build type / unknown reference skipped** | The automation was created without that value. Set it manually in the Console. |
-| **Errors** for individual resources | Create the failed resource manually in the Console. Do **not** re-run the whole import. |
+| `... was renamed to ... because its name is already taken` | Note the new name. Every CI/CD workflow, script, or automation that uses the old name must be updated (Step 10). |
+| `The webhooks of the automations ... were not imported` | Capawesome Cloud has webhooks at the app level, not per automation. Add them in Step 7. |
+| `The native configurations ... contain Live Update plugin settings` | These settings belong in the app itself (`capacitor.config` or `config.xml`), not in a Capawesome Cloud configuration. Apply them in Step 9. |
+| `The variable ... was renamed to ...` | Nothing to do. Capawesome Cloud reads `NODE_VERSION` and `JAVA_VERSION`. |
+| `The environment ... contains both ...` | The environment holds the Appflow name and the Capawesome Cloud name of a tool version. Capawesome Cloud only reads `NODE_VERSION` and `JAVA_VERSION`. Tell the user to check that value. |
+| `The automation ... has web previews enabled which are not supported` | Capawesome Cloud has no web previews. Tell the user. The automation itself was imported. |
+| `The repository ... was not linked` or `could not be linked` | Link the repository in Step 7. |
+| `The git repository ... is not supported and was not linked` | Link the repository in the Console (Step 7). |
+| `The automation ... has the unsupported build type ...` or `references an unknown ...` | The automation was created without that value. Set it in Step 7. |
+| `The signing certificate ... was skipped` or `The provisioning profile ... was skipped` | The file is missing in the export. Upload it by hand. Use the `capawesome-cloud` skill and read its `references/certificates-android.md` or `references/certificates-ios.md`. |
+| `The apps ... were skipped because their app type is not yet supported` | React Native and Flutter apps. Keep the export. Import these apps later with the `--include` value that the CLI prints. |
+| Entries in `errors` | Create the failed resource by hand (Manual Fallback). Do **not** import the app again. |
 
 ### Step 7: Complete the Manual Follow-Ups
 
-These cannot be imported and need a one-time manual setup. Present the list to the user and offer to do the parts that are possible from the CLI:
+These things are not imported. Present the list to the user and do the parts that the CLI covers:
 
-1. **Link unlinked repositories** — connect the Git provider at organization level, then select the repository on the **Git repository** page of each app.
-2. **Add app-level webhooks** — if Appflow automations used webhooks, set them up per app (see [Webhooks](https://capawesome.io/docs/cloud/webhooks/)).
-3. **Add an App Store Connect API key** — the import carries over Apple ID credentials only. For automated publishing, add a `.p8` [App Store Connect API key](https://capawesome.io/docs/cloud/app-store-publishing/destinations/apple-app-store/) to the imported destination.
-4. **Create API tokens for CI/CD** — Appflow personal access tokens do not work. Create [Capawesome Cloud API tokens](https://capawesome.io/docs/cloud/accounts/tokens/) instead (see Step 9).
-5. **Re-create teams and members** — invite the team in the Capawesome Cloud Console.
+1. **Link repositories that were not linked.** The Git provider must be connected first (Step 2.3). For the current project, run this inside the repository. The CLI reads the `origin` remote and uses the first Git connection of the organization for that provider:
+   ```bash
+   npx @capawesome/cli apps:link --app-id <APP_ID>
+   ```
+   If the command reports an unsupported Git provider, or the repository of another app is not checked out locally, the user selects the repository on the **Git repository** page of the app in the Console.
+2. **Check the automations.** List them and compare them with the Appflow automations:
+   ```bash
+   npx @capawesome/cli apps:automations:list --app-id <APP_ID> --json
+   ```
+   Set a value that the import skipped, for example a build type:
+   ```bash
+   npx @capawesome/cli apps:automations:update --app-id <APP_ID> --automation-id <AUTOMATION_ID> --type <BUILD_TYPE>
+   ```
+   An automation needs a webhook on the Git repository. Capawesome Cloud registers it by itself. If a push starts no build, see [Automation Webhooks](https://capawesome.io/docs/cloud/automations/webhooks/).
+3. **Add app-level webhooks.** If Appflow automations used webhooks, set them up per app (see [Webhooks](https://capawesome.io/docs/cloud/webhooks/)).
+4. **Add an App Store Connect API key.** The import carries over Apple ID credentials only. Beta groups, App Review submission, and release notes need an API key (`.p8` file). The user edits the imported destination on the **Destinations** page of the app and switches the authentication method to **API Key**. See [App Store Connect](https://capawesome.io/docs/cloud/app-store-publishing/destinations/apple-app-store/).
+5. **Create API tokens for CI/CD.** Appflow personal access tokens do not work. The user creates a [Capawesome Cloud API token](https://capawesome.io/docs/cloud/accounts/tokens/) (see Step 10).
+6. **Invite the team.** Team and member assignments are not imported. The user invites members on the [Invitations](https://console.cloud.capawesome.io/organizations/_/invitations) page of the organization.
 
-Not migrated at all, by design: build and deployment history, live update deployment history, dependency caching settings, and web previews. The apps in Ionic Appflow stay untouched.
+Not migrated at all: build history, live update deployment history, team and member assignments, dependency caching settings, and web previews. The apps in Ionic Appflow stay untouched.
 
-### Step 8: Swap the Live Update SDK
+### Step 8: Check the Native Build Setup
 
-Skip this step if Live Updates was not detected or the user chose not to migrate it.
+Skip this step if Native Builds is not migrated. Check these differences before the first build:
 
-#### 8.1 Replace the Package
+1. **The native platform folders must be committed.** Capawesome Cloud runs `npx cap sync` but never `npx cap add`. Check that `android/` and `ios/` are in the repository and not listed in `.gitignore`. A build that fails with `android platform has not been added yet` points to this.
+2. **Tool versions use the Capawesome Cloud names.** Capawesome Cloud reads `NODE_VERSION` and `JAVA_VERSION`. The import renames `OVERRIDE_NODE_VERSION` and `OVERRIDE_JAVA_VERSION`. In an environment that was created by hand, rename them.
+3. **Android builds run on macOS.** Appflow built Android apps on Linux. Capawesome Cloud runs every build on a macOS build stack. Shell scripts of the build, for example an npm `prebuild` hook, now use the BSD versions of tools. Search the `package.json` scripts and the shell scripts of the project for `sed -i` and `wc -l`. On macOS, `sed -i` needs a backup suffix (`sed -i '' ...`), and `wc -l` pads its output with spaces. Show the user each match and change it only with their consent, because the same script may also run on Linux. Start such scripts with `set -e`, so that a failing command stops the build at once.
+4. **A Git build uses the pushed commit.** Local changes that are not committed and pushed are not part of the build.
+5. **Private npm packages keep working** if the `.npmrc` of the project reads the token from an environment variable and the imported environment holds that secret. Select that environment for the build (`--environment`).
+
+### Step 9: Swap the Live Update SDK
+
+Skip this step if Live Updates is not in use or the user chose not to migrate it.
+
+The SDK swap changes native code. It reaches users only with a new native build that goes through the stores. Binaries that are already installed keep the Appflow SDK and keep getting their updates from Appflow.
+
+**Pure Cordova app:** skip 9.1 to 9.3. Read `references/cordova-sdk-migration.md` and follow its section "Pure Cordova Apps". Then continue with Step 10.
+
+#### 9.1 Replace the Package
 
 If the project uses `@capacitor/live-updates`:
 
@@ -237,33 +290,31 @@ If the project uses `@capacitor/live-updates`:
 npm uninstall @capacitor/live-updates
 ```
 
-If the project uses the legacy Cordova SDK (`cordova-plugin-ionic`):
+If the Capacitor project uses the legacy Cordova SDK (`cordova-plugin-ionic`):
 
 ```bash
 npm uninstall cordova-plugin-ionic
 ```
 
-Install the Capawesome plugin version matching the project's Capacitor version:
+Install the Capawesome plugin version that matches the Capacitor version of the project:
 
 - **Capacitor 8**: `npm install @capawesome/capacitor-live-update@latest`
 - **Capacitor 7**: `npm install @capawesome/capacitor-live-update@v7-lts`
 - **Capacitor 6**: `npm install @capawesome/capacitor-live-update@v6-lts`
 
-For a **pure Cordova app**, skip 8.2 and 8.3 and follow the `capawesome-cloud` skill's `references/live-updates-cordova.md` instead: the plugin is added as a Cordova plugin (`@capawesome/cordova-live-update`), configured via `<preference>` entries in `config.xml` (same option names as the table in 8.2), accessed at runtime as `cordova.plugins.LiveUpdate` after `deviceready`, and applied with `cordova prepare`. Then continue with Step 9.
+#### 9.2 Update the Capacitor Configuration
 
-#### 8.2 Update the Capacitor Configuration
-
-Replace the `LiveUpdates` plugin config with `LiveUpdate` in `capacitor.config.ts` (or `.json`). Use the **Capawesome Cloud app ID** from the import summary — not the Appflow app ID. Map the options as follows:
+Replace the `LiveUpdates` plugin config with `LiveUpdate` in `capacitor.config.ts` (or `capacitor.config.json`). Use the **Capawesome Cloud app ID** from the import summary, not the Appflow app ID. Map the options as follows:
 
 | Ionic Appflow (`LiveUpdates`) | Capawesome Cloud (`LiveUpdate`) | Notes |
 |---|---|---|
-| `appId` | `appId` | Replace with the imported Capawesome Cloud app ID |
-| `autoUpdateMethod: 'background'` | `autoUpdateStrategy: 'background'` | Same behavior |
-| `autoUpdateMethod: 'always'` | `autoUpdateStrategy: 'background'` | Also add a `nextBundleSet` listener |
-| `autoUpdateMethod: 'none'` | *(omit `autoUpdateStrategy`)* | Use manual sync code instead |
+| `appId` | `appId` | Same purpose, different value. Use the Capawesome Cloud app ID (a UUID). |
 | `channel` | `defaultChannel` | Same value |
-| `enabled` | *(remove)* | Not needed — controlled in code |
-| `maxVersions` | `autoDeleteBundles: true` | Boolean instead of number |
+| `autoUpdateMethod: 'background'` | `autoUpdateStrategy: 'background'` | Checks at app start and on resume, downloads in the background, applies on the next app start |
+| `autoUpdateMethod: 'always'` | `autoUpdateStrategy: 'background'` | Also add a `nextBundleSet` listener (see 9.3) |
+| `autoUpdateMethod: 'none'` | *(leave `autoUpdateStrategy` out)* | Updates are handled in code (see 9.3) |
+| `maxVersions` | `autoDeleteBundles: true` | A boolean instead of a number |
+| `enabled` | *(remove)* | Handled in code |
 
 ```diff
  // capacitor.config.ts
@@ -287,13 +338,15 @@ Replace the `LiveUpdates` plugin config with `LiveUpdate` in `capacitor.config.t
  };
 ```
 
-If the import reported Live Update plugin settings inside a native configuration, apply those values here — Capawesome Cloud configurations only cover the app name and bundle ID.
+`readyTimeout` and `autoBlockRolledBackBundles` turn on the automatic rollback of a broken update. They only work if the app calls `LiveUpdate.ready()` at app start (see 9.3).
 
-#### 8.3 Update the Source Code
+If the import reported Live Update plugin settings inside a native configuration, apply those values here. A Capawesome Cloud configuration only holds the app name and the bundle ID.
 
-Read `references/live-update-sdk-migration.md` **before editing any source file**. It covers the import and API changes, the `sync()` return value, the per-strategy code (`background`, `always`, `none`, force update), rollback protection, native version compatibility, and the iOS privacy manifest.
+#### 9.3 Update the Source Code
 
-For projects on the legacy Cordova SDK, read `references/cordova-sdk-migration.md` as well for the complete `Deploy` → `LiveUpdate` method mapping and the native configuration cleanup.
+Read `references/live-update-sdk-migration.md` **before editing any source file**. It covers the import and API changes, the `sync()` return value, the code for each update strategy, rollback protection, native version compatibility, code signing, and the iOS privacy manifest.
+
+For a Capacitor project on the legacy Cordova SDK, also read `references/cordova-sdk-migration.md` for the `Deploy` → `LiveUpdate` method mapping and the native configuration cleanup.
 
 Finally, sync the native projects:
 
@@ -301,147 +354,131 @@ Finally, sync the native projects:
 npx cap sync
 ```
 
-### Step 9: Update CI/CD Pipelines
+### Step 10: Update CI/CD Pipelines
 
-Skip this step if the project has no external CI/CD pipeline — the imported automations already trigger builds on the same branches.
+Skip this step if the project has no external CI/CD pipeline. The imported automations already start builds on the same branches, inside Capawesome Cloud and without an external pipeline.
 
-Read `references/ci-cd-migration.md` and apply it: the full Appflow → Capawesome CLI command mapping, token-based authentication, and the removal of Appflow dependencies. Every `--app-id` changes, and resources renamed during the import must be referenced by their new name.
+Read `references/ci-cd-migration.md` and apply it: the Appflow → Capawesome CLI command mapping, token authentication, and the removal of Appflow dependencies. Every `--app-id` changes, and resources that were renamed during the import must be used by their new name.
 
-### Step 10: Test and Verify
+### Step 11: Test and Verify
 
-#### 10.1 Verify Live Updates (if migrated)
+#### 11.1 Verify Live Updates (if migrated)
 
-Ask the user whether to test live update functionality. If accepted:
+Ask the user whether to test live updates. If yes:
 
 1. Make a small, visible change in the app (e.g., append " - Migration Test" to a heading).
 2. Build the web assets: `npm run build`.
-3. Check existing channels:
+3. Check that the target channel exists:
    ```bash
    npx @capawesome/cli apps:channels:list --app-id <APP_ID> --json
    ```
-4. Create the target channel if missing:
+4. Create the channel if it is missing. `--ignore-errors` makes the command succeed when the channel already exists:
    ```bash
-   npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name <CHANNEL_NAME>
+   npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name <CHANNEL_NAME> --ignore-errors
    ```
-5. Upload the bundle:
+5. Upload the bundle. `<WEB_ASSETS_DIR>` is the `webDir` of `capacitor.config` (e.g. `www` or `dist`):
    ```bash
-   npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --channel <CHANNEL_NAME>
+   npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --channel <CHANNEL_NAME> --path <WEB_ASSETS_DIR> --yes
    ```
 6. Revert the visible change, rebuild, and sync:
    ```bash
    npm run build && npx cap sync
    ```
-7. Open the native project (`npx cap open ios` or `npx cap open android`) and run on a device or emulator.
-8. Verify the live update is applied. With `autoUpdateStrategy: "background"`, wait for the update prompt or force-close and reopen the app, or switch away from the app and return after more than 15 minutes to trigger a check.
+7. The user runs the app on a device or emulator (`npx cap run android` or `npx cap run ios`). Do not use live reload for this test.
+8. The user checks that the change from step 1 appears. With `autoUpdateStrategy: "background"`, force-close the app and open it again. The update is downloaded at the first start and applied at the next one. On resume, a check only runs if the last one is more than 15 minutes old.
 
-#### 10.2 Verify Native Builds (if migrated)
+#### 11.2 Verify Native Builds (if migrated)
 
-Trigger a test build and verify the artifact is produced:
+A Git build uses the pushed commit. Ask the user to commit and push the changes first. Then start a test build:
 
 ```bash
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform ios --git-ref main
+npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --type debug --git-ref <BRANCH> --yes --json
 ```
 
-#### 10.3 Verify App Store Publishing (if migrated)
+The command waits until the build ends. It exits with a non-zero code if the build fails. The JSON at the end holds `id` and `numberAsString` (the build number). For iOS, use `--platform ios --type simulator`, or a signed type with `--certificate "<CERTIFICATE_NAME>"`. If the build fails, run:
 
-Deploy a test build to the configured destination and verify it appears in TestFlight or Google Play Console:
+```bash
+npx @capawesome/cli apps:builds:logs --app-id <APP_ID> --build-id <BUILD_ID>
+```
+
+#### 11.3 Verify App Store Publishing (if migrated)
+
+Ask the user before this step. It uploads a build to the store. Deploy a release build to an imported destination:
 
 ```bash
 npx @capawesome/cli apps:deployments:create --app-id <APP_ID> --build-number <BUILD_NUMBER> --destination "<DESTINATION_NAME>"
 ```
 
-#### 10.4 Clean Up
+The user checks that the build appears in TestFlight or in the Google Play Console.
+
+#### 11.4 Clean Up
 
 After all features are verified:
 
-1. Confirm all Ionic Appflow SDK packages are removed from `package.json`.
-2. Confirm all Ionic Appflow configuration is removed from `capacitor.config.ts`/`capacitor.config.json`.
-3. Confirm all Ionic Appflow CI/CD commands and environment variables are removed.
+1. Confirm that all Ionic Appflow SDK packages are removed from `package.json`.
+2. Confirm that all Ionic Appflow configuration is removed from `capacitor.config.ts` or `capacitor.config.json`.
+3. Confirm that all Ionic Appflow CI/CD commands and environment variables are removed.
 4. **Remind the user to delete the export zip file** and any copies of it. The agent must not delete, move, or rename it itself.
+5. Tell the user to keep Appflow running until no installed app version uses the Appflow SDK any more.
 
 ## Manual Fallback: Migrating Without the Organization Export
 
-Use this path only when the user has no admin access to the Ionic Appflow organization, or the export is unavailable. Everything is recreated by hand; Steps 1, 8, 9, and 10 stay the same.
+Use this path only when the user has no admin access to the Ionic Appflow organization, or the export is not available. Everything is recreated by hand. Steps 1, 2.1, 2.2, 2.3, and 8 to 11 stay the same.
 
-> **Hard rule:** Credential files stay closed here too. Ask the user for **file paths** to keystores, `.p12` files, provisioning profiles, and service account keys, and pass those paths to the CLI (`--file`, `--provisioning-profile`, `--google-service-account-key-file`, `--apple-api-key-file`, `--secret-file`) without opening them. Let the user enter passwords and secret values into the CLI's interactive prompts or run the command in their own shell — never type, echo, or relay a secret.
+Read `references/manual-fallback.md` and follow it. Then continue with Step 8.
 
-### F.1 Create the App
+## Feature Mapping
 
-```bash
-npx @capawesome/cli apps:create
-```
-
-Save the returned **app ID** (UUID) — it replaces the Appflow app ID in `capacitor.config` and in all CI/CD commands.
-
-### F.2 Recreate Live Update Channels
-
-Recreate each Appflow live update channel:
-
-```bash
-npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name <CHANNEL_NAME>
-```
-
-### F.3 Recreate Native Builds
-
-Connect the Git repository, upload signing certificates, and configure environments and native configurations. Use the `capawesome-cloud` skill — follow the **Native Builds** section starting from "Connect Git Repository" and read its `references/native-builds.md` for the full procedure. The original values (keystore and `.p12` passwords, environment variables and secrets) live in the Appflow Dashboard — the **user** looks them up and enters them into the CLI prompts. Never ask for them in the chat.
-
-### F.4 Recreate App Store Publishing
-
-Create destinations and configure the Apple App Store and/or Google Play Store credentials. Use the `capawesome-cloud` skill — follow the **App Store Publishing** section and read its `references/app-store-publishing.md`.
-
-### F.5 Recreate Automations
-
-Recreate each Appflow build automation:
-
-```bash
-npx @capawesome/cli apps:automations:create --app-id <APP_ID>
-```
-
-Then continue with Step 8.
+Read `references/feature-mapping.md` when the user asks what an Appflow feature is called in Capawesome Cloud, or which Capawesome Cloud features exist beyond the imported ones (for example gradual rollouts, Live Update Analytics, and build sharing).
 
 ## Error Handling
 
 ### Import
 
-- `The provided file does not look like an Ionic Appflow export` → Ask the user to confirm the file is the organization export downloaded from **Settings → Account**, not a re-zipped folder or a repository archive, and to re-download it if in doubt. Do **not** open the zip to check.
-- `The export file ... has an unexpected format` / format version warning → Update the CLI (`npx @capawesome/cli@latest`) and re-run the dry run.
-- `No apps found in the export that match the provided filters` → `--include` values must match an app **name or ID exactly**. Run the dry run without `--include` to have the CLI list the available apps.
-- App skipped because of the ambiguous app type `ionic` → Pass `--ionic-app-type capacitor` or `--ionic-app-type cordova`, or run the import interactively to be prompted per app.
-- App skipped as "not yet supported" (React Native, Flutter) → Expected. Keep the export and re-run the import for those apps with `--include` once support ships.
-- Import finished with errors (exit code `1`) → Individual resources failed. Create them manually in the Console. Never re-run the full import to fix them — it duplicates the apps.
-- Apps imported twice by mistake → Delete the duplicated apps in the Capawesome Cloud Console (`apps:delete`), then keep the originals.
-- Repositories not linked → The organization had no matching Git connection at import time. Connect the provider, then link each repository on the app's **Git repository** page.
+- `The export file must be a .zip file` → Pass the zip file that Appflow produced, not a folder.
+- `The provided file does not look like an Ionic Appflow export` → Ask the user to confirm that the file is the organization export from **Settings → Account**, not a re-zipped folder or a repository archive. Ask them to download it again if in doubt. Do **not** open the zip to check.
+- `The export has the format version ... which is not yet supported by this CLI version` → Run the dry run again with `npx @capawesome/cli@latest`.
+- `You must provide an organization ID when running in non-interactive environment` → Add `--organization-id` (Step 2.2).
+- `No apps found in the export that match the provided filters` → A `--include` value must match an app **name or ID exactly**. Run the dry run without `--include` to list the apps.
+- App skipped because of the app type `ionic` → Pass `--ionic-app-type capacitor` or `--ionic-app-type cordova` (Step 4).
+- App skipped as "not yet supported" (React Native, Flutter) → Expected. Keep the export and import these apps with `--include` once support ships.
+- Import finished with errors (exit code `1`) → Single resources failed. Create them by hand. Never import the app again to fix them. That duplicates the app.
+- An app was imported twice by mistake → Ask the user which copy to keep. After the user confirms, delete the duplicate with `npx @capawesome/cli apps:delete --app-id <APP_ID> --yes`.
+- Repositories not linked → The organization had no matching Git connection at import time. Connect the provider, then run `apps:link` (Step 7).
 
 ### Live Updates
 
-- `npm uninstall @capacitor/live-updates` fails → The package may be listed under a different name. Search `package.json` for any package containing `live-updates` from the `@capacitor` scope.
-- `npx cap sync` fails after plugin swap → Verify the installed `@capawesome/capacitor-live-update` version matches the Capacitor version in `package.json`.
-- App reverts to default bundle after restart → `LiveUpdate.ready()` is likely not called early enough. Add it as the first call in app initialization.
-- Updates not detected with `autoUpdateStrategy: "background"` → Updates are only checked if the last check was >15 minutes ago. Force-close and restart the app. Check device logs for Live Update SDK output.
-- `LiveUpdates is not defined` or similar runtime errors → Ensure all imports were updated from `@capacitor/live-updates` to `@capawesome/capacitor-live-update` and the class name changed from `LiveUpdates` to `LiveUpdate`.
-- `Deploy is not defined` → The project uses the legacy Cordova SDK (`cordova-plugin-ionic`). Read `references/cordova-sdk-migration.md` for the full method mapping.
-- `activeApplicationPathChanged is not a property` or sync result checks fail → The Capawesome SDK returns `{ nextBundleId }` instead of `{ activeApplicationPathChanged }`. Update all sync result checks.
-- `setConfig is not a function` → The installed plugin release is outdated. Update to the latest release of the matching dist-tag (`@latest` for Capacitor 8, `@v7-lts` for 7, `@v6-lts` for 6).
+- `npm uninstall @capacitor/live-updates` fails → The package may be listed under another name. Search `package.json` for a package that contains `live-updates`.
+- `npx cap sync` fails after the plugin swap → Check that the installed `@capawesome/capacitor-live-update` version matches the Capacitor version in `package.json`.
+- The app goes back to the built-in bundle after a restart → `LiveUpdate.ready()` is not called in time. Call it as the first step of the app start.
+- Updates are not found with `autoUpdateStrategy: "background"` → On resume, a check only runs if the last one is more than 15 minutes old. Force-close and restart the app.
+- No update arrives → Check that `appId` is the Capawesome Cloud app ID and that the bundle was uploaded to the channel of the device. The **Analytics** page of the app in the Console shows why devices got no update.
+- `LiveUpdates is not defined` or a similar runtime error → An import still points to `@capacitor/live-updates`, or the class name was not changed from `LiveUpdates` to `LiveUpdate`.
+- `Deploy is not defined` → The project uses the legacy Cordova SDK (`cordova-plugin-ionic`). Read `references/cordova-sdk-migration.md`.
+- A check of `activeApplicationPathChanged` is always false → The Capawesome SDK returns `{ nextBundleId }`. Update all checks of the sync result.
 
 ### Native Builds
 
-- Build fails with authentication error → Re-run `npx @capawesome/cli login`. For CI/CD, verify the `CAPAWESOME_CLOUD_TOKEN` secret is set correctly.
-- Build fails with missing signing certificate → The certificate may have failed to import. Upload it via `npx @capawesome/cli apps:certificates:create`. Read the `capawesome-cloud` skill's `references/certificates-android.md` or `references/certificates-ios.md`.
-- Build fails with `invalid source release` → Set the `JAVA_VERSION` environment variable in the build environment. Read the `capawesome-cloud` skill's `references/build-troubleshooting.md`.
+- A command fails with an authentication error → Run `npx @capawesome/cli whoami`. For CI/CD, check that the `CAPAWESOME_TOKEN` secret is set.
+- Build fails with `android platform has not been added yet` → The `android/` folder is not committed (Step 8).
+- Build fails with a missing signing certificate → The certificate may have failed to import. Upload it by hand. Read the `capawesome-cloud` skill's `references/certificates-android.md` or `references/certificates-ios.md`.
+- Build fails with `invalid source release` → Set the `JAVA_VERSION` variable in the environment of the build. Read the `capawesome-cloud` skill's `references/build-troubleshooting.md`.
+- A script fails only in the cloud build → Check it for GNU-only tool options (Step 8).
 
 ### App Store Publishing
 
-- Destination creation fails → Verify credentials are correct. Read the `capawesome-cloud` skill's `references/apple-app-store-credentials.md` or `references/google-play-store-credentials.md`.
-- Deployment fails with "build not found" → Ensure the build completed successfully before deploying.
+- Deployment fails with wrong credentials → Read the `capawesome-cloud` skill's `references/apple-app-store-credentials.md` or `references/google-play-store-credentials.md`.
+- `Build #... not found` → The build number is wrong, or the build belongs to another app. List the builds with `npx @capawesome/cli apps:builds:list --app-id <APP_ID> --json`.
 
 ### CI/CD
 
-- Pipeline fails after migration → Compare the old and new pipeline configurations side by side. Check that `--app-id` uses the new Capawesome Cloud app ID, that renamed resources are referenced by their new name, and that `CAPAWESOME_CLOUD_TOKEN` is available as a secret.
+- Pipeline fails after the migration → Compare the old and the new pipeline side by side. Check that `--app-id` is the Capawesome Cloud app ID, that renamed resources are used by their new name, and that `CAPAWESOME_TOKEN` is available as a secret.
 
 ## Related Skills
 
-- **`capawesome-cloud`** — Referenced for Native Builds and App Store Publishing setup, and for the manual fallback.
-- **`capawesome-cli`** — Installation, authentication, and CI/CD usage of the Capawesome CLI used throughout this skill.
-- **`ionic-enterprise-sdk-migration`** — If the project also uses discontinued Ionic Enterprise SDK plugins (Auth Connect, Identity Vault, Secure Storage), use this skill to migrate them to Capawesome alternatives.
-- **`capgo-cloud-migration`** — Use this skill instead if the project migrates from Capgo rather than Ionic Appflow.
-- **`capawesome-mcp`** — Connect an MCP client to the hosted Capawesome MCP server for always-current documentation and Capawesome Cloud management.
+- **`capawesome-cloud`**: Setup of Native Builds, Live Updates, App Store Publishing, and Automations in Capawesome Cloud. Used by the manual fallback.
+- **`capawesome-cli`**: Installation, authentication, and CI/CD usage of the Capawesome CLI.
+- **`ionic-enterprise-sdk-migration`**: If the project also uses Ionic Enterprise SDK plugins (Auth Connect, Identity Vault, Secure Storage), use this skill to move them to the Capawesome Premium SDKs.
+- **`capacitor-app-upgrades`**: Upgrade the app to a newer Capacitor version.
+- **`capgo-cloud-migration`**: Use this skill instead if the project migrates from Capgo, not from Ionic Appflow.
+- **`capawesome-mcp`**: Connect an MCP client to the hosted Capawesome MCP server for current documentation and Capawesome Cloud management.

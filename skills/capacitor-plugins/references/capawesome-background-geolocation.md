@@ -4,18 +4,13 @@ Capacitor plugin for reliable background geolocation tracking. Provides one-shot
 
 **Package:** `@capawesome-team/capacitor-background-geolocation`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/background-geolocation/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-background-geolocation
@@ -38,7 +33,9 @@ Only declare it if the app really needs background tracking: Google Play require
 
 #### Variables
 
-Set `playServicesLocationVersion` in `android/variables.gradle` to change the version of `com.google.android.gms:play-services-location` (default: `21.4.0`).
+Optionally define in `android/variables.gradle`:
+
+- `$playServicesLocationVersion` version of `com.google.android.gms:play-services-location` (default: `21.4.0`)
 
 #### Proguard
 

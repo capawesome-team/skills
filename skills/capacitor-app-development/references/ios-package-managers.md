@@ -1,32 +1,60 @@
 # iOS Package Managers
 
-Capacitor supports two dependency managers for iOS: Swift Package Manager (SPM) and CocoaPods.
+Capacitor supports two dependency managers for iOS: Swift Package Manager (SPM) and CocoaPods. A project uses exactly one of them.
+
+| | SPM | CocoaPods |
+| --- | --- | --- |
+| Default for new iOS projects | Capacitor 8 | Capacitor 7 and earlier |
+| Available since | Capacitor 6 | Always |
+| Marker file | `ios/App/CapApp-SPM/Package.swift` | `ios/App/Podfile` |
+| Project to open | `ios/App/App.xcodeproj` | `ios/App/App.xcworkspace` |
+| Extra tooling | None | CocoaPods (Ruby) |
+
+## Detect the Package Manager
+
+```bash
+ls ios/App/CapApp-SPM/Package.swift
+ls ios/App/Podfile
+```
+
+- The first file exists: the project uses SPM.
+- The second file exists: the project uses CocoaPods.
 
 ## Swift Package Manager (SPM)
 
-SPM is the default for new Capacitor 8+ projects. It is Apple's official package manager, integrated directly into Xcode.
+SPM is Apple's package manager and is integrated into Xcode. It is the default for new projects since Capacitor 8 and the recommended dependency manager.
 
-### How to Detect SPM
+### How It Works
 
-- The `ios/App/Podfile` does **not** exist.
-- Dependencies are managed in the Xcode project file (`ios/App/App.xcodeproj/project.pbxproj`).
-- The `ios/App/App.xcworkspace` may still exist but is not required for SPM-based builds.
+A Capacitor SPM project contains a base package, `ios/App/CapApp-SPM`, that references all dependencies of the project. The Capacitor CLI modifies this package when plugins are synced. **Do not edit the contents of `ios/App/CapApp-SPM/`.** The CLI can and will change them.
+
+### Create an SPM Project
+
+```bash
+npm install @capacitor/ios@8
+npx cap add ios
+```
+
+The version after `@` is the major version of `@capacitor/core` in `package.json`. On Capacitor 8 this creates an SPM project. On Capacitor 6 and 7, install `@capacitor/ios@6` or `@capacitor/ios@7` and pass the option explicitly: `npx cap add ios --packagemanager SPM`.
 
 ### Adding Dependencies with SPM
 
-Capacitor plugins that support SPM are added automatically when running `npx cap sync`. The Capacitor CLI modifies the Xcode project to include SPM package references.
+Capacitor plugins that support SPM are added when running `npx cap sync`:
 
-To manually add an SPM package:
+```bash
+npm install @capacitor/app@8
+npx cap sync
+```
 
-1. Open `ios/App/App.xcodeproj` in Xcode.
-2. Select the project in the navigator > **Package Dependencies** tab.
-3. Click **+** to add a package.
-4. Enter the package URL and select a version rule.
+The example is for Capacitor 8. Pin an official plugin to the Capacitor version of the project.
+
+If a plugin does not support SPM, `npx cap sync` shows a warning about the incompatible plugin.
+
+Options for single packages are set in the Capacitor configuration file under `experimental.ios.spm` (`swiftToolsVersion`, `packageTraits`, `packageOptions`). See `references/app-configuration.md`. Add them only when a plugin's documentation asks for them.
 
 ### Advantages
 
 - No additional tooling required (built into Xcode).
-- Faster dependency resolution than CocoaPods.
 - No `Podfile` or `Podfile.lock` to maintain.
 - No `pod install` step required.
 
@@ -37,33 +65,34 @@ To manually add an SPM package:
 
 ## CocoaPods
 
-CocoaPods is the legacy dependency manager. It is the default for Capacitor 7 and earlier projects.
+CocoaPods was the default iOS dependency manager in Capacitor 7 and earlier. Capacitor 8 still supports it.
 
-### How to Detect CocoaPods
+### Create a CocoaPods Project With Capacitor 8
 
-- The `ios/App/Podfile` exists.
-- The `ios/App/Podfile.lock` exists.
-- The `ios/App/Pods/` directory exists (after installation).
+```bash
+npm install @capacitor/ios@8
+npx cap add ios --packagemanager CocoaPods
+```
 
 ### Installation
 
-CocoaPods requires Ruby. Install via:
-
-```bash
-sudo gem install cocoapods
-```
-
-Or via Homebrew:
+Check whether CocoaPods is installed with `pod --version`. If it is missing, ask the user before installing software on the machine. The Capacitor documentation gives two ways:
 
 ```bash
 brew install cocoapods
+```
+
+Or with Ruby Gem:
+
+```bash
+sudo gem install cocoapods
 ```
 
 ### Adding Dependencies with CocoaPods
 
 Dependencies are declared in `ios/App/Podfile`. Capacitor plugins are added automatically when running `npx cap sync`.
 
-After any change to `Podfile`:
+After any manual change to `Podfile`:
 
 ```bash
 cd ios/App && pod install
@@ -76,6 +105,8 @@ npx cap open ios
 # This opens the .xcworkspace automatically
 ```
 
+In CI, use `npx cap sync ios --deployment`. It keeps `Podfile.lock` and runs `pod install --deployment`.
+
 ### Common Issues
 
 - **`pod install` fails with version conflicts**: Run `pod repo update` to refresh the local spec repository, then retry.
@@ -84,16 +115,34 @@ npx cap open ios
 
 ## Migrating from CocoaPods to SPM
 
-Capacitor 8 supports migrating existing projects from CocoaPods to SPM. This is done during the Capacitor 8 upgrade. For upgrade procedures, use the `capacitor-app-upgrades` skill.
+Use the **`capacitor-app-spm-migration`** skill. It performs the migration step by step without the interactive `npx cap spm-migration-assistant` command.
+
+Background from the Capacitor documentation:
+
+- If the Xcode project was never changed by hand, the simplest way is to delete the `ios` directory and run `npx cap add ios --packagemanager SPM`.
+- `npx cap spm-migration-assistant` runs `pod deintegrate`, deletes the `Podfile`, `App.xcworkspace` and `Podfile.lock`, creates the `CapApp-SPM` directory, generates a `Package.swift` from the plugins and adds a `debug.xcconfig`. Two manual steps in Xcode are still required after it.
 
 Requirements for migration:
 - All Capacitor plugins used in the project must support SPM.
 - Third-party native SDKs must be available via SPM.
 
-If any dependency does not support SPM, continue using CocoaPods. Capacitor 8 fully supports both.
+If any dependency does not support SPM, continue using CocoaPods.
 
 ## Checking Plugin SPM Support
 
-To verify whether a plugin supports SPM, check for a `Package.swift` file in the plugin's iOS source directory. Plugins distributed via the `@capacitor/*`, `@capawesome/*`, and `@capacitor-firebase/*` namespaces generally support SPM for their latest major versions.
+To verify whether a plugin supports SPM, check for a `Package.swift` file in the root of the plugin package:
+
+```bash
+ls node_modules/<plugin-package>/Package.swift
+```
+
+Plugins distributed via the `@capacitor/*`, `@capawesome/*`, `@capawesome-team/*`, and `@capacitor-firebase/*` namespaces generally support SPM for their latest major versions.
 
 For adding SPM support to custom Capacitor plugins, use the `capacitor-plugin-spm-support` skill.
+
+## SPM Troubleshooting
+
+- **Package resolution fails after adding plugins**: Ask the user to reset the package caches in Xcode (File > Packages > Reset Package Caches). Then run `npx cap sync ios`.
+- **Package identity collision or target name conflict between two plugins**: Use `packageOptions` with `symlink: true` or `moduleAliases` for the plugin, as its documentation describes. This needs Capacitor CLI 8.4.0 or later.
+
+See `references/troubleshooting-ios.md` for more.

@@ -2,6 +2,8 @@
 
 Capacitor plugin for displaying a native date and time picker.
 
+**Package:** `@capacitor-community/date-picker`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/date-picker
 

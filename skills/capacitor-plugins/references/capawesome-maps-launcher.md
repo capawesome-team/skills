@@ -59,7 +59,7 @@ const { app } = await MapsLauncher.getDefaultApp(); // Android only; may be null
 
 ## Notes
 
-- Supported apps (`NavigationApp` enum): `AppleMaps` (`'appleMaps'`, iOS only), `GoogleMaps` (`'googleMaps'`), `Waze` (`'waze'`).
+- Supported apps (`NavigationApp` enum): `AppleMaps` (`'APPLE_MAPS'`, iOS only), `GoogleMaps` (`'GOOGLE_MAPS'`), `Waze` (`'WAZE'`).
 - A `destination` is defined either by `latitude`/`longitude` or by `address`, not both.
 - If no `app` is provided, the system default behavior is used (a chooser on Android, Apple Maps on iOS).
 - `getDefaultApp()` is Android-only and returns `null` if the default is not a curated app or no default is set.

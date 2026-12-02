@@ -4,18 +4,13 @@ Capacitor plugin to read, write and aggregate health data via Apple HealthKit an
 
 **Package:** `@capawesome-team/capacitor-health`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/health/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-health
@@ -67,9 +62,9 @@ Add **inside** the `application` tag in `android/app/src/main/AndroidManifest.xm
 
 Optional overrides in `android/variables.gradle` for dependency conflicts:
 
-- `healthConnectVersion` — `androidx.health.connect:connect-client` (default: `1.1.0`)
-- `kotlinVersion` — `org.jetbrains.kotlin:kotlin-gradle-plugin` (default: `2.1.20`)
-- `kotlinxCoroutinesVersion` — `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.10.2`)
+- `$healthConnectVersion` version of `androidx.health.connect:connect-client` (default: `1.1.0`)
+- `$kotlinVersion` version of `org.jetbrains.kotlin:kotlin-gradle-plugin` (default: `2.1.20`)
+- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.10.2`)
 
 #### Proguard
 
@@ -87,14 +82,12 @@ Every app integrating with Health Connect must be approved by Google Play or it 
 
 #### Capability
 
-The app needs the HealthKit entitlement in `ios/App/App/App.entitlements`:
+The app needs the **HealthKit** capability. Add its entitlement by the rule in [ios-entitlements.md](ios-entitlements.md):
 
 ```xml
 <key>com.apple.developer.healthkit</key>
 <true/>
 ```
-
-If the app has no entitlements file yet, add the **HealthKit** capability in Xcode instead (select the `App` target, open the **Signing & Capabilities** tab). Creating the file by hand only takes effect once the project references it through the `CODE_SIGN_ENTITLEMENTS` build setting, which Xcode sets up when the capability is added.
 
 #### Privacy Descriptions
 

@@ -15,7 +15,7 @@ npx cap sync
 
 ### Android
 
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
+Optional variable in `android/variables.gradle`:
 
 - `$androidxExifInterfaceVersion` version of `androidx.exifinterface:exifinterface` (default: `1.4.1`)
 

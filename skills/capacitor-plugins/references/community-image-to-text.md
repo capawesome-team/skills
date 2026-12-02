@@ -2,6 +2,8 @@
 
 Capacitor plugin for OCR (image to text) using Apple Vision Framework on iOS and MLKit on Android.
 
+**Package:** `@capacitor-community/image-to-text`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/image-to-text
 

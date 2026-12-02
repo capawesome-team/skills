@@ -2,6 +2,8 @@
 
 Unofficial Capacitor plugin for ML Kit GenAI Summarization. Summarizes text into bullet points on the device via Gemini Nano.
 
+**Package:** `@capacitor-mlkit/genai-summarization`
+
 **Platforms:** Android
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-summarization/
 
@@ -16,9 +18,14 @@ npx cap sync
 
 ### Android
 
-Requires `minSdkVersion` 26 or higher in `android/variables.gradle`.
+Requires API level 26 or higher. If `minSdkVersion` in `android/variables.gradle` is lower than `26`, raise it:
 
-Optional `variables.gradle` variable: `mlkitGenaiSummarizationVersion` (default: `1.0.0-beta1`).
+```diff
+-    minSdkVersion = 24
++    minSdkVersion = 26
+```
+
+Optional `android/variables.gradle` variable: `mlkitGenaiSummarizationVersion` (default: `1.0.0-beta1`).
 
 ### iOS
 

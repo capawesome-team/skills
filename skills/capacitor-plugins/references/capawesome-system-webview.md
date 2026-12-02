@@ -15,7 +15,7 @@ npx cap sync
 
 ### Android
 
-This plugin will use the following project variables (defined in your app's `variables.gradle` file):
+Optional variable in `android/variables.gradle`:
 
 - `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.14.0`)
 
@@ -25,10 +25,10 @@ This plugin will use the following project variables (defined in your app's `var
 
 ```typescript
 import { Dialog } from '@capacitor/dialog';
-import { SystemWebView } from '@capawesome/capacitor-system-webview';
+import { SystemWebview } from '@capawesome/capacitor-system-webview';
 
 const promptForUpdateIfRequired = async () => {
-  const { required } = await SystemWebView.isUpdateRequired({
+  const { required } = await SystemWebview.isUpdateRequired({
     minMajorVersion: 105, // Minimum Chromium major version your app's bundle needs.
   });
   if (!required) {
@@ -40,7 +40,7 @@ const promptForUpdateIfRequired = async () => {
     okButtonTitle: 'Update',
   });
   if (value) {
-    await SystemWebView.openAppStore();
+    await SystemWebview.openAppStore();
   }
 };
 ```
@@ -48,9 +48,9 @@ const promptForUpdateIfRequired = async () => {
 ### Read provider info
 
 ```typescript
-import { SystemWebView } from '@capawesome/capacitor-system-webview';
+import { SystemWebview } from '@capawesome/capacitor-system-webview';
 
-const { packageName, versionName, majorVersion } = await SystemWebView.getInfo();
+const { packageName, versionName, majorVersion } = await SystemWebview.getInfo();
 // e.g. "com.google.android.webview", "126.0.6478.122", 126
 ```
 

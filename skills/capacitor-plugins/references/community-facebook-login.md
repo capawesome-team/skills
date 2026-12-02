@@ -5,14 +5,18 @@ Capacitor plugin for native Facebook Login.
 **Package:** `@capacitor-community/facebook-login`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://github.com/capacitor-community/facebook-login
+**Documentation:** https://github.com/capacitor-community/facebook-login (configuration: https://github.com/capacitor-community/facebook-login/blob/main/docs/configuration.md)
 
 ## Installation
 
 ```bash
-npm install @capacitor-community/facebook-login
+npm install @capacitor-community/facebook-login@8
 npx cap sync
 ```
+
+This installs version 8, the version for Capacitor 8. It targets iOS 15 or later and Android API 24 or later. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+
+The user must create or select an app in the [Meta App Dashboard](https://developers.facebook.com/apps/) and enable Facebook Login. Ask the user for the app ID, the client token and the app name.
 
 ## Configuration
 
@@ -36,23 +40,15 @@ Replace `[APP_ID]` and `[CLIENT_TOKEN]` with your Facebook application credentia
 
 #### Variables
 
-This plugin uses the following variable (defined in `android/app/variables.gradle`):
+Optional. To use a specific SDK version, set this variable in `android/variables.gradle`:
 
-- `$facebookSDKVersion`: version of `com.facebook.android:facebook-login` (default: `18.1.3`)
+- `facebookSDKVersion`: version of `com.facebook.android:facebook-login` (default: `18.3.0`)
 
 ### iOS
 
-In `ios/App/Podfile`, add the Facebook SDK pod:
+The plugin declares `FBSDKCoreKit` and `FBSDKLoginKit` as dependencies for CocoaPods and Swift Package Manager. Do not add the Facebook iOS SDK to `ios/App/Podfile` or to the Swift packages by hand.
 
-```diff
-  target 'App' do
-    capacitor_pods
-    # Add your Pods here
-+   pod 'FBSDKCoreKit'
-  end
-```
-
-In `ios/App/App/AppDelegate.swift`, add the Facebook SDK initialization:
+In `ios/App/App/AppDelegate.swift`, initialize the SDK and forward the login callback URL:
 
 ```swift
 import UIKit
@@ -65,7 +61,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        FBSDKCoreKit.ApplicationDelegate.shared.application(
+        ApplicationDelegate.shared.application(
             application,
             didFinishLaunchingWithOptions: launchOptions
         )
@@ -73,19 +69,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        if (FBSDKCoreKit.ApplicationDelegate.shared.application(
+        if ApplicationDelegate.shared.application(
             app,
             open: url,
-            sourceApplication: options[UIApplication.OpenURLOptionsKey.sourceApplication] as? String,
-            annotation: options[UIApplication.OpenURLOptionsKey.annotation]
-        )) {
+            sourceApplication: options[.sourceApplication] as? String,
+            annotation: options[.annotation]
+        ) {
             return true
-        } else {
-            return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
         }
+        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
     }
 }
 ```
+
+In an app with the UIScene lifecycle, which is the template since Capacitor 8.5, iOS does not call `application(_:open:options:)`. Check the README of the plugin for the scene form before you add this code.
 
 In `ios/App/App/Info.plist`, add the following inside the outermost `<dict>`:
 
@@ -129,12 +126,15 @@ Replace `[APP_ID]`, `[CLIENT_TOKEN]`, and `[APP_NAME]` with your Facebook applic
 
 ### Web
 
-Initialize the Facebook SDK in your app after the DOM is ready:
+Initialize the Facebook JavaScript SDK after the DOM is available and before any other plugin method:
 
 ```typescript
 import { FacebookLogin } from '@capacitor-community/facebook-login';
 
-await FacebookLogin.initialize({ appId: '105890006170720' });
+await FacebookLogin.initialize({
+  appId: '[APP_ID]',
+  locale: 'en_US',
+});
 ```
 
 ## Usage
@@ -165,6 +165,7 @@ await FacebookLogin.logout();
 ## Notes
 
 - On Web, `initialize()` must be called before any other method.
-- On Android and iOS, the SDK is initialized via the native configuration files.
+- On Android and iOS, the SDK is initialized via the native configuration files. `initialize()` does nothing there.
+- In the Meta App Dashboard, the user must add the Android package name, the activity class and the key hashes, and the iOS bundle ID.
 - The `login()` method accepts an optional `tracking` parameter (`'limited'` or `'enabled'`) and an optional `nonce` for limited login on iOS.
 - Additional methods: `logEvent()`, `setAutoLogAppEventsEnabled()`, `setAdvertiserTrackingEnabled()`, `setAdvertiserIDCollectionEnabled()`.

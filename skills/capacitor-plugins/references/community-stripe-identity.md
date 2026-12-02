@@ -2,8 +2,10 @@
 
 Stripe Identity SDK bindings for Capacitor applications. Enables identity verification flows.
 
+**Package:** `@capacitor-community/stripe-identity`
+
 **Platforms:** Android, iOS, Web
-**Documentation:** https://github.com/capacitor-community/stripe/tree/main/packages/identity
+**Documentation:** https://docs.rdlabo.dev/projects/capacitor-stripe-identity
 
 ## Installation
 
@@ -11,6 +13,8 @@ Stripe Identity SDK bindings for Capacitor applications. Enables identity verifi
 npm install @capacitor-community/stripe-identity
 npx cap sync
 ```
+
+Version 8 requires Capacitor 8, iOS 15.0 or later and Android `minSdkVersion` 24 or higher.
 
 ## Configuration
 
@@ -23,6 +27,8 @@ Add camera usage description to `ios/App/App/Info.plist`:
 <string>Camera access is required for identity verification.</string>
 ```
 
+The app must have a primary App Icon in the iOS asset catalog. The plugin reads it from `CFBundleIcons` in `Info.plist` and uses it as the logo of the sheet. Without it, `create()` rejects and the `FailedToLoad` event fires.
+
 ### Android
 
 Change the base application theme to a MaterialComponents theme in `android/app/src/main/res/values/styles.xml`:
@@ -31,6 +37,8 @@ Change the base application theme to a MaterialComponents theme in `android/app/
 - <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
 + <style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
 ```
+
+Any Material Components parent theme works. The sheet uses the `ic_launcher` mipmap of the app as its icon.
 
 ## Usage
 
@@ -62,7 +70,7 @@ await StripeIdentity.present();
 
 ## Notes
 
-- `initialize()` is only needed on the Web platform; native platforms configure automatically.
+- `initialize()` is only needed on the Web platform. Call it with a publishable key before `create()` and `present()`. Native platforms resolve it without using the key.
 - `clientSecret` in `create()` is only required for the Web platform.
 - Verification result includes `result` (Completed, Canceled, or Failed) and an optional `error` object with `code` and `message`.
 - Events: `IdentityVerificationSheetEventsEnum.Loaded`, `FailedToLoad`, and `VerificationResult`.

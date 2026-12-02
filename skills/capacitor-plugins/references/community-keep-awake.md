@@ -2,6 +2,8 @@
 
 Prevent devices from dimming or locking the screen.
 
+**Package:** `@capacitor-community/keep-awake`
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://github.com/capacitor-community/keep-awake
 
