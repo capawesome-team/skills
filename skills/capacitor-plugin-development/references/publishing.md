@@ -15,7 +15,8 @@ Before publishing, verify the following:
    - `main` — points to `dist/plugin.cjs.js`.
    - `module` — points to `dist/esm/index.js`.
    - `types` — points to `dist/esm/index.d.ts`.
-   - `files` — includes `dist/`, `ios/`, `android/`, and the `.podspec`.
+   - `files` — includes everything an app needs to build the plugin. In a generated plugin these are `android/src/main/`, `android/build.gradle`, `dist/`, `ios/Sources`, `ios/Tests`, `Package.swift`, and the `.podspec`. `Package.swift` must be listed. Without it, apps that use Swift Package Manager cannot use the plugin.
+   - `peerDependencies`: `@capacitor/core` allows the supported Capacitor major version (e.g., `>=8.0.0`).
    - `capacitor.ios.src` and `capacitor.android.src` — point to the native source directories.
    - `repository`, `author`, `license` — are set correctly.
 6. **README** — contains usage instructions, installation steps, and the generated API docs.
@@ -40,6 +41,8 @@ The `capacitor` field in `package.json` tells the Capacitor CLI where to find na
 
 ## Publishing to npm
 
+Publishing is an outbound action that cannot be undone. Ask the user for confirmation before running `npm publish`. The user must be logged in to npm (`npm whoami` prints the user name). Do not ask for an npm token or password in the chat. If npm asks for a one-time password, stop and ask the user to run `npm publish` in their own terminal.
+
 ```bash
 npm publish
 ```
@@ -49,6 +52,16 @@ For scoped packages that should be public:
 ```bash
 npm publish --access public
 ```
+
+`npm publish` runs the `prepublishOnly` script first, which builds the web code (`npm run build`). The native code is published as source files.
+
+To see which files the package will contain without publishing, run:
+
+```bash
+npm pack --dry-run
+```
+
+Check that the list contains `Package.swift`, the `.podspec`, the `dist/` folder and the native source folders, and that it does not contain the `example-app` folder.
 
 ## Publishing Options
 

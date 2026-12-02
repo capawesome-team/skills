@@ -3,20 +3,13 @@
 Store secrets behind biometric, device-passcode, or app-passcode authentication using hardware-backed encryption (Android Keystore, iOS Keychain). Unlock once, then perform many read/write operations until the vault locks again.
 
 **Package:** `@capawesome-team/capacitor-vault`
-**Platforms:** Android, iOS, Web
+**Platforms:** Android, iOS, Web (Web for development only, values are not encrypted)
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/vault/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-vault

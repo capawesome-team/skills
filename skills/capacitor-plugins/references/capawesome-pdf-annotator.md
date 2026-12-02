@@ -35,7 +35,7 @@ This requires the `Android SDK Platform 36-ext19` package (`sdkmanager "platform
 
 #### Variables
 
-Defined in your app's `variables.gradle`:
+Optionally define in `android/variables.gradle`:
 
 - `$androidxPdfVersion` version of `androidx.pdf:pdf-ink` and `androidx.pdf:pdf-viewer-fragment` (default: `1.0.0-beta01`)
 - `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.13.0`)

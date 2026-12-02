@@ -2,6 +2,8 @@
 
 Capacitor plugin for prompting users to submit app store reviews using native in-app review dialogs.
 
+**Package:** `@capacitor-community/in-app-review`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/in-app-review
 

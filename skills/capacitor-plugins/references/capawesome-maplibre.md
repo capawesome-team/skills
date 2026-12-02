@@ -4,14 +4,16 @@ Unofficial Capacitor plugin to create native [MapLibre](https://maplibre.org/) m
 
 **Package:** `@capawesome/capacitor-maplibre`
 **Platforms:** Android, iOS, Web
-**Capawesome Insiders:** No
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/maplibre/
 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-maplibre
+npm install @capawesome/capacitor-maplibre maplibre-gl@6
 npx cap sync
 ```
+
+The `maplibre-gl` package is only used on the Web. On Android and iOS the native MapLibre SDKs render the map. Keep its version. The plugin only accepts version 6 (`^6.4.1`).
 
 ## Configuration
 
@@ -238,7 +240,7 @@ const destroyMap = async () => {
 - `createMap()` resolves as soon as the style has finished loading. Map methods target a map by its `mapId`, so multiple maps can be created at the same time.
 - `setStyle()` loads a new style; all markers, polylines, sources and layers must be added again afterwards.
 - `addGeoJsonSource()` and `updateGeoJsonSourceById()` accept exactly one of `data` and `url`. Layers using a source must be removed before the source itself.
-- `LayerType` is `Circle`, `Fill` or `Line`. `LayerPaint` properties that do not apply to the layer type are ignored.
+- `LayerType` is `Circle`, `Fill`, `Heatmap` (since 0.2.1) or `Line`. `LayerPaint` properties that do not apply to the layer type are ignored. Paint properties and the `filter` option also accept MapLibre style expressions.
 - Marker `iconUrl` must be an `https` URL or a data URI; without it a default pin icon is used. `iconAnchor` defaults to `MarkerIconAnchor.Bottom`.
 - Draggable markers and the `markerDrag`, `markerDragStart` and `markerDragEnd` events are only available on Android and Web — iOS renders markers as symbol layers, which do not support native dragging.
 - `UserTrackingMode` is `None`, `Follow`, `FollowWithCourse` or `FollowWithHeading`. On Web, `FollowWithCourse` and `FollowWithHeading` behave like `Follow`.

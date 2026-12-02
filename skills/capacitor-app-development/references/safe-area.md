@@ -1,68 +1,202 @@
-# Android Safe Area Handling
+# Safe Area Handling
 
-Handle safe area insets on Android to prevent content from being obscured by system bars, notches, and rounded corners.
+Keep content out of the areas that system bars, notches, the Dynamic Island and rounded corners cover.
 
 ## Overview
 
-On iOS and modern web browsers, `env(safe-area-inset-*)` CSS variables work correctly out of the box. On Android, the WebView's Chromium engine may report incorrect inset values (especially in versions below 140). This reference covers Android-specific solutions.
+The `env(safe-area-inset-top)`, `env(safe-area-inset-right)`, `env(safe-area-inset-bottom)` and `env(safe-area-inset-left)` CSS functions return the distance that content must stay clear of on each edge.
 
-## Prerequisites
+- **iOS**: The WebView returns correct `env(safe-area-inset-*)` values.
+- **Android**: WebView versions below 140 have a bug and return incorrect values. Capacitor 8 works around it with the built-in `SystemBars` plugin (see `references/edge-to-edge.md`). On Capacitor 7 a plugin is needed.
+
+On Capacitor 8.6.1 or later, `viewport-fit=cover` plus the CSS pattern below handles safe areas on iOS and Android without a plugin.
+
+## Step 1: Set `viewport-fit=cover`
 
 Add `viewport-fit=cover` to the viewport meta tag in `index.html`:
 
 ```html
-<meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 ```
 
-## Option A: `@capacitor-community/safe-area` Plugin
+## Step 2: Use the Safe-Area CSS Pattern
 
-This plugin detects the Chromium WebView version and applies a workaround automatically for versions with the inset bug.
+Read the injected `--safe-area-inset-*` variable first, fall back to `env(safe-area-inset-*)`, and end with `0px` for browsers that define neither. This works with `insetsHandling` set to `css` (default in Capacitor 8) and to `native`, and on iOS.
 
-### Installation
+Define the insets once in the global stylesheet:
 
-For Capacitor 8:
+```css
+:root {
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+.pt-safe {
+  padding-top: var(--safe-top);
+}
+
+.pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+.px-safe {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+```
+
+Code that reads `--safe-area-inset-*` on its own, without the `env()` fallback, breaks with `insetsHandling: 'native'`. Always use the full pattern.
+
+### Fixed Bars
+
+A fixed header or bottom navigation needs the inset added to its height, not only to its padding:
+
+```css
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(56px + var(--safe-top));
+  padding-top: var(--safe-top);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(64px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+}
+
+.page {
+  padding-top: calc(56px + var(--safe-top));
+  padding-bottom: calc(64px + var(--safe-bottom));
+}
+```
+
+### Landscape
+
+In landscape, the notch or display cutout moves to one side, and the left and right insets become non-zero:
+
+```css
+.list-item {
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+}
+```
+
+### System Bar Colors
+
+With edge-to-edge, the system bars have no background of their own. To give a bar a solid color, place a fixed element with the height of its inset behind it:
+
+```html
+<div class="status-bar-background"></div>
+<div class="navigation-bar-background"></div>
+```
+
+```css
+.status-bar-background,
+.navigation-bar-background {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background-color: #3880ff;
+  z-index: 1000;
+}
+
+.status-bar-background {
+  top: 0;
+  height: var(--safe-top);
+}
+
+.navigation-bar-background {
+  bottom: 0;
+  height: var(--safe-bottom);
+}
+```
+
+Pair the color with a matching `SystemBars` style so the icons stay readable (see `references/edge-to-edge.md`).
+
+## Ionic Framework
+
+Ionic components apply safe-area padding on their own. `ion-header` pads the top, `ion-footer` and `ion-tab-bar` pad the bottom, and `ion-toolbar` and `ion-tab-bar` pad the sides. They read the `--ion-safe-area-top`, `--ion-safe-area-right`, `--ion-safe-area-bottom` and `--ion-safe-area-left` variables. Do not add an own inset to those components, or it counts twice.
+
+Two cases need manual CSS:
+
+```css
+/* A FAB on a page without ion-header or ion-footer */
+ion-fab[vertical="top"] {
+  margin-top: var(--ion-safe-area-top, 0);
+}
+
+ion-fab[vertical="bottom"] {
+  margin-bottom: var(--ion-safe-area-bottom, 0);
+}
+
+/* A page without ion-header */
+.headerless ion-content {
+  --padding-top: var(--ion-safe-area-top, 0);
+}
+```
+
+## Tailwind CSS
+
+The community package `tailwindcss-safe-area` adds safe-area utilities such as `pt-safe`, `px-safe` and `pb-safe-or-4`. It reads `env()` only, which is safe with the `native` and the `css` inset handling.
 
 ```bash
-npm install @capacitor-community/safe-area
-npx cap sync
+npm install tailwindcss-safe-area
 ```
 
-For Capacitor 7:
+For Tailwind v4, import it after Tailwind in the main CSS file:
+
+```css
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+```
+
+## Capacitor 7: Plugins
+
+The built-in inset handling only exists in Capacitor 8. On Capacitor 7, use one of these plugins. Do not install both.
+
+### Option A: `@capawesome/capacitor-android-edge-to-edge-support`
+
+Applies the insets to the WebView itself, so the CSS needs no safe-area handling on Android. See `references/edge-to-edge.md`.
+
+### Option B: `@capacitor-community/safe-area`
+
+This plugin detects the Chromium WebView version and applies a workaround for versions with the inset bug.
 
 ```bash
 npm install @capacitor-community/safe-area@^7.0.0
 npx cap sync
 ```
 
-### Android Configuration
-
-Enable edge-to-edge in `android/app/src/main/java/.../MainActivity.java` (or `.kt`):
+Enable edge-to-edge in `android/app/src/main/java/<package path>/MainActivity.java`. Call `EdgeToEdge.enable(this)` right after `super.onCreate(...)`:
 
 ```diff
-+ import androidx.activity.EdgeToEdge;
+ package com.example.app;
 
-  public class MainActivity extends BridgeActivity {
-+     @Override
-+     protected void onCreate(Bundle savedInstanceState) {
-+         EdgeToEdge.enable(this);
-+         super.onCreate(savedInstanceState);
-+     }
-  }
++import android.os.Bundle;
++import androidx.activity.EdgeToEdge;
+ import com.getcapacitor.BridgeActivity;
+
+-public class MainActivity extends BridgeActivity {}
++public class MainActivity extends BridgeActivity {
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        EdgeToEdge.enable(this);
++    }
++}
 ```
 
-Disable Capacitor's built-in insets handling in `capacitor.config.ts`:
+Keep the `package` line of the existing file. If `onCreate` already exists, add only the `EdgeToEdge.enable(this);` line and the two imports. This is the same change as in `references/edge-to-edge.md`.
 
-```typescript
-const config: CapacitorConfig = {
-  plugins: {
-    SystemBars: {
-      insetsHandling: 'disable',
-    },
-  },
-};
-```
-
-### Plugin Configuration
+Plugin configuration:
 
 ```typescript
 const config: CapacitorConfig = {
@@ -75,57 +209,9 @@ const config: CapacitorConfig = {
 };
 ```
 
-### Conflicts
-
 When using `@capacitor-community/safe-area`:
 - Remove `@capacitor/status-bar` if installed — the safe-area plugin manages system bar styling.
 - Set `resizeOnFullScreen: false` for `@capacitor/keyboard` to avoid WebView resizing conflicts.
 - Do not install `@capawesome/capacitor-android-edge-to-edge-support` alongside this plugin.
 
-### API
-
-```typescript
-import { SafeArea } from '@capacitor-community/safe-area';
-
-// Get current insets
-const insets = await SafeArea.getInsets();
-// { top: 24, bottom: 48, left: 0, right: 0 }
-
-// Style system bars
-await SafeArea.setSystemBarsStyle({ style: 'DARK' });
-
-// Hide/show system bars
-await SafeArea.hideSystemBars({ bars: 'BOTH' });
-await SafeArea.showSystemBars({ bars: 'BOTH' });
-```
-
-For full plugin setup, use the `capacitor-plugins` skill.
-
-## Option B: `@capawesome/capacitor-android-edge-to-edge-support`
-
-See `references/edge-to-edge.md` for details on this plugin, which takes a different approach by applying insets to the WebView itself rather than exposing them via CSS.
-
-## CSS Usage
-
-After installing a safe area plugin, use standard CSS environment variables:
-
-```css
-:root {
-  --safe-area-top: env(safe-area-inset-top);
-  --safe-area-bottom: env(safe-area-inset-bottom);
-  --safe-area-left: env(safe-area-inset-left);
-  --safe-area-right: env(safe-area-inset-right);
-}
-
-header {
-  padding-top: var(--safe-area-top);
-}
-
-footer {
-  padding-bottom: var(--safe-area-bottom);
-}
-
-.tab-bar {
-  padding-bottom: var(--safe-area-bottom);
-}
-```
+The plugin also has a version for Capacitor 8 (`npm install @capacitor-community/safe-area`). There it needs `SystemBars.insetsHandling` set to `'disable'`. Prefer the built-in handling on Capacitor 8. For the API of the plugin and its full setup, use the `capacitor-plugins` skill and the plugin's README.

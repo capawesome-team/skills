@@ -5,7 +5,6 @@ Capacitor plugin that allows the user to edit a photo using an installed photo e
 **Package:** `@capawesome/capacitor-photo-editor`
 **Platforms:** Android
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/photo-editor/
-**Capawesome Insiders:** No
 
 ## Installation
 
@@ -18,7 +17,7 @@ npx cap sync
 
 ### Android
 
-Create the file `android/app/src/main/res/xml/file_paths.xml` to specify directories containing photos to edit:
+The directories that hold the photos to edit must be listed in `android/app/src/main/res/xml/file_paths.xml`. If the file does not exist, create it with this content. If it exists, add the missing entries:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

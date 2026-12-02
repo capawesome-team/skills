@@ -1,6 +1,6 @@
 # Upgrade: Capacitor 4 → 5
 
-> **Note:** Do not run `npx cap migrate`. It is interactive and cannot be invoked by an agent. Apply all steps below manually.
+> **Note:** Do not run `npx cap migrate`. Apply all steps below by hand, so that every change is visible and uses the version of this step.
 
 ## Step 1: Update Capacitor Dependencies
 
@@ -108,6 +108,8 @@ To prepare for Capacitor 6 where `https` becomes the default, explicitly set the
 
 ### 5a: Update .gitignore
 
+In `ios/.gitignore`:
+
 ```diff
 -App/Podfile.lock
 +App/output
@@ -115,11 +117,15 @@ To prepare for Capacitor 6 where `https` becomes the default, explicitly set the
 
 ### 5b: Update App Icon
 
-Xcode 14 supports a single 1024x1024 app icon. Remove unnecessary sizes from `AppIcon.appiconset`.
+Xcode 14 supports a single 1024x1024 app icon. Remove unnecessary sizes from `ios/App/App/Assets.xcassets/AppIcon.appiconset`. This step is optional.
 
 ## Step 6: Update Official Plugins
 
-Update all `@capacitor/*` plugins to v5.
+Update all `@capacitor/*` plugins to v5. Install each plugin that is listed in `package.json` with the major version `5`, for example:
+
+```bash
+npm i @capacitor/app@5 @capacitor/haptics@5 @capacitor/keyboard@5 @capacitor/status-bar@5
+```
 
 ### Official Plugin Breaking Changes
 
@@ -173,9 +179,11 @@ Update all `@capacitor/*` plugins to v5.
 
 ```bash
 npx cap sync
-npx cap run android
-npx cap run ios
+npx cap run android --target <android-target-id>
+npx cap run ios --target <ios-target-id>
 ```
+
+Get the target IDs with `npx cap run android --list` and `npx cap run ios --list`. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
 ## Error Handling
 

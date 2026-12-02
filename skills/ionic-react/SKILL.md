@@ -1,6 +1,6 @@
 ---
 name: ionic-react
-description: "Guides the agent through Ionic Framework development with React — project structure, React-specific Ionic components, IonReactRouter and navigation patterns, Ionic lifecycle hooks (useIonViewWillEnter, useIonViewDidEnter, useIonViewWillLeave, useIonViewDidLeave), state management integration, and React-specific best practices for Ionic apps. Do not use for plain Capacitor React apps without Ionic (use capacitor-react), Ionic with Angular or Vue, creating a new Ionic app (use ionic-app-creation), upgrading Ionic to a newer version (use ionic-app-upgrades), or general Ionic component usage without React-specific context (use ionic-app-development)."
+description: "Guides the agent through Ionic Framework development with React — project structure, React-specific Ionic components, IonReactRouter and navigation patterns with React Router 6 (Ionic 9) and React Router 5 (Ionic 8 and older), Ionic lifecycle hooks (useIonViewWillEnter, useIonViewDidEnter, useIonViewWillLeave, useIonViewDidLeave), overlay hooks, state management integration, and React-specific best practices for Ionic apps. Do not use for plain Capacitor React apps without Ionic (use capacitor-react), Ionic with Angular or Vue, creating a new Ionic app (use ionic-app-creation), upgrading Ionic to a newer version (use ionic-app-upgrades), or general Ionic component usage without React-specific context (use ionic-app-development)."
 license: MIT
 compatibility: "Requires Node.js and npm. Xcode on macOS is required for iOS and Android Studio for Android."
 metadata:
@@ -14,11 +14,28 @@ Develop Ionic Framework apps with React — project structure, IonReactRouter, R
 
 ## Prerequisites
 
-1. **Ionic Framework 7 or 8** with `@ionic/react`.
-2. **React 18** or later.
-3. Node.js and npm installed.
-4. For **iOS**: Xcode installed.
-5. For **Android**: Android Studio installed.
+1. **Ionic Framework 9** with `@ionic/react`. This is the current major version, and all examples use it. Ionic 7 and 8 projects differ in routing, see the table below.
+2. **React 18 or 19** and **React Router 6** for Ionic 9. React Router must be 6.4.0 or later in the 6 line. React Router 7 is not supported.
+3. **TypeScript 5.4 or later** for Ionic 9, if the project uses TypeScript.
+4. Node.js and npm installed.
+5. For **iOS**: Xcode installed.
+6. For **Android**: Android Studio installed.
+
+## Differences by Ionic Version
+
+Read the major version of `@ionic/react` in `package.json` before writing code.
+
+| Topic | Ionic 9 | Ionic 7 and 8 |
+| ----- | ------- | ------------- |
+| React | 18 or 19 | 17 or later |
+| React Router | 6, not 7 (`react-router@6`, `react-router-dom@6`) | 5 (`react-router@5`, `react-router-dom@5`) |
+| Route | `<Route path="/home" element={<Home />} />` | `<Route exact path="/home" component={Home} />` |
+| Redirect | `<Route path="/" element={<Navigate to="/home" replace />} />` | `<Redirect exact from="/" to="/home" />` |
+| Route with tabs or a nested outlet | Path ends with `/*` | Plain path |
+| Picker overlay | Removed. Use the inline `IonPicker` in an `IonModal`. | `useIonPicker` hook |
+| `useIonModal`, `useIonPopover` | Props are type checked against the component | Props are `any` |
+
+To move a project from Ionic 8 to 9, use the **`ionic-app-upgrades`** skill.
 
 ## Agent Behavior
 
@@ -33,10 +50,15 @@ Develop Ionic Framework apps with React — project structure, IonReactRouter, R
 Auto-detect the following by reading project files:
 
 1. **Ionic version**: Read `@ionic/react` version from `package.json`.
+
+   ```bash
+   grep -E '"@ionic/react"|"@ionic/react-router"|"react"|"react-router"|"react-router-dom"' package.json
+   ```
+
 2. **React version**: Read `react` version from `package.json`.
 3. **Capacitor version**: Read `@capacitor/core` version from `package.json` (if present).
 4. **TypeScript**: Check if `tsconfig.json` exists and if `.tsx` files are used.
-5. **Router**: Check if `@ionic/react-router` and `react-router-dom` are in `package.json`.
+5. **Router**: Check if `@ionic/react-router` and `react-router-dom` are in `package.json`, and read the major version of `react-router-dom` (6 or 5).
 6. **State management**: Check `package.json` for `redux`, `@reduxjs/toolkit`, `zustand`, `jotai`, `@tanstack/react-query`, or similar.
 7. **Platforms**: Check which directories exist (`android/`, `ios/`).
 8. **Build tool**: Check for `vite.config.ts`, `angular.json`, `webpack.config.js`, etc.
@@ -58,8 +80,8 @@ project-root/
 │   ├── context/              # React context providers
 │   ├── theme/
 │   │   └── variables.css     # Ionic CSS custom properties
-│   ├── App.tsx               # Root component with IonReactRouter
-│   └── main.tsx              # Entry point with setupIonicReact()
+│   ├── App.tsx               # Root component with setupIonicReact(), the Ionic CSS imports and IonReactRouter
+│   └── main.tsx              # Entry point that renders <App />
 ├── capacitor.config.ts       # Capacitor configuration
 ├── ionic.config.json         # Ionic CLI configuration
 ├── package.json
@@ -71,15 +93,25 @@ If the project does not follow this structure, adapt all guidance to the project
 
 ### Step 3: App Initialization
 
-The entry point must call `setupIonicReact()` before rendering the app. This function initializes the Ionic Framework for React.
+The app must call `setupIonicReact()` before it uses any Ionic React component. This function initializes the Ionic Framework for React. An Ionic starter calls it at the top level of `src/App.tsx`, after the imports and before the `App` component is defined.
 
-Verify that `src/main.tsx` (or `src/index.tsx`) contains:
+Verify that `src/App.tsx` (or the entry file `src/main.tsx` / `src/index.tsx`) contains:
 
 ```typescript
 import { setupIonicReact } from '@ionic/react';
 
+/* Core CSS required for Ionic components to work properly */
+import '@ionic/react/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
+
 setupIonicReact();
 ```
+
+Find the call with `grep -rn "setupIonicReact" src/`.
 
 `setupIonicReact()` accepts an optional configuration object for global settings:
 
@@ -93,21 +125,29 @@ setupIonicReact({
 
 If `setupIonicReact()` is missing or called after rendering, Ionic components will not function correctly.
 
+The config option `swipeBackEnabled` is read once when an `IonRouterOutlet` mounts (Ionic 9). To switch the swipe back gesture at runtime, set the `swipeGesture` prop on `IonRouterOutlet` instead.
+
 ### Step 4: Routing and Navigation
 
 Read `references/routing.md` for complete routing patterns including:
 - `IonReactRouter` setup
 - `IonRouterOutlet` page management
+- Nested routes and the `ionPage` prop
 - Tab-based navigation with `IonTabs`
 - Side menu navigation with `IonMenu`
 - Programmatic navigation with `useIonRouter`
 - Route guards and route parameters
+- The React Router 5 syntax for Ionic 8 and older
 
-Key principles:
+Key principles for Ionic 9 (React Router 6):
 1. **Use `IonReactRouter`** instead of React Router's `BrowserRouter`. It is required for Ionic page transitions.
-2. **Use `IonRouterOutlet`** to contain routes. It manages the page stack and transition animations.
-3. **Pass `component` prop to `Route`** — do not use `render` or `children` inside `IonRouterOutlet`.
-4. **Use `useIonRouter`** for programmatic navigation — it provides Ionic-aware navigation with transition animations.
+2. **Use `IonRouterOutlet`** to contain routes. It manages the page stack and transition animations. It must contain only `Route` elements.
+3. **Pass the page as JSX to the `element` prop of `Route`**: `<Route path="/home" element={<Home />} />`. The props `component`, `render` and `exact` do not exist in React Router 6.
+4. **Redirect with `Navigate`**: `<Route path="/" element={<Navigate to="/home" replace />} />`.
+5. **Add `/*` to the path of a route that renders tabs or a nested `IonRouterOutlet`**: `<Route path="/tabs/*" element={<Tabs />} />`.
+6. **Use `useIonRouter`** for programmatic navigation — it provides Ionic-aware navigation with transition animations. Go back with `router.goBack()`, never with `navigate(-1)`.
+
+In a project on Ionic 8 or older (React Router 5), pass the `component` prop to `Route` instead and do not use `render` or `children` inside `IonRouterOutlet`.
 
 ### Step 5: Ionic Lifecycle Hooks
 
@@ -123,7 +163,7 @@ Ionic React pages stay mounted in the DOM after navigation. Standard React `useE
 | `useIonViewDidLeave`    | Cleanup after page is fully hidden                     |
 
 These hooks only work in components that:
-- Are rendered as the `component` of a `Route` inside `IonRouterOutlet`.
+- Are rendered as the `element` of a `Route` inside `IonRouterOutlet` (the `component` in React Router 5).
 - Render `IonPage` as their root element.
 
 ### Step 6: React-Specific Ionic Hooks
@@ -140,8 +180,9 @@ Ionic React provides hooks for presenting overlays and controlling navigation wi
 | `useIonLoading`     | Show/dismiss loading indicators      |
 | `useIonModal`       | Present modals programmatically      |
 | `useIonPopover`     | Present popovers programmatically    |
-| `useIonPicker`      | Present picker dialogs               |
 | `useIonRouter`      | Navigate with Ionic animations       |
+
+The hook `useIonPicker` is removed in Ionic 9 together with the overlay picker. Use the inline `IonPicker` inside an `IonModal`. See `references/hooks.md`.
 
 ### Step 7: React-Specific Component Patterns
 
@@ -169,35 +210,42 @@ Key principles:
 
 ### Step 9: Build and Run
 
-After implementing changes:
+After implementing changes, build the web app and run it on a device or emulator. `npx cap run` syncs the project first. Without `--target` it asks in the terminal which device to use, so list the devices first and pass an ID:
 
 ```bash
 npm run build
-npx cap sync
-npx cap run android
-npx cap run ios
+npx cap run android --list
+npx cap run android --target <DEVICE_ID>
+npx cap run ios --list
+npx cap run ios --target <DEVICE_ID>
 ```
 
-For development with live reload:
+For development in the browser with live reload, start the dev server. The command does not exit, so run it in the background. `--no-open` stops it from opening a browser window:
 
 ```bash
-ionic serve
+ionic serve --no-open
 ```
 
-For native development with live reload:
+For native development with live reload, pass the device and the IP address of the development machine. Without them the command asks in the terminal. It does not exit either, so run it in the background:
 
 ```bash
-ionic cap run android --livereload --external
-ionic cap run ios --livereload --external
+ionic cap run android --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>
+ionic cap run ios --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>
 ```
+
+`<LAN_IP>` is the IP address of the development machine in the local network, for example the output of `ipconfig getifaddr en0` on macOS. The device must be in the same network.
 
 ## Error Handling
 
-- **Ionic lifecycle hooks not firing**: Verify that the component renders `IonPage` as its root element and is the `component` of a `Route` inside `IonRouterOutlet`. Lifecycle hooks do not fire in child components or components rendered via `render`/`children` props.
-- **Page transitions not animating**: Ensure `IonReactRouter` is used instead of `BrowserRouter`. Ensure routes use the `component` prop, not `render` or `children`. Verify `IonRouterOutlet` is a direct child of `IonReactRouter` or `IonTabs`.
+- **Ionic lifecycle hooks not firing**: Verify that the component renders `IonPage` as its root element and is the `element` of a `Route` inside `IonRouterOutlet` (the `component` in React Router 5). Lifecycle hooks do not fire in child components.
+- **Page transitions not animating**: Ensure `IonReactRouter` is used instead of `BrowserRouter`. Ensure every page renders `IonPage` as its root. In React Router 5, ensure routes use the `component` prop, not `render` or `children`.
+- **`'Redirect' is not exported from 'react-router-dom'`, or `useHistory` is not exported**: The project is on React Router 6 (Ionic 9), and the code uses the React Router 5 API. Use `Navigate` and `useNavigate` / `useIonRouter`. See `references/routing.md`.
+- **A page inside tabs or a nested outlet stays blank (Ionic 9)**: The parent route misses the `/*` suffix, or the nested `IonRouterOutlet` misses the `ionPage` prop.
+- **Type error on `useIonModal` or `useIonPopover` (Ionic 9)**: The second argument does not match the props of the component. See `references/hooks.md`.
+- **`useIonPicker` is not exported (Ionic 9)**: The hook is removed. Use the inline `IonPicker` inside an `IonModal`.
 - **Stale data after navigating back**: Ionic keeps pages mounted in the DOM. Use `useIonViewWillEnter` to refresh data on every page visit instead of `useEffect` with `[]`.
 - **Tab bar disappears on sub-page**: All routes (including detail routes) must be inside the `IonRouterOutlet` within `IonTabs`. Do not nest a separate `IonRouterOutlet` inside a tab page.
-- **`setupIonicReact` errors or components not rendering**: Ensure `setupIonicReact()` is called before `ReactDOM.createRoot()` or `ReactDOM.render()` in the entry file. Ensure all Ionic CSS files are imported (see Ionic CSS imports in `src/App.tsx` or `src/main.tsx`).
+- **`setupIonicReact` errors or components not rendering**: Ensure `setupIonicReact()` is called at the top level of `src/App.tsx` (or in the entry file before the app renders). Ensure all Ionic CSS files are imported (see Ionic CSS imports in `src/App.tsx` or `src/main.tsx`).
 - **`IonBackButton` not appearing**: `IonBackButton` only renders when there is navigation history. Set the `defaultHref` prop to provide a fallback route when the page is accessed directly.
 - **Form input values not updating**: Use `onIonInput` for `IonInput`/`IonTextarea` (not `onChange`). Use `onIonChange` for `IonSelect`, `IonToggle`, `IonCheckbox`, `IonRange`. Access values via `e.detail.value`.
 - **Modal or popover content not styled**: Ensure the overlay content is wrapped in `IonContent`. For modals, include `IonHeader` with `IonToolbar` if a toolbar is needed.

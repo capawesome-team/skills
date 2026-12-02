@@ -2,15 +2,73 @@
 
 Unit testing and end-to-end testing patterns for Ionic Angular applications.
 
-## Unit Testing Setup
+## Test Runners
 
-Ionic Angular projects generated with the Ionic CLI include Jasmine and Karma for unit testing. Test files follow the convention `*.spec.ts` and live alongside source files.
-
-Run tests:
+Find out which test tools the project uses before writing or running a test:
 
 ```bash
-ng test
+grep -E '"vitest"|"karma"|"jasmine-core"|"jest"|"@playwright/test"|"cypress"' package.json
+grep -n '"test' package.json
 ```
+
+| Project | Unit tests | End-to-end tests |
+| --- | --- | --- |
+| New project from the Ionic CLI on Ionic 9 | Vitest through the Angular CLI builder `@angular/build:unit-test`, in a jsdom environment | Playwright |
+| Older projects | Usually Jasmine and Karma (`ng test`) | Often Cypress or Playwright |
+
+Test files follow the convention `*.spec.ts` and live alongside source files.
+
+### Commands in a New Ionic 9 Project
+
+| Script | Description |
+| --- | --- |
+| `npm test` | Runs the unit tests once, then the end-to-end tests. |
+| `npm run test:unit` | Runs the unit tests once. |
+| `npm run test:unit:watch` | Runs the unit tests and runs them again when files change. Does not exit. |
+| `npm run test:e2e` | Runs the end-to-end tests and starts the dev server for them. |
+
+Playwright downloads its browsers separately. Run this once before the first end-to-end run:
+
+```bash
+npx playwright install
+```
+
+In a Vitest project, `describe`, `it`, `expect`, `beforeEach` and `vi` are globals in spec files and need no import. Global setup is in `src/test-setup.ts`. It already polyfills `window.matchMedia`, which Ionic needs in jsdom. The Vitest configuration is in `vitest.config.mts`.
+
+### Commands in a Jasmine and Karma Project
+
+`ng test` watches the files and does not exit. For a single run use:
+
+```bash
+ng test --watch=false --browsers=ChromeHeadless
+```
+
+### Jest
+
+Ionic ships ES Modules. A project that uses Jest must transpile them. Add this to the Jest config:
+
+```json
+"transformIgnorePatterns": ["<rootDir>/node_modules/(?!(@ionic/angular|@ionic/core|ionicons|@stencil/core|@angular/*)/)"]
+```
+
+With pnpm:
+
+```json
+"transformIgnorePatterns": ["<rootDir>/node_modules/.pnpm/(?!(@ionic/angular|@ionic/core|ionicons|@stencil/core|@angular/*)@)"]
+```
+
+## Mocks: Vitest and Jasmine
+
+The examples in this file use Vitest. In a Jasmine project, replace the mock calls:
+
+| Purpose | Vitest | Jasmine |
+| --- | --- | --- |
+| Mock object | `{ getAll: vi.fn(), delete: vi.fn() }` | `jasmine.createSpyObj('ItemService', ['getAll', 'delete'])` |
+| Type of a mock object | `{ [K in keyof ItemService]: Mock }` with `import type { Mock } from 'vitest'` | `jasmine.SpyObj<ItemService>` |
+| Return value | `mock.getAll.mockReturnValue(value)` | `spy.getAll.and.returnValue(value)` |
+| Spy on a real object | `vi.spyOn(service, 'getAll')` | `spyOn(service, 'getAll')` |
+
+The assertions `toHaveBeenCalled()`, `toHaveBeenCalledTimes()` and `toHaveBeenCalledWith()` are the same in both. Prefer `toHaveBeenCalledTimes(1)` over `toHaveBeenCalled()`.
 
 ## Testing Pages (Components)
 
@@ -40,11 +98,22 @@ describe('HomePage', () => {
 });
 ```
 
-### NgModule Page
+If the page needs providers, such as a router for a page with links or tabs, add them:
+
+```typescript
+import { provideRouter } from '@angular/router';
+
+await TestBed.configureTestingModule({
+  imports: [TabsPage],
+  providers: [provideRouter([])],
+}).compileComponents();
+```
+
+### Page in an App with IonicModule
 
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -64,6 +133,37 @@ describe('HomePage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+});
+```
+
+In Ionic 7.5 to 8, import `IonicModule` from `@ionic/angular`.
+
+### Waiting for an Ionic Component to Render
+
+Before asserting against the DOM of an Ionic component, wait for it with the `componentOnReady` helper from `@ionic/core`. Do not call `el.componentOnReady()` on the element. With standalone components that method does not exist on the element.
+
+```typescript
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { componentOnReady } from '@ionic/core';
+import { HomePage } from './home.page';
+
+describe('HomePage', () => {
+  let fixture: ComponentFixture<HomePage>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HomePage],
+    }).compileComponents();
+    fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+  });
+
+  it('renders the submit button', async () => {
+    const button = fixture.nativeElement.querySelector('ion-button');
+    await new Promise<void>((resolve) => componentOnReady(button, () => resolve()));
+    expect(button.textContent).toContain('Submit');
   });
 });
 ```
@@ -139,10 +239,11 @@ describe('ItemService', () => {
 
 ## Testing Components with Dependencies
 
-Mock services using `jasmine.createSpyObj`:
+Replace a service with a mock object:
 
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { Mock } from 'vitest';
 import { ItemListPage } from './item-list.page';
 import { ItemService } from '../services/item.service';
 import { of } from 'rxjs';
@@ -150,15 +251,17 @@ import { of } from 'rxjs';
 describe('ItemListPage', () => {
   let component: ItemListPage;
   let fixture: ComponentFixture<ItemListPage>;
-  let itemServiceSpy: jasmine.SpyObj<ItemService>;
+  let itemServiceMock: { getAll: Mock; delete: Mock };
 
   beforeEach(async () => {
-    itemServiceSpy = jasmine.createSpyObj('ItemService', ['getAll', 'delete']);
-    itemServiceSpy.getAll.and.returnValue(of([{ id: 1, name: 'Test Item' }]));
+    itemServiceMock = {
+      getAll: vi.fn().mockReturnValue(of([{ id: 1, name: 'Test Item' }])),
+      delete: vi.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [ItemListPage],
-      providers: [{ provide: ItemService, useValue: itemServiceSpy }],
+      providers: [{ provide: ItemService, useValue: itemServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ItemListPage);
@@ -168,14 +271,16 @@ describe('ItemListPage', () => {
 
   it('should load items on enter', () => {
     component.ionViewWillEnter();
-    expect(itemServiceSpy.getAll).toHaveBeenCalled();
+    expect(itemServiceMock.getAll).toHaveBeenCalledTimes(1);
   });
 });
 ```
 
+Ionic lifecycle hooks such as `ionViewWillEnter` do not fire in a unit test, because no `ion-router-outlet` drives the page. Call them directly as shown above.
+
 ## Testing Navigation
 
-Mock `NavController` for navigation tests:
+Mock `NavController` for navigation tests. Import it from the same path as the page under test does:
 
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -185,14 +290,12 @@ import { HomePage } from './home.page';
 describe('HomePage', () => {
   let component: HomePage;
   let fixture: ComponentFixture<HomePage>;
-  let navCtrlSpy: jasmine.SpyObj<NavController>;
+  const navCtrlMock = { navigateForward: vi.fn(), back: vi.fn() };
 
   beforeEach(async () => {
-    navCtrlSpy = jasmine.createSpyObj('NavController', ['navigateForward', 'back']);
-
     await TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [{ provide: NavController, useValue: navCtrlSpy }],
+      providers: [{ provide: NavController, useValue: navCtrlMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);
@@ -201,7 +304,7 @@ describe('HomePage', () => {
 
   it('should navigate to detail page', () => {
     component.goToDetail(42);
-    expect(navCtrlSpy.navigateForward).toHaveBeenCalledWith('/detail/42');
+    expect(navCtrlMock.navigateForward).toHaveBeenCalledWith('/detail/42');
   });
 });
 ```
@@ -229,23 +332,20 @@ import { authGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 
 describe('authGuard', () => {
-  let authServiceSpy: jasmine.SpyObj<AuthService>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  const authServiceMock = { isAuthenticated: vi.fn() };
+  const routerMock = { createUrlTree: vi.fn() };
 
   beforeEach(() => {
-    authServiceSpy = jasmine.createSpyObj('AuthService', ['isAuthenticated']);
-    routerSpy = jasmine.createSpyObj('Router', ['createUrlTree']);
-
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: authServiceSpy },
-        { provide: Router, useValue: routerSpy },
+        { provide: AuthService, useValue: authServiceMock },
+        { provide: Router, useValue: routerMock },
       ],
     });
   });
 
   it('should allow access when authenticated', () => {
-    authServiceSpy.isAuthenticated.and.returnValue(true);
+    authServiceMock.isAuthenticated.mockReturnValue(true);
     const result = TestBed.runInInjectionContext(() =>
       authGuard({} as any, {} as any)
     );
@@ -253,45 +353,48 @@ describe('authGuard', () => {
   });
 
   it('should redirect to login when not authenticated', () => {
-    authServiceSpy.isAuthenticated.and.returnValue(false);
-    routerSpy.createUrlTree.and.returnValue({} as any);
+    authServiceMock.isAuthenticated.mockReturnValue(false);
+    routerMock.createUrlTree.mockReturnValue({} as any);
     TestBed.runInInjectionContext(() =>
       authGuard({} as any, {} as any)
     );
-    expect(routerSpy.createUrlTree).toHaveBeenCalledWith(['/login']);
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/login']);
   });
 });
 ```
 
 ## End-to-End Testing
 
-Modern Ionic Angular projects use Cypress or Playwright for E2E testing.
+E2E tests verify complete user flows (login, form submission, navigation) against a running app instance in a real browser.
 
-### Cypress Setup
+### Playwright
 
-```bash
-ng add @cypress/schematic
-```
-
-Run E2E tests:
+A new Ionic 9 project is already set up for Playwright. `playwright.config.ts` starts the app with `npm start` before the tests run and emulates a mobile device in Chromium.
 
 ```bash
-ng e2e
+npx playwright install
+npm run test:e2e
 ```
 
-### Playwright Setup
+To add Playwright to a project that has no end-to-end setup, the Playwright installer asks questions in the terminal. Ask the user to run it:
 
 ```bash
 npm init playwright@latest
 ```
 
-Run E2E tests:
+Run the tests of such a project with:
 
 ```bash
 npx playwright test
 ```
 
-E2E tests verify complete user flows (login, form submission, navigation) against a running app instance. Use `data-testid` attributes on Ionic components for stable selectors:
+### Cypress
+
+Older projects may use Cypress. Check `package.json` for `cypress` and for the script that runs it (often `ng e2e` or `npx cypress run`).
+
+### Stable Selectors
+
+Use `data-testid` attributes on Ionic components for stable selectors:
 
 ```html
 <ion-button data-testid="submit-btn" type="submit">Submit</ion-button>

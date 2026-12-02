@@ -3,15 +3,25 @@
 Capacitor plugin for in-app purchases and subscriptions powered by RevenueCat. Provides server-side receipt validation, cross-platform entitlement management, analytics, and integrations. Wraps StoreKit 2 (iOS) and Google Play Billing (Android) with the RevenueCat backend.
 
 **Package:** `@revenuecat/purchases-capacitor`
-**Platforms:** Android, iOS
+
+**Platforms:** Android, iOS (no Web)
 **Documentation:** https://www.revenuecat.com/docs/getting-started/installation/capacitor
 
 ## Installation
+
+Requirements of version 15: Capacitor 8.0.0, iOS 15.0, Android 7.0 (API level 24), Android compile SDK 35, Kotlin 2.1.0. A Capacitor 8 project already meets the Android compile SDK and Kotlin minimums.
+
+On iOS the SDK requires Swift Package Manager (SPM). Check before the install:
+
+- If `ios/App/CapApp-SPM/Package.swift` exists, the project uses SPM. Go on.
+- If `ios/App/Podfile` exists, the project uses CocoaPods. Migrate it to SPM first, for example with the `capacitor-app-spm-migration` skill. Do not install the SDK before that.
 
 ```bash
 npm install @revenuecat/purchases-capacitor
 npx cap sync
 ```
+
+Optional. To show Paywalls or the Customer Center, also install `@revenuecat/purchases-capacitor-ui` at the same version as `@revenuecat/purchases-capacitor`. Then run `npx cap sync` again.
 
 ## Configuration
 
@@ -19,25 +29,37 @@ npx cap sync
 
 #### Capabilities
 
-Enable the `In-App Purchase` capability in Xcode under Signing & Capabilities. See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7).
+Enable the `In-App Purchase` capability in Xcode under Signing & Capabilities. Ask the user to do this in Xcode. See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7). App Store purchases need it. Test Store purchases do not.
 
 ### Android
 
-No additional configuration required.
+Set the `launchMode` of the main activity to `standard` or `singleTop` in `android/app/src/main/AndroidManifest.xml`. The Capacitor template sets `singleTask`. Other modes can cancel a purchase when Google Play sends the user to a banking app to verify it.
+
+```diff
+ <activity
+     android:name=".MainActivity"
+-    android:launchMode="singleTask"
++    android:launchMode="singleTop"
+```
 
 ## Usage
 
 ### Configure the SDK
 
 ```typescript
+import { Capacitor } from '@capacitor/core';
 import { Purchases, LOG_LEVEL } from '@revenuecat/purchases-capacitor';
 
-await Purchases.setLogLevel({ level: LOG_LEVEL.VERBOSE }); // Optional: enable verbose logging
+const platform = Capacitor.getPlatform();
+if (platform === 'ios' || platform === 'android') {
+  await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG }); // Optional
 
-await Purchases.configure({
-  apiKey: 'your_revenuecat_api_key',
-  appUserID: 'optional_user_id', // Omit for anonymous users
-});
+  await Purchases.configure({
+    // Each platform has its own public API key
+    apiKey: platform === 'ios' ? 'public_apple_api_key' : 'public_google_api_key',
+    appUserID: 'optional_user_id', // Omit for anonymous users
+  });
+}
 ```
 
 ### Get offerings
@@ -148,3 +170,5 @@ await Purchases.setDisplayName({ displayName: 'Jane Doe' });
 - For iOS testing: use Sandbox test accounts or StoreKit Testing in Xcode.
 - Amazon Appstore is supported by passing `useAmazon: true` in the configure options.
 - The plugin requires Capacitor 8 or later.
+- Web is not supported. In a browser the `Purchases` methods reject with `Web not supported in this plugin.`, unless mocked results are turned on with `Purchases.setMockWebResults()`.
+- Use the public API key of each platform. While testing, the Test Store API key can be used in debug builds only.

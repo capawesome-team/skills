@@ -2,19 +2,25 @@
 
 Event-based standalone JavaScript environment for executing code outside the webview.
 
+**Package:** `@capacitor/background-runner`
+
 **Platforms:** Android, iOS
 **Documentation:** https://capacitorjs.com/docs/apis/background-runner
 
 ## Installation
 
 ```bash
-npm install @capacitor/background-runner
+npm install @capacitor/background-runner@3
 npx cap sync
 ```
+
+This installs version 3, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. Use `@2` for Capacitor 7 and 6. Without a version, npm installs version 4, which fails in a Capacitor 8 project.
 
 ## Configuration
 
 ### Capacitor Config
+
+In `capacitor.config.json` (or `capacitor.config.ts`):
 
 ```json
 {
@@ -31,17 +37,100 @@ npx cap sync
 }
 ```
 
+- `label` (string): The name of the runner. On iOS it must be the same ID as in `BGTaskSchedulerPermittedIdentifiers`.
+- `src` (string): The path to the runner JavaScript file, relative to the app bundle.
+- `event` (string): The event that is called when the OS runs the background task.
+- `repeat` (boolean): Repeat the task based on `interval`.
+- `interval` (number): Minutes after the app goes to the background until the task starts. With `repeat`, also the minutes between runs.
+- `autoStart` (boolean): Register and schedule the task on app load.
+
+### Runner file
+
+Create the file that `src` points to inside the web assets of the app, so that the build copies it to the web directory. Every event handler must call `resolve()` or `reject()`.
+
+```js
+addEventListener('myCustomEvent', (resolve, reject, args) => {
+  try {
+    console.log('do something to update the system here');
+    resolve();
+  } catch (err) {
+    reject(err);
+  }
+});
+```
+
 ### iOS
 
-- Enable Background Modes capability: "Background fetch" and "Background processing".
-- Add `BGTaskSchedulerPermittedIdentifiers` to `ios/App/App/Info.plist`.
-- Register in `ios/App/App/AppDelegate.swift` with `BackgroundRunnerPlugin.registerBackgroundTask()`.
+1. Enable the Background Modes capability with the modes `Background fetch` and `Background processing`. In `ios/App/App/Info.plist` that is the `UIBackgroundModes` key. Add `location` for Geolocation and `remote-notification` for Push Notifications if the runner uses them.
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>fetch</string>
+  <string>processing</string>
+</array>
+```
+
+2. Add the task ID to `ios/App/App/Info.plist`. Use the same ID as `label` in the plugin configuration:
+
+```xml
+<key>BGTaskSchedulerPermittedIdentifiers</key>
+<array>
+  <string>com.example.background.task</string>
+</array>
+```
+
+3. Edit `ios/App/App/AppDelegate.swift`:
+
+```diff
+ import UIKit
+ import Capacitor
++import CapacitorBackgroundRunner
+
+ func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++    BackgroundRunnerPlugin.registerBackgroundTask()
++    BackgroundRunnerPlugin.handleApplicationDidFinishLaunching(launchOptions: launchOptions)
+     return true
+ }
+```
+
+4. Only for remote notifications. Add this method to `ios/App/App/AppDelegate.swift`:
+
+```swift
+func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+    BackgroundRunnerPlugin.dispatchEvent(event: "remoteNotification", eventArgs: userInfo) { result in
+        switch result {
+        case .success:
+            completionHandler(.newData)
+        case .failure:
+            completionHandler(.failed)
+        }
+    }
+}
+```
+
+5. Only for Geolocation. Add `NSLocationAlwaysUsageDescription` and `NSLocationWhenInUseUsageDescription` to `ios/App/App/Info.plist`.
 
 ### Android
 
-- Geolocation: `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` permissions in `android/app/src/main/AndroidManifest.xml`.
-- Android 13+: call `checkPermissions()` / `requestPermissions()` for notifications.
-- Android 12+: `SCHEDULE_EXACT_ALARM` permission.
+No additional setup is required.
+
+Only for Geolocation. Add to `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-feature android:name="android.hardware.location.gps" />
+```
+
+Only for local notifications:
+
+- Android 13+: call `checkPermissions()` / `requestPermissions()` before sending notifications.
+- Android 12+: scheduled notifications are only exact with this permission in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+```
 
 ## Usage
 
@@ -50,13 +139,15 @@ import { BackgroundRunner } from '@capacitor/background-runner';
 
 await BackgroundRunner.dispatchEvent({
   label: 'com.example.background.task',
-  event: 'myEvent',
+  event: 'myCustomEvent',
   details: {},
 });
 ```
 
 ## Notes
 
-- iOS: ~30 second runtime per invocation.
+- The runner has no DOM. Available Web APIs: `console`, `TextDecoder`, `TextEncoder`, `addEventListener`, `setTimeout`, `setInterval`, `clearTimeout`, `clearInterval`, `crypto`, `fetch` (only `method`, `headers` and `body`).
+- Capacitor APIs inside the runner: `CapacitorDevice`, `CapacitorKV`, `CapacitorNotifications`, `CapacitorGeolocation`, `CapacitorWatch`, `CapacitorApp`.
+- iOS: ~30 second runtime per invocation. iOS decides when and how often the task runs. Background tasks do not run in the simulator.
 - Android: 10-minute max runtime, 15-minute minimum repeat interval.
 - Runner context destroyed after resolve/reject. No state persistence between events.

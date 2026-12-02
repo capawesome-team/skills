@@ -5,7 +5,6 @@ Capacitor plugin to lock/unlock the screen orientation. Supports orientation det
 **Package:** `@capawesome/capacitor-screen-orientation`
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/screen-orientation/
-**Capawesome Insiders:** No
 
 ## Installation
 
@@ -33,7 +32,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 + }
 ```
 
-If your project still uses CocoaPods instead of Swift Package Manager (SPM), import `CapawesomeCapacitorScreenOrientation` rather than `ScreenOrientationPlugin`:
+If `ios/App/Podfile` exists, the project still uses CocoaPods instead of Swift Package Manager (SPM). Then import `CapawesomeCapacitorScreenOrientation` rather than `ScreenOrientationPlugin`:
 
 ```diff
 + import CapawesomeCapacitorScreenOrientation
@@ -90,14 +89,14 @@ await ScreenOrientation.removeAllListeners();
 
 ## Orientation Types
 
-| Value | Description |
-|---|---|
-| `landscape` | Either landscape-primary or landscape-secondary |
-| `landscape-primary` | Primary landscape mode |
-| `landscape-secondary` | Secondary landscape mode |
-| `portrait` | Either portrait-primary or portrait-secondary |
-| `portrait-primary` | Primary portrait mode |
-| `portrait-secondary` | Secondary portrait mode |
+| `OrientationType` member | Value | Description |
+|---|---|---|
+| `LANDSCAPE` | `landscape` | Either landscape-primary or landscape-secondary |
+| `LANDSCAPE_PRIMARY` | `landscape-primary` | Primary landscape mode |
+| `LANDSCAPE_SECONDARY` | `landscape-secondary` | Secondary landscape mode |
+| `PORTRAIT` | `portrait` | Either portrait-primary or portrait-secondary |
+| `PORTRAIT_PRIMARY` | `portrait-primary` | Primary portrait mode |
+| `PORTRAIT_SECONDARY` | `portrait-secondary` | Secondary portrait mode |
 
 ## Notes
 

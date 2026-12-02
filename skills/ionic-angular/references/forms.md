@@ -2,6 +2,8 @@
 
 Using Angular reactive forms and template-driven forms with Ionic input components.
 
+All Ionic imports in this file use the Ionic 9 paths: `@ionic/angular` for standalone components and `@ionic/angular/lazy` for `IonicModule`. In a project on Ionic 7.5 to 8, write `@ionic/angular/standalone` and `@ionic/angular` instead.
+
 ## Reactive Forms
 
 ### Setup
@@ -21,7 +23,7 @@ import {
   IonInput,
   IonButton,
   IonNote,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 
 @Component({
   selector: 'app-register',
@@ -51,7 +53,7 @@ export class RegisterPage {
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule } from '@ionic/angular/lazy';
 import { RegisterPage } from './register.page';
 import { RegisterPageRoutingModule } from './register-routing.module';
 
@@ -137,15 +139,21 @@ export class RegisterPage {
 </ion-content>
 ```
 
-Ionic 7+ supports `errorText` on `<ion-input>` which displays automatically when the control is invalid and touched. For older versions, use `<ion-note>` below the input.
+`errorText` on `<ion-input>` displays automatically when the control is invalid and touched. `helperText` displays while the control is valid. `<ion-textarea>` and `<ion-select>` support both properties too. The `helper` and `error` slots of `<ion-item>` were removed in Ionic 8.
 
-### Showing Validation Errors (Ionic 6 and earlier)
+### Showing a Custom Validation Message
+
+To show a different message per validation error, render the message with a condition. The `@if` syntax needs Angular 17 or later:
 
 ```html
 <ion-item>
   <ion-input label="Email" labelPlacement="floating" formControlName="email" type="email"></ion-input>
 </ion-item>
-@if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+@if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')) {
+  <ion-note color="danger" class="ion-padding-start">
+    Email is required.
+  </ion-note>
+} @else if (registerForm.get('email')?.touched && registerForm.get('email')?.hasError('email')) {
   <ion-note color="danger" class="ion-padding-start">
     Please enter a valid email.
   </ion-note>
@@ -161,7 +169,7 @@ Ionic 7+ supports `errorText` on `<ion-input>` which displays automatically when
 ```typescript
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonInput, IonButton } from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonInput, IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-login',
@@ -235,6 +243,7 @@ Text-based input. Supports `type` values: `text`, `password`, `email`, `number`,
 
 - `labelPlacement`: `"floating"`, `"stacked"`, `"fixed"`, `"start"`, `"end"`.
 - `clearInput`: shows a clear button when the input has a value.
+- Never write `autocorrect="off"` in Ionic 9. `autocorrect` is a boolean now, and the attribute `autocorrect="off"` turns autocorrect on. Leave it out, or bind `[autocorrect]="true"` to turn it on.
 
 ### ion-textarea
 
@@ -256,8 +265,9 @@ Dropdown / picker:
 </ion-select>
 ```
 
-- `interface`: `"popover"`, `"action-sheet"`, `"alert"` (default).
+- `interface`: `"popover"`, `"action-sheet"`, `"modal"`, `"alert"` (default).
 - For multiple selection: add `multiple="true"` and bind to an array.
+- In Ionic 9, `(ionChange)` fires only when the value changes. Use `(ionDismiss)` to react to the overlay closing.
 
 ### ion-checkbox
 
@@ -303,8 +313,8 @@ Dropdown / picker:
 <ion-datetime formControlName="birthdate" presentation="date" preferWheel="true"></ion-datetime>
 ```
 
-- `presentation`: `"date"`, `"time"`, `"date-time"`, `"month-year"`.
-- Typically displayed inside an `<ion-modal>` or `<ion-popover>`.
+- `presentation`: `"date"`, `"date-time"`, `"month"`, `"month-year"`, `"time"`, `"time-date"`, `"year"`.
+- Typically displayed inside an `<ion-modal>` or `<ion-popover>`, or opened by an `<ion-datetime-button>`.
 
 ## Standalone Component Imports for Form Elements
 
@@ -322,5 +332,5 @@ import {
   IonRadioGroup,
   IonRange,
   IonDatetime,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 ```

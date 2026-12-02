@@ -1,6 +1,6 @@
 # Upgrade: Capacitor 5 → 6
 
-> **Note:** Do not run `npx cap migrate`. It is interactive and cannot be invoked by an agent. Apply all steps below manually.
+> **Note:** Do not run `npx cap migrate`. Apply all steps below by hand, so that every change is visible and uses the version of this step.
 
 ## Step 1: Update Capacitor Dependencies
 
@@ -83,7 +83,7 @@ In Capacitor 6, `https` is the default `androidScheme`. To avoid data loss from 
 
 ### 5a: Register custom plugins
 
-Plugin classes are no longer automatically registered. npm-installed plugins are handled by the CLI. For local custom plugins, create a [custom view controller and register the plugins manually](https://capacitorjs.com/docs/ios/custom-code#register-the-plugin).
+Plugin classes are no longer automatically registered. npm-installed plugins are handled by the CLI. For local custom plugins, create a [custom view controller and register the plugins manually](https://capacitorjs.com/docs/v6/ios/custom-code#register-the-plugin).
 
 ### 5b: Zooming disabled by default
 
@@ -91,7 +91,11 @@ iOS apps are no longer zoomable by default (matching Android). To re-enable, set
 
 ## Step 6: Update Official Plugins
 
-Update all `@capacitor/*` plugins to v6.
+Update all `@capacitor/*` plugins to v6. Install each plugin that is listed in `package.json` with the major version `6`, for example:
+
+```bash
+npm i @capacitor/app@6 @capacitor/haptics@6 @capacitor/keyboard@6 @capacitor/status-bar@6
+```
 
 ### Official Plugin Breaking Changes
 
@@ -157,9 +161,11 @@ For all plugins with listeners: `addListener` now only returns a `Promise`. If t
 
 ```bash
 npx cap sync
-npx cap run android
-npx cap run ios
+npx cap run android --target <android-target-id>
+npx cap run ios --target <ios-target-id>
 ```
+
+Get the target IDs with `npx cap run android --list` and `npx cap run ios --list`. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
 ## Error Handling
 

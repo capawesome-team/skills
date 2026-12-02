@@ -35,7 +35,7 @@ The Shared Web Credentials API requires the Associated Domains capability and a 
 
 #### Associated Domains
 
-Add a `webcredentials:` entry for each domain to the Associated Domains entitlement of your app (`ios/App/App/App.entitlements`):
+The capability in Xcode is **Associated Domains**. Add a `webcredentials:` entry for each domain to its entitlement, by the rule in [ios-entitlements.md](ios-entitlements.md):
 
 ```xml
 <key>com.apple.developer.associated-domains</key>

@@ -20,7 +20,7 @@ npx cap sync
 
 #### Variables
 
-Optionally define in `variables.gradle`:
+Optionally define in `android/variables.gradle`:
 
 - `$shortcutBadgerVersion` version of `me.leolin:ShortcutBadger` (default: `1.1.22`)
 
@@ -28,7 +28,7 @@ Optionally define in `variables.gradle`:
 
 #### Privacy Manifest
 
-Add the `NSPrivacyAccessedAPICategoryUserDefaults` dictionary key to `ios/App/PrivacyInfo.xcprivacy`:
+Add the `NSPrivacyAccessedAPICategoryUserDefaults` dictionary key to `ios/App/PrivacyInfo.xcprivacy`. If the file exists, add only the inner `<dict>` entry to its `NSPrivacyAccessedAPITypes` array. If the file does not exist, create it with this content. The file must also be part of the Xcode project. See https://capacitorjs.com/docs/ios/privacy-manifest and ask the user to add it in Xcode.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

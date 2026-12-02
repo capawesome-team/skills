@@ -2,6 +2,8 @@
 
 Resize images and read image dimensions.
 
+**Package:** `@capacitor-community/image-manipulator`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/image-manipulator
 

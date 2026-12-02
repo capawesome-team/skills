@@ -2,6 +2,8 @@
 
 Complete these steps for each platform that needs Firebase configuration.
 
+The steps in the Firebase console and in the Apple Developer portal need a signed-in person. Give them to the user and wait for confirmation. The file edits are done by the agent.
+
 ## Android
 
 ### 1. Register the Android App
@@ -16,24 +18,35 @@ Complete these steps for each platform that needs Firebase configuration.
 1. Click **Download google-services.json**.
 2. Move the file to `android/app/google-services.json`.
 
-### 3. Add the Google Services Gradle Plugin
+### 3. Check the Google Services Gradle Plugin
 
-In the **root-level** Gradle file `android/build.gradle`, add the Google services plugin as a dependency:
+The Android project that the Capacitor CLI generates already contains the Google services Gradle plugin. Check before adding anything:
+
+```bash
+grep -n "com.google.gms:google-services" android/build.gradle
+grep -n "com.google.gms.google-services" android/app/build.gradle
+```
+
+If the **first** command prints nothing, add the plugin as a buildscript dependency in the **root-level** Gradle file `android/build.gradle`:
 
 ```diff
  buildscript {
      dependencies {
-+        classpath 'com.google.gms:google-services:4.4.2'
++        classpath 'com.google.gms:google-services:4.4.4'
      }
  }
 ```
 
-In the **app-level** Gradle file `android/app/build.gradle`, apply the plugin:
+Use the version of the Capacitor release: `4.4.4` for Capacitor 8, `4.4.2` for Capacitor 7, `4.4.0` for Capacitor 6.
+
+If the **second** command prints nothing, apply the plugin in the **app-level** Gradle file `android/app/build.gradle`:
 
 ```diff
  apply plugin: 'com.android.application'
 +apply plugin: 'com.google.gms.google-services'
 ```
+
+If a command prints a match, change nothing in that file. Never add the plugin a second time.
 
 ## iOS
 
@@ -49,7 +62,30 @@ In the **app-level** Gradle file `android/app/build.gradle`, apply the plugin:
 1. Click **Download GoogleService-Info.plist**.
 2. Move the file to `ios/App/App/GoogleService-Info.plist`.
 
-### 3. Create an APNs Key
+### 3. Add the Configuration File to the Xcode Project
+
+The file on disk is not enough. It must be part of the Xcode project. Check it:
+
+```bash
+grep -c "GoogleService-Info.plist" ios/App/App.xcodeproj/project.pbxproj
+```
+
+If the command prints `0`, hand this step to the user:
+
+1. Run `npx cap open ios` to open the project in Xcode.
+2. Tell the user to drag `ios/App/App/GoogleService-Info.plist` into the folder `App/App` of the Xcode file explorer.
+3. Tell the user to add the file to all targets when Xcode asks.
+4. Run the `grep` command again. It must print a number above `0`.
+
+### 4. Register the App ID
+
+The App ID of the app must have the **Push Notifications** capability:
+
+1. Go to the [Identifiers page](https://developer.apple.com/account/resources/identifiers/list) of the Apple Developer portal.
+2. Open the App ID of the app, or add a new one with the `appId` from the Capacitor configuration as the bundle ID.
+3. Select the **Push Notifications** capability and save.
+
+### 5. Create an APNs Key
 
 Apple Push Notification service (APNs) keys are required for iOS push notifications.
 
@@ -58,10 +94,12 @@ Apple Push Notification service (APNs) keys are required for iOS push notificati
 3. Enter a key name (e.g., "Push Notifications Key").
 4. Check **Apple Push Notifications service (APNs)**.
 5. Click **Continue**, then **Register**.
-6. **Download the `.p8` key file** and note the **Key ID** displayed on the confirmation page.
-7. Note your **Team ID** from [Apple Developer — Membership](https://developer.apple.com/account/#/membership/).
+6. **Download the `.p8` key file** and note the **Key ID**. The Key ID is usually also part of the file name.
+7. Note your **Team ID** from the [membership details](https://developer.apple.com/account#membership-details).
 
-### 4. Upload the APNs Key to Firebase
+The `.p8` file is a secret. Never copy it into the project folder and never commit it.
+
+### 6. Upload the APNs Key to Firebase
 
 1. In the [Firebase console](https://console.firebase.google.com/), go to **Project settings** > **Cloud Messaging** tab.
 2. Under **Apple app configuration**, click **Upload** next to **APNs Authentication Key**.

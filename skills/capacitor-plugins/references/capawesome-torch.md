@@ -50,4 +50,4 @@ const { enabled } = await Torch.isEnabled();
 
 - On Web, the torch is controlled via the MediaStream API. Methods accept an optional `stream` parameter with a video track whose facing mode corresponds to the torch.
 - `enable()`, `disable()`, and `toggle()` require Android SDK 23+.
-- The `$androidxCameraCoreVersion` variable in `variables.gradle` can override the default `androidx.camera:camera-core` version (default: `1.5.2`).
+- The `$androidxCameraCoreVersion` variable in `android/variables.gradle` can override the default `androidx.camera:camera-core` version (default: `1.5.2`).

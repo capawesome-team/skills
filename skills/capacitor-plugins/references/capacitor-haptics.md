@@ -2,15 +2,19 @@
 
 Physical feedback through touch or vibration.
 
+**Package:** `@capacitor/haptics`
+
 **Platforms:** Android, iOS
 **Documentation:** https://capacitorjs.com/docs/apis/haptics
 
 ## Installation
 
 ```bash
-npm install @capacitor/haptics
+npm install @capacitor/haptics@8
 npx cap sync
 ```
+
+This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
 
 ## Usage
 
@@ -29,4 +33,5 @@ await Haptics.selectionEnd();
 
 - `ImpactStyle`: Heavy, Medium, Light.
 - `NotificationType`: Success, Warning, Error.
+- `vibrate()` takes an optional `duration` in milliseconds (default `300`).
 - Devices without Taptic Engine or Vibrator execute calls silently.

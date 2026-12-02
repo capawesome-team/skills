@@ -22,7 +22,7 @@ This plugin requires a Facebook app. If you don't have one, create it in the [Me
 
 #### Variables
 
-This project variable can be set in `android/app/variables.gradle`:
+This project variable can be set in `android/variables.gradle`:
 
 - `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.3.0`)
 

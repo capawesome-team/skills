@@ -2,8 +2,10 @@
 
 Stripe SDK bindings for Capacitor applications. Supports Payment Sheet, Payment Flow, Apple Pay, and Google Pay.
 
+**Package:** `@capacitor-community/stripe`
+
 **Platforms:** Android, iOS, Web
-**Documentation:** https://github.com/capacitor-community/stripe
+**Documentation:** https://docs.rdlabo.dev/projects/capacitor-stripe
 
 ## Installation
 
@@ -11,6 +13,35 @@ Stripe SDK bindings for Capacitor applications. Supports Payment Sheet, Payment 
 npm install @capacitor-community/stripe
 npx cap sync
 ```
+
+Version 8 requires Capacitor 8, iOS 15.0 or later and Android `minSdkVersion` 24 or higher. Keep the Stripe secret key on the server only. The app only gets the publishable key.
+
+## Configuration
+
+### iOS
+
+Add to `ios/App/App/Info.plist`, so that the Payment Sheet can scan cards:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Camera access lets you scan your payment card.</string>
+```
+
+Apple Pay also needs an Apple Merchant ID and a certificate. See https://docs.rdlabo.dev/projects/capacitor-stripe/docs/apple-pay.
+
+### Android
+
+The plugin itself needs no Gradle change and no `MainActivity` change. Google Pay needs application metadata before the plugin loads. See https://docs.rdlabo.dev/projects/capacitor-stripe/docs/google-pay.
+
+### Web
+
+Install the peer dependencies:
+
+```bash
+npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+```
+
+Call `defineCustomElements()` of `stripe-pwa-elements` once when the app starts. The quick start pages show the exact code for [Vanilla JS](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/vanilla-js), [Angular](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/angular) and [React](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/react). Serve the app over HTTPS.
 
 ## Usage
 
@@ -56,9 +87,9 @@ const { paymentResult: googleResult } = await Stripe.presentGooglePay();
 
 ## Notes
 
-- Full documentation available at [stripe.capacitorjs.jp](https://stripe.capacitorjs.jp/).
+- Full documentation: https://docs.rdlabo.dev/projects/capacitor-stripe.
 - `initialize()` accepts an optional `stripeAccount` for connected accounts.
-- `handleURLCallback()` is required on iOS for redirect-based payment methods.
+- `handleURLCallback()` is required on iOS for redirect-based payment methods such as PayPal and 3D Secure. Register a custom URL scheme, set `returnURL` and call `handleURLCallback()` from the URL handler of the app.
 - Payment Sheet and Payment Flow both support `setupIntentClientSecret` as an alternative to `paymentIntentClientSecret` for saving payment methods without charging.
 - `enableApplePay` / `enableGooglePay` flags can be set in `createPaymentFlow()` and `createPaymentSheet()` to enable wallet payment methods within those flows.
 - `returnURL` should be set when using redirect-based payment methods.

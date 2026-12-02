@@ -14,11 +14,29 @@ npm install @capawesome/capacitor-google-sign-in
 npx cap sync
 ```
 
+On all platforms, the brand must be [verified](https://support.google.com/cloud/answer/13463073) for the app name to be shown on the Sign in with Google consent screen.
+
 ### Android
+
+#### OAuth Client
+
+Tell the user to create an **Android** OAuth client in the [Google Cloud Console](https://console.cloud.google.com/apis/credentials), in the same project as the web client:
+
+- **Package name**: the application ID of the app (e.g. `com.example.app`), as defined in `android/app/build.gradle`.
+- **SHA-1 certificate fingerprint**: the fingerprint of the certificate that signs the app.
+
+The Android client ID is never passed to the plugin, because `initialize(...)` always receives the **web** client ID. The Android client must still exist and match the app, otherwise the sign-in flow fails.
+
+Which SHA-1 fingerprint to use depends on how the app is signed:
+
+- **Local debug builds**: the fingerprint of the debug keystore. Print it with `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`.
+- **Builds distributed via Google Play**: the fingerprint of the **app signing key**, not the upload key. It is in the Google Play Console under `Test and release` › `Setup` › `App signing`.
+
+One OAuth client is needed for every fingerprint. A missing fingerprint is the most common cause of a failing sign-in flow.
 
 #### Variables
 
-These project variables can be set in `android/app/variables.gradle`:
+These project variables can be set in `android/variables.gradle`:
 
 - `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.5.0`)
 - `$googleIdVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.1`)

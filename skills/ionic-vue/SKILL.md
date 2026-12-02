@@ -1,6 +1,6 @@
 ---
 name: ionic-vue
-description: "Guides the agent through Ionic Vue development patterns — project structure, Vue-specific Ionic components (IonPage, IonRouterOutlet, IonTabs), navigation with Vue Router and useIonRouter, Ionic lifecycle hooks (onIonViewWillEnter, onIonViewDidEnter, onIonViewWillLeave, onIonViewDidLeave), composable utilities (useIonRouter, useBackButton, useKeyboard), tab-based routing, lazy loading, platform detection with isPlatform, and troubleshooting common Vue-specific issues. Do not use for general Ionic component theming or CLI usage (use ionic-app-development), creating a new Ionic app (use ionic-app-creation), Capacitor-specific Vue patterns without Ionic (use capacitor-vue), upgrading Ionic versions (use ionic-app-upgrades), or non-Vue frameworks like Angular or React."
+description: "Guides the agent through Ionic Vue development patterns for Ionic 9 (Vue 3.5, Vue Router 5) and Ionic 8 — project structure, Vue-specific Ionic components (IonPage, IonRouterOutlet, IonTabs), navigation with Vue Router and useIonRouter, Ionic lifecycle hooks (onIonViewWillEnter, onIonViewDidEnter, onIonViewWillLeave, onIonViewDidLeave), composable utilities (useIonRouter, useBackButton, useKeyboard), tab-based routing, lazy loading, platform detection with isPlatform, and troubleshooting common Vue-specific issues. Do not use for general Ionic component theming or CLI usage (use ionic-app-development), creating a new Ionic app (use ionic-app-creation), Capacitor-specific Vue patterns without Ionic (use capacitor-vue), upgrading Ionic versions (use ionic-app-upgrades), or non-Vue frameworks like Angular or React."
 license: MIT
 compatibility: "Requires Node.js and npm. Xcode on macOS is required for iOS and Android Studio for Android."
 metadata:
@@ -14,11 +14,25 @@ Develop Ionic apps with Vue — project structure, components, navigation, lifec
 
 ## Prerequisites
 
-1. **Ionic Framework 7 or 8** with `@ionic/vue`.
-2. **Vue 3**.
+1. **Ionic Framework 9** with `@ionic/vue` and `@ionic/vue-router`. This is the current major version, and all examples use it. Ionic 7 and 8 projects differ only in the points of the table below.
+2. **Vue 3.5 or later** and **Vue Router 5** for Ionic 9.
 3. Node.js and npm installed.
 4. For **iOS**: Xcode installed.
 5. For **Android**: Android Studio installed.
+
+## Differences by Ionic Version
+
+Read the major version of `@ionic/vue` in `package.json` before writing code.
+
+| Topic | Ionic 9 | Ionic 7 and 8 |
+| ----- | ------- | ------------- |
+| Vue | 3.5.0 or later | 3.0.6 or later |
+| Vue Router | 5 (`vue-router@5`) | 4 (`vue-router@4`) |
+| `next()` in navigation guards | Deprecated by Vue Router 5. Return a value instead. | Allowed |
+| Swipe back gesture | `swipe-gesture` property on `ion-router-outlet`. The config option `swipeBackEnabled` is read once when the outlet mounts. | `swipeBackEnabled` config option |
+| Picker overlay | Removed. Use the inline `ion-picker` in an `ion-modal`. | `ion-picker-legacy` and `pickerController` in Ionic 8 |
+
+Vue Router 5 has no runtime breaking changes for Vue Router 4 code. The routing patterns of this skill work in all these versions. To move a project from Ionic 8 to 9, use the **`ionic-app-upgrades`** skill.
 
 ## Agent Behavior
 
@@ -33,7 +47,12 @@ Develop Ionic apps with Vue — project structure, components, navigation, lifec
 Auto-detect the following by reading project files:
 
 1. **Ionic version**: Read `@ionic/vue` version from `package.json`.
-2. **Vue version**: Read `vue` version from `package.json`.
+
+   ```bash
+   grep -E '"@ionic/vue"|"@ionic/vue-router"|"vue"|"vue-router"' package.json
+   ```
+
+2. **Vue version**: Read `vue` and `vue-router` versions from `package.json`.
 3. **Capacitor version**: Read `@capacitor/core` version from `package.json` (if present).
 4. **TypeScript**: Check if `tsconfig.json` exists and if `.vue` files use `<script setup lang="ts">`.
 5. **Platforms**: Check which directories exist (`android/`, `ios/`).
@@ -124,7 +143,9 @@ Key rules:
 3. **Access Web Component methods via `$el`** — e.g., `contentRef.value.$el.scrollToBottom(300)`.
 4. **Import icons as SVG references** from `ionicons/icons` — never pass icon names as strings.
 5. **Use `v-model`** on Ionic form components (`IonInput`, `IonToggle`, `IonSelect`, `IonCheckbox`, `IonRange`).
-6. **Use kebab-case** for Ionic event names in templates — e.g., `@ion-change`, `@ion-infinite`.
+6. **Use kebab-case** for Ionic event names in templates — e.g., `@ion-change`, `@ion-infinite`. With `addEventListener`, kebab-case is required.
+7. **Do not use `<keep-alive>`, `<transition>` or `<router-view>`** in an Ionic Vue app. `ion-router-outlet` handles page caching and transitions.
+8. **Do not use `ion-img`** in new code. It is deprecated in Ionic 9. Use `<img loading="lazy" decoding="async" />`.
 
 ### Step 5: Navigation and Routing
 
@@ -138,6 +159,7 @@ Key principles:
 4. **Lazy load routes** with `component: () => import('@/views/DetailPage.vue')`.
 5. **Tab routing**: Use nested routes with `IonTabs` and `IonRouterOutlet`. Each tab maintains its own navigation stack.
 6. **Never cross-route between tabs** — only tab bar buttons should switch tabs. Use `IonModal` for views shared across tabs.
+7. **Return a value from navigation guards** instead of calling `next()`. Vue Router 5 (Ionic 9) prints a deprecation warning for `next()`.
 
 ### Step 6: Lifecycle Hooks
 
@@ -198,27 +220,30 @@ Supported identifiers: `android`, `capacitor`, `cordova`, `desktop`, `electron`,
 
 ### Step 9: Build and Run
 
-After implementing changes:
+After implementing changes, build the web app and run it on a device or emulator. `npx cap run` syncs the project first. Without `--target` it asks in the terminal which device to use, so list the devices first and pass an ID:
 
 ```bash
 npm run build
-npx cap sync
-npx cap run android
-npx cap run ios
+npx cap run android --list
+npx cap run android --target <DEVICE_ID>
+npx cap run ios --list
+npx cap run ios --target <DEVICE_ID>
 ```
 
-For development with live reload:
+For development in the browser with live reload, start the dev server. The command does not exit, so run it in the background. `--no-open` stops it from opening a browser window:
 
 ```bash
-ionic serve
+ionic serve --no-open
 ```
 
-For native live reload:
+For native live reload, pass the device and the IP address of the development machine. Without them the command asks in the terminal. It does not exit either, so run it in the background:
 
 ```bash
-ionic cap run android --livereload --external
-ionic cap run ios --livereload --external
+ionic cap run android --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>
+ionic cap run ios --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>
 ```
+
+`<LAN_IP>` is the IP address of the development machine in the local network, for example the output of `ipconfig getifaddr en0` on macOS. The device must be in the same network.
 
 ## Error Handling
 
@@ -226,8 +251,10 @@ ionic cap run ios --livereload --external
 - **Page transitions not working**: Verify that the page component uses `IonPage` as its root template element. Without `IonPage`, transitions and lifecycle hooks silently fail.
 - **Ionic lifecycle hooks not firing**: Ensure `IonPage` is the root element and the component is directly mapped to a route in the router configuration. Lifecycle hooks do not fire on child components.
 - **`Method on component is not a function`**: Access the underlying Web Component via `$el` — e.g., `ref.value.$el.scrollToBottom()`, not `ref.value.scrollToBottom()`.
-- **Slot attribute deprecation warning**: Ionic uses Web Component slots, which linters misidentify as deprecated Vue 2 slots. Disable the ESLint rule: `'vue/no-deprecated-slot-attribute': 'off'`.
-- **Event listeners not firing**: Use kebab-case event names in templates (`ion-modal-did-present`) and in `addEventListener` calls. Do not use camelCase.
+- **Slot attribute deprecation warning**: Ionic uses Web Component slots, which linters misidentify as deprecated Vue 2 slots. Disable the ESLint rule `'vue/no-deprecated-slot-attribute': 'off'` in the `rules` of `eslint.config.js` (or `.eslintrc.js` in an older project).
+- **Event listeners not firing**: With `addEventListener`, write the event name in kebab-case (`ion-modal-did-present`), not in camelCase.
+- **Blank white screen in the native app, but the browser works**: `base` in `vite.config.ts` is not `/`. Capacitor serves the app from a local origin, so prefixed asset paths do not resolve. Set `base: '/'` or remove the option, then build and sync again.
+- **Deprecation warning about `next()`**: A navigation guard calls `next()` under Vue Router 5. Return `false`, `true` or a route location instead.
 - **`useIonRouter` or `useBackButton` fails**: These composables use Vue's `inject()` internally and must be called inside `setup()` or `<script setup>`, not in standalone functions or callbacks.
 - **Tab navigation loses state**: Each tab maintains its own stack. Do not use `router.go()` with non-linear (tab-based) routing. Use `useIonRouter().push()` or `router-link` instead.
 - **Vue `onMounted` fires only once**: `IonRouterOutlet` caches pages in the DOM. Use `onIonViewWillEnter` instead of `onMounted` for logic that must run every time the page is shown.

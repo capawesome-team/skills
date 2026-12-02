@@ -100,7 +100,14 @@ Set `iosWaitForTrackingAuthorizationTimeout` to a value greater than `0` when ca
 
 #### Singular Links
 
-To open Singular Links in the app, add the **Associated Domains** capability to the app in Xcode with one entry per Singular Links domain in the format `applinks:YOUR_SUBDOMAIN.sng.link`.
+To open Singular Links in the app, the app needs the **Associated Domains** capability with one entry per Singular Links domain in the format `applinks:YOUR_SUBDOMAIN.sng.link`. Add the entries to its entitlement by the rule in [ios-entitlements.md](ios-entitlements.md):
+
+```xml
+<key>com.apple.developer.associated-domains</key>
+<array>
+  <string>applinks:YOUR_SUBDOMAIN.sng.link</string>
+</array>
+```
 
 #### SKAdNetwork
 

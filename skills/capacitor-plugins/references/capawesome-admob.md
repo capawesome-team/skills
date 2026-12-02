@@ -4,18 +4,13 @@ Capacitor plugin for monetizing apps with Google AdMob ads. Supports banner, int
 
 **Package:** `@capawesome-team/capacitor-admob`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/admob/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-admob
@@ -42,8 +37,10 @@ The value above is Google's public **test** app ID. Replace it with the real AdM
 
 Optionally override the dependency versions in `android/variables.gradle`:
 
-- `adsMobileSdkVersion` — version of `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` (default: `1.2.1`)
-- `userMessagingPlatformVersion` — version of `com.google.android.ump:user-messaging-platform` (default: `3.2.0`)
+- `$adsMobileSdkVersion` version of `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` (default: `1.2.1`)
+- `$userMessagingPlatformVersion` version of `com.google.android.ump:user-messaging-platform` (default: `3.2.0`)
+
+The app fetches the Next-Gen Google Mobile Ads SDK for Android from Google's Maven repository. The plugin does not bundle it.
 
 #### Proguard
 

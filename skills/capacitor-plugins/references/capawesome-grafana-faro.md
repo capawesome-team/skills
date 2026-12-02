@@ -5,7 +5,6 @@ Unofficial Capacitor plugin for [Grafana Faro](https://grafana.com/oss/faro/) fr
 **Package:** `@capawesome/capacitor-grafana-faro`
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/grafana-faro/
-**Capawesome Insiders:** No
 
 > **Experimental:** This plugin is in early development and its API may change.
 
@@ -31,7 +30,7 @@ Native crash reporting depends on PLCrashReporter, which requires iOS 15.0+. Set
 
 ### capacitor.config (optional)
 
-The SDK can auto-initialize at startup if `url` is configured. Configure via `capacitor.config.ts`:
+When `url` and `appName` are both set, the native plugin auto-initializes during app startup, so native crash and ANR handlers are installed before any JavaScript code runs. This only applies to Android and iOS. Configure via `capacitor.config.ts`:
 
 ```typescript
 /// <reference types="@capawesome/capacitor-grafana-faro" />
@@ -58,7 +57,7 @@ const config: CapacitorConfig = {
 export default config;
 ```
 
-Alternatively, call `GrafanaFaro.initialize()` at runtime instead of using Capacitor config.
+Alternatively, call `GrafanaFaro.initialize()` at runtime instead of using Capacitor config. Do not do both: after an auto-initialization, `GrafanaFaro.initialize(...)` fails with an `already initialized` error.
 
 ## Usage
 

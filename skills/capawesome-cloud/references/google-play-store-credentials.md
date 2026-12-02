@@ -1,5 +1,7 @@
 # Google Play Store Credentials
 
+Only the user can do the steps of this file. They happen in the Google Cloud Console and the Google Play Console. Print the steps for the user and wait until they confirm. Then ask for the path of the JSON key file. The file must stay outside of Git.
+
 ## Prerequisites
 
 - A [Google Play Developer](https://play.google.com/console) account.
@@ -29,6 +31,12 @@ If the Google Cloud Console or Google Play Console appears in a non-English lang
 9. Click on the invited user and go to the **App permissions** tab. Add the desired applications to grant access to.
 10. In the permissions dialog, check at least all permissions in the **Release** section, then click **Apply**.
 11. Click **Invite User** to complete the setup.
+
+## Use the Credentials
+
+Pass the values to `apps:destinations:create` as shown in `app-store-publishing.md`: the package name with `--android-package-name` and the JSON key file with `--google-service-account-key-file`.
+
+For Firebase App Distribution the service account needs the role **Firebase App Distribution Admin** instead of **Service Account User**, and steps 7 to 11 are not needed.
 
 ## Troubleshooting
 

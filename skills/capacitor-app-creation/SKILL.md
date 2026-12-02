@@ -14,15 +14,22 @@ Create a new Capacitor app from scratch, including project scaffolding, platform
 
 ## Prerequisites
 
+The commands in this skill create a Capacitor 8 app. Every command that installs a `@capacitor/*` package names the version `8`. Capacitor 9 is not covered by this skill yet.
+
+The requirements of Capacitor 8 are:
+
 1. **Node.js 22+** installed. Verify with `node --version`.
-2. For **iOS**: macOS with Xcode 26.0+ installed. Install Xcode Command Line Tools: `xcode-select --install`.
+2. For **iOS**: macOS with Xcode 26.0+ installed. Verify with `xcodebuild -version`. Install Xcode Command Line Tools: `xcode-select --install`.
 3. For **Android**: Android Studio 2025.2.1+ installed with Android SDK (API 24+).
+
+If a tool is older, stop and tell the user which tool to update.
 
 ## Agent Behavior
 
 - **Guide step-by-step.** Walk the user through the process one step at a time. Never present multiple unrelated questions at once.
 - **One decision at a time.** When a step requires user input, ask that single question, wait for the answer, then continue.
 - **Present clear options.** Provide concrete choices (e.g., "Do you want to add the iOS platform? (yes/no)") instead of open-ended questions.
+- **Use commands that ask no questions.** Every command in this skill has the options that keep the CLI from asking in the terminal. Do not leave these options out.
 
 ## Procedures
 
@@ -43,32 +50,35 @@ Ask the user which web framework they want to use. Present these options:
 3. **Vue**
 4. **None** (vanilla JS/TS or existing web app)
 
-Based on the selection, scaffold the web project:
+Based on the selection, scaffold the web project. Replace `my-app` with the project name in all commands.
 
 #### Angular
 
 ```bash
-npm install -g @angular/cli
-ng new my-app
+npx --yes @angular/cli@latest new my-app --interactive=false --ssr=false
 cd my-app
 ```
+
+`--yes` keeps `npx` from asking whether it may install the package. `--interactive=false` turns off the terminal questions of the Angular CLI. The CLI uses its default for every option that is not passed. `--ssr=false` creates a client-side app. Capacitor needs static web files and cannot run a server-rendered app. The command also installs the npm packages. No global install of the Angular CLI is needed. The project has its own copy, which `npx ng` runs.
 
 The default web asset directory for Angular is `dist/my-app/browser`. Adjust the directory name based on the actual project name.
 
 #### React
 
 ```bash
-npm create vite@latest my-app -- --template react-ts
+npm create --yes vite@latest my-app -- --template react-ts --no-interactive
 cd my-app
 npm install
 ```
+
+`--yes` keeps npm from asking whether it may install `create-vite`. `--no-interactive` turns off the terminal questions of `create-vite`.
 
 The default web asset directory for React (Vite) is `dist`.
 
 #### Vue
 
 ```bash
-npm create vite@latest my-app -- --template vue-ts
+npm create --yes vite@latest my-app -- --template vue-ts --no-interactive
 cd my-app
 npm install
 ```
@@ -112,26 +122,36 @@ The web asset directory is `www`.
 
 ### Step 3: Install Capacitor
 
-Navigate to the project root directory and install the Capacitor core packages:
+Navigate to the project root directory and install the Capacitor core packages in version 8:
 
 ```bash
-npm install @capacitor/core
-npm install -D @capacitor/cli
+npm install @capacitor/core@8
+npm install -D @capacitor/cli@8
 ```
+
+Always name the version `8`. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers. `@8` installs the newest Capacitor 8 release.
+
+Confirm the result:
+
+```bash
+npm ls @capacitor/core @capacitor/cli
+```
+
+Both packages must show a version that starts with `8.`.
 
 ### Step 4: Initialize Capacitor
 
-Run the Capacitor init command with the app name, app ID, and web asset directory:
+Run the Capacitor init command with the app name, app ID, and web asset directory. Pass all three values. Without them the CLI asks for them in the terminal.
 
 ```bash
-npx cap init <appName> <appID> --web-dir <webDir>
+npx cap init "<appName>" <appID> --web-dir <webDir>
 ```
 
 - **`<appName>`**: Ask the user for the display name of the app (e.g., `"My App"`).
 - **`<appID>`**: Ask the user for the app ID in reverse-domain format (e.g., `com.example.myapp`).
 - **`<webDir>`**: Use the web asset directory determined in Step 2 (e.g., `dist`, `www`, `dist/my-app/browser`).
 
-This creates a `capacitor.config.ts` file in the project root.
+This creates the Capacitor config file in the project root. The file is `capacitor.config.ts` if the `typescript` package is installed in the project (Angular, and the `react-ts` and `vue-ts` templates). Otherwise it is `capacitor.config.json` (the vanilla project of Step 2).
 
 ### Step 5: Build the Web App
 
@@ -140,7 +160,7 @@ Before adding native platforms, build the web app so the output directory exists
 #### Angular
 
 ```bash
-ng build
+npx ng build
 ```
 
 #### React / Vue (Vite)
@@ -162,7 +182,7 @@ Ask the user which platforms to add:
 #### Add Android
 
 ```bash
-npm install @capacitor/android
+npm install @capacitor/android@8
 npx cap add android
 ```
 
@@ -171,11 +191,13 @@ This creates the `android/` directory with a native Android project.
 #### Add iOS
 
 ```bash
-npm install @capacitor/ios
+npm install @capacitor/ios@8
 npx cap add ios
 ```
 
-This creates the `ios/` directory with a native iOS project. By default, Capacitor 8 uses Swift Package Manager (SPM) for iOS dependency management.
+The platform packages must have the same major version as `@capacitor/core`. Always name the version `8` here too.
+
+This creates the `ios/` directory with a native iOS project. Since Capacitor 8, the CLI uses Swift Package Manager (SPM) for iOS dependency management by default. Use SPM. Only if the user explicitly asks for CocoaPods, run `npx cap add ios --packagemanager CocoaPods` instead.
 
 ### Step 7: Sync the Project
 
@@ -189,23 +211,23 @@ This copies the built web assets into each native platform project and installs 
 
 ### Step 8: Run the App
 
-Run the app on a connected device or emulator/simulator:
+Run the app on a connected device or emulator/simulator. List the available targets first, then pass the ID of one target. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
 #### Android
 
 ```bash
-npx cap run android
+npx cap run android --list
+npx cap run android --target <android-target-id>
 ```
-
-This prompts for a target device (emulator or physical device).
 
 #### iOS
 
 ```bash
-npx cap run ios
+npx cap run ios --list
+npx cap run ios --target <ios-target-id>
 ```
 
-This prompts for a target simulator or physical device.
+If the list is empty, ask the user to start an emulator or simulator, or to connect a device.
 
 ### Step 9: Post-Creation Options
 
@@ -221,14 +243,19 @@ Then ask:
 
 If **yes**, refer the user to the **`capawesome-cloud`** skill for CI/CD setup.
 
+If official `@capacitor/*` plugins are installed later, install them with the version `8` too, for example `npm install @capacitor/app@8`. Do not use the `latest` tag and do not leave the version out.
+
 ## Error Handling
 
-- **`npx cap init` fails with "already initialized"**: A `capacitor.config.ts` or `capacitor.config.json` file already exists. The project is already a Capacitor project. Delete the existing config file if re-initialization is intended.
+- **`npx cap init` fails with "Cannot run init for a project using a non-JSON configuration file"**: A `capacitor.config.ts` file already exists. The project is already a Capacitor project. Edit the existing config file, or delete it if re-initialization is intended.
 - **`npx cap add` fails with "platform already exists"**: The `android/` or `ios/` directory already exists. Remove the directory first: `rm -rf android` or `rm -rf ios`, then re-run `npx cap add`.
-- **`npx cap sync` fails with "could not find the web assets directory"**: The web app has not been built yet, or the `webDir` in `capacitor.config.ts` points to a non-existent directory. Run the web app build command first (e.g., `npm run build`, `ng build`).
+- **`npx cap sync` fails with "could not find the web assets directory"**: The web app has not been built yet, or the `webDir` in the Capacitor config file points to a non-existent directory. Run the web app build command first (e.g., `npm run build`, `npx ng build`).
+- **A command fails because Node.js is too old**: Capacitor 8 requires Node.js 22 or later. Check with `node --version`.
+- **`npm ls @capacitor/core` shows a version that does not start with `8.`**: A package was installed without the version `8`. Install it again with the version, for example `npm install @capacitor/core@8`, and do the same for `@capacitor/cli`, `@capacitor/android` and `@capacitor/ios`.
 - **iOS build fails with "no such module"**: Run `npx cap sync ios` to ensure SPM dependencies are resolved.
 - **Android build fails with SDK errors**: Verify that Android SDK is installed and `ANDROID_HOME` or `ANDROID_SDK_ROOT` environment variable is set. Open Android Studio SDK Manager to install missing SDK versions.
 - **`index.html` missing `<head>` tag**: Capacitor plugins inject scripts into the `<head>` tag. Ensure the `index.html` in the web asset directory contains a `<head>` element.
+- **A build fails or a feature is missing after `npm install` with npm 12**: npm 12 does not run the install scripts of dependencies until they are approved. Run `npx cap doctor` (Capacitor CLI 8.6.0 or later) to list the blocked packages. Approve each one with `npm install-scripts approve <package>`, then run `npm rebuild`.
 
 ## Related Skills
 

@@ -18,9 +18,17 @@ General Ionic Framework development — core concepts, component reference, CLI 
 2. **Ionic CLI** installed globally (`npm install -g @ionic/cli`).
 3. An existing Ionic project. For creating a new Ionic app, use the **`ionic-app-creation`** skill.
 
+## Version
+
+This skill and its reference files describe **Ionic 9**, the current major version. Notes marked "Ionic 8" say what differs in the previous version. To move a project to Ionic 9, use the **`ionic-app-upgrades`** skill.
+
 ## Agent Behavior
 
-- **Auto-detect the framework.** Check `package.json` for `@ionic/angular`, `@ionic/react`, or `@ionic/vue` to determine the framework in use. Adapt code examples accordingly.
+- **Auto-detect the framework and the version.** Check `package.json` for `@ionic/angular`, `@ionic/react`, or `@ionic/vue` to determine the framework in use and the major version of Ionic. Adapt code examples accordingly.
+
+  ```bash
+  grep -E '"@ionic/(angular|react|vue|core)"' package.json
+  ```
 - **Route to reference files.** This skill is an overview that routes agents to specific reference files for detailed component APIs and topic-specific guidance.
 - **Do not duplicate framework-specific skills.** For Angular, React, or Vue specific patterns, refer to the respective framework skill.
 
@@ -49,19 +57,31 @@ These are in addition to the framework-specific lifecycle hooks (e.g., Angular's
 
 ## Component Reference
 
-Ionic provides 80+ UI components. Detailed API documentation for each component is organized into reference files by category. Each reference file covers properties, events, methods, slots, CSS shadow parts, and CSS custom properties.
+Ionic provides more than 90 UI components. Detailed API documentation for each component is organized into reference files by category. Each reference file covers properties, events, methods, slots, CSS shadow parts, and CSS custom properties.
 
-When the user needs help with a specific component, read the corresponding reference file.
+When the user needs help with a specific component, read the corresponding reference file. The full API of a component is at `https://ionicframework.com/docs/api/<name>`, for example `https://ionicframework.com/docs/api/modal`. The Ionic 8 version of a page is at `https://ionicframework.com/docs/v8/api/<name>`.
+
+Components that changed in Ionic 9:
+
+| Component | Change in Ionic 9 |
+| --- | --- |
+| `ion-img` | Deprecated. It will be removed in Ionic 10. Use `<img loading="lazy" decoding="async">`. |
+| `ion-picker-legacy`, `ion-picker-legacy-column`, `pickerController` | Removed. Use the inline `ion-picker`. |
+| `ion-input`, `ion-searchbar` | `autocorrect` is a `boolean` now. `autocorrect="off"` turns autocorrect **on**. |
+| `ion-modal` | `handleBehavior` defaults to `"cycle"`. |
+| `ion-router-outlet` | New property `swipeGesture`. |
+| `ion-select` | `ionChange` fires only when the value changes. The shadow part `inner` is replaced by `start`, `control` and `end`. |
+| `ion-nav` | No longer works together with `ion-router`. |
 
 | Category         | Reference File                            | Components Covered                                                                                              |
 | ---------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Action & Buttons | `references/components-action.md`         | action-sheet, button, fab, fab-button, fab-list, ripple-effect                                                  |
+| Action & Buttons | `references/components-action.md`         | button, fab, fab-button, fab-list, ripple-effect                                                                |
 | Data Display     | `references/components-data-display.md`   | accordion, accordion-group, badge, card, card-content, card-header, card-subtitle, card-title, chip, item, item-divider, item-group, item-sliding, item-options, item-option, label, list, list-header, note, text |
-| Form             | `references/components-form.md`           | checkbox, datetime, datetime-button, input, input-otp, input-password-toggle, picker, radio, radio-group, range, searchbar, select, select-option, segment, segment-button, segment-content, segment-view, textarea, toggle |
+| Form             | `references/components-form.md`           | checkbox, datetime, datetime-button, input, input-otp, input-password-toggle, picker, picker-column, picker-column-option, radio, radio-group, range, searchbar, select, select-option, segment, segment-button, segment-content, segment-view, textarea, toggle |
 | Layout           | `references/components-layout.md`         | app, content, grid, col, row, header, footer, toolbar, title, buttons, back-button, split-pane                  |
 | Media            | `references/components-media.md`          | avatar, icon, img, thumbnail                                                                                    |
 | Navigation       | `references/components-navigation.md`     | breadcrumb, breadcrumbs, menu, menu-button, menu-toggle, nav, nav-link, router, router-link, router-outlet, route, route-redirect, tabs, tab, tab-bar, tab-button |
-| Overlay          | `references/components-overlay.md`        | alert, loading, modal, popover, toast, backdrop                                                                 |
+| Overlay          | `references/components-overlay.md`        | action-sheet, alert, loading, modal, popover, toast, backdrop                                                   |
 | Scroll & Virtual | `references/components-scroll.md`         | infinite-scroll, infinite-scroll-content, refresher, refresher-content, reorder, reorder-group                  |
 | Progress         | `references/components-progress.md`       | progress-bar, skeleton-text, spinner                                                                            |
 
@@ -86,15 +106,28 @@ npm install -g @ionic/cli
 
 | Command                      | Description                                                       |
 | ---------------------------- | ----------------------------------------------------------------- |
-| `ionic serve`                | Start a local dev server with live reload.                        |
+| `ionic serve --no-open`      | Start a local dev server with live reload. Does not exit, so run it in the background. Without `--no-open` it opens a browser window. |
 | `ionic serve --external`     | Serve on all network interfaces (for testing on devices).         |
 | `ionic serve --port=<port>`  | Serve on a custom port (default: 8100).                           |
 | `ionic serve --prod`         | Serve with production build configuration.                        |
-| `ionic build`                | Build the web app for production.                                 |
-| `ionic generate`             | Generate pages, components, services (framework-dependent).       |
-| `ionic doctor check`         | Check the project for common issues.                              |
-| `ionic info`                 | Print system/environment info for bug reports.                    |
-| `ionic repair`               | Remove and recreate dependencies and platform files.              |
+| `ionic build`                | Build the web assets.                                             |
+| `ionic build --prod`         | Build the web assets with the production configuration.           |
+| `ionic generate <type> <name>` | Angular projects only. Generate a page, component, service or another Angular feature, e.g. `ionic generate page contact`. Without arguments the command asks in the terminal. |
+| `ionic capacitor run <platform> --target=<DEVICE_ID>` | Build the web assets and run the app on a device or emulator (`android` or `ios`). Without `--target` the command asks for a device. List the devices with `--list`. |
+| `ionic info`                 | Print system/environment info for bug reports. Add `--json` for JSON output. |
+| `ionic repair`               | Remove and recreate the dependencies of the project.              |
+
+Global flags that work with every command:
+
+| Flag               | Description                                                                 |
+| ------------------ | --------------------------------------------------------------------------- |
+| `--no-interactive` | Turn off terminal prompts. Use it when an agent or a CI job runs a command. |
+| `--confirm`        | Answer confirmation prompts with yes automatically. Use with care.          |
+| `--verbose`        | Print all log messages for debugging.                                       |
+| `--quiet`          | Print only `WARN` and `ERROR` messages.                                     |
+| `--help`           | Show the help page of a command instead of running it.                      |
+
+The Ionic CLI also has commands that connect to Ionic Appflow, such as `ionic link`, `ionic login` and `ionic live-update`. Ionic stopped selling Appflow to new customers in February 2025, and the service ends on December 31, 2027. For cloud builds and live updates use the **`capawesome-cloud`** skill, and for an app that already uses Appflow use the **`ionic-appflow-migration`** skill.
 
 ### `ionic serve` Options
 
@@ -123,13 +156,13 @@ Ionic uses a 12-column flexbox grid system (`ion-grid`, `ion-row`, `ion-col`). C
 
 Responsive breakpoints:
 
-| Breakpoint | Min Width | CSS Class Prefix |
-| ---------- | --------- | ---------------- |
-| `xs`       | 0         | (default)        |
-| `sm`       | 576px     | `sizeSm`         |
-| `md`       | 768px     | `sizeMd`         |
-| `lg`       | 992px     | `sizeLg`         |
-| `xl`       | 1200px    | `sizeXl`         |
+| Breakpoint | Min Width | `ion-col` size property (attribute) |
+| ---------- | --------- | ----------------------------------- |
+| `xs`       | 0         | `sizeXs` (`size-xs`)                |
+| `sm`       | 576px     | `sizeSm` (`size-sm`)                |
+| `md`       | 768px     | `sizeMd` (`size-md`)                |
+| `lg`       | 992px     | `sizeLg` (`size-lg`)                |
+| `xl`       | 1200px    | `sizeXl` (`size-xl`)                |
 
 ### CSS Utility Classes
 
@@ -143,7 +176,9 @@ Ionic provides responsive CSS utility classes for common styling needs:
 - **Flex**: `.ion-justify-content-center`, `.ion-align-items-center`, `.ion-flex-row`, `.ion-flex-column`, `.ion-flex-wrap`, `.ion-flex-nowrap`
 - **Border**: `.ion-no-border`
 
-All utility classes support responsive breakpoint suffixes: `ion-text-{breakpoint}-center` (e.g., `.ion-text-md-center` applies at 768px+).
+The text, float, display and flex classes have responsive variants with a breakpoint (`sm`, `md`, `lg`, `xl`) after the first word: `ion-text-{breakpoint}-center` (e.g., `.ion-text-md-center` applies at 768px+), `ion-float-{breakpoint}-start`, `ion-display-{breakpoint}-none`, `ion-justify-content-{breakpoint}-center`. The padding and margin classes have no responsive variants.
+
+The older classes `.ion-hide`, `.ion-hide-{breakpoint}-up`, `.ion-hide-{breakpoint}-down`, `.ion-nowrap`, `.ion-wrap` and `.ion-wrap-reverse` are deprecated. Use the `.ion-display-*` and `.ion-flex-*` classes instead.
 
 ## Theming
 
@@ -218,7 +253,16 @@ To add a custom color, define the CSS variables and create a class:
 
 ### Dark Mode
 
-Ionic supports three dark mode approaches:
+Ionic supports three dark mode approaches. Each is one CSS file. Import exactly one of them from the package of the framework in use:
+
+| Framework | Where to import | Form |
+| --- | --- | --- |
+| Angular | `src/global.scss` | `@import '@ionic/angular/css/palettes/dark.system.css';` |
+| React | `src/App.tsx` | `import '@ionic/react/css/palettes/dark.system.css';` |
+| Vue | `src/main.ts` | `import '@ionic/vue/css/palettes/dark.system.css';` |
+| Core | the main script | `import '@ionic/core/css/palettes/dark.system.css';` |
+
+The examples below use the Angular form.
 
 #### 1. System Preference (Default)
 
@@ -226,7 +270,6 @@ Automatically applies dark palette based on the user's OS setting:
 
 ```css
 @import '@ionic/angular/css/palettes/dark.system.css';
-/* or @ionic/react, @ionic/vue */
 ```
 
 #### 2. Always Dark
@@ -289,10 +332,10 @@ Target mode-specific styles in CSS:
 
 ### Previewing in the Browser
 
-The primary development workflow is browser-based:
+The primary development workflow is browser-based. The dev server does not exit, so run it in the background. `--no-open` stops it from opening a browser window:
 
 ```bash
-ionic serve
+ionic serve --no-open
 ```
 
 This starts a development server at `http://localhost:8100` with live reload.
@@ -304,19 +347,24 @@ Use browser DevTools to simulate mobile devices:
 
 ### Testing on Devices
 
-For native functionality that requires a real device:
+For native functionality that requires a real device, build the web assets and run the app. `npx cap run` syncs the project first. Without `--target` it asks in the terminal which device to use, so list the devices first and pass an ID:
 
 ```bash
-npx cap run android
-npx cap run ios
+ionic build
+npx cap run android --list
+npx cap run android --target <DEVICE_ID>
+npx cap run ios --list
+npx cap run ios --target <DEVICE_ID>
 ```
 
-For live reload on a device:
+For live reload on a device, use the Ionic CLI. It starts the dev server and runs the app against it. Pass the device and the IP address of the development machine. Without them the command asks in the terminal. It does not exit, so run it in the background:
 
 ```bash
-npx cap run android --livereload --external
-npx cap run ios --livereload --external
+ionic capacitor run android --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>
+ionic capacitor run ios --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>
 ```
+
+`<LAN_IP>` is the IP address of the development machine in the local network, for example the output of `ipconfig getifaddr en0` on macOS. The device and the development machine must be on the same network.
 
 ### Debugging Tips
 
@@ -331,8 +379,8 @@ npx cap run ios --livereload --external
 Ionic provides a framework-agnostic animation utility built on the Web Animations API. Import:
 
 - **JavaScript/TypeScript**: `import { createAnimation } from '@ionic/core';`
-- **Angular**: Inject `AnimationController` from `@ionic/angular`
-- **React**: Use `CreateAnimation` component from `@ionic/react`
+- **Angular**: Inject `AnimationController` from `@ionic/angular` (from `@ionic/angular/lazy` in an app that uses `IonicModule`)
+- **React**: Use the `CreateAnimation` component or the `createAnimation` function from `@ionic/react`
 - **Vue**: `import { createAnimation } from '@ionic/vue';`
 
 Key methods: `addElement()`, `duration()`, `easing()`, `fromTo()`, `keyframes()`, `play()`, `pause()`, `stop()`, `onFinish()`.
@@ -346,7 +394,7 @@ For performance, prefer animating `transform` and `opacity` over `height` and `w
 Ionic provides a framework-agnostic gesture utility. Import:
 
 - **JavaScript/TypeScript**: `import { createGesture } from '@ionic/core';`
-- **Angular**: Inject `GestureController` from `@ionic/angular`
+- **Angular**: Inject `GestureController` from `@ionic/angular` (from `@ionic/angular/lazy` in an app that uses `IonicModule`)
 - **React**: `import { createGesture } from '@ionic/react';`
 - **Vue**: `import { createGesture } from '@ionic/vue';`
 
@@ -366,17 +414,19 @@ Ionic emits an `ionBackButton` event when the Android hardware back button is pr
 | 99       | Menu       |
 | 0        | Navigation |
 
-For Capacitor apps, install `@capacitor/app` to enable hardware back button support. See the framework-specific skills for implementation patterns.
+For Capacitor apps, install `@capacitor/app` to enable hardware back button support. Pin it to the major version of `@capacitor/core` in `package.json`, for Capacitor 8 with `npm install @capacitor/app@8`. The npm tag `latest` of the official Capacitor packages no longer fits a Capacitor 8 project, so always pin the version. See the framework-specific skills for implementation patterns.
 
 ## Error Handling
 
 - **`ionic: command not found`**: The Ionic CLI is not installed. Run `npm install -g @ionic/cli`.
-- **Port 8100 in use**: Another process is using the default port. Run `ionic serve --port=<other-port>`.
+- **Port 8100 in use**: Another process is using the default port. Run `ionic serve --no-open --port=<other-port>`.
 - **Components not rendering**: Verify the Ionic CSS files are imported in the global stylesheet. For Angular: `@import '@ionic/angular/css/core.css';`. For React/Vue: check the framework-specific import.
 - **Platform styles not applied**: Ensure `@ionic/angular`, `@ionic/react`, or `@ionic/vue` is installed and configured. The `<html>` element should have an `ios` or `md` class.
 - **Dark mode not working**: Verify the correct dark palette CSS import is present. For the class method, ensure `.ion-palette-dark` is applied to the `<html>` element.
 - **CSS custom properties not applying**: Ionic components use Shadow DOM. Use the component's documented CSS custom properties (e.g., `--background`, `--color`) rather than targeting internal elements directly. Check the component reference file for available properties.
-- **Live reload not working on device**: Ensure the device and development machine are on the same network. Use the `--external` flag with `npx cap run`.
+- **Live reload not working on device**: Ensure the device and development machine are on the same network. Use `ionic capacitor run <platform> --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>`. The flags `--livereload` and `--external` belong to the Ionic CLI, not to `npx cap run`.
+- **A CLI command waits for input**: The command asks a question in the terminal. Stop it and run it again with all arguments and `--no-interactive`.
+- **`ion-picker-legacy` or `pickerController` not found**: They are removed in Ionic 9. Use the inline `ion-picker` from `references/components-form.md`.
 - **`ionViewWillEnter` not firing**: This lifecycle event only fires with Ionic's routing components (`ion-router-outlet`). It does not fire with standard framework routers unless Ionic's routing integration is used.
 
 ## Related Skills

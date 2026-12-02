@@ -2,6 +2,8 @@
 
 Ionic Vue uses Vue Router with Ionic-specific components (`IonRouterOutlet`, `IonTabs`) for mobile-optimized page transitions and stack-based navigation.
 
+Ionic 9 needs Vue Router 5 (`npm install vue-router@5`) and Vue 3.5 or later. Ionic 7 and 8 use Vue Router 4. Vue Router 5 has no runtime breaking changes for Vue Router 4 code, so everything in this file applies to both, except where a version is named.
+
 ## Router Setup
 
 Create the router using `createRouter` from `@ionic/vue-router` (not from `vue-router` directly):
@@ -9,7 +11,7 @@ Create the router using `createRouter` from `@ionic/vue-router` (not from `vue-r
 ```typescript
 // src/router/index.ts
 import { createRouter, createWebHistory } from '@ionic/vue-router';
-import { RouteRecordRaw } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 import HomePage from '@/views/HomePage.vue';
 
 const routes: Array<RouteRecordRaw> = [
@@ -88,12 +90,12 @@ const navigateWithAnimation = () => {
 ```
 
 Methods:
-- `push(path, animation?)` — Navigate forward to a new route.
-- `replace(path, animation?)` — Replace the current route without adding to history.
-- `back(animation?)` — Navigate back one step.
-- `forward(animation?)` — Navigate forward one step.
-- `navigate(path, direction, action, animation?)` — Full control over navigation.
-- `canGoBack()` — Returns `true` if there is a previous page in the navigation stack.
+- `push(location, routerAnimation?)` — Navigate forward to a new route.
+- `replace(location, routerAnimation?)` — Replace the current page without adding to history. The pages beneath it stay in the stack.
+- `back(routerAnimation?)` — Navigate back one step.
+- `forward(routerAnimation?)` — Navigate forward one step.
+- `navigate(location, routerDirection?, routerAction?, routerAnimation?)` — Full control over navigation. `routerDirection` is `'forward'`, `'back'`, `'root'` or `'none'`. `routerAction` is `'push'`, `'pop'` or `'replace'`. `navigate(location, 'root', 'replace')` clears the navigation stack, for example after login or logout.
+- `canGoBack(deep?)` — Returns `true` if there is a previous page in the navigation stack.
 
 **Constraint:** `useIonRouter` calls Vue's `inject()` internally. It must be called inside `setup()` or `<script setup>`.
 
@@ -321,6 +323,45 @@ This keeps Tab 1 selected in the tab bar while rendering the detail page.
 - Never route between tabs programmatically from within a tab's content. Only the tab bar buttons should switch tabs.
 - If a view is needed across multiple tabs, use `IonModal` instead of cross-tab routing.
 - To reuse a component in multiple tabs, define duplicate routes pointing to the same component under each tab.
+
+## Navigation Guards
+
+Vue Router navigation guards work with `IonRouterOutlet`. Return a value from the guard. Do not call `next()`. Vue Router 5 (Ionic 9) prints a deprecation warning for `next()`, and Vue Router 6 will remove it. The return form also works in Vue Router 4.
+
+```typescript
+// src/router/index.ts
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !isAuthenticated()) {
+    return '/login';
+  }
+  return true;
+});
+```
+
+```vue
+<script setup lang="ts">
+import { onBeforeRouteLeave } from 'vue-router';
+
+onBeforeRouteLeave(() => {
+  if (!confirm('Leave?')) return false;
+  return true;
+});
+</script>
+```
+
+## Swipe Back Gesture
+
+In Ionic 9, `ion-router-outlet` has the property `swipeGesture`. It is `true` by default in `ios` mode and `false` in `md` mode. Bind it to switch the gesture at runtime:
+
+```html
+<ion-router-outlet :swipe-gesture="canSwipeBack" />
+```
+
+The config option `swipeBackEnabled` (`app.use(IonicVue, { swipeBackEnabled: false })`) still sets the initial default. In Ionic 9 it is read only once when the outlet mounts.
+
+## Components That Must Not Be Used
+
+Do not use the Vue Router components `<keep-alive>`, `<transition>` and `<router-view>` in an Ionic Vue app. `ion-router-outlet` keeps pages in the DOM and runs the transitions itself. Vue Router's scroll behavior API is not needed either, because each page keeps its own scroll position.
 
 ## Router History Modes
 

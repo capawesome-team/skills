@@ -1,6 +1,6 @@
 ---
 name: capacitor-plugin-upgrades
-description: "Guides the agent through upgrading a Capacitor plugin to a newer major version. Supports upgrades from Capacitor 4 through 8, including multi-version jumps. Covers automated upgrade via official migration tools, Android SDK targets, Gradle configuration, Java/Kotlin versions, iOS deployment targets, and manual step-by-step fallback for each version. Do not use for app project upgrade or non-Capacitor plugin frameworks."
+description: "Guides the agent through upgrading a Capacitor plugin to a newer major version. Supports upgrades from Capacitor 4 through 8, including multi-version jumps. Covers automated upgrade via official migration tools, Android SDK targets, Gradle configuration, Java/Kotlin versions, iOS deployment targets, the iOS UIScene lifecycle audit for Capacitor 8.5, and manual step-by-step fallback for each version. Do not use for app project upgrade or non-Capacitor plugin frameworks."
 license: MIT
 compatibility: "Requires Node.js and npm; the minimum Node.js version depends on the target Capacitor version."
 metadata:
@@ -23,13 +23,15 @@ Upgrade a Capacitor plugin to a newer major version (4→5, 5→6, 6→7, or 7�
 
 The project must be a Capacitor plugin (not an app project).
 
+Capacitor 9 is not covered by this skill yet.
+
 ## Procedures
 
 ### Step 1: Detect Current Version
 
 Read `@capacitor/core` version from `package.json` (`devDependencies` or `peerDependencies`). Determine the current major version.
 
-Ask the user for the target version. Default to the latest (8) if not specified.
+Ask the user for the target version. Default to 8 if not specified.
 
 ### Step 2: Execute Upgrade
 
@@ -52,7 +54,22 @@ For multi-version jumps (e.g., 5 → 8), apply each upgrade in order:
 
 Do **not** skip intermediate versions.
 
-### Step 3: Final Verification
+### Step 3: Audit iOS Code for the UIScene Lifecycle
+
+Apply this step when the target version is 8 and the plugin has iOS code.
+
+Capacitor 8.5 moved iOS apps to the UIScene lifecycle. Most plugins need no change. Search the plugin's iOS code for these patterns:
+
+| Pattern | Action |
+| ------- | ------ |
+| `UIApplication.shared.applicationState` | Still works in a single-scene app. In scene-aware code, read the `activationState` of the window scene instead. |
+| Observers of `.capacitorOpenURL` or `.capacitorOpenUniversalLink` | No change. Capacitor still posts both notifications with the same payload. |
+| `.capacitorSceneWillConnect`, `.capacitorSceneOpenURL`, `.capacitorSceneOpenUniversalLink` | These notifications exist only in Capacitor 8.5 and later. A plugin that also supports Capacitor 8.0 to 8.4 must stay on `.capacitorOpenURL` and `.capacitorOpenUniversalLink`. |
+| `tmpWindow` or `TmpViewController` | Both were removed in Capacitor 8.5. Delete the code that uses them. Use the `viewController` of the bridge to present screens. |
+
+Source: [Updating to 8.5](https://capacitorjs.com/docs/v8/updating/8-5#audit-your-custom-code-and-plugins).
+
+### Step 4: Final Verification
 
 After completing all upgrade steps:
 

@@ -2,6 +2,8 @@
 
 Live camera preview from HTML with capture, flash control, and video recording.
 
+**Package:** `@capacitor-community/camera-preview`
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://github.com/capacitor-community/camera-preview
 

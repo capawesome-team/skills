@@ -2,6 +2,8 @@
 
 Access the IDFA (iOS) and GAID (Android) advertising identifiers.
 
+**Package:** `@capacitor-community/advertising-id`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/advertising-id
 

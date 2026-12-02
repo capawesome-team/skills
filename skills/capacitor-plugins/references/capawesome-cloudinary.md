@@ -20,7 +20,7 @@ npx cap sync
 
 #### Permissions
 
-Add to `AndroidManifest.xml` **before** the `application` tag:
+Add to `android/app/src/main/AndroidManifest.xml` **before** the `application` tag:
 
 ```xml
 <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
@@ -28,7 +28,7 @@ Add to `AndroidManifest.xml` **before** the `application` tag:
 
 #### Broadcast Receiver
 
-Add **inside** the `application` tag in `AndroidManifest.xml`:
+Add **inside** the `application` tag in `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <receiver android:name="io.capawesome.capacitorjs.plugins.cloudinary.DownloadBroadcastReceiver" android:exported="true">
@@ -40,7 +40,7 @@ Add **inside** the `application` tag in `AndroidManifest.xml`:
 
 #### Variables
 
-Optionally define in `variables.gradle`:
+Optionally define in `android/variables.gradle`:
 
 - `$cloudinaryAndroidVersion` version of `com.cloudinary:cloudinary-android` (default: `3.1.2`)
 

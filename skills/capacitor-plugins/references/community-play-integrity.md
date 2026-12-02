@@ -2,6 +2,8 @@
 
 Verify app integrity and device trust using the Google Play Integrity API.
 
+**Package:** `@capacitor-community/play-integrity`
+
 **Platforms:** Android
 **Documentation:** https://github.com/capacitor-community/play-integrity
 

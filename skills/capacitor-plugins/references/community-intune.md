@@ -2,6 +2,8 @@
 
 Microsoft Intune MAM/MDM Capacitor plugin for mobile application management.
 
+**Package:** `@capacitor-community/intune`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/intune
 
@@ -204,6 +206,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 ```
+
+In an app with the UIScene lifecycle, which is the template since Capacitor 8.5, iOS does not call `application(_:open:options:)`. Check the README of the plugin for the scene form before you add this code.
 
 ## Usage
 

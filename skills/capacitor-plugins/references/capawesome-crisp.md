@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for the Crisp live chat and customer support platfor
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-crisp
+npm install @capawesome/capacitor-crisp crisp-sdk-web@1
 npx cap sync
 ```
+
+Keep the version of `crisp-sdk-web`. The plugin only accepts version 1 (`^1.2.0`).
 
 Requires an active [Crisp](https://crisp.chat/) account. The **Website ID** is in the Crisp dashboard under **Settings → Website Settings → Setup & Integrations**.
 
@@ -21,14 +23,14 @@ Requires an active [Crisp](https://crisp.chat/) account. The **Website ID** is i
 
 #### Variables
 
-Defined in your app's `variables.gradle`:
+Defined in `android/variables.gradle`:
 
 - `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
 - `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
 
 #### Minimum SDK Version
 
-The Crisp Android SDK requires `minSdkVersion` `24` or higher in `variables.gradle`.
+The Crisp Android SDK requires `minSdkVersion` `24` or higher in `android/variables.gradle`.
 
 #### Multidex
 
@@ -86,7 +88,7 @@ Required for chat attachments. Add to `ios/App/App/Info.plist`:
 
 #### Push Notifications
 
-Enable the **Push Notifications** capability in Xcode and register for remote notifications (e.g. via `@capacitor-firebase/messaging` or `@capacitor/push-notifications`). The plugin forwards the APNs device token to Crisp automatically. Use `setShouldPromptForNotificationPermission(...)` to control the Crisp permission prompt.
+The app needs the **Push Notifications** capability. It is the `aps-environment` key with the value `development` in the entitlements file of the app. Add the key by the rule in [ios-entitlements.md](ios-entitlements.md). Then register for remote notifications (e.g. via `@capacitor-firebase/messaging` or `@capacitor/push-notifications`). The plugin forwards the APNs device token to Crisp automatically. Use `setShouldPromptForNotificationPermission(...)` to control the Crisp permission prompt.
 
 ### Web
 
@@ -148,5 +150,7 @@ await Crisp.addListener('messageReceived', ({ content }) => {
 - Android only: `isCrispPushNotification(...)`, `handlePushNotification(...)`, `setNotificationsEnabled(...)`. iOS only: `setShouldPromptForNotificationPermission(...)` — the iOS SDK handles its own notifications once the APNs token is forwarded.
 - Helpdesk: `searchHelpdesk()` opens the search view, `openHelpdeskArticle(...)` a specific article.
 - Crisp stops publishing CocoaPods releases in September 2026; prefer Swift Package Manager on iOS.
-- Unread message count, bot scenarios, runtime locale override, and audio/video calls are not part of the plugin.
+- `setLocale(...)` is Web only. The native chatbox follows the language of the app.
+- More session data methods: `setSessionBool(...)` and `setSessionInt(...)`.
+- Unread message count, bot scenarios, and audio/video calls are not part of the plugin.
 - The Crisp Android and iOS SDKs are proprietary closed-source binaries; the plugin only declares them as dependencies. This project is not affiliated with Crisp IM SAS.

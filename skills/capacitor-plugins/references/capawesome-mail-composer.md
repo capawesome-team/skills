@@ -21,6 +21,8 @@ npx cap sync
 
 To attach files, the plugin uses the `FileProvider` that Capacitor already registers for your app (authority `${applicationId}.fileprovider`). Ensure the directories your attachments are stored in are covered by the `android/app/src/main/res/xml/file_paths.xml` resource of your app. Otherwise, `composeMail(...)` rejects with an error.
 
+Attachments passed as base64 strings (`data` and `name`) are written to the cache directory of the app. The default `file_paths.xml` of a Capacitor app already covers it with a `cache-path` entry.
+
 ## Usage
 
 ```typescript
@@ -36,7 +38,11 @@ const { status } = await MailComposer.composeMail({
   bcc: ['secret@example.com'],
   subject: 'Hello World',
   body: 'This is the body of the email.',
-  attachments: ['/path/to/file.pdf'], // Not supported on Web.
+  // Not supported on Web. Each attachment is an object.
+  attachments: [
+    { path: '/path/to/file.pdf' }, // Absolute path or file:// URI.
+    { data: 'SGVsbG8gV29ybGQ=', name: 'log.txt' }, // Base64 content and file name.
+  ],
 });
 // status: 'sent' | 'saved' | 'canceled' | 'unknown'
 ```
@@ -49,4 +55,5 @@ const { status } = await MailComposer.composeMail({
 - On iOS, `composeMail(...)` rejects as unavailable if no mail account is configured. Use `canComposeMail()` to check upfront.
 - Web limitations (`mailto:`): attachments are not supported and cause `composeMail(...)` to reject; HTML bodies (`isHtml`) are not supported and the body is always plain text; long bodies may be truncated due to URL length limits.
 - On Android, `isHtml` is best-effort because many mail apps ignore HTML.
+- An attachment needs either `path` or `data`. With `data`, `name` is required. If both are set, `path` is used. Prefer `path` for large files, because `data` loads the whole file into memory.
 - `ErrorCode` values: `ATTACHMENT_NOT_FOUND`, `COMPOSE_FAILED`.

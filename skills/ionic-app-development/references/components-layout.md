@@ -6,6 +6,8 @@ Components for page structure — app shell, content areas, grids, toolbars, and
 
 The root container for an Ionic application. Required as the outermost Ionic component. Provides the base layout and manages overlays, menus, and other app-level elements.
 
+Method: `setFocus(elements: HTMLElement[]) => Promise<void>`.
+
 ---
 
 ## ion-content
@@ -171,6 +173,10 @@ A navigation button that returns to the previous page in the navigation stack.
 | `text` | `string` | `undefined` | Button text. |
 | `type` | `"button" \| "reset" \| "submit"` | `'button'` | Button type. |
 
+### CSS Shadow Parts
+
+`icon`, `native`, `text`
+
 ### CSS Custom Properties
 
 `--background`, `--background-focused`, `--background-hover`, `--background-focused-opacity`, `--background-hover-opacity`, `--border-radius`, `--color`, `--color-focused`, `--color-hover`, `--icon-font-size`, `--icon-font-weight`, `--icon-margin-bottom`, `--icon-margin-end`, `--icon-margin-start`, `--icon-margin-top`, `--icon-padding-bottom`, `--icon-padding-end`, `--icon-padding-start`, `--icon-padding-top`, `--margin-bottom`, `--margin-end`, `--margin-start`, `--margin-top`, `--min-height`, `--min-width`, `--opacity`, `--padding-bottom`, `--padding-end`, `--padding-start`, `--padding-top`, `--ripple-color`, `--transition`
@@ -228,7 +234,8 @@ A 12-column flexbox grid system.
 
 ### Grid CSS Variables
 
-`--ion-grid-columns` (default: 12), `--ion-grid-padding-xs` through `--ion-grid-padding-xl`, `--ion-grid-column-padding-xs` through `--ion-grid-column-padding-xl`.
+- On `ion-grid`: `--ion-grid-padding`, `--ion-grid-padding-xs` through `--ion-grid-padding-xl`, `--ion-grid-width`, `--ion-grid-width-xs` through `--ion-grid-width-xl`.
+- On `ion-col`: `--ion-grid-columns` (default: 12), `--ion-grid-column-padding`, `--ion-grid-column-padding-xs` through `--ion-grid-column-padding-xl`.
 
 Use `.ion-no-padding` to remove grid and column padding.
 
@@ -244,7 +251,7 @@ A multi-view layout that shows a side pane alongside main content when the viewp
 | --- | --- | --- | --- |
 | `contentId` | `string` | `undefined` | ID of the main content element. |
 | `disabled` | `boolean` | `false` | Hide the split pane. |
-| `when` | `boolean \| string` | `'lg'` | Breakpoint or media query for showing the side pane. Shortcuts: `xs`, `sm`, `md`, `lg`, `xl`. |
+| `when` | `boolean \| string` | `'(min-width: 992px)'` (same as `'lg'`) | Breakpoint or media query for showing the side pane. Shortcuts: `xs`, `sm`, `md`, `lg`, `xl`. |
 
 ### Events
 

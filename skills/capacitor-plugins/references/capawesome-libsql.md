@@ -3,7 +3,6 @@
 Capacitor plugin for libSQL databases. Supports local, remote, and embedded replica databases.
 
 **Package:** `@capawesome/capacitor-libsql`
-
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/libsql/
 
@@ -18,7 +17,7 @@ npx cap sync
 
 #### Variables
 
-Optional variable in `android/app/variables.gradle`:
+Optional variable in `android/variables.gradle`:
 
 - `$libsqlVersion` version of `tech.turso.libsql:libsql` (default: `0.1.2`)
 

@@ -5,8 +5,10 @@ Generate and configure splash screens and app icons for Capacitor apps using `@c
 ## Installation
 
 ```bash
-npm install @capacitor/assets --save-dev
+npm install @capacitor/assets@4 --save-dev
 ```
+
+Version 4 of this tool is not tied to a Capacitor version. It needs Node.js 20.9 or later. With npm 12, use `@capacitor/assets` 4.0.0 or later. Earlier versions rely on an install script that npm 12 blocks. Check the npm version with `npm --version`.
 
 ## Source Asset Requirements
 
@@ -30,7 +32,7 @@ Run the generation command to create platform-specific assets:
 npx capacitor-assets generate
 ```
 
-This generates all required icon sizes and splash screen variants for each platform.
+This applies the icons and splash screens to the native projects or generates a PWA manifest file. Run it after `npx cap add android` and `npx cap add ios`, because it writes into the `android/` and `ios/` directories.
 
 To generate for a specific platform only:
 

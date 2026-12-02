@@ -2,7 +2,40 @@
 
 Common iOS issues and their solutions.
 
+First detect the package manager of the project. `ios/App/Podfile` means CocoaPods. `ios/App/CapApp-SPM/Package.swift` means Swift Package Manager (SPM). The CocoaPods sections below do not apply to an SPM project.
+
 ## Build Issues
+
+### Xcode 27 Requires the UIScene Lifecycle (Capacitor 8.5)
+
+**Symptom**: The project has to build with Xcode 27, or the user asks about `SceneDelegate`, `UIScene` or `UIApplicationSceneManifest`.
+
+Xcode 27 requires the UIScene lifecycle. Capacitor adopts it in version 8.5, as a breaking minor release for iOS. Updating the Capacitor packages alone does not break an app, because the core library still supports the AppDelegate path. To build with Xcode 27, the app project must adopt the scene lifecycle.
+
+Check the state of the project:
+
+```bash
+grep -c "UIApplicationSceneManifest" ios/App/App/Info.plist
+ls ios/App/App/SceneDelegate.swift
+```
+
+If the first command prints `0` or the file is missing, the project has not adopted the scene lifecycle. The change has four parts:
+
+1. Update `@capacitor/core`, `@capacitor/ios` and `@capacitor/cli` to `^8.5.0`.
+2. Add `ios/App/App/SceneDelegate.swift` and register it in the Xcode project.
+3. Add the `UIApplicationSceneManifest` entry to `ios/App/App/Info.plist`.
+4. Add the `application(_:configurationForConnecting:options:)` method to `ios/App/App/AppDelegate.swift`.
+
+Apply them exactly as the official guide describes: https://capacitorjs.com/docs/updating/8-5. With the Capacitor MCP server, read it with `get_doc_page` and the path `updating/8-5`. The guide holds the full content of `SceneDelegate.swift`, the `Info.plist` entry and the `AppDelegate` method. Do not write these files from memory.
+
+After the change, iOS no longer calls `application(_:open:options:)`, `application(_:continue:restorationHandler:)` and the foreground and background lifecycle methods on the `AppDelegate`. Custom code in those methods must move to the matching `SceneDelegate` methods. `didFinishLaunchingWithOptions`, `applicationWillTerminate` and the remote notification callbacks keep working in the `AppDelegate`.
+
+If `Info.plist` contains these two lines inside the scene configuration, remove them. They make iOS create a second, unused view controller on every launch:
+
+```diff
+-<key>UISceneStoryboardFile</key>
+-<string>Main</string>
+```
 
 ### `pod install` Fails / CocoaPods Incompatible Versions
 
@@ -22,51 +55,58 @@ Common iOS issues and their solutions.
 
 **Symptom**: Build fails with "Signing for App requires a development team" or "No signing certificate found."
 
-**Solutions**:
-1. Open `ios/App/App.xcodeproj` in Xcode.
+**Solutions**: Signing needs the Apple account of the user. Hand these steps to the user:
+1. Run `npx cap open ios` to open the project in Xcode.
 2. Select the **App** target > **Signing & Capabilities** tab.
 3. Enable **Automatically manage signing**.
 4. Select a development team.
 5. Verify the Bundle Identifier matches the one registered in the Apple Developer portal.
 
+To build without a local signing setup, use Capawesome Cloud Native Builds (see the `capawesome-cloud` skill).
+
 ### Deployment Target Mismatch
 
-**Symptom**: Build fails with "The iOS deployment target is set to X.X, but the range of supported deployment target versions is Y.Y to Z.Z."
+**Symptom**: Build fails with "The iOS deployment target is set to X.X, but the range of supported deployment target versions is Y.Y to Z.Z.", or a plugin requires a higher deployment target than the app has.
 
-**Solution**: Update the deployment target in `ios/App/App.xcodeproj/project.pbxproj`. Find all occurrences of `IPHONEOS_DEPLOYMENT_TARGET` and set to the required minimum:
+**Solution**: Update the deployment target in `ios/App/App.xcodeproj/project.pbxproj`. Replace **all** occurrences of `IPHONEOS_DEPLOYMENT_TARGET` with the minimum of the Capacitor version in `package.json`:
 
-- Capacitor 7: `15.0`
-- Capacitor 8: `16.0`
+- Capacitor 6: `13.0`
+- Capacitor 7: `14.0`
+- Capacitor 8: `15.0`
+
+Example for Capacitor 8:
 
 ```diff
 - IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-+ IPHONEOS_DEPLOYMENT_TARGET = 16.0;
++ IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 ```
 
 Also update in `ios/App/Podfile` if using CocoaPods:
 
 ```diff
 - platform :ios, '14.0'
-+ platform :ios, '16.0'
++ platform :ios, '15.0'
 ```
 
 Then run: `cd ios/App && pod install`.
+
+A plugin can require a higher target than Capacitor itself. In that case use the value from the plugin's documentation.
 
 ### SPM Package Resolution Fails
 
 **Symptom**: Xcode shows "Package resolution failed" or "Cannot resolve package dependencies."
 
 **Solutions**:
-1. In Xcode: File > Packages > Reset Package Caches.
-2. In Xcode: File > Packages > Resolve Package Versions.
+1. Run `npx cap sync ios`. It regenerates `ios/App/CapApp-SPM/Package.swift` from the installed plugins. Read its output for warnings about plugins that do not support SPM.
+2. Ask the user to reset the caches in Xcode: File > Packages > Reset Package Caches, then File > Packages > Resolve Package Versions.
 3. Delete the SPM cache: `rm -rf ~/Library/Caches/org.swift.swiftpm` and `rm -rf ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`.
-4. Close Xcode, run `npx cap sync ios`, then reopen.
+4. If two plugins collide by package identity or target name, add `experimental.ios.spm.packageOptions` for the plugin as its documentation describes (see `references/app-configuration.md`). This needs Capacitor CLI 8.4.0 or later.
 
 ### `could not find module 'Capacitor' for target 'x86_64-apple-ios-simulator'`
 
 **Symptom**: Build fails because the `Capacitor` module is not available for the `x86_64` simulator architecture.
 
-**Solution**: Add a `post_install` hook to `ios/App/Podfile`:
+**Solution** (CocoaPods projects): Add a `post_install` hook to `ios/App/Podfile`:
 
 ```ruby
 post_install do |installer|
@@ -85,16 +125,16 @@ Then run: `cd ios/App && pod install`.
 
 **Symptom**: Build fails with this error when using an outdated Xcode version.
 
-**Solution**: Capacitor 6+ requires Xcode 15.0 or later. Update Xcode to the latest version.
+**Solution**: `isInspectable` requires Xcode 15 or later. Use the Xcode version the Capacitor version needs: 15.0+ for Capacitor 6, 16.0+ for Capacitor 7, 26.0+ for Capacitor 8. Check the installed version with `xcodebuild -version`.
 
-If this occurs in GitHub Actions, update the runner:
+If this occurs in GitHub Actions, the runner image is pinned to an old Xcode version. Pin a specific macOS image:
 
 ```diff
 - runs-on: macos-latest
-+ runs-on: macos-14
++ runs-on: macos-15
 ```
 
-Note: `macos-latest` is not always the actual latest macOS version.
+Note: `macos-latest` does not always map to the newest available Xcode. Check which Xcode versions the chosen image contains and select the one the Capacitor version needs.
 
 ### Module Not Found
 
@@ -139,9 +179,9 @@ A blank screen can have many causes.
 3. Make sure no conflicting plugin is installed (e.g., two different push notification plugins).
 4. Make sure `WKAppBoundDomains` is **not** in `ios/App/App/Info.plist` — this key restricts domain access and breaks plugin injection into the WebView.
 5. If using CocoaPods: Verify the plugin pod is in `ios/App/Podfile` and run `cd ios/App && pod install`. Ensure no warnings appear during sync.
-6. If using SPM: Verify the package appears in Xcode under **Package Dependencies**.
-7. Make sure to use the latest Node.js and npm version. Run `node -v` and `npm -v`.
-8. Run `npx cap doctor` to verify Capacitor CLI versions.
+6. If using SPM: Verify the plugin is listed in `ios/App/CapApp-SPM/Package.swift`. If it is missing, the plugin does not support SPM or `npx cap sync ios` was not run.
+7. Make sure the Node.js version fits the Capacitor version: 18+ for Capacitor 6, 20+ for Capacitor 7, 22+ for Capacitor 8. Run `node -v` and `npm -v`.
+8. Run `npx cap doctor` to verify the Capacitor versions. With npm 12 and Capacitor CLI 8.6.0 or later, it also lists packages whose install scripts npm blocked.
 9. Make sure only one version of Xcode is installed. Check with `xcode-select -p`.
 
 ### App Transport Security (ATS) Blocking HTTP
@@ -204,10 +244,11 @@ iOS simulators do not support push notifications. Test on a physical device. For
 
 ### Safari Web Inspector
 
-1. Set `ios.webContentsDebuggingEnabled: true` in `capacitor.config.ts`.
-2. On the iOS device/simulator: Settings > Safari > Advanced > Web Inspector (enable).
-3. On macOS: Safari > Settings > Advanced > Show features for web developers.
-4. Run the app, then in Safari: Develop > [Device Name] > [WebView].
+The WebView of a development build is inspectable by default. Set `ios.webContentsDebuggingEnabled: true` in `capacitor.config.ts` only to inspect a release build, and never for a store build.
+
+1. On the iOS device/simulator: Settings > Safari > Advanced > Web Inspector (enable).
+2. On macOS: Safari > Settings > Advanced > Show features for web developers.
+3. Run the app, then in Safari: Develop > [Device Name] > [WebView].
 
 ### Xcode Console
 

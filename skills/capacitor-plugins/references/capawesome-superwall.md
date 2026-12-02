@@ -19,13 +19,13 @@ npx cap sync
 
 #### Variables
 
-The plugin uses the following variable in `android/app/variables.gradle`:
+The plugin uses the following variable in `android/variables.gradle`:
 
 - `$superwallAndroidVersion` version of `com.superwall.sdk:superwall-android` (default: `2.6.6`)
 
 #### Manifest
 
-Add required activities to `android/app/src/main/AndroidManifest.xml`:
+Add required activities inside the `application` tag in `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <activity
@@ -107,6 +107,7 @@ await Superwall.addListener('paywallPresented', (event) => {
 - `register()` is the primary method for feature gating and paywall presentation.
 - `getPresentationResult()` checks if a paywall would be shown without presenting it.
 - `reset()` clears identity and paywall assignments (use on logout).
+- Other methods: `handleDeepLink({ url })` for campaign deep links, `dismiss()`, `restorePurchases()`, `getUserId()`, `getIsLoggedIn()`.
 - User attribute keys starting with `$` are reserved for Superwall use.
 - Events: `superwallEvent`, `subscriptionStatusDidChange`, `paywallPresented`, `paywallWillDismiss`, `paywallDismissed`, `customPaywallAction`.
 - This plugin is not affiliated with or endorsed by Superwall / Nest 22, Inc.

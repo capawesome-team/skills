@@ -9,11 +9,11 @@ Unofficial Capacitor plugin for Formbricks to run in-app surveys, identify users
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-formbricks @formbricks/js
+npm install @capawesome/capacitor-formbricks @formbricks/js@4
 npx cap sync
 ```
 
-`@formbricks/js` is required for the web implementation.
+`@formbricks/js` is required for the web implementation. Keep its version. The plugin only accepts version 4 (`^4.4.0`), and a newer major version stops the install with `ERESOLVE`.
 
 Requires a [Formbricks](https://formbricks.com/) project (cloud or self-hosted). You need the **app URL** of the instance and the **environment ID** of the project.
 
@@ -23,7 +23,7 @@ Requires a [Formbricks](https://formbricks.com/) project (cloud or self-hosted).
 
 #### Variables
 
-Optionally defined in your app's `variables.gradle` to resolve dependency conflicts:
+Optionally defined in `android/variables.gradle` to resolve dependency conflicts:
 
 - `$formbricksAndroidVersion` version of `com.formbricks:android` (default: `1.2.0`)
 

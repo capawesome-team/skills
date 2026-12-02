@@ -5,20 +5,15 @@ Capacitor plugin for taking screenshots. Returns a file path (Android/iOS) or da
 **Package:** `@capawesome/capacitor-screenshot`
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/screenshot/
-**Capawesome Insiders:** No
 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-screenshot
+npm install @capawesome/capacitor-screenshot html2canvas@1
 npx cap sync
 ```
 
-For Web platform support, also install `html2canvas`:
-
-```bash
-npm install html2canvas
-```
+The `html2canvas` package is used by the Web implementation. Keep its version. The plugin only accepts version 1 (`^1.4.1`).
 
 ## Usage
 
@@ -35,5 +30,5 @@ console.log('Screenshot saved at:', uri);
 
 - On Android and iOS, `uri` is a file path to the saved screenshot.
 - On Web, `uri` is a data URI string.
-- Web support requires the `html2canvas` package to be installed separately.
+- Web support requires the `html2canvas` package from the install command above.
 - No platform-specific configuration is required.

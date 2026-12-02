@@ -5,18 +5,11 @@ Manage Wi-Fi connectivity: add, connect, disconnect networks, scan for available
 **Package:** `@capawesome-team/capacitor-wifi`
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/wifi/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-wifi
@@ -29,7 +22,7 @@ npx cap sync
 
 #### Permissions
 
-Add to `android/app/src/main/AndroidManifest.xml`:
+Add to `android/app/src/main/AndroidManifest.xml` before or after the `application` tag. The permission is needed to read information about nearby Wi-Fi networks:
 
 ```xml
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -47,7 +40,7 @@ If using Proguard, add to `android/app/proguard-rules.pro`:
 
 #### Entitlements
 
-Enable `Access Wi-Fi Information` and `Hotspot` capabilities in Xcode for your app target.
+The `App` target needs the `Access Wi-Fi Information` and `Hotspot` capabilities. They are added in Xcode under Signing & Capabilities, so ask the user to add them. See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7).
 
 #### Privacy Descriptions
 
@@ -65,13 +58,20 @@ Add to `ios/App/App/Info.plist`:
 Optional configuration in `capacitor.config.ts`:
 
 ```typescript
+/// <reference types="@capawesome-team/capacitor-wifi" />
+
+import { CapacitorConfig } from '@capacitor/cli';
+
 const config: CapacitorConfig = {
   plugins: {
     Wifi: {
-      useWifiManager: false, // Use deprecated WifiManager API on Android (default: false)
+      // Use the deprecated WifiManager API for connect() on Android. Default: false
+      useWifiManager: false,
     },
   },
 };
+
+export default config;
 ```
 
 ## Usage
@@ -116,7 +116,8 @@ const { networks } = await Wifi.getAvailableNetworks();
 
 ## Notes
 
-- `connect()` on Android does NOT add the network to known networks and does NOT route traffic through it. Use `addNetwork()` (Android SDK 30+, iOS) to add and route traffic.
+- `connect()` on Android does NOT add the network to known networks and does NOT route traffic through it. Use `addNetwork()` (Android SDK 30+, iOS) to add and route traffic. On iOS `connect()` behaves the same as `addNetwork()`.
+- `checkPermissions()` and `requestPermissions()` handle the location permission.
 - `disconnect()` on iOS only works for networks connected via this plugin and also removes the network from known networks.
 - `getAvailableNetworks()`, `getRssi()`, `isEnabled()`, and `startScan()` are Android-only.
 - On iOS 14+, `getSsid()` requires the network to have been connected via the plugin or the app to have precise location permission.

@@ -1,6 +1,6 @@
 # Media Components
 
-Components for displaying images, icons, and avatars.
+Components for displaying images, icons, and avatars. For plain images use the native `<img>` element. `ion-img` is deprecated.
 
 ## ion-avatar
 
@@ -62,13 +62,39 @@ Usage:
 <ion-icon src="/assets/my-icon.svg"></ion-icon>
 ```
 
-Ionicons are automatically included with Ionic Framework. Browse available icons at [ionicons.com](https://ionicons.com/).
+Ionicons are automatically included with Ionic Framework. Browse available icons at [ionic.io/ionicons](https://ionic.io/ionicons).
+
+How an icon is referenced depends on the framework:
+
+- **Angular (standalone components):** register the icon with `addIcons({ heart })` from `ionicons` (icon data from `ionicons/icons`), then use `<ion-icon name="heart">`. See the `ionic-angular` skill.
+- **React and Vue:** import the icon data from `ionicons/icons` and bind it to the `icon` property: `<IonIcon icon={heart} />` or `<ion-icon :icon="heart" />`. Do not pass the name as a string.
+- **Angular with `IonicModule` and vanilla JS:** `<ion-icon name="heart">` works without registration.
+
+`ion-icon` can also show an icon font or inline SVG placed in its default slot. Decorative icons should have `aria-hidden="true"`. An interactive icon needs an `aria-label`.
 
 ---
 
-## ion-img
+## ion-img (deprecated)
 
 A lazy-loading image component. Only loads the image when it scrolls into the viewport.
+
+**`ion-img` is deprecated in Ionic 9 and will be removed in Ionic 10. Do not use it in new code.** Browsers load images lazily on their own now. Use a native `<img>` with `loading="lazy"`. `decoding="async"` matches the decoding that `ion-img` used:
+
+```diff
+-<ion-img src="/assets/image.png" alt="Description"></ion-img>
++<img src="/assets/image.png" alt="Description" loading="lazy" decoding="async" />
+```
+
+| `ion-img` | Replacement on `<img>` |
+| --- | --- |
+| `ionImgWillLoad` event | None. Use an `IntersectionObserver` to know when the image comes into view. |
+| `ionImgDidLoad` event | `load` event |
+| `ionError` event | `error` event |
+| `ion-img::part(image)` selector | `img` selector |
+
+The native `load` and `error` events do not bubble. Listen on each `<img>`, or use the capture phase: `parent.addEventListener('load', handler, true)`.
+
+The API below is for existing code.
 
 ### Properties
 
@@ -85,13 +111,9 @@ A lazy-loading image component. Only loads the image when it scrolls into the vi
 | `ionImgDidLoad` | Image finished loading. |
 | `ionImgWillLoad` | Image src was set, loading started. |
 
-Usage:
+### CSS Shadow Parts
 
-```html
-<ion-img alt="Product photo" src="https://example.com/photo.jpg"></ion-img>
-```
-
-Use `ion-img` instead of a plain `<img>` tag when the image is in a scrollable list to benefit from lazy loading. For images that are always visible (e.g., in a header), a standard `<img>` tag is sufficient.
+`image`
 
 ---
 

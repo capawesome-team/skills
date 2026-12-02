@@ -5,18 +5,11 @@ Synthesize speech from text (text-to-speech) with voice selection, pitch, rate, 
 **Package:** `@capawesome-team/capacitor-speech-synthesis`
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/speech-synthesis/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-speech-synthesis
@@ -100,5 +93,6 @@ const { voices } = await SpeechSynthesis.getVoices();
 - `synthesizeToFile()` is only available on Android and iOS.
 - Events: `boundary`, `end`, `error`, `start`. Each event includes an `utteranceId`.
 - `initialize()` can be called to warm up the engine before first use (Android/iOS).
-- `isAvailable()`, `isLanguageAvailable()`, and `isVoiceAvailable()` check platform capabilities.
+- `isAvailable()`, `isLanguageAvailable()`, and `isVoiceAvailable()` check platform capabilities. Each resolves with `{ isAvailable }`. `isSpeaking()` tells whether speech is running.
+- `activateAudioSession()` and `deactivateAudioSession()` are deprecated. The audio session is managed automatically. Use the `audioSessionCategory` option of `speak()` instead (iOS only).
 - Compatible with the Audio Player, Audio Recorder, and Speech Recognition plugins.

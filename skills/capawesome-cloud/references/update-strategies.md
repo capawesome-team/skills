@@ -2,6 +2,18 @@
 
 The snippets below use the **Capacitor** API. For **Cordova**, the same strategies apply with three differences: access the plugin via `cordova.plugins.LiveUpdate`, run startup code inside a `deviceready` listener, and configure the strategy via the `AUTO_UPDATE_STRATEGY` preference in `config.xml`. See [Cordova Variants](#cordova-variants) at the end for ready-to-use examples.
 
+## Choose a Strategy
+
+| Strategy | Download | Apply | Use it when |
+| --- | --- | --- | --- |
+| Background | Automatic, in the background | At the next app start | The simplest setup. No code. |
+| Always Latest (recommended) | Automatic, in the background | After the user confirms a prompt | Users should get updates fast and keep control. |
+| Force Update | At app start, behind the splash screen | At once | An old version is unsafe to run. |
+| Manual Sync | When the code calls `sync()` | When the code calls `reload()` | The app decides when to check. |
+| Instant | After a silent push notification | At once | A critical fix must reach devices now. |
+
+Use Always Latest unless the user asks for another one. In every strategy call `ready()` first, before `sync()` or any other method that changes the bundle.
+
 ## Background
 
 Set `autoUpdateStrategy: "background"` in the plugin config (Capacitor) or `AUTO_UPDATE_STRATEGY=background` in `config.xml` (Cordova). No additional code needed.
@@ -36,30 +48,65 @@ Set `autoUpdateStrategy: "background"` in the config.
 
 ## Force Update
 
-Show a splash/loading screen while downloading, then reload immediately.
+Users must run the latest bundle before they can use the app. Keep the splash screen visible while the update check runs. Then reload if there is an update, or hide the splash screen if there is none.
+
+The code needs the `@capacitor/splash-screen` plugin. If `package.json` does not list it, install it in the major version of `@capacitor/core`, then run `npx cap sync`:
+
+```bash
+npm install @capacitor/splash-screen@8
+```
+
+For a Capacitor 6 or 7 project, use `@capacitor/splash-screen@6` or `@capacitor/splash-screen@7`. Do not use the `latest` tag and do not leave the version out.
 
 ```typescript
-import { LiveUpdate } from "@capawesome/capacitor-live-update";
 import { SplashScreen } from "@capacitor/splash-screen";
-
-void LiveUpdate.ready();
+import { LiveUpdate } from "@capawesome/capacitor-live-update";
 
 const checkForUpdate = async () => {
+  await LiveUpdate.ready();
   const { nextBundleId } = await LiveUpdate.sync();
   if (nextBundleId) {
-    await SplashScreen.show();
     await LiveUpdate.reload();
+  } else {
+    await SplashScreen.hide();
   }
 };
 
 void checkForUpdate();
 ```
 
-Set `autoUpdateStrategy: "none"` in the config.
+Turn off the automatic hiding of the splash screen in the Capacitor config:
+
+```diff
+   plugins: {
++    SplashScreen: {
++      launchAutoHide: false,
++    },
+     LiveUpdate: {
+       appId: "<APP_ID>",
+-      autoUpdateStrategy: "background",
++      autoUpdateStrategy: "none",
+     },
+   },
+```
+
+Set `autoUpdateStrategy: "none"` so that only one update mechanism runs. Every cold start on a slow connection makes the user wait for the download. Use this strategy only when an old version is unsafe.
+
+## Instant
+
+For critical updates. A silent push notification tells the app to check for an update at once. When the notification arrives, call `sync()` and then `reload()`. This needs push infrastructure such as Firebase Cloud Messaging. Set `autoUpdateStrategy: "none"`. For the push setup read the `capacitor-push-notifications` skill.
 
 ## Manual Sync
 
-For full control over when updates are checked (e.g. sync on app resume), set `autoUpdateStrategy: "none"` in the config and implement sync manually:
+For full control over when updates are checked (e.g. sync on app resume), set `autoUpdateStrategy: "none"` in the config and implement sync manually.
+
+The code needs the `@capacitor/app` plugin. If `package.json` does not list it, install it in the major version of `@capacitor/core`, then run `npx cap sync`:
+
+```bash
+npm install @capacitor/app@8
+```
+
+For a Capacitor 6 or 7 project, use `@capacitor/app@6` or `@capacitor/app@7`. Do not use the `latest` tag and do not leave the version out.
 
 ```typescript
 import { App } from "@capacitor/app";
@@ -89,7 +136,7 @@ const checkAndApply = async () => {
   const { bundleId, downloadUrl, artifactType, checksum, signature } =
     await LiveUpdate.fetchLatestBundle();
 
-  if (!bundleId) return;
+  if (!bundleId || !downloadUrl) return;
 
   const { bundleId: currentId } = await LiveUpdate.getCurrentBundle();
   if (bundleId === currentId) return;
@@ -107,7 +154,7 @@ const checkAndApply = async () => {
 };
 ```
 
-Set `autoUpdateStrategy: "none"` when using this approach.
+Set `autoUpdateStrategy: "none"` when using this approach. `downloadBundle()` fails with the error code `BUNDLE_ALREADY_EXISTS` when the bundle was downloaded before. Check `getDownloadedBundles()` first, or catch the error and continue with `setNextBundle()`.
 
 ## Cordova Variants
 
@@ -129,6 +176,23 @@ document.addEventListener("deviceready", async () => {
       }
     }
   });
+});
+```
+
+### Force Update (Cordova)
+
+Set `AUTO_UPDATE_STRATEGY=none` and keep the splash screen visible with `<preference name="AutoHideSplashScreen" value="false" />` in `config.xml`:
+
+```javascript
+document.addEventListener("deviceready", async () => {
+  await cordova.plugins.LiveUpdate.ready();
+
+  const { nextBundleId } = await cordova.plugins.LiveUpdate.sync();
+  if (nextBundleId) {
+    await cordova.plugins.LiveUpdate.reload();
+  } else {
+    navigator.splashscreen.hide();
+  }
 });
 ```
 

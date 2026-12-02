@@ -2,240 +2,356 @@
 
 Build native iOS and Android apps in the cloud using Capawesome Cloud.
 
-Native Builds works with **Capacitor**, **Cordova**, and **native** iOS/Android projects. The build flow is the same for all of them — the web assets build command (`webBuildCommand`, default `npm run build`) is auto-detected and skipped for native-only projects without a JavaScript toolchain. No Cordova-specific configuration is required.
+Native Builds works with **Capacitor**, **Cordova**, and **native** iOS/Android projects. The build flow is the same for all of them. Capawesome Cloud installs the dependencies, runs the web build, and builds the native project on a hosted macOS machine. The dependency step and the web build step are skipped for native-only projects without a JavaScript toolchain. No Cordova-specific configuration is required.
+
+Builds use the build minutes of the plan. See https://capawesome.io/pricing/.
+
+`<APP_ID>` and `<ORGANIZATION_ID>` come from Step 2 and Step 3 of `SKILL.md`.
 
 ## Contents
 
-- Connect Git Repository
-- Upload Signing Certificates
-- Configure Environments
-- Configure Build Settings
-- Trigger a Build
-- Monitor and Download Build Artifacts
-- Configure Native Configuration Overwriting
-- Set Up CI/CD
+- Step 1: Choose the Build Source
+- Step 2: Connect the Git Repository
+- Step 3: Check What a Git Build Contains
+- Step 4: Create the First Build
+- Step 5: Wait for the Build and Read Its State
+- Step 6: Use the Build
+- Step 7: Sign Builds
+- Step 8: Configure the Build (Optional)
+- Next Steps
 
-## Connect Git Repository
+## Step 1: Choose the Build Source
 
-**This step requires the Capawesome Cloud Console** — no CLI command is available for Git connection.
+| Source | Option | Use it when | Limits |
+| --- | --- | --- | --- |
+| Connected Git repository | `--git-ref <BRANCH_TAG_OR_SHA>` | Default. Required for Automations and for builds started in the Console. | Builds only code that is pushed to the remote repository. |
+| Local folder | `--path .` | No Git remote, no Git connection, a quick first build, or a build of changes that are not pushed. | Experimental. The build shows no Git data. It cannot be started again in the Console. It cannot be used with Automations. |
+| Zip file at a URL | `--url <HTTPS_URL>` | The source is already packed and hosted. | Experimental. |
 
-Instruct the user to:
+### Check the Git State
 
-1. Navigate to the [Git](https://console.cloud.capawesome.io/apps/_/git) page of the app in the Capawesome Cloud Console.
-2. In the **Git Providers** section, select the Git provider (GitHub, GitLab, Bitbucket, etc.) and click **Connect** to authorize access. Skip if already connected.
-3. In the **Git Repositories** section, select the Git provider from the dropdown, choose the repository owner, and select the repository.
-4. Click **Save**.
+A Git build checks out the given reference from the remote repository. The local folder is not used. Changes that are not committed and pushed are missing in the build. This also holds for changes that this skill made, such as a new plugin or a changed configuration file. So check the Git state before choosing the source. Run these in the project folder:
 
-## Upload Signing Certificates
+1. `git remote get-url origin`. If it fails, the project has no Git remote.
+2. `git rev-parse --abbrev-ref HEAD`. This is the branch. Use it as `<GIT_REF>` unless the user named another branch, tag, or commit.
+3. `git ls-remote --heads origin <GIT_REF>`. Empty output means that the branch is not on the remote.
+4. `git status --porcelain`. It lists local changes that are not committed.
+5. `git log origin/<GIT_REF>..HEAD --oneline`. It lists commits that are not pushed.
 
-Skip this step if the user only wants to create unsigned builds (`debug` on Android, `simulator` on iOS).
+### Decide
+
+Use the first rule that fits:
+
+1. **No Git remote** (item 1 failed): build with `--path .`. Skip Step 2 and Step 3.
+2. **The user asked for a build of a branch, a tag, or a commit:** build from Git with that reference. If items 4 or 5 print something, tell the user that these changes are not part of the build.
+3. **The remote holds the current state** (item 3 prints the branch, items 4 and 5 print nothing): build from Git with `--git-ref <GIT_REF>`.
+4. **The remote does not hold the current state** (the branch is missing on the remote, or items 4 or 5 print something): the first build uses `--path .`, so that it holds the local changes. Tell the user that the build comes from the local folder and why. Do not commit or push without asking. The Git link of Step 2 can still be made now. Later builds from Git and Automations need it.
+
+With `--path` the CLI packs the folder, leaves out everything that `.gitignore` ignores, and uploads the archive. The folder must hold a `package.json` file. The upload is deleted when the build ends.
+
+## Step 2: Connect the Git Repository
+
+Skip this step when the project has no Git remote or the source is `--url`.
+
+A build from Git and every automation need this step. A build with `--path .` does not need it. Do it anyway when the project has a Git remote, so that later builds from Git and Automations work. If it turns out that this step needs the user (no usable Git connection) and the first build uses `--path .`, do not wait for the user. Continue with Step 4 and name the open point in the final summary.
+
+A Git connection belongs to the organization and holds the access to a Git provider. An app is then linked to one repository of that connection.
+
+### Check for a Git Connection
+
+The response of this call holds many fields per connection. The command prints only the four that are needed, one connection per line: the ID, the provider, `ok` or `broken`, and the name:
+
+```bash
+npx @capawesome/cli api '/v1/organizations/<ORGANIZATION_ID>/git-connections?restricted=false' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const c of JSON.parse(s))console.log(c.id,c.provider,c.brokenAt?"broken":"ok",c.name)})'
+```
+
+Use only `id`, `name`, and `provider` of a connection. Do not repeat other fields of the response to the user. A connection is `broken` when its field `brokenAt` holds a date. A broken connection no longer works. Ignore it and never use it. The user can repair it on `https://console.cloud.capawesome.io/organizations/<ORGANIZATION_ID>/git`.
+
+Find the provider and the owner of the repository in the output of `git remote get-url origin`. The host gives the provider: `github.com` is `github`, `gitlab.com` is `gitlab`, `bitbucket.org` is `bitbucket`, and an Azure DevOps host is `azure_devops`. The owner is the first part of the path, for example `my-org` in `github.com/my-org/my-app`.
+
+Choose the connection from the lines with `ok` and the provider of the repository:
+
+- **No line:** a person must create a connection, or repair the broken one. Tell the user to open `https://console.cloud.capawesome.io/organizations/<ORGANIZATION_ID>/git`, to click **Create Git connection**, to select the provider, and to give access to the repository. For GitHub the **GitHub App** method is the recommended one. Wait until the user confirms, then run the check again.
+- **One line:** use its ID as `<GIT_CONNECTION_ID>`.
+- **More than one line:** take the connection whose name fits the owner of the repository. If exactly one fits, use its ID. If two fit or none fits, ask the user which connection to use. Show only the names.
+
+### Link the Repository
+
+Run this in the project folder. It needs no browser and asks no question:
+
+```bash
+npx @capawesome/cli apps:link --app-id <APP_ID> --git-connection-id <GIT_CONNECTION_ID>
+```
+
+The command reads the repository from the Git remote `origin`. Always pass `--git-connection-id`. Without it the CLI takes the first connection of the organization for the provider, which can be a broken one or the one of another account.
+
+Expected output: `Repository connected successfully.`
+
+Errors:
+
+- `No <provider> git connection found in the organization.` → Do "Check for a Git Connection".
+- `Unsupported git provider for hostname "<host>".` → `apps:link` only knows `github.com`, `gitlab.com`, `bitbucket.org`, and Azure DevOps hosts. For a self-hosted server, Gitea, or a Git (HTTP/S) connection, tell the user to open `https://console.cloud.capawesome.io/apps/<APP_ID>/git`, to click **Connect Git repository**, and to select the connection and the repository.
+- `Could not read the git remote URL.` → The folder is not a Git repository or has no remote `origin`.
+- The link fails although a connection exists → The connection may have no access to the repository. For a GitHub App connection the user adds the repository to the Capawesome Cloud GitHub App on GitHub.
+
+To remove the link: `npx @capawesome/cli apps:unlink --app-id <APP_ID> --yes`.
+
+## Step 3: Check What a Git Build Contains
+
+Skip this step when the build of Step 4 uses `--path` or `--url`. Step 1 made that choice.
+
+A build with `--git-ref` holds only what is pushed. Step 1 checked this for the first build. The state changes with every edit, so do the check again before every later build from Git:
+
+1. Run items 2 to 5 of "Check the Git State" in Step 1 again.
+2. If item 3 prints nothing, or items 4 or 5 print something that the build needs, tell the user. Then either commit and push after the user agrees, or build with `--path .` instead.
+
+## Step 4: Create the First Build
+
+Start with an unsigned build. It needs no certificate: `debug` on Android, `simulator` on iOS.
+
+Android:
+
+```bash
+npx @capawesome/cli apps:builds:create \
+  --app-id <APP_ID> \
+  --platform android \
+  --type debug \
+  --git-ref <GIT_REF> \
+  --detached \
+  --json \
+  --yes
+```
+
+iOS:
+
+```bash
+npx @capawesome/cli apps:builds:create \
+  --app-id <APP_ID> \
+  --platform ios \
+  --type simulator \
+  --git-ref <GIT_REF> \
+  --detached \
+  --json \
+  --yes
+```
+
+To build the local folder, replace `--git-ref <GIT_REF>` with `--path .`.
+
+The last block of the output is:
+
+```json
+{
+  "id": "<BUILD_ID>",
+  "numberAsString": "<BUILD_NUMBER>"
+}
+```
+
+The build page is `https://console.cloud.capawesome.io/apps/<APP_ID>/builds/<BUILD_ID>`.
+
+More options:
+
+- `--certificate "<CERTIFICATE_NAME>"`: sign the build. See Step 7.
+- `--environment <ENVIRONMENT_NAME>`: use an environment. See `environments.md`.
+- `--variable KEY=value`: set a variable for this build only. Not for secrets.
+- `--configuration <CONFIGURATION_NAME>`: apply a native configuration. See `build-configuration.md`.
+- `--stack <STACK>`: select a build stack. See `build-stacks.md`.
+
+Read `build-types.md` for all build types.
+
+## Step 5: Wait for the Build and Read Its State
+
+With `--detached` the command returns as soon as the build is created. The state of the build is in the field `job.status` of this output:
+
+```bash
+npx @capawesome/cli apps:builds:get --app-id <APP_ID> --build-id <BUILD_ID> --json
+```
+
+Do not search the text of the output for `status`. Such a search can match more than one field, for example `statusMessage`. Read `job.status` with Node.js, which every machine with the CLI has. This prints only the state:
+
+```bash
+npx @capawesome/cli apps:builds:get --app-id <APP_ID> --build-id <BUILD_ID> --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).job.status)}catch{console.log("unknown")}})'
+```
+
+| `job.status` | Final | Meaning | Action |
+| --- | --- | --- | --- |
+| `queued` | No | Waits for a free machine. | Wait 30 seconds and read again. |
+| `pending` | No | A machine picks up the job. | Wait 30 seconds and read again. |
+| `in_progress` | No | The build runs. | Wait 30 seconds and read again. |
+| `succeeded` | Yes | The build is done. | Continue with Step 6. |
+| `failed`, `canceled`, `rejected`, `timed_out` | Yes | The build ended without a result. | Read the failure summary below. |
+
+To wait, run this loop. It reads the state every 30 seconds. It ends on a final state or after 16 tries, which is about 8 minutes:
+
+```bash
+for i in $(seq 1 16); do
+  STATUS=$(npx @capawesome/cli apps:builds:get --app-id <APP_ID> --build-id <BUILD_ID> --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).job.status)}catch{console.log("unknown")}})')
+  echo "$i: $STATUS"
+  case "$STATUS" in
+    succeeded|failed|canceled|rejected|timed_out) break ;;
+  esac
+  sleep 30
+done
+```
+
+- The last line shows the state. `unknown` means that the state could not be read in that try, for example because of a network error.
+- Lower the number `16` when the shell tool allows less than 8 minutes for one command.
+- If the last line shows no final state, run the loop again. Stop after 45 minutes in total and tell the user. Give the user the build page.
+
+A first debug build usually takes a few minutes.
+
+Without `--detached` the command prints the build log, waits for the end, and exits with `1` when the build does not succeed. Use this form only when the shell tool allows a long wait. In this form the options `--apk`, `--aab`, `--ipa`, `--app`, `--zip`, `--share`, `--failure-summary`, and `--destination` can be added. Always add `--failure-summary` in this form. Without it the CLI asks a question in a terminal when the build fails.
+
+### Read the Logs
+
+```bash
+npx @capawesome/cli apps:builds:logs --app-id <APP_ID> --build-id <BUILD_ID>
+```
+
+For a running build this command prints new lines until the build ends, so it blocks. Run it after the build reached a final state.
+
+### Explain a Failed Build
+
+```bash
+npx @capawesome/cli apps:builds:failure-summary --app-id <APP_ID> --build-id <BUILD_ID>
+```
+
+Capawesome Cloud Assist reads the log and prints the cause and a fix. It can take up to a minute. Then read `build-troubleshooting.md`.
+
+### Cancel a Build
+
+```bash
+npx @capawesome/cli apps:builds:cancel --app-id <APP_ID> --build-id <BUILD_ID>
+```
+
+## Step 6: Use the Build
+
+### Download the Artifacts
+
+An Android build produces an `.apk` and an `.aab` per application module. An iOS build produces an `.ipa`, or a zipped `.app` for the type `simulator`.
+
+```bash
+# Android
+npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --apk ./app.apk
+npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --aab ./app.aab
+
+# iOS
+npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --ipa ./app.ipa
+npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --app ./app.zip
+```
+
+Pass at least one artifact option. For a project with a Wear OS, Android TV, or Automotive module add `--form-factor watch`, `--form-factor tv`, or `--form-factor automotive`.
+
+### Run the Build on an Emulator or Simulator
+
+Android builds of type `debug` or `release` run on a local Android emulator. iOS builds run only with the type `simulator` and only on a Mac with Xcode.
+
+1. List the local devices: `emulator -list-avds` for Android (the tool is in the `emulator` folder of the Android SDK), `xcrun simctl list devices available` for iOS.
+2. Run the build on one of them:
+
+```bash
+# Android, by AVD ID
+npx @capawesome/cli apps:builds:run --app-id <APP_ID> --build-id <BUILD_ID> --target <AVD_ID>
+
+# iOS, by simulator name
+npx @capawesome/cli apps:builds:run --app-id <APP_ID> --build-id <BUILD_ID> --target-name "<SIMULATOR_NAME>"
+```
+
+The CLI downloads the artifact, starts the device, installs the app, and launches it. If no emulator or simulator exists, tell the user to create one in Android Studio or Xcode.
+
+### Share the Build With Testers
+
+A share link is public. Everyone with the link can open the page and install the build. Build logs are not shown. Ask the user before creating one.
+
+```bash
+npx @capawesome/cli apps:builds:share --app-id <APP_ID> --build-id <BUILD_ID> --description "<WHAT_TO_TEST>" --expires-in-days 7 --json
+```
+
+The output holds `webUrl` (the share page) and `qrCodeUrl` (a PNG image of a QR code). Give `webUrl` to the user. Revoke the link with:
+
+```bash
+npx @capawesome/cli apps:builds:unshare --app-id <APP_ID> --build-id <BUILD_ID> --yes
+```
+
+### Install the Build on a Device
+
+This needs the user. Tell them to open the build page, to click **Install**, and to scan the QR code with the device.
+
+- Android: a `debug` APK installs directly. The device must allow installs from unknown sources.
+- iOS: a `simulator` build cannot be installed on a device. The user needs a signed `development` or `ad-hoc` build whose provisioning profile includes the device.
+
+## Step 7: Sign Builds
+
+Skip this step for unsigned builds (`debug` on Android, `simulator` on iOS). Signed builds are `release` on Android and `development`, `ad-hoc`, `app-store`, and `enterprise` on iOS. A store submission needs a signed build.
+
+First check for existing certificates:
+
+```bash
+npx @capawesome/cli apps:certificates:list --app-id <APP_ID> --json
+```
 
 ### Android
 
-Upload a Java Keystore for signed Android builds:
+Read `certificates-android.md` when the user has no keystore. Upload the keystore. The passwords are environment variable references. See "Handle Secrets Safely" in `SKILL.md`:
 
 ```bash
 npx @capawesome/cli apps:certificates:create \
   --app-id <APP_ID> \
   --name "Production Android Key" \
   --platform android \
-  --type production \
-  --file /path/to/my-release-key.jks \
-  --password <KEYSTORE_PASSWORD> \
-  --key-alias my-key-alias \
-  --key-password <KEY_PASSWORD>
+  --file <PATH_TO_KEYSTORE> \
+  --password "$ANDROID_KEYSTORE_PASSWORD" \
+  --key-alias <KEY_ALIAS> \
+  --key-password "$ANDROID_KEY_PASSWORD" \
+  --yes \
+  --json
 ```
-
-If the user does not have a keystore, read `certificates-android.md` for creation instructions.
 
 ### iOS
 
-Upload a `.p12` certificate and provisioning profile for signed iOS builds:
+Read `certificates-ios.md` to find out whether the user has a `.p12` file and a provisioning profile, and how to get the missing files. Upload both:
 
 ```bash
 npx @capawesome/cli apps:certificates:create \
   --app-id <APP_ID> \
   --name "Production iOS Certificate" \
   --platform ios \
-  --type production \
-  --file /path/to/certificate.p12 \
-  --password <CERTIFICATE_PASSWORD> \
-  --provisioning-profile /path/to/profile.mobileprovision
+  --file <PATH_TO_P12> \
+  --password "$IOS_CERTIFICATE_PASSWORD" \
+  --provisioning-profile <PATH_TO_MOBILEPROVISION> \
+  --yes \
+  --json
 ```
 
-Read `certificates-ios.md` to determine if the user already has a `.p12` file and provisioning profile, and guide them through obtaining the missing files if needed.
+Do not pass `--type`. It is deprecated. The certificate type is detected automatically.
 
-## Configure Environments (Optional)
+### Create a Signed Build
 
-Skip unless the user needs custom environment variables, secrets, or reserved variable overrides.
-
-Create an environment:
+Add `--certificate` with the name of the certificate:
 
 ```bash
-npx @capawesome/cli apps:environments:create --app-id <APP_ID> --name production
-```
-
-Set variables and secrets:
-
-```bash
-npx @capawesome/cli apps:environments:set \
-  --app-id <APP_ID> \
-  --environment-id <ENV_ID> \
-  --variable "API_URL=https://api.example.com" \
-  --secret "API_KEY=sk-abc123"
-```
-
-Read `environments.md` for default CI variables, reserved variables (`JAVA_VERSION`, `NODE_VERSION`, `XCODE_VERSION`, etc.), secrets, and ad-hoc environments.
-
-## Configure Build Settings (Optional)
-
-Skip for standard project setups where the app is in the repo root and uses `npm install` + `npm run build`.
-
-For monorepos, subdirectory apps, or custom build commands, create `capawesome.config.json` in the project root:
-
-```json
-{
-  "cloud": {
-    "apps": [
-      {
-        "appId": "<APP_ID>",
-        "baseDir": "apps/my-app",
-        "dependencyInstallCommand": "npm install",
-        "webBuildCommand": "npm run build"
-      }
-    ]
-  }
-}
-```
-
-Read `build-configuration.md` for all options including pnpm/Yarn setup and web build script priority.
-
-## Trigger a Build
-
-```bash
-npx @capawesome/cli apps:builds:create \
-  --app-id <APP_ID> \
-  --platform <android|ios> \
-  --type <BUILD_TYPE> \
-  --git-ref <BRANCH_OR_TAG> \
-  --certificate "<CERTIFICATE_NAME>"
-```
-
-Examples:
-
-```bash
-# Android debug (no certificate needed)
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --type debug --git-ref main
-
 # Android release
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --type release --git-ref main --certificate "Production Android Key"
-
-# iOS simulator (no certificate needed)
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform ios --type simulator --git-ref main
+npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --type release --git-ref <GIT_REF> --certificate "Production Android Key" --detached --json --yes
 
 # iOS App Store
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform ios --type app-store --git-ref main --certificate "Production iOS Certificate"
+npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform ios --type app-store --git-ref <GIT_REF> --certificate "Production iOS Certificate" --detached --json --yes
 ```
 
-Add `--environment <NAME>` to use a custom environment. Add `--stack <STACK>` to select a build stack.
+Then do Step 5 again.
 
-Read `build-types.md` for all available build types. Read `build-stacks.md` for available stacks and software versions.
+## Step 8: Configure the Build (Optional)
 
-## Monitor and Download Build Artifacts
+Do these only when the project or the user needs them:
 
-View build logs:
+- **Environment variables and secrets**: read `environments.md`.
+- **Monorepo, app in a subfolder, pnpm, Yarn, bun, custom build commands**: create `capawesome.config.json`. Read `build-configuration.md`.
+- **Another app name or package name per build**: use a native configuration. Read `build-configuration.md`.
+- **Version numbers and other native settings**: use Trapeze. Read `build-configuration.md` and `build-guides.md`.
+- **Xcode, Node.js, or Java version**: read `build-stacks.md`.
+- **Premium SDKs or other private npm packages**: read `build-guides.md`.
 
-```bash
-npx @capawesome/cli apps:builds:logs --app-id <APP_ID> --build-id <BUILD_ID>
-```
+## Next Steps
 
-Download artifacts after the build completes:
-
-```bash
-# Android
-npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --apk
-npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --aab
-
-# iOS
-npx @capawesome/cli apps:builds:download --app-id <APP_ID> --build-id <BUILD_ID> --ipa
-```
-
-Alternatively, use inline download flags on `apps:builds:create`:
-
-```bash
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --type release --git-ref main --certificate "Production Android Key" --apk ./app-release.apk
-```
-
-## Configure Native Configuration Overwriting (Optional)
-
-Skip unless the user needs to modify native project settings (app ID, display name, version numbers) dynamically per build.
-
-1. Install Trapeze:
-
-```bash
-npm install --save-dev @trapezedev/configure
-```
-
-2. Create `capawesome.yml` in the project root:
-
-```yaml
-vars:
-  CI_BUILD_NUMBER:
-    default: 1
-
-platforms:
-  android:
-    versionCode: $CI_BUILD_NUMBER
-  ios:
-    buildNumber: $CI_BUILD_NUMBER
-```
-
-3. Add the build script to `package.json`:
-
-```json
-{
-  "scripts": {
-    "capawesome:build": "if [ \"$CI_PLATFORM\" = \"ios\" ] || [ \"$CI_PLATFORM\" = \"android\" ]; then npx trapeze run capawesome.yml -y --$CI_PLATFORM; fi && npm run build"
-  }
-}
-```
-
-Read `build-configuration.md` for full Trapeze setup and environment variable usage. Read `build-guides.md` for auto-incrementing build numbers with version name management.
-
-## Set Up CI/CD (Optional)
-
-Skip unless the user wants automated builds from CI/CD pipelines.
-
-1. Generate a token in the [Capawesome Cloud Console](https://console.cloud.capawesome.io).
-2. Store as a secret in the CI/CD platform (e.g., `CAPAWESOME_CLOUD_TOKEN`).
-3. Authenticate and trigger builds:
-
-```bash
-npx @capawesome/cli login --token $CAPAWESOME_CLOUD_TOKEN
-npx @capawesome/cli apps:builds:create \
-  --app-id <APP_ID> \
-  --platform android \
-  --type release \
-  --git-ref main \
-  --certificate "Production Android Key" \
-  --yes
-```
-
-Use `--detached` to exit immediately without waiting for the build to complete:
-
-```bash
-npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --type release --git-ref main --detached --yes
-```
-
-Read `cli-commands.md` for the full CLI reference including `--json` output for capturing build IDs.
-
-## Advanced Topics
-
-Read `build-guides.md` for:
-- Auto-incrementing build numbers
-- Custom iOS provisioning profiles for multi-target apps
-- Private npm package configuration
-- Overriding Java version
-- Web build script configuration
-
-Read `build-troubleshooting.md` for common errors and fixes.
+- **Build on every push or tag**: read `automations.md`.
+- **Submit the build to a store**: read `app-store-publishing.md`.
+- **Start builds from an external pipeline**: read `native-build-ci-cd-integrations.md`.
+- **Common errors**: read `build-troubleshooting.md`.

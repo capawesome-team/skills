@@ -2,6 +2,8 @@
 
 Capacitor plugin for enabling Intercom capabilities.
 
+**Package:** `@capacitor-community/intercom`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/intercom
 

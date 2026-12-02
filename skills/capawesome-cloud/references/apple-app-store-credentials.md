@@ -1,10 +1,16 @@
 # Apple App Store Credentials
 
-Two authentication methods are available for Apple App Store destinations.
+Two authentication methods are available for App Store Connect destinations.
+
+Only the user can do the steps of this file. They happen in the Apple web portals. Print the steps of the chosen option for the user and wait until they confirm.
+
+Ask the user for the non-secret values (Team ID, Key ID, Issuer ID, Apple ID, Apple App ID) and for the path of the `.p8` file. Never ask for the app-specific password in the chat. See "Handle Secrets Safely" in `SKILL.md`. The `.p8` file must stay outside of Git.
 
 ## Option 1: API Key (Recommended)
 
 Requires: `.p8` API key file, Key ID, Issuer ID, and Team ID.
+
+Release notes, TestFlight beta groups, and App Review submission only work with an API key.
 
 ### Team ID
 
@@ -50,6 +56,20 @@ The email address associated with the Apple Developer account.
 3. Under **App-Specific Passwords**, click **Generate Password**.
 4. Enter a descriptive label (e.g., "Capawesome Cloud").
 5. Copy the generated password and store it securely.
+
+## Use the Credentials
+
+Pass the values to `apps:destinations:create` as shown in `app-store-publishing.md`:
+
+| Value | Option |
+| --- | --- |
+| Team ID | `--apple-team-id` |
+| `.p8` file | `--apple-api-key-file` |
+| Key ID | `--apple-api-key-id` |
+| Issuer ID | `--apple-issuer-id` |
+| Apple ID | `--apple-id` |
+| Apple App ID | `--apple-app-id` |
+| App-specific password | `--apple-app-password "$APPLE_APP_PASSWORD"` |
 
 ## Troubleshooting
 

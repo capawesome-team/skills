@@ -1,8 +1,22 @@
 # Project Configuration
 
+How a build on Capawesome Cloud finds the app in the repository, installs its dependencies and builds its web assets.
+
+Capawesome Cloud reads this configuration when it runs a build. The Capawesome CLI does not read it. It has no effect on `apps:liveupdates:upload`, which uploads web assets that are already built.
+
+## When a Configuration File Is Needed
+
+No file is needed when all three points are true:
+
+1. The app is in the root of the Git repository.
+2. The dependencies are installed with npm.
+3. The web assets are built with the `build` script or the `capawesome:build` script of `package.json`.
+
+Create `capawesome.config.json` in every other case: a monorepo, an app in a subfolder, pnpm, Yarn, bun or a custom build command.
+
 ## capawesome.config.json
 
-Place `capawesome.config.json` in the project root for advanced build configuration (monorepos, subdirectory apps, custom build commands). Not required for standard project setups.
+Create the file in the root of the Git repository. This is also true when the app is in a subfolder.
 
 ```json
 {
@@ -11,7 +25,7 @@ Place `capawesome.config.json` in the project root for advanced build configurat
       {
         "appId": "<APP_ID>",
         "baseDir": "apps/my-app",
-        "dependencyInstallCommand": "npm install",
+        "dependencyInstallCommand": "npm ci",
         "webBuildCommand": "npm run build"
       }
     ]
@@ -19,35 +33,79 @@ Place `capawesome.config.json` in the project root for advanced build configurat
 }
 ```
 
+Replace `<APP_ID>` with the ID of the app in Capawesome Cloud. Get it with `npx @capawesome/cli apps:list --organization-id <ORGANIZATION_ID> --json`.
+
+Commit and push the file. A build from a Git reference uses the file that is pushed to the repository.
+
 ## Options
 
 | Option | Required | Description | Default |
-|--------|----------|-------------|---------|
-| `cloud.apps[].appId` | Yes | Capawesome Cloud App ID (UUID from App Settings). | — |
-| `cloud.apps[].baseDir` | No | Base directory of the app within the repo. All commands run from here. | Repo root |
-| `cloud.apps[].dependencyInstallCommand` | No | Command to install dependencies. | `npm install` |
-| `cloud.apps[].webBuildCommand` | No | Command to build web assets. | `npm run build` |
+| --- | --- | --- | --- |
+| `cloud.apps` | Yes | Array with one entry per app in the repository. | None |
+| `cloud.apps[].appId` | Yes | ID of the app in Capawesome Cloud (UUID). | None |
+| `cloud.apps[].baseDir` | No | Folder of the app inside the repository, relative to the repository root. Every command runs from this folder. | Repository root |
+| `cloud.apps[].dependencyInstallCommand` | No | Command that installs the dependencies. | `npm ci` when a `package-lock.json` file exists, otherwise `npm install` |
+| `cloud.apps[].webBuildCommand` | No | Command that builds the web assets. | `npm run build` |
 
-## Web Build Script Priority
+Both commands are skipped for a native Android or iOS project that has no JavaScript toolchain.
 
-Capawesome Cloud determines the web build script in this order:
+## Web Build Script
 
-1. `capawesome:build` script in `package.json` (if defined)
-2. `build` script in `package.json`
-3. Build fails if neither exists
+Without `webBuildCommand`, Capawesome Cloud picks the script from `package.json` in this order:
 
-The `webBuildCommand` in `capawesome.config.json` overrides this detection.
+1. The `capawesome:build` script, if it exists.
+2. The `build` script.
+3. If neither exists, the web build fails.
+
+`webBuildCommand` in `capawesome.config.json` wins over both scripts.
+
+To use another build command only on Capawesome Cloud, add a `capawesome:build` script to `package.json`:
+
+```diff
+ {
+   "scripts": {
+-    "build": "ionic build"
++    "build": "ionic build",
++    "capawesome:build": "ionic build --prod"
+   }
+ }
+```
+
+During a build the environment variable `CI_PLATFORM` holds the target platform: `android`, `ios` or `web`. A build script can read it to do different work per platform.
 
 ## Examples
 
-### Monorepo
+### App in a Subfolder
+
+Each entry maps one folder to one app ID. Dependencies are installed and web assets are built inside `baseDir`.
 
 ```json
 {
   "cloud": {
     "apps": [
       {
-        "appId": "app-id-1",
+        "appId": "<APP_ID_1>",
+        "baseDir": "apps/my-app1"
+      },
+      {
+        "appId": "<APP_ID_2>",
+        "baseDir": "apps/my-app2"
+      }
+    ]
+  }
+}
+```
+
+### Monorepo with Shared Dependencies
+
+In a workspace monorepo the dependencies are installed once at the workspace root. Both commands run from `baseDir`, so step up to the root first. Change the number of `../` parts to match the depth of `baseDir`.
+
+```json
+{
+  "cloud": {
+    "apps": [
+      {
+        "appId": "<APP_ID>",
         "baseDir": "packages/app1",
         "dependencyInstallCommand": "cd ../.. && npm install",
         "webBuildCommand": "cd ../.. && npm run build --workspace=app1"
@@ -64,8 +122,8 @@ The `webBuildCommand` in `capawesome.config.json` overrides this detection.
   "cloud": {
     "apps": [
       {
-        "appId": "your-app-id",
-        "dependencyInstallCommand": "npm install -g pnpm && pnpm install",
+        "appId": "<APP_ID>",
+        "dependencyInstallCommand": "pnpm install --frozen-lockfile",
         "webBuildCommand": "pnpm build"
       }
     ]
@@ -80,11 +138,51 @@ The `webBuildCommand` in `capawesome.config.json` overrides this detection.
   "cloud": {
     "apps": [
       {
-        "appId": "your-app-id",
-        "dependencyInstallCommand": "npm install -g yarn && yarn install",
+        "appId": "<APP_ID>",
+        "dependencyInstallCommand": "yarn install --immutable",
         "webBuildCommand": "yarn build"
       }
     ]
   }
 }
 ```
+
+### bun
+
+```json
+{
+  "cloud": {
+    "apps": [
+      {
+        "appId": "<APP_ID>",
+        "dependencyInstallCommand": "bun install --frozen-lockfile",
+        "webBuildCommand": "bun run build"
+      }
+    ]
+  }
+}
+```
+
+## Package Manager Rules
+
+- The build environment already holds Node.js, npm, pnpm, Yarn and bun. Call the package manager directly.
+- Never install a package manager inside `dependencyInstallCommand`. A command such as `npm install -g pnpm` breaks the build with `npm error EEXIST: file already exists`.
+- To pin the version of pnpm or Yarn, add the `packageManager` field to `package.json`. Corepack is enabled in the build environment and uses that version:
+
+```diff
+ {
++  "packageManager": "pnpm@9.12.0",
+   "scripts": {
+     "build": "ionic build"
+   }
+ }
+```
+
+## Error Handling
+
+- **The build does not use the settings of the file:** Check four points. The file is named `capawesome.config.json` and is in the root of the Git repository. The file is valid JSON. `appId` is the ID of the app that is built. The file is committed and pushed.
+- **The build runs in the wrong folder:** Check that `baseDir` is written relative to the repository root, for example `apps/my-app`.
+- **The web build fails with a missing script:** `package.json` has neither a `build` script nor a `capawesome:build` script. Add one, or set `webBuildCommand`.
+- **`npm error EEXIST` during the install step:** `dependencyInstallCommand` installs a package manager that exists already. Remove that part of the command.
+
+More details: `https://capawesome.io/docs/cloud/native-builds/configuration/`.

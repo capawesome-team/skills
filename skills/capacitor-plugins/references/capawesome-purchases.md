@@ -5,18 +5,11 @@ Capacitor plugin for in-app purchases. Supports subscriptions, consumables, and 
 **Package:** `@capawesome-team/capacitor-purchases`
 **Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/purchases/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-purchases
@@ -35,9 +28,11 @@ Defined in `android/variables.gradle`:
 
 ### iOS
 
+Xcode 26.5 or later is required to build the plugin. Most methods need iOS 15.0 or later, because the plugin uses StoreKit 2.
+
 #### Capabilities
 
-Enable the `In-App Purchase` capability in Xcode under Signing & Capabilities. See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7).
+The `In-App Purchase` capability must be enabled for the `App` target in Xcode under Signing & Capabilities. This step needs Xcode, so ask the user to do it. See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7).
 
 ## Usage
 
@@ -50,6 +45,21 @@ const { transaction } = await Purchases.purchaseProduct({ productId: 'my_product
 // Deliver the purchased content or enable the service
 // ...
 // Finish the transaction
+await Purchases.finishTransaction({ transactionId: transaction.id });
+// Android, consumable products only, so that the product can be bought again:
+// await Purchases.finishTransaction({ transactionId: transaction.id, isConsumable: true });
+```
+
+### Replace a subscription (upgrade or downgrade)
+
+```typescript
+import { Purchases, ReplacementMode } from '@capawesome-team/capacitor-purchases';
+
+const { transaction } = await Purchases.purchaseProduct({
+  productId: 'premium',
+  oldProductId: 'basic', // Android only. Product ID of the subscription the user owns.
+  replacementMode: ReplacementMode.ChargeProratedPrice, // Android only.
+});
 await Purchases.finishTransaction({ transactionId: transaction.id });
 ```
 
@@ -105,6 +115,10 @@ const { isIntroOfferAvailable } = await Purchases.isIntroOfferAvailableForProduc
 - `syncTransactions()` on iOS displays a system authentication dialog; only call it in response to an explicit user action. On Android it runs silently.
 - `getAllTransactions()` is only available on iOS.
 - On Android, `purchaseProduct()` supports `basePlanId` and `offerId` for subscription offers.
+- `isConsumable` in `finishTransaction()` is Android only (since 0.4.0, default `false`). Set it only for consumable one-time products, never for subscriptions.
+- `oldProductId` and `replacementMode` are Android only (since 0.4.3). On iOS both are ignored, because the App Store replaces a subscription of the same subscription group by itself.
+- `ReplacementMode` values: `ChargeFullPrice`, `ChargeProratedPrice`, `Deferred`, `WithoutProration`, `WithTimeProration`. With `Deferred` the new subscription starts when the old one renews. Until then the transaction carries a new `token` and the product ID of the old subscription. Finish it like any other transaction.
+- `isAvailable()` checks whether in-app purchases are supported on the device. `getProductsByIds()` loads several products in one call.
 - Server-side validation: iOS provides JWS via `transaction.verificationResult`; Android provides `transaction.token`, `transaction.originalJson`, and `transaction.signature`.
 - For Android testing: upload the app to Google Play Console (internal testing track), add test accounts under License Testing, and install from Google Play.
 - For iOS testing: use Sandbox test accounts or StoreKit Testing in Xcode.

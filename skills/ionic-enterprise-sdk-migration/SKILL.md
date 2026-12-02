@@ -1,8 +1,8 @@
 ---
 name: ionic-enterprise-sdk-migration
-description: "Guides the agent through migrating Capacitor apps from discontinued Ionic Enterprise SDK plugins (Auth Connect, Identity Vault, Secure Storage) to their Capawesome alternatives (OAuth, Vault, Biometrics, Secure Preferences, SQLite). Covers dependency detection, side-by-side API mapping, code replacement, and platform-specific configuration for each plugin pair. Do not use for migrating Capacitor apps or plugins to a newer version, setting up Capawesome Cloud, or non-Capacitor mobile frameworks."
+description: "Guides the agent through migrating Capacitor apps from the discontinued Ionic Enterprise SDK plugins (Auth Connect, Identity Vault, Secure Storage) to their Capawesome alternatives, the Premium SDKs OAuth, Vault, Biometrics, Secure Preferences, and SQLite. Covers dependency detection, access to the Premium SDKs (selection in the Capawesome Cloud Console and license key), side-by-side API mapping, code replacement, migration of stored data, and platform-specific configuration for each plugin pair. Do not use for migrating Capacitor apps or plugins to a newer version, for migrating from Ionic Appflow (use the ionic-appflow-migration skill instead), for setting up Capawesome Cloud, or for non-Capacitor mobile frameworks."
 license: MIT
-compatibility: "Requires Node.js and npm, plus a Capawesome Insiders license key for access to the private npm registry."
+compatibility: "Requires a Capacitor 8 app, Node.js and npm, and a Capawesome Cloud organization that has selected the needed Premium SDKs and has a license key for the private npm registry."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/ionic-enterprise-sdk-migration
@@ -10,31 +10,37 @@ metadata:
 
 # Ionic Enterprise SDK Migration
 
-Migrate Capacitor apps from discontinued Ionic Enterprise SDK plugins to Capawesome alternatives.
+Migrate Capacitor apps from the discontinued Ionic Enterprise SDK plugins to their Capawesome alternatives.
+
+Ionic stopped selling its commercial products on February 11, 2025. Auth Connect, Identity Vault, and Secure Storage reach their end of life on **December 31, 2027**. After that date they get no updates and no support.
+
+The public guide for this migration is [Alternatives to Ionic Enterprise Plugins](https://capawesome.io/blog/alternatives-to-ionic-enterprise-plugins/). Where it disagrees with this skill, follow the guide and the plugin documentation.
 
 ## Plugin Mapping
 
-| Ionic Enterprise Plugin | Package | Capawesome Replacement | Package(s) |
-| ----------------------- | ------- | ---------------------- | ---------- |
-| Auth Connect | `@ionic-enterprise/auth` | OAuth | `@capawesome-team/capacitor-oauth` |
-| Identity Vault | `@ionic-enterprise/identity-vault` | Vault (+ Biometrics) | `@capawesome-team/capacitor-vault` (+ `@capawesome-team/capacitor-biometrics`) |
-| Secure Storage (key-value) | `@ionic-enterprise/secure-storage` | Secure Preferences | `@capawesome-team/capacitor-secure-preferences` |
-| Secure Storage (SQLite) | `@ionic-enterprise/secure-storage` | SQLite | `@capawesome-team/capacitor-sqlite` |
+| Ionic Enterprise Plugin | Package | Capawesome Replacement | Package(s) | Documentation |
+| ----------------------- | ------- | ---------------------- | ---------- | ------------- |
+| Auth Connect | `@ionic-enterprise/auth` | OAuth | `@capawesome-team/capacitor-oauth` | [OAuth](https://capawesome.io/docs/sdks/capacitor/oauth/) |
+| Identity Vault | `@ionic-enterprise/identity-vault` | Vault (+ Biometrics) | `@capawesome-team/capacitor-vault` (+ `@capawesome-team/capacitor-biometrics`) | [Vault](https://capawesome.io/docs/sdks/capacitor/vault/), [Biometrics](https://capawesome.io/docs/sdks/capacitor/biometrics/) |
+| Secure Storage (key-value) | `@ionic-enterprise/secure-storage` | Secure Preferences | `@capawesome-team/capacitor-secure-preferences` | [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/) |
+| Secure Storage (SQLite) | `@ionic-enterprise/secure-storage` | SQLite | `@capawesome-team/capacitor-sqlite` | [SQLite](https://capawesome.io/docs/sdks/capacitor/sqlite/) |
 
-All Capawesome replacement plugins require a [Capawesome Insiders](https://capawesome.io/insiders/) license.
+All Capawesome replacement plugins are **Premium SDKs**. Premium SDKs are part of the Capawesome Cloud plans: the Standard plan includes one Premium SDK of the customer's choice, and the Advanced plan includes all of them. The offering was called Capawesome Insiders before. Never tell the user a price. Link to the [pricing page](https://capawesome.io/pricing/) instead.
 
 ## Prerequisites
 
-1. **Capacitor 6, 7, or 8** app.
+1. A **Capacitor 8** app. All five replacement plugins need Capacitor 8 or later. If `@capacitor/core` in `package.json` is older, upgrade the app first with the `capacitor-app-upgrades` skill. Capacitor 9 is not covered by this skill yet.
 2. Node.js and npm installed.
-3. A [Capawesome Insiders](https://capawesome.io/insiders/) license key.
+3. A [Capawesome Cloud](https://console.cloud.capawesome.io) organization with a plan. The organization must select the needed Premium SDKs and create a license key (Step 2).
 
 ## Agent Behavior
 
 - **Auto-detect dependencies.** Scan `package.json` for Ionic Enterprise packages before asking the user which plugins to migrate.
 - **One plugin at a time.** Complete the full migration for one plugin before starting the next.
-- **Use the `capacitor-plugins` skill for installation.** Delegate plugin installation and platform configuration to the `capacitor-plugins` skill. Only handle migration-specific steps (uninstall, code replacement) in this skill.
-- **Preserve existing behavior.** When replacing API calls, maintain the same functional behavior (e.g., same scopes, same stored keys, same database schema).
+- **Use the `capacitor-plugins` skill for installation.** Delegate plugin installation and platform configuration to the `capacitor-plugins` skill. Only handle migration-specific steps (uninstall, code replacement, data migration) in this skill.
+- **Preserve existing behavior.** When replacing API calls, keep the same functional behavior (e.g., same scopes, same redirect URLs, same stored keys, same database schema, same encryption).
+- **Do not lose stored data.** Identity Vault and Secure Storage hold data on the devices of users. Uninstalling the old plugin before the data is copied makes that data unreachable. Ask the user for the data strategy first (Step 3). Never delete copy code to make a build pass. Never remove an old plugin in the release that ships its copy code. The user decides when it is removed.
+- **Keep the license key out of sight.** Never ask the user to paste the license key into the chat. Never put it into a command or into a file that is committed.
 
 ## MCP Server
 
@@ -59,34 +65,40 @@ Read `package.json` and check for these packages:
 - `@ionic-enterprise/identity-vault` → Identity Vault
 - `@ionic-enterprise/secure-storage` → Secure Storage
 
-If none are found, inform the user that no Ionic Enterprise plugins were detected.
+If none are found, inform the user that no Ionic Enterprise plugins were detected and stop.
 
-If multiple are found, list them and ask the user which to migrate first, or migrate all sequentially.
+Then find out which Premium SDKs the migration needs. Search the source files (not `node_modules`) for the imports:
 
-### Step 2: Set Up the Capawesome npm Registry
+| Found in the code | Premium SDK that is needed |
+|---|---|
+| Any import from `@ionic-enterprise/auth` | OAuth |
+| `Vault` imported from `@ionic-enterprise/identity-vault` | Vault |
+| `Device` imported from `@ionic-enterprise/identity-vault` | Biometrics (in addition to Vault) |
+| `KeyValueStorage` imported from `@ionic-enterprise/secure-storage` | Secure Preferences |
+| `SQLite` or `SQLiteObject` imported from `@ionic-enterprise/secure-storage` | SQLite |
 
-Check if the `@capawesome-team` npm registry is already configured:
+Check the Capacitor version (`@capacitor/core` in `package.json`). If it is below 8, stop and tell the user that the app must be upgraded first (see Prerequisites).
 
-```bash
-npm config get @capawesome-team:registry
-```
+If more than one plugin is found, list them and ask the user which one to migrate first, or whether to migrate all of them one after the other.
 
-If not configured, guide the user through setup:
+### Step 2: Get Access to the Premium SDKs
 
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
+The license key of an organization installs only the Premium SDKs that the organization has selected. Do these steps in this order:
 
-Ask the user for their license key if needed. Wait for confirmation before continuing.
+1. **Tell the user which Premium SDKs are needed.** Use the list from Step 1.
+2. **The user selects the Premium SDKs.** This is done on the **Billing** page of the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/billing), under **Premium SDKs**. Every plan needs this selection, also a plan that includes all Premium SDKs. Owners, Admins, and Billing members can change it. If the migration needs more Premium SDKs than the plan of the user includes, point the user to the [pricing page](https://capawesome.io/pricing/). Do not name a price.
+3. **The user creates a license key.** This is done on the **License keys** page of the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/license-keys). Owners and Admins can create one. A key that already exists works as soon as the selection is saved.
+4. **Configure the npm registry.** Follow **Step 4 of the `capacitor-plugins` skill**. It sets up the registry `https://npm.registry.capawesome.io` for the `@capawesome-team` scope with the license key. Do not repeat that setup here.
+
+Wait for the user's confirmation of steps 2 and 3 before continuing. See [Getting Started with Premium SDKs](https://capawesome.io/docs/insiders/getting-started/) and [License Keys](https://capawesome.io/docs/cloud/license-keys/).
 
 ### Step 3: Migrate Each Plugin
 
-For each detected Ionic Enterprise plugin, read the corresponding reference file and follow the migration steps:
+For each detected Ionic Enterprise plugin, read the matching reference file and follow its steps:
 
-- **Auth Connect** → Read `references/auth-connect-migration.md`
-- **Identity Vault** → Read `references/identity-vault-migration.md`. Before changing code, ask the user whether they want to **preserve existing stored data** (keep both plugins installed for a transition period and migrate data at runtime) or make a **hard cutover** (drop the old data and switch immediately). The chosen strategy changes which steps run — see the strategy section in the reference file.
-- **Secure Storage** → Read `references/secure-storage-migration.md`
+- **Auth Connect** → Read `references/auth-connect-migration.md`.
+- **Identity Vault** → Read `references/identity-vault-migration.md`. Before changing code, ask the user whether to **preserve existing stored data** (keep both plugins installed for a transition period and migrate data at runtime) or make a **hard cutover** (drop the old data and switch at once). The chosen strategy changes which steps run. See the strategy section in the reference file.
+- **Secure Storage** → Read `references/secure-storage-migration.md`. Before changing code, ask the user the same question for the stored key-value data and for the database. The two answers can differ. Both parts come from one package, so the reference file says when that package may be uninstalled. See its strategy section.
 
 Each reference file contains:
 
@@ -98,25 +110,23 @@ For plugin installation and platform-specific configuration (Android permissions
 
 ### Step 4: Search for Remaining Ionic Enterprise Imports
 
-After completing all migrations, search the codebase for any remaining Ionic Enterprise imports:
+After all migrations, search the code base for remaining Ionic Enterprise imports. Run this in the project root:
 
 ```bash
-grep -r "@ionic-enterprise" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx"
+grep -rn "@ionic-enterprise" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --exclude-dir=node_modules --exclude-dir=android --exclude-dir=ios .
 ```
 
-If any are found, replace them with the corresponding Capawesome imports.
+Replace every match with the matching Capawesome import, with one exception: the copy code of the preserve-data strategy (`migrateIdentityVaultData()`, `migrateKeyValueData()`, `migrateDatabase()`, and the code that reads the old database). Its imports must stay as they are until the user asks for the removal.
 
 ### Step 5: Clean Up and Verify
 
-1. Remove all Ionic Enterprise packages from `package.json`:
+1. Uninstall only the Ionic Enterprise packages that no source file imports any more. Run the search of Step 4 again. For each of these packages that is still in `package.json` and has **no** match, run `npm uninstall <package>`:
 
-```bash
-npm uninstall @ionic-enterprise/auth @ionic-enterprise/identity-vault @ionic-enterprise/secure-storage
-```
+   - `@ionic-enterprise/auth`
+   - `@ionic-enterprise/identity-vault`
+   - `@ionic-enterprise/secure-storage`
 
-Only uninstall packages that were actually installed.
-
-> **Identity Vault exception (preserve-data strategy):** If the user chose to preserve existing data, do not uninstall `@ionic-enterprise/identity-vault` here. It can only export the old data while both plugins are installed, so it stays until the runtime data migration has shipped and run on devices, then is removed in a later release (see steps 2 and 9 in `references/identity-vault-migration.md`). For a hard cutover, Identity Vault was already uninstalled during its migration.
+> **Preserve-data exception:** A package with the preserve-data strategy still has a match, because its copy code imports it. It stays installed. The old plugin can only hand over the old data while both plugins are installed. NEVER delete copy code to get rid of a match. Tell the user: every device that never opens a release with the copy code loses its stored data once the copy code or the old plugin is removed. The user decides when to remove them, for example after a minimum-version check has forced all users onto the transition release. The removal is done in a later release, with the removal step of the reference file.
 
 2. Sync the project:
 
@@ -124,18 +134,22 @@ Only uninstall packages that were actually installed.
 npx cap sync
 ```
 
-3. Verify the project builds successfully on all platforms.
+3. Build the app for every platform of the project and fix build errors.
+4. Ask the user to test login, unlock, and data access on a real Android and a real iOS device. The web implementations of Vault and Secure Preferences store data unencrypted and are for development only.
 
 ## Error Handling
 
-- **Capawesome registry not configured**: If `npm install` fails with a 404 or authentication error for `@capawesome-team/*` packages, verify the npm registry is configured correctly (Step 2).
-- **Missing Capawesome Insiders license**: All replacement plugins require a Capawesome Insiders license. Direct the user to [capawesome.io/insiders](https://capawesome.io/insiders/) to obtain one.
-- **Identity Vault session management**: The Capawesome Vault plugin natively supports auto-lock via the `lockAfterBackgrounded` option and `lock`/`unlock` event listeners, which map closely to Identity Vault's `lockAfterBackgrounded`, `onLock`, and `onUnlock`. Custom passcode vaults map to `VaultType.CustomPasscode`, but the app passes the passcode to `Vault.setPasscode()` and `Vault.unlock()` instead of answering `onPasscodeRequested`. See `references/identity-vault-migration.md`.
-- **Secure Storage encryption**: Ionic Secure Storage has built-in encryption. Capawesome SQLite encryption requires additional platform configuration (SQLCipher). If the user needs database encryption, guide them through the SQLite encryption setup in the `capacitor-plugins` skill reference.
-- **Web platform limitations**: Capawesome Secure Preferences stores values unencrypted in `localStorage` on the web. This is for development only and should not be used in production.
+- **`npm install` fails with `404` for a `@capawesome-team/*` package**: The registry is not configured for the `@capawesome-team` scope, so npm asks the public registry. Do part 4 of Step 2.
+- **`npm install` fails with `401 Unauthorized` and "Not authenticated."**: The license key is wrong, or the organization has not selected any Premium SDK yet. Both cases give the same message. Ask the user to check the key and the selection on the Billing page (Step 2).
+- **`npm install` fails with `403 Forbidden` and "This Premium SDK is not selected for your organization."**: The user selects the SDK on the Billing page (Step 2). A Member asks an Owner, an Admin, or a Billing member.
+- **`npm install` fails with a peer dependency conflict on `@capacitor/core`**: The app is not on Capacitor 8. Upgrade it first with the `capacitor-app-upgrades` skill.
+- **Identity Vault session management**: The Capawesome Vault plugin locks itself with the `lockAfterBackgrounded` option and sends `lock` and `unlock` events. These map to Identity Vault's `lockAfterBackgrounded`, `onLock`, and `onUnlock`. Custom passcode vaults map to `VaultType.CustomPasscode`, but the app passes the passcode to `Vault.setPasscode()` and `Vault.unlock()` instead of answering `onPasscodeRequested`. See `references/identity-vault-migration.md`.
+- **Secure Storage encryption**: Ionic Secure Storage encrypts its database by default. The Capawesome SQLite plugin only encrypts a database if SQLCipher is included in the native projects and an `encryptionKey` is passed to `Sqlite.open()`. See `references/secure-storage-migration.md`.
+- **Web platform limitations**: Capawesome Vault and Secure Preferences store values unencrypted in `localStorage` on the web. This is for development only. SQLite encryption is only available on Android and iOS.
 
 ## Related Skills
 
-- **`capacitor-plugins`** — Referenced throughout this skill for plugin installation and platform configuration.
-- **`ionic-appflow-migration`** — If the project also uses Ionic Appflow (Live Updates, Native Builds, App Store Publishing), use this skill to migrate to Capawesome Cloud.
-- **`capawesome-mcp`** — Connect an MCP client to the hosted Capawesome MCP server for always-current documentation and Capawesome Cloud management.
+- **`capacitor-plugins`**: Used for plugin installation, the Premium SDK registry setup (its Step 4), and platform configuration.
+- **`capacitor-app-upgrades`**: Upgrade the app to Capacitor 8 before this migration.
+- **`ionic-appflow-migration`**: If the project also uses Ionic Appflow (Live Updates, Native Builds, App Store Publishing), use this skill to migrate to Capawesome Cloud.
+- **`capawesome-mcp`**: Connect an MCP client to the hosted Capawesome MCP server for current documentation and Capawesome Cloud management.

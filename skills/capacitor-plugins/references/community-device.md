@@ -2,6 +2,8 @@
 
 Provides disk space information removed from `@capacitor/device` in v7.0 (`diskFree`, `diskTotal`, `realDiskFree`, `realDiskTotal`).
 
+**Package:** `@capacitor-community/device`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/device
 
@@ -29,7 +31,7 @@ Apple requires a Privacy Manifest for disk space API usage. Add the following to
 </dict>
 ```
 
-This `<dict>` entry goes inside the `NSPrivacyAccessedAPITypes` array.
+This `<dict>` entry goes inside the `NSPrivacyAccessedAPITypes` array. If the file does not exist, see https://capacitorjs.com/docs/ios/privacy-manifest for its full form. A new file must also be part of the Xcode project. Ask the user to add it in Xcode.
 
 ## Usage
 

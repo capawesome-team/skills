@@ -1,6 +1,6 @@
 ---
 name: capacitor-plugins
-description: "Guides the agent through installing, configuring, and using Capacitor plugins from six sources — official Capacitor plugins, Capawesome plugins, Capacitor Community plugins, Capacitor Firebase plugins, Capacitor MLKit plugins, and RevenueCat plugins. Covers installation, platform-specific configuration (Android and iOS), and basic usage examples. Do not use for migrating Capacitor apps or plugins to a newer version, setting up Capacitor Live Updates, or non-Capacitor mobile frameworks."
+description: "Guides the agent through installing, configuring, and using Capacitor plugins from six sources: official Capacitor plugins, Capawesome plugins, Capacitor Community plugins, Capacitor Firebase plugins, Capacitor MLKit plugins, and RevenueCat plugins. Covers the plugin version that fits the Capacitor version of the project (Capacitor 6, 7 and 8), installation, access to the Capawesome Premium SDKs (Capawesome Cloud plan, SDK selection, license key, private npm registry), platform-specific configuration (Android, iOS and Web), and basic usage examples. Use when a Capacitor plugin has to be added, set up or used in an app. Do not use for migrating Capacitor apps or plugins to a newer version, setting up Capacitor Live Updates, or non-Capacitor mobile frameworks."
 license: MIT
 compatibility: "Requires Node.js and npm. Xcode with CocoaPods or Swift Package Manager is required for iOS plugins and Android Studio for Android plugins."
 metadata:
@@ -14,10 +14,11 @@ Install, configure, and use Capacitor plugins from official, Capawesome, communi
 
 ## Prerequisites
 
-1. **Capacitor 6, 7, or 8** app.
+1. **Capacitor 6, 7, or 8** app. Capacitor 9 is not covered by this skill yet.
 2. Node.js and npm installed.
 3. For iOS plugins: Xcode installed. CocoaPods or Swift Package Manager (SPM) for dependency management.
 4. For Android plugins: Android Studio installed.
+5. For a Capawesome Premium SDK: a Capawesome Cloud plan, the SDK selected for the organization, and a license key. Step 4 covers this.
 
 ## Agent Behavior
 
@@ -25,6 +26,8 @@ Install, configure, and use Capacitor plugins from official, Capawesome, communi
 - **Auto-detect before asking.** Check the project for platforms (`android/`, `ios/`), build tools (`vite.config.ts`, `angular.json`, `webpack.config.js`), framework, existing npm registry config, and `package.json` dependencies. Only ask the user when something cannot be detected.
 - **One decision at a time.** When a step requires user input (e.g., encryption yes/no), ask that single question, wait for the answer, then continue to the next step.
 - **Present clear options.** When asking a question, provide concrete choices (e.g., "Do you need SQLite encryption? (yes/no)") instead of open-ended questions.
+- **Keep secrets out of the chat.** Never ask the user to paste a license key, a token or a password into the chat. Never print one. Never put one into a command or write its value into a file.
+- **Three rules of this skill win over any documentation.** Plugin documentation often shows `npm install` without a version, `npx cap sync` right after it, and `npm config set` for a license key. Follow this skill there: the version rule of Step 5, the single sync of Step 9 and the Premium SDK setup of Step 4.
 
 ## MCP Servers
 
@@ -35,7 +38,7 @@ Two hosted MCP servers serve the current documentation, so both are always ahead
 
 Both expose `search_docs` and `get_doc_page`, so pick the server by topic before calling either.
 
-- **If the MCP tools are available**, call `search_docs` on the server that owns the topic and read the matching page with `get_doc_page` before applying the guidance below. The Capawesome server documents the Capawesome, Capacitor Firebase, and Capacitor MLKit plugins, the Capacitor server the official Capacitor plugins and the community plugin list; for RevenueCat plugins, use the reference files in `references/`. Where the two disagree, follow the documentation.
+- **If the MCP tools are available**, call `search_docs` on the server that owns the topic and read the matching page with `get_doc_page` before applying the guidance below. The Capawesome server documents the Capawesome, Capacitor Firebase, and Capacitor MLKit plugins, the Capacitor server the official Capacitor plugins and the community plugin list; for RevenueCat plugins, use the reference files in `references/`. Where the two disagree, follow the documentation, except for the three rules named under Agent Behavior.
 - **If they are not available**, mention once that the servers can be added with the commands below, then continue with this skill. Never block on it.
 
 ```bash
@@ -59,38 +62,49 @@ Read the corresponding reference file from `references/` for the matched plugin.
 
 Each reference file carries a **Documentation:** line with the plugin's official documentation URL. Treat that page as authoritative and fetch it whenever the reference file does not cover the task, contradicts the project, or predates the installed plugin version.
 
+A reference file of a Capawesome Premium SDK carries the Availability line shown in Step 4. If the line is there, tell the user before any change that the plugin needs a Capawesome Cloud plan and a license key. If the index lists a free plugin for the same use case, name it and let the user decide.
+
 ### Step 3: Analyze the Project
 
 Auto-detect the following by reading project files — do **not** ask the user for information that can be inferred:
 
 1. **Platforms**: Check which directories exist (`android/`, `ios/`). These are the platforms to configure.
 2. **Build tool / framework**: Check for `vite.config.ts`, `angular.json`, `webpack.config.js`, `next.config.js`, etc.
-3. **iOS dependency manager**: Check if `ios/App/Podfile` exists (CocoaPods) or if SPM is used.
-4. **Capacitor version**: Read `@capacitor/core` version from `package.json`.
+3. **iOS dependency manager**: The project uses Swift Package Manager (SPM) if the file `ios/App/CapApp-SPM/Package.swift` exists. Otherwise it uses CocoaPods, with the file `ios/App/Podfile`.
+4. **Capacitor major version**: Read the version range of `@capacitor/core` under `dependencies` in `package.json`. Its first number is the Capacitor major version, for example `8` for `^8.0.2`. If the range has no number (for example `latest`), read `version` in `node_modules/@capacitor/core/package.json`. Step 5 needs this number. If it is higher than `8`, tell the user that this skill does not cover that Capacitor version yet, and ask whether to go on.
 
-### Step 4: Set Up Prerequisites
+### Step 4: Set Up Access to a Premium SDK
 
-If the plugin requires **Capawesome Insiders** (the reference file states `Capawesome Insiders: Yes`):
+Do this step only if the reference file contains this exact line:
 
-1. Check if the `@capawesome-team` npm registry is already configured by running: `npm config get @capawesome-team:registry`
-2. If the registry is **not** configured, tell the user this plugin requires a Capawesome Insiders license and guide them through the setup:
-   ```bash
-   npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-   npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-   ```
-   Ask the user for their license key if needed. **Wait** for confirmation before continuing.
-3. If the registry **is** already configured, skip this and move on.
+```
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
+```
+
+If the line is missing, skip to Step 5. The scope `@capawesome-team` alone does not make a package a Premium SDK. Some free plugins use the same scope.
+
+If the line is there, read `references/premium-sdk-setup.md` now and follow its parts 4.1 to 4.5 before any install. The file checks the npm configuration of the project. It tells the user the two steps in the Capawesome Cloud Console: select the SDK on the Billing page and create a license key. It adds the registry `https://npm.registry.capawesome.io` to the project `.npmrc` and passes the license key to npm through an environment variable. It also covers CI and the npm errors `401` and `403`.
+
+Never run `npm config set` for the registry or the license key. Never open a `.npmrc` file with a read tool or an edit tool, and never print its content.
 
 ### Step 5: Install the Plugin
 
-Run the installation command from the reference file:
+Take the install command from the **Installation** section of the reference file. Never build the command from the package name alone. A bare `npm install <package-name>` installs the newest version of the plugin, and that version may not fit the Capacitor version of the project.
 
-```bash
-npm install <package-name>
-npx cap sync
-```
+Run only the `npm install` line of that command, with every package it lists. A second package in the command can carry a version of its own, for example `firebase@12` or `@formbricks/js@4`. The plugin limits that package by a peer range. Never remove such a version. Do not run `npx cap sync` here, also if the reference file shows it right after the install command. Step 9 runs it once. If the reference file has no install command, the plugin is part of `@capacitor/core`. Then go to Step 6.
 
-If the reference file lists additional packages (e.g., `@sqlite.org/sqlite-wasm`), include them.
+The major version of the plugin must fit the Capacitor major version of the project (Step 3). Check the command before running it:
+
+| Plugin source | Command in the reference file | Capacitor 8 | Capacitor 7 or 6 |
+| --- | --- | --- | --- |
+| Official (`@capacitor/*`) | Pinned to the version for Capacitor 8, for example `npm install @capacitor/camera@8`. The one exception is `@capacitor/watch`. Its command has no version, and its reference file says why. | Run it as it is. Never remove the version. Without it npm installs a newer version, which fails in a Capacitor 8 project. | Replace the version with the one that the sentence below the command names. If it names none for the Capacitor version of the project, tell the user and stop. |
+| Firebase and ML Kit (`@capacitor-firebase/*`, `@capacitor-mlkit/*`) | The plugin package has no version. npm installs version 8, the version for Capacitor 8. The `firebase` package is pinned to `@12`. | Run it as it is. | Add the Capacitor major version to the plugin package: `@7` or `@6`, for example `npm install @capacitor-mlkit/barcode-scanning@7`. With `@7` or `@6` plugins use `firebase@11`. |
+| Capawesome (`@capawesome/*`, `@capawesome-team/*`) | The plugin package has no version. npm installs the newest version, which does not fit Capacitor 7 or 6. | Run it as it is. | Open the Documentation page of the reference file, read its Compatibility table and add the plugin version that it names for the Capacitor version of the project. |
+| Community and RevenueCat | With or without a version. | Run it as it is. | Use the version that the reference file names for that Capacitor version. If it names none, read the Documentation page of the reference file. |
+
+If npm answers that the version does not exist, the plugin has no version for the Capacitor version of the project. Tell the user and stop. If npm stops with `ERESOLVE`, see Error Handling.
+
+If the install of a Premium SDK fails with `401`, `403` or "not found", use the table under "Install errors" in `references/premium-sdk-setup.md`. Never retry with another registry.
 
 ### Step 6: Apply Platform-Specific Configuration
 
@@ -105,8 +119,10 @@ When the reference file offers **variants or optional features** for a platform 
 
 Typical configuration includes:
 
-- **Android**: Gradle variables in `variables.gradle`, permissions in `AndroidManifest.xml`, meta-data entries, ProGuard rules
-- **iOS**: `Info.plist` entries, Podfile or SPM changes, `AppDelegate.swift` modifications
+- **Android**: Gradle variables in `android/variables.gradle`, permissions and meta-data entries in `android/app/src/main/AndroidManifest.xml`, ProGuard rules in `android/app/proguard-rules.pro`
+- **iOS**: entries in `ios/App/App/Info.plist`, Podfile or SPM changes, modifications of `ios/App/App/AppDelegate.swift`
+
+When a reference file asks for an iOS entitlement, add it by the one rule in `references/ios-entitlements.md`. The rule says when to add the key to an existing entitlements file and how to create the file.
 
 Skip platforms that don't exist in the project.
 
@@ -126,9 +142,15 @@ Ask the user if they want usage code added to the project. If yes:
 
 ### Step 9: Sync the Project
 
+Sync once, in this step, after the install and all configuration changes. Many reference files show `npx cap sync` right after the install command or after a configuration step, because the plugin documentation does. Do not run it at those points. This one sync covers them all.
+
 ```bash
 npx cap sync
 ```
+
+Only if the reference file names a sync command for another platform, for example `npx cap sync @capawesome/capacitor-electron`, run that command as well.
+
+The changes to native files take effect with the next native build of the app.
 
 ## Plugin Index
 
@@ -142,8 +164,10 @@ npx cap sync
 | Background Runner | `@capacitor/background-runner` | `references/capacitor-background-runner.md` |
 | Barcode Scanner | `@capacitor/barcode-scanner` | `references/capacitor-barcode-scanner.md` |
 | Browser | `@capacitor/browser` | `references/capacitor-browser.md` |
+| Calendar | `@capacitor/calendar` | `references/capacitor-calendar.md` |
 | Camera | `@capacitor/camera` | `references/capacitor-camera.md` |
 | Clipboard | `@capacitor/clipboard` | `references/capacitor-clipboard.md` |
+| Contacts | `@capacitor/contacts` | `references/capacitor-contacts.md` |
 | Cookies | `@capacitor/core` (bundled) | `references/capacitor-cookies.md` |
 | Device | `@capacitor/device` | `references/capacitor-device.md` |
 | Dialog | `@capacitor/dialog` | `references/capacitor-dialog.md` |
@@ -153,6 +177,7 @@ npx cap sync
 | Geolocation | `@capacitor/geolocation` | `references/capacitor-geolocation.md` |
 | Google Maps | `@capacitor/google-maps` | `references/capacitor-google-maps.md` |
 | Haptics | `@capacitor/haptics` | `references/capacitor-haptics.md` |
+| Health Fitness | `@capacitor/health-fitness` | `references/capacitor-health-fitness.md` |
 | Http | `@capacitor/core` (bundled) | `references/capacitor-http.md` |
 | InAppBrowser | `@capacitor/inappbrowser` | `references/capacitor-inappbrowser.md` |
 | Keyboard | `@capacitor/keyboard` | `references/capacitor-keyboard.md` |
@@ -173,6 +198,8 @@ npx cap sync
 | Watch | `@capacitor/watch` | `references/capacitor-watch.md` |
 
 ### Capawesome Plugins
+
+Some of these plugins are Premium SDKs. The reference file says which: it then carries the Availability line of Step 4. The package scope does not tell.
 
 | Plugin | Package | Reference |
 | ------ | ------- | --------- |
@@ -221,6 +248,7 @@ npx cap sync
 | Document Scanner | `@capawesome-team/capacitor-document-scanner` | `references/capawesome-document-scanner.md` |
 | Exif | `@capawesome/capacitor-exif` | `references/capawesome-exif.md` |
 | Facebook Sign In | `@capawesome/capacitor-facebook-sign-in` | `references/capawesome-facebook-sign-in.md` |
+| Ferrostar Navigation | `@capawesome/capacitor-ferrostar-navigation` | `references/capawesome-ferrostar-navigation.md` |
 | File Compressor | `@capawesome-team/capacitor-file-compressor` | `references/capawesome-file-compressor.md` |
 | File Manager | `@capawesome-team/capacitor-file-manager` | `references/capawesome-file-manager.md` |
 | File Opener | `@capawesome-team/capacitor-file-opener` | `references/capawesome-file-opener.md` |
@@ -294,6 +322,7 @@ npx cap sync
 | Square Mobile Payments | `@capawesome/capacitor-square-mobile-payments` | `references/capawesome-square-mobile-payments.md` |
 | Superwall | `@capawesome/capacitor-superwall` | `references/capawesome-superwall.md` |
 | System WebView | `@capawesome/capacitor-system-webview` | `references/capawesome-system-webview.md` |
+| Tab Bar | `@capawesome/capacitor-tab-bar` | `references/capawesome-tab-bar.md` |
 | Text Interaction | `@capawesome/capacitor-text-interaction` | `references/capawesome-text-interaction.md` |
 | Text Zoom | `@capawesome/capacitor-text-zoom` | `references/capawesome-text-zoom.md` |
 | Thermal State | `@capawesome/capacitor-thermal-state` | `references/capawesome-thermal-state.md` |
@@ -358,6 +387,8 @@ npx cap sync
 
 ### Capacitor Firebase Plugins
 
+Every Capacitor Firebase plugin needs the Firebase SDK setup first. Read `references/firebase-sdk-setup.md` before installing the first `@capacitor-firebase/*` plugin in a project.
+
 | Plugin | Package | Reference |
 | ------ | ------- | --------- |
 | Analytics | `@capacitor-firebase/analytics` | `references/firebase-analytics.md` |
@@ -407,17 +438,23 @@ npx cap sync
 ## Error Handling
 
 - **Installation fails**: Verify the package name is correct and the plugin version is compatible with the project's Capacitor version. Check `@capacitor/core` version in `package.json`.
+- **`npm install` stops with `ERESOLVE` (peer dependency conflict)**: A package of the command does not fit a package of the project. Most often the plugin version does not fit the Capacitor version. Apply the version rule of Step 5. To see what a version needs, run `npm view <package-name>@<version> peerDependencies` and compare the range of `@capacitor/core` with the project. A second package of the command, such as `firebase`, can need an older version too. Never add `--force` or `--legacy-peer-deps` without asking the user.
+- **Installation of a Premium SDK fails with `401 Unauthorized` or `403 Forbidden`**: Use the table under "Install errors" in `references/premium-sdk-setup.md`. With a valid license key, the usual cause is that the organization has not selected the SDK on the Billing page of the Capawesome Cloud Console (https://console.cloud.capawesome.io/organizations/_/billing).
+- **`npm install` or `npm ci` fails with `401` for `@capawesome-team` packages on another machine or in CI**: The project `.npmrc` reads the license key from `CAPAWESOME_NPM_REGISTRY_TOKEN` and the variable is not set there. See 4.4 and 4.5 in `references/premium-sdk-setup.md`.
 - **`npx cap sync` fails**: Ensure all native dependencies are installed. On iOS with CocoaPods, run `cd ios/App && pod install`. On Android, sync Gradle files.
-- **Android build fails**: Check that required Gradle variables are set in `variables.gradle`. Verify permissions are added to `AndroidManifest.xml`.
-- **iOS build fails**: Check that required `Info.plist` entries are present. Verify the deployment target meets the plugin's minimum requirement.
+- **Android build fails**: Check that required Gradle variables are set in `android/variables.gradle`. Verify permissions are added to `android/app/src/main/AndroidManifest.xml`.
+- **iOS build fails**: Check that required `ios/App/App/Info.plist` entries are present. Verify the deployment target meets the plugin's minimum requirement.
 - **Plugin not found at runtime**: Ensure `npx cap sync` was run after installation. For iOS, verify the dependency was installed (pod for CocoaPods, package for SPM). For Android, verify the Gradle sync completed.
 - **Permission denied at runtime**: Check that permissions are declared in platform config files AND requested at runtime via `checkPermissions()` / `requestPermissions()` where applicable.
 
 ## Related Skills
 
-- **`capacitor-app-development`** — For general Capacitor development topics including troubleshooting, configuration, and best practices.
-- **`capacitor-android-dex-optimization`** — For enabling R8 in the app and applying the ProGuard rules the plugins document.
-- **`capacitor-push-notifications`** — For detailed push notification setup with Firebase Cloud Messaging beyond basic plugin installation.
-- **`capacitor-in-app-purchases`** — For detailed in-app purchase setup including store configuration, purchase flows, receipt validation, and testing.
-- **`capawesome-mcp`** — Connect an MCP client to the hosted Capawesome MCP server for always-current documentation and Capawesome Cloud management.
-- **`capacitor-mcp`** — Connect an MCP client to the hosted Capacitor MCP server for the current Capacitor documentation and plugin list.
+- **`capacitor-app-development`**: For general Capacitor development topics including troubleshooting, configuration, and best practices.
+- **`capacitor-app-upgrades`**: For upgrading the app to a newer Capacitor version, for example when a plugin has no version for the Capacitor version of the project.
+- **`capacitor-app-spm-migration`**: For moving the iOS project from CocoaPods to Swift Package Manager, which some plugins require.
+- **`capacitor-android-dex-optimization`**: For enabling R8 in the app and applying the ProGuard rules the plugins document.
+- **`capacitor-push-notifications`**: For detailed push notification setup with Firebase Cloud Messaging beyond basic plugin installation.
+- **`capacitor-in-app-purchases`**: For detailed in-app purchase setup including store configuration, purchase flows, receipt validation, and testing.
+- **`capawesome-cloud`**: For Capawesome Cloud itself (Live Updates, Native Builds, Automations and App Store Publishing), including the environment secret that a cloud build needs to install a Premium SDK.
+- **`capawesome-mcp`**: Connect an MCP client to the hosted Capawesome MCP server for always-current documentation and Capawesome Cloud management.
+- **`capacitor-mcp`**: Connect an MCP client to the hosted Capacitor MCP server for the current Capacitor documentation and plugin list.

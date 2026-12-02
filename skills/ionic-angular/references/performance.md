@@ -76,40 +76,50 @@ Without `trackBy` / `track`, Angular destroys and recreates every `<ion-item>` o
 
 ## Virtual Scrolling
 
-For long lists (100+ items), use `ion-virtual-scroll` (Ionic 7) or Angular CDK virtual scroll to render only visible items:
+For long lists (100+ items), use Angular CDK virtual scroll to render only visible items. `ion-virtual-scroll` was removed in Ionic 7.
 
 ### Angular CDK Virtual Scroll
 
+Install the CDK in the same major version as `@angular/core`. Read that version from `package.json` first. Without a version, npm installs the newest CDK, which does not fit an older Angular:
+
 ```bash
-npm install @angular/cdk
+grep '"@angular/core"' package.json
+npm install @angular/cdk@<major version of @angular/core>
 ```
+
+For example `npm install @angular/cdk@20` in an Angular 20 project.
 
 ```typescript
 import { Component } from '@angular/core';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { IonItem, IonLabel } from '@ionic/angular/standalone';
+import { IonContent, IonItem, IonLabel } from '@ionic/angular';
 
 @Component({
   selector: 'app-long-list',
   template: `
-    <cdk-virtual-scroll-viewport itemSize="48" class="ion-content-scroll-host">
-      <ion-item *cdkVirtualFor="let item of items">
-        <ion-label>{{ item.name }}</ion-label>
-      </ion-item>
-    </cdk-virtual-scroll-viewport>
+    <ion-content [scrollY]="false">
+      <cdk-virtual-scroll-viewport itemSize="56" minBufferPx="900" maxBufferPx="1350" class="ion-content-scroll-host">
+        <ion-item *cdkVirtualFor="let item of items">
+          <ion-label>{{ item.name }}</ion-label>
+        </ion-item>
+      </cdk-virtual-scroll-viewport>
+    </ion-content>
   `,
   styles: [`
     cdk-virtual-scroll-viewport {
       height: 100%;
+      width: 100%;
     }
   `],
   standalone: true,
-  imports: [ScrollingModule, IonItem, IonLabel],
+  imports: [ScrollingModule, IonContent, IonItem, IonLabel],
 })
 export class LongListComponent {
   items = Array.from({ length: 10000 }, (_, i) => ({ name: `Item ${i}` }));
 }
 ```
+
+`[scrollY]="false"` turns off the scrolling of `ion-content`, and the class `ion-content-scroll-host` tells Ionic that the viewport is the scroll container. Both are needed so that collapsible large titles, `ion-infinite-scroll`, `ion-refresher` and `ion-reorder-group` keep working. See the [Angular virtual scroll guide](https://ionicframework.com/docs/angular/virtual-scroll).
 
 ## OnPush Change Detection
 
@@ -136,6 +146,12 @@ export class ItemCardComponent {
 }
 ```
 
+Rules for `OnPush` together with Ionic navigation:
+
+- The component that hosts `<ion-router-outlet>` or `<ion-tabs>`, and every component between it and the app root, must use eager change detection if the pages keep state in plain fields. An `OnPush` component above the outlet stops updates from reaching the pages below it.
+- A page itself can use `OnPush` if its state is in signals or it calls `ChangeDetectorRef.markForCheck()`.
+- On Angular 22, `OnPush` is the default for components that declare no strategy. See "Change Detection: Zoneless and OnPush" in `references/lifecycle.md`.
+
 ## Preloading Strategy
 
 Preload lazy-loaded routes in the background after the initial load completes:
@@ -161,7 +177,7 @@ This loads all lazy routes in the background immediately after the app starts, s
 
 ## Image Optimization
 
-Use `NgOptimizedImage` (Angular 15+) for optimized image loading:
+`ion-img` is deprecated in Ionic 9 and will be removed in Ionic 10. Use a native `<img loading="lazy" decoding="async">`, or `NgOptimizedImage` (Angular 15+) for optimized image loading:
 
 ```typescript
 import { NgOptimizedImage } from '@angular/common';

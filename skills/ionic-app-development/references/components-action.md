@@ -90,6 +90,7 @@ The main button within an `ion-fab`. Also used as items inside `ion-fab-list`.
 | `color` | `string` | `undefined` | Color from palette. |
 | `disabled` | `boolean` | `false` | Prevent interaction. |
 | `download` | `string` | `undefined` | Download URL as file. |
+| `form` | `HTMLFormElement \| string` | `undefined` | Form element or ID. |
 | `href` | `string` | `undefined` | URL for hyperlink. |
 | `mode` | `"ios" \| "md"` | `undefined` | Platform styles. |
 | `rel` | `string` | `undefined` | Link relationship. |
@@ -139,6 +140,12 @@ A Material Design ripple animation applied to a parent element on click/tap. Use
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `type` | `"bounded" \| "unbounded"` | `'bounded'` | Ripple animation type. `bounded` stays within the element; `unbounded` extends beyond. |
+
+### Methods
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `addRipple` | `addRipple(x: number, y: number) => Promise<() => void>` | Add the ripple effect to the parent element. |
 
 To use on a custom element, add `ion-activatable` class and include `<ion-ripple-effect>` as a child:
 

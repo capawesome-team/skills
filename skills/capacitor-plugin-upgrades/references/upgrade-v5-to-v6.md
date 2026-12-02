@@ -5,15 +5,15 @@
 Run the official migration tool from the plugin's root directory:
 
 ```bash
-npx @capacitor/plugin-migration-v5-to-v6@latest
+npx --yes @capacitor/plugin-migration-v5-to-v6@latest
 ```
 
-If the automated upgrade completes successfully, skip to **Step 7**.
+If the automated upgrade completes successfully, skip to **Step 6** and check that the code changes are in place.
 If any steps fail, continue with the manual steps below.
 
 ## Step 2: Update Capacitor Dependencies
 
-In `package.json`, update `@capacitor/cli`, `@capacitor/core`, `@capacitor/android`, and `@capacitor/ios` to `latest-6` version.
+In `package.json`, update `@capacitor/cli`, `@capacitor/core`, `@capacitor/android`, and `@capacitor/ios` to `latest-6` version. Write the version range `^6.0.0` for each of these packages in `devDependencies`, and for `@capacitor/core` in `peerDependencies`.
 
 ```bash
 npm install
@@ -36,6 +36,8 @@ In the plugin's `android/build.gradle`, replace deprecated `compileSdkVersion` w
 
 ### 4a: Update Gradle plugin to 8.2.1
 
+In `android/build.gradle`:
+
 ```diff
  dependencies {
 -    classpath 'com.android.tools.build:gradle:8.0.0'
@@ -53,6 +55,8 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 ```
 
 ## Step 5: Update Kotlin Version (if used)
+
+In `android/build.gradle`:
 
 ```diff
 -ext.kotlin_version = project.hasProperty("kotlin_version") ? rootProject.ext.kotlin_version : '1.8.20'
@@ -79,7 +83,7 @@ In `definitions.ts`, update `addListener` return type:
 
 ### 6c: Add SPM support (optional)
 
-Capacitor 6 adds experimental SPM support. Follow the [Converting existing plugins to SPM](https://capacitorjs.com/docs/ios/spm#converting-existing-plugins-to-spm) guide to add support.
+Capacitor 6 adds experimental SPM support. Use the `capacitor-plugin-spm-support` skill to add it. The official guide is [Converting existing plugins to SPM](https://capacitorjs.com/docs/v6/ios/spm#converting-existing-plugins-to-spm).
 
 ## Step 7: Sync and Test
 

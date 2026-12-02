@@ -2,6 +2,8 @@
 
 Prevent tap jacking attacks by disabling touch events when the app is obscured by an overlay.
 
+**Package:** `@capacitor-community/tap-jacking`
+
 **Platforms:** Android
 **Documentation:** https://github.com/capacitor-community/tap-jacking
 

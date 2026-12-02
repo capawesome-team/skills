@@ -2,6 +2,8 @@
 
 Capacitor plugin for playing sounds natively.
 
+**Package:** `@capacitor-community/native-audio`
+
 **Platforms:** Android, iOS, Web
 **Documentation:** https://github.com/capacitor-community/native-audio
 

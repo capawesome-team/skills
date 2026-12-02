@@ -36,19 +36,24 @@ Note: `@ionic/angular-toolkit@9` requires Angular 15 as a minimum. If still on A
 
 ### React
 
-Ionic 7 requires React 17+. Update React, then install Ionic:
+Ionic 7 requires React 17+. Read the `react` version in `package.json`. If it is older than 17, install React 17 first. If it is 17 or newer, skip this command. Never use `react@latest` in this step. It installs the newest React major, which is a much bigger jump than this step needs:
 
 ```bash
-npm install react@latest react-dom@latest
+npm install react@17 react-dom@17
+```
+
+Then install Ionic. Keep React Router on version 5 (`react-router@5`, `react-router-dom@5`). Only Ionic 9 supports React Router 6:
+
+```bash
 npm install @ionic/react@7 @ionic/react-router@7
 ```
 
 ### Vue
 
-Ionic 7 requires Vue 3.0.6+. Update Vue and Vue Router, then install Ionic:
+Ionic 7 requires Vue 3.0.6+. Update Vue and Vue Router, then install Ionic. Pin Vue Router to version 4. `vue-router@latest` now installs version 5, which only Ionic 9 supports:
 
 ```bash
-npm install vue@latest vue-router@latest
+npm install vue@3 vue-router@4
 npm install @ionic/vue@7 @ionic/vue-router@7
 ```
 
@@ -203,13 +208,13 @@ Rename CSS variables:
 
 `ion-virtual-scroll` has been **removed**. Migrate to framework-native virtual scrolling solutions.
 
-**Angular:** Use `@angular/cdk/scrolling` (`ScrollingModule` with `cdk-virtual-scroll-viewport`).
+**Angular:** Use `@angular/cdk/scrolling` (`ScrollingModule` with `cdk-virtual-scroll-viewport`). Follow the [Angular virtual scroll guide](https://ionicframework.com/docs/angular/virtual-scroll).
 
-**React:** Use a library like `react-virtuoso` or `react-window`.
+**React:** Use `react-virtuoso` (`npm install react-virtuoso`). Follow the [React virtual scroll guide](https://ionicframework.com/docs/react/virtual-scroll).
 
-**Vue:** Use a library like `vue-virtual-scroller`.
+**Vue:** Use `vue-virtual-scroller` (`npm install vue-virtual-scroller@next`). Follow the [Vue virtual scroll guide](https://ionicframework.com/docs/vue/virtual-scroll).
 
-Remove all `ion-virtual-scroll` imports and component usage.
+Remove all `ion-virtual-scroll` imports and component usage. Remove the types that belong to `ion-slides`, `ion-slide` and `ion-virtual-scroll` as well.
 
 ## Step 5: Build and Test
 

@@ -4,21 +4,14 @@ Capacitor plugin for biometric authentication (face recognition, fingerprint, ir
 
 **Package:** `@capawesome-team/capacitor-biometrics`
 
-**Platforms:** Android, iOS, Web
+**Platforms:** Android, iOS
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/biometrics/
 
-**Availability:** [Capawesome Insiders](https://capawesome.io/insiders/) only
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-First, set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Then install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-biometrics
@@ -31,7 +24,7 @@ npx cap sync
 
 #### Proguard
 
-If using Proguard, add to `proguard-rules.pro`:
+If using Proguard, add to `android/app/proguard-rules.pro`:
 
 ```
 -keep class io.capawesome.capacitorjs.plugins.** { *; }
@@ -39,7 +32,7 @@ If using Proguard, add to `proguard-rules.pro`:
 
 #### Variables
 
-Optionally define in `variables.gradle`:
+Optionally define in `android/variables.gradle`:
 
 - `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.1.0`)
 
@@ -71,11 +64,11 @@ try {
   });
   // Authentication successful
 } catch (error) {
-  if (error.code === ErrorCode.USER_CANCELED) {
+  if (error.code === ErrorCode.UserCanceled) {
     console.log('User canceled');
-  } else if (error.code === ErrorCode.NOT_ENROLLED) {
+  } else if (error.code === ErrorCode.NotEnrolled) {
     console.log('No biometric enrolled');
-  } else if (error.code === ErrorCode.NOT_AVAILABLE) {
+  } else if (error.code === ErrorCode.Unavailable) {
     console.log('Biometric not available');
   }
 }
@@ -110,6 +103,7 @@ await Biometrics.enroll(); // Android only
 
 ## Notes
 
+- All methods are only available on Android and iOS. Guard calls on Web, for example with `Capacitor.isNativePlatform()`.
 - `allowDeviceCredential` lets users fall back to PIN/password if biometrics fail (default: `false`).
 - `androidBiometricStrength` can be `Strong` or `Weak` (default: `Weak`). On Android API 28-29, it is always `Weak` when `allowDeviceCredential` is `true`.
 - On iOS, the first authentication prompt will ask for biometric permission.

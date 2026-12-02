@@ -14,8 +14,8 @@ Vue-specific patterns and best practices for Capacitor app development — Compo
 
 ## Prerequisites
 
-1. **Capacitor 6, 7, or 8** app with Vue 3.
-2. Node.js and npm installed.
+1. **Capacitor 6, 7, or 8** app with Vue 3. The current minor version is Vue 3.5. The current major version of Vue Router is 5. Capacitor 9 is not covered by this skill yet.
+2. Node.js and npm installed, in the versions that the Capacitor version of the project needs.
 3. For iOS: Xcode installed.
 4. For Android: Android Studio installed.
 
@@ -45,20 +45,22 @@ Auto-detect the following by reading project files:
 
 Skip if `@capacitor/core` is already in `package.json`. Skip if the project uses Quasar (Quasar has its own Capacitor integration — see `references/quasar.md`).
 
-1. Install Capacitor core and CLI:
+1. Install Capacitor core and CLI in version 8:
 
    ```bash
-   npm install @capacitor/core
-   npm install -D @capacitor/cli
+   npm install @capacitor/core@8
+   npm install -D @capacitor/cli@8
    ```
 
-2. Initialize Capacitor:
+   Always name the version `8`. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers.
+
+2. Initialize Capacitor. Pass the app name, the app ID and the web directory. Without them the CLI asks for them in the terminal. Ask the user for the app name and the app ID (reverse-domain format, e.g. `com.example.app`):
 
    ```bash
-   npx cap init
+   npx cap init "<appName>" <appId> --web-dir dist
    ```
 
-   When prompted, set the **web directory** to the Vue build output path detected in Step 1. For Vite-based Vue projects, this is typically `dist`.
+   Use the Vue build output path detected in Step 1 as the web directory. For Vite-based Vue projects, this is typically `dist`.
 
 3. Verify the `webDir` value in the generated `capacitor.config.ts` or `capacitor.config.json` matches the Vue build output path. If incorrect, update it:
 
@@ -88,7 +90,7 @@ Skip if `@capacitor/core` is already in `package.json`. Skip if the project uses
 
    ```bash
    npm run build
-   npm install @capacitor/android @capacitor/ios
+   npm install @capacitor/android@8 @capacitor/ios@8
    npx cap add android
    npx cap add ios
    npx cap sync
@@ -129,6 +131,8 @@ Key points:
 
 Capacitor plugins are plain TypeScript APIs. Import and call them directly in Vue components using the Composition API.
 
+Install an official `@capacitor/*` plugin in the major version of `@capacitor/core` of the project, for example `npm install @capacitor/geolocation@8` in a Capacitor 8 project. Do not use the `latest` tag and do not leave the version out. Both can install a plugin for a newer Capacitor major version. Then run `npx cap sync`.
+
 #### Direct Usage in a Component
 
 ```vue
@@ -162,22 +166,17 @@ Wrapping Capacitor plugins in composables provides reusability, encapsulated rea
 ```typescript
 // src/composables/useCamera.ts
 import { ref } from 'vue';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
-import type { Photo } from '@capacitor/camera';
+import { Camera } from '@capacitor/camera';
+import type { MediaResult } from '@capacitor/camera';
 
 export function useCamera() {
-  const photo = ref<Photo | null>(null);
+  const photo = ref<MediaResult | null>(null);
   const error = ref<string | null>(null);
 
   async function takePhoto(): Promise<void> {
     try {
       error.value = null;
-      photo.value = await Camera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.Uri,
-        source: CameraSource.Camera,
-      });
+      photo.value = await Camera.takePhoto({ quality: 90 });
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e);
     }
@@ -186,12 +185,8 @@ export function useCamera() {
   async function pickFromGallery(): Promise<void> {
     try {
       error.value = null;
-      photo.value = await Camera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.Uri,
-        source: CameraSource.Photos,
-      });
+      const { results } = await Camera.chooseFromGallery({ quality: 90 });
+      photo.value = results[0] ?? null;
     } catch (e) {
       error.value = e instanceof Error ? e.message : String(e);
     }
@@ -206,11 +201,14 @@ export function useCamera() {
 }
 ```
 
-Use the composable in a component:
+`Camera.takePhoto()` and `Camera.chooseFromGallery()` need `@capacitor/camera` 8.1.0 or later. This version deprecated `Camera.getPhoto()` and `Camera.pickImages()`. If the project has an older version of the plugin, use `Camera.getPhoto({ quality: 90, resultType: CameraResultType.Uri, source: CameraSource.Camera })` (or `CameraSource.Photos` for the gallery) and the type `Photo`.
+
+Use the composable in a component. The samples import with relative paths. A project from `npm create vite` has no `@/` alias.
 
 ```vue
+<!-- src/components/PhotoCapture.vue -->
 <script setup lang="ts">
-import { useCamera } from '@/composables/useCamera';
+import { useCamera } from '../composables/useCamera';
 
 const { photo, error, takePhoto } = useCamera();
 </script>
@@ -261,8 +259,9 @@ export function useNetwork() {
 Usage in a component:
 
 ```vue
+<!-- src/components/NetworkStatus.vue -->
 <script setup lang="ts">
-import { useNetwork } from '@/composables/useNetwork';
+import { useNetwork } from '../composables/useNetwork';
 
 const { status } = useNetwork();
 </script>
@@ -330,10 +329,15 @@ export function usePlatform() {
 Use it in components to show/hide native-only features:
 
 ```vue
+<!-- src/components/DeviceSettings.vue -->
 <script setup lang="ts">
-import { usePlatform } from '@/composables/usePlatform';
+import { usePlatform } from '../composables/usePlatform';
 
 const { isNative } = usePlatform();
+
+function openNativeSettings() {
+  // Native-only logic
+}
 </script>
 
 <template>
@@ -343,107 +347,17 @@ const { isNative } = usePlatform();
 
 ### Step 7: Deep Link Routing with Vue Router
 
-Handle deep links by mapping Capacitor's `App.addListener('appUrlOpen', ...)` event to Vue Router navigation. Set this up in `App.vue` or a dedicated composable:
-
-```typescript
-// src/composables/useDeepLinks.ts
-import { onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { App } from '@capacitor/app';
-import type { PluginListenerHandle } from '@capacitor/core';
-
-export function useDeepLinks() {
-  const router = useRouter();
-  let listenerHandle: PluginListenerHandle | null = null;
-
-  onMounted(async () => {
-    listenerHandle = await App.addListener('appUrlOpen', (event) => {
-      const url = new URL(event.url);
-      const path = url.pathname;
-
-      // Navigate to the route matching the deep link path.
-      // Adjust the path parsing logic to match the app's URL scheme.
-      if (path) {
-        router.push(path);
-      }
-    });
-  });
-
-  onUnmounted(async () => {
-    await listenerHandle?.remove();
-  });
-}
-```
-
-Use the composable in `App.vue`:
-
-```vue
-<!-- src/App.vue -->
-<script setup lang="ts">
-import { useDeepLinks } from '@/composables/useDeepLinks';
-
-useDeepLinks();
-</script>
-
-<template>
-  <RouterView />
-</template>
-```
+Handle deep links by mapping Capacitor's `App.addListener('appUrlOpen', ...)` event to Vue Router navigation. Read `references/deep-links-and-back-button.md` for the composable `useDeepLinks()` and call it in `src/App.vue`.
 
 ### Step 8: Back Button Handling (Android)
 
-Handle the Android hardware back button using `App.addListener('backButton', ...)` combined with Vue Router:
+Handle the Android hardware back button using `App.addListener('backButton', ...)` combined with Vue Router. Read `references/deep-links-and-back-button.md` for the composable `useBackButton()` and call it in `src/App.vue`.
 
-```typescript
-// src/composables/useBackButton.ts
-import { onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
-import type { PluginListenerHandle } from '@capacitor/core';
-
-export function useBackButton() {
-  const router = useRouter();
-  let listenerHandle: PluginListenerHandle | null = null;
-
-  onMounted(async () => {
-    if (Capacitor.getPlatform() !== 'android') {
-      return;
-    }
-
-    listenerHandle = await App.addListener('backButton', ({ canGoBack }) => {
-      if (canGoBack) {
-        router.back();
-      } else {
-        App.exitApp();
-      }
-    });
-  });
-
-  onUnmounted(async () => {
-    await listenerHandle?.remove();
-  });
-}
-```
-
-Use the composable in `App.vue`:
-
-```vue
-<!-- src/App.vue -->
-<script setup lang="ts">
-import { useBackButton } from '@/composables/useBackButton';
-
-useBackButton();
-</script>
-
-<template>
-  <RouterView />
-</template>
-```
+Check `canGoBack` before calling `App.exitApp()`.
 
 ### Step 9: PWA Elements Setup
 
-Some Capacitor plugins (e.g., Camera, Toast) require `@ionic/pwa-elements` for web fallback UI. If the project uses any of these plugins and targets the web:
+Some Capacitor plugins (e.g., Camera, Toast) use `@ionic/pwa-elements` for their UI on the web. With `@capacitor/camera` 8.1.0 or later, `Camera.takePhoto()` falls back to a file input when PWA Elements are not installed, and `Camera.chooseFromGallery()` always uses a file input on the web. If the project uses any of these plugins and targets the web:
 
 1. Install PWA Elements:
 
@@ -475,11 +389,13 @@ npm run build
 npx cap sync
 ```
 
-To run on a device or emulator:
+To run on a device or emulator, list the targets first and pass one ID. Without `--target` the CLI asks for a device in the terminal when more than one is available:
 
 ```bash
-npx cap run android
-npx cap run ios
+npx cap run android --list
+npx cap run android --target <android-target-id>
+npx cap run ios --list
+npx cap run ios --target <ios-target-id>
 ```
 
 To open the native IDE for advanced configuration or debugging:
@@ -489,14 +405,22 @@ npx cap open android
 npx cap open ios
 ```
 
-For live reload during development:
+#### Live Reload
+
+The Capacitor CLI does not start the Vite dev server. Start it first and make it reachable from the network. The command keeps running, so start it in a second terminal or as a background process:
 
 ```bash
-npx cap run android --livereload --external
-npx cap run ios --livereload --external
+npm run dev -- --host
 ```
 
-This starts the Vite dev server internally and configures the native app to load from the development server.
+Vite prints the network URL of the dev server (the default port is 5173). The device must be in the same network as the computer. Then run the app with the host and the port of this URL:
+
+```bash
+npx cap run android --live-reload --host <ip-address> --port 5173 --target <android-target-id>
+npx cap run ios --live-reload --host <ip-address> --port 5173 --target <ios-target-id>
+```
+
+The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
 
 ## Error Handling
 
@@ -506,13 +430,18 @@ This starts the Vite dev server internally and configures the native app to load
 - **Deep links not working**: Verify the app URL scheme or universal links are configured in the native projects (`android/app/src/main/AndroidManifest.xml` for Android, `ios/App/App/Info.plist` and associated domain entitlement for iOS). Verify `useDeepLinks()` is called in `App.vue`.
 - **Back button closes app unexpectedly**: Ensure the back button listener checks `canGoBack` before calling `App.exitApp()`. Only exit when there is no navigation history.
 - **PWA Elements not rendering on web**: Verify `defineCustomElements(window)` is called in `src/main.ts` before `createApp()`. Verify `@ionic/pwa-elements` is installed.
-- **Quasar project — Capacitor not detected**: Use `quasar mode add capacitor` instead of manually installing Capacitor. See `references/quasar.md`.
+- **Quasar project — Capacitor not detected**: Use `npx quasar mode add capacitor` instead of manually installing Capacitor. See `references/quasar.md`.
 - **Nuxt project — build output not compatible**: Nuxt's default SSR output is not compatible with Capacitor. The project must use `ssr: false` in `nuxt.config.ts` to generate a static SPA. See `references/nuxt.md`.
+- **`npx cap run` fails with an unknown option `--livereload` or `--external`**: These are options of the Ionic CLI. Use the commands in the Live Reload section of Step 10.
+- **Live reload not connecting**: Ensure the device and the computer are in the same network. Check that the dev server was started with `--host`, and that the host passed to `npx cap run` is the network address of the dev server, not `localhost`.
+- **`Camera.takePhoto is not a function`**: The installed `@capacitor/camera` is older than 8.1.0. In a Capacitor 8 project, update the plugin with `npm install @capacitor/camera@8` and run `npx cap sync`. In a Capacitor 6 or 7 project, use `Camera.getPhoto()`.
 
 ## Related Skills
 
 - **`capacitor-app-creation`** — Create a new Capacitor app from scratch.
 - **`capacitor-app-development`** — General Capacitor development guidance not specific to Vue.
 - **`capacitor-plugins`** — Install and configure Capacitor plugins from official and community sources.
+- **`capacitor-angular`**: Angular-specific patterns and best practices for Capacitor app development.
+- **`capacitor-react`**: React-specific patterns and best practices for Capacitor app development.
 - **`ionic-vue`** — Ionic Framework with Vue (UI components, navigation, theming on top of Capacitor).
 - **`capacitor-app-upgrades`** — Upgrade a Capacitor app to a newer major version.

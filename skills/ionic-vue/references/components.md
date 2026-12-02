@@ -168,7 +168,7 @@ const volume = ref(50);
 
 ## Overlay Components (Modals, Action Sheets, Alerts, Popovers)
 
-Ionic Vue supports inline overlay usage with `v-model` binding for visibility:
+Ionic Vue supports inline overlays. Bind the visibility with `:is-open` and set it back in the `didDismiss` event. Overlays can also be created in code with the controllers from `@ionic/vue` (`modalController`, `alertController`, `actionSheetController`, `loadingController`, `popoverController`, `toastController`). There is no `pickerController` in Ionic 9.
 
 ### IonModal
 
@@ -214,13 +214,36 @@ const isOpen = ref(false);
 
 ### IonModal with a Separate Component
 
-Pass a component to the modal using the `component` prop or inline template. For complex modals, use a dedicated component:
+For complex modals, put the content into a dedicated component and render it inside the inline modal:
 
 ```vue
 <ion-modal :is-open="isOpen" @didDismiss="isOpen = false">
   <modal-content @close="isOpen = false" />
 </ion-modal>
 ```
+
+Or create the modal in code with `modalController`:
+
+```vue
+<script setup lang="ts">
+import { IonButton, modalController } from '@ionic/vue';
+import ModalContent from './ModalContent.vue';
+
+const openModal = async () => {
+  const modal = await modalController.create({
+    component: ModalContent,
+  });
+  modal.present();
+
+  const { data, role } = await modal.onWillDismiss();
+  if (role === 'confirm') {
+    console.log(data);
+  }
+};
+</script>
+```
+
+Inside `ModalContent.vue`, close the modal with `modalController.dismiss(data, 'confirm')`.
 
 ### IonAlert
 
@@ -276,10 +299,18 @@ const actionSheetButtons = [
 Ionic components emit custom events. In Vue templates, use kebab-case for event names:
 
 ```vue
-<ion-searchbar @ion-change="onSearchChange" />
+<ion-searchbar @ion-input="onSearchInput" />
 <ion-infinite-scroll @ion-infinite="onInfiniteScroll" />
 <ion-refresher slot="fixed" @ion-refresh="onRefresh" />
 ```
+
+`ionInput` fires on every keystroke. `ionChange` fires when the value is committed (on blur or Enter). For `ion-select`, `ionChange` fires only when the value changes (Ionic 9).
+
+Notes for Ionic 9:
+
+- Never write `autocorrect="off"` on `ion-input` or `ion-searchbar`. The property is a boolean now. Leave it out to keep autocorrect off, or bind `:autocorrect="true"` to turn it on.
+- `ion-img` is deprecated. Use `<img loading="lazy" decoding="async" />`.
+- The overlay picker is removed. Use the inline `ion-picker` with `ion-picker-column` and `ion-picker-column-option` inside an `ion-modal`.
 
 When using `addEventListener` programmatically (not recommended), event names must also be kebab-case:
 

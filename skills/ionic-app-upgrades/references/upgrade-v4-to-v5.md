@@ -1,5 +1,9 @@
 # Upgrade: Ionic 4 to 5
 
+Source: [Updating from Ionic 4 to 5](https://ionicframework.com/docs/updating/5-0) and the [Ionic 5 breaking changes](https://github.com/ionic-team/ionic-framework/blob/main/BREAKING_ARCHIVE/v5.md).
+
+Update the app to the latest Ionic 4 release first and fix the deprecation warnings that Ionic 4 prints in the browser console. They name most of the changes below.
+
 ## Step 1: Update Framework Dependencies
 
 Determine the framework in use and install the correct packages.
@@ -7,178 +11,302 @@ Determine the framework in use and install the correct packages.
 ### Angular
 
 ```bash
-npm install @ionic/angular@5 @ionic/angular-toolkit@4
+npm install @ionic/angular@v5-lts @ionic/angular-toolkit@4.0.0 --save
 ```
 
 ### React
 
 ```bash
-npm install @ionic/react@5 @ionic/react-router@5 ionicons@5
+npm install @ionic/react@v5-lts @ionic/react-router@v5-lts ionicons@5.5.3
 ```
 
 ### Core (Stencil / Vanilla JS)
 
 ```bash
-npm install @ionic/core@5
+npm install @ionic/core@v5-lts --save
 ```
 
 ## Step 2: Update Ionicons
 
-Ionic 5 ships with Ionicons 5. Update the Ionicons package:
+Ionic 5 ships with Ionicons 5. Every icon was redrawn and now has three variants: filled (`heart`), outline (`heart-outline`) and sharp (`heart-sharp`). Icons no longer switch automatically with the platform.
 
-```bash
-npm install ionicons@5
-```
-
-If using Ionicons directly, review icon name changes. Many icons were renamed or removed:
-
-- `md-*` and `ios-*` prefixed icons have been removed. Use the unprefixed name (e.g., `md-close` becomes `close`).
-- Some icons were renamed entirely. Check the [Ionicons 5 changelog](https://github.com/ionic-team/ionicons/blob/main/BREAKING.md) for the full mapping.
-
-## Step 3: Update CSS Utilities
-
-### Colors
-
-The `ion-color-*` CSS utility classes have been renamed. Update all occurrences:
+- Replace **all** icon names with the `md-` or `ios-` prefix by a name without prefix and pick the variant by hand.
+- To show different icons per platform, set both the `ios` and the `md` property:
 
 ```diff
--<div class="ion-color ion-color-primary">
-+<div class="ion-color-primary">
+-<ion-icon name="ios-heart"></ion-icon>
++<ion-icon ios="heart-outline" md="heart-sharp"></ion-icon>
 ```
 
-### CSS Custom Properties
+Check each icon name against the [Ionicons changelog](https://github.com/ionic-team/ionicons/blob/master/CHANGELOG.md).
 
-Several component CSS custom properties were renamed for consistency:
+## Step 3: Update CSS
 
-#### Button
+### CSS Utility Attributes
 
-The `--margin-*` and `--padding-*` CSS variables on `ion-button` have been removed. Use standard CSS `margin` and `padding` properties instead:
+The CSS utility attributes are removed. Use the classes with the `ion-` prefix instead. Apply this to **all** templates:
+
+```diff
+-<ion-header text-center></ion-header>
+-<ion-content padding></ion-content>
+-<ion-label text-wrap></ion-label>
+-<ion-item wrap></ion-item>
++<ion-header class="ion-text-center"></ion-header>
++<ion-content class="ion-padding"></ion-content>
++<ion-label class="ion-text-wrap"></ion-label>
++<ion-item class="ion-wrap"></ion-item>
+```
+
+The full list of classes is in the [CSS utilities documentation](https://ionicframework.com/docs/layout/css-utilities).
+
+### Display Classes
+
+The `.ion-hide-{breakpoint}-down` classes now use the minimum width of the breakpoint. The `.ion-hide-{breakpoint}-up` classes are unchanged.
+
+| Class Name          | Ionic 4                      | Ionic 5                      |
+| ------------------- | ---------------------------- | ---------------------------- |
+| `.ion-hide-down`    | `@media (max-width: 575px)`  | all screen sizes             |
+| `.ion-hide-sm-down` | `@media (max-width: 767px)`  | `@media (max-width: 576px)`  |
+| `.ion-hide-md-down` | `@media (max-width: 991px)`  | `@media (max-width: 768px)`  |
+| `.ion-hide-lg-down` | `@media (max-width: 1199px)` | `@media (max-width: 992px)`  |
+| `.ion-hide-xl-down` | all screen sizes             | `@media (max-width: 1200px)` |
+
+### Activated, Focused and Hover States
+
+- The class `.activated` that Ionic adds to clickable components is renamed to `.ion-activated`. Rename it in **all** custom CSS.
+- Action Sheet, Back Button, Button, FAB Button, Item, Menu Button, Segment Button and Tab Button have new variables `--background-activated-opacity`, `--background-focused-opacity` and `--background-hover-opacity`. Set the state color without an alpha value and control the opacity with the new variable:
 
 ```diff
  ion-button {
--  --margin-start: 8px;
--  --padding-start: 16px;
-+  margin-inline-start: 8px;
-+  padding-inline-start: 16px;
+-  --background-hover: rgba(255, 0, 0, 0.08);
++  --background-hover: red;
++  --background-hover-opacity: 0.08;
  }
 ```
+
+### Global CSS Variables
+
+| Old variable                         | Status  | New variable                               |
+| ------------------------------------ | ------- | ------------------------------------------ |
+| `--ion-toolbar-color-unchecked`      | renamed | `--ion-toolbar-segment-color`              |
+| `--ion-toolbar-color-checked`        | renamed | `--ion-toolbar-segment-color-checked`      |
+| `--ion-toolbar-background-unchecked` | renamed | `--ion-toolbar-segment-background`         |
+| `--ion-toolbar-background-checked`   | renamed | `--ion-toolbar-segment-background-checked` |
+| `--ion-tab-bar-color-activated`      | renamed | `--ion-tab-bar-color-selected`             |
+|                                      | added   | `--ion-toolbar-segment-indicator-color`    |
+| `--ion-toolbar-color-activated`      | removed |                                            |
+| `--ion-item-background-activated`    | removed |                                            |
+| `--ion-item-background-focused`      | removed |                                            |
+| `--ion-item-background-hover`        | removed |                                            |
+
+### Distributed Sass
+
+The `scss` files are removed from `dist/`. Remove imports of Ionic Sass files and theme with CSS variables instead.
+
+### Colors
+
+The default colors changed. `primary`, `light` and `dark` stayed the same. The contrast color of `warning` is now `#000`. This only matters if the app relies on the defaults and does not override them.
 
 ## Step 4: Update Component API Changes
 
 ### Action Sheet
 
-- The `title` property now renders above the subtitle. No code change required unless relying on visual ordering.
+The CSS variables for the button states have the `button` prefix now:
 
-### Card
+| Old                      | New                             |
+| ------------------------ | ------------------------------- |
+| `--background-activated` | `--button-background-activated` |
+| `--background-selected`  | `--button-background-selected`  |
 
-- `ion-card-header` no longer applies padding by default. Add padding manually if needed:
+### Anchor
+
+`ion-anchor` is renamed to `ion-router-link`. Use it only in vanilla and Stencil JavaScript projects. Angular projects use `<a>` with `routerLink`.
 
 ```diff
--<ion-card-header>
-+<ion-card-header style="padding: 16px;">
+-<ion-anchor href="/page">Page</ion-anchor>
++<ion-router-link href="/page">Page</ion-router-link>
 ```
 
-### Header / Toolbar
+### Back Button, Card and Split Pane
 
-- The `no-border` attribute on `ion-header` has been replaced with the `ion-no-border` class:
+`ion-back-button`, `ion-card` and `ion-split-pane` now use shadow DOM. Custom CSS that targets their inner elements no longer applies. Use the CSS variables of the component instead.
+
+### Controllers (Vanilla JS only)
+
+The controller elements (`ion-action-sheet-controller`, `ion-alert-controller`, `ion-loading-controller`, `ion-menu-controller`, `ion-modal-controller`, `ion-picker-controller`, `ion-popover-controller`, `ion-toast-controller`) are removed. Import the controllers from `@ionic/core`. Angular and React projects are not affected.
+
+```diff
+-<ion-loading-controller></ion-loading-controller>
+-
+-<script>
+-  const loadingController = document.querySelector('ion-loading-controller');
+-</script>
++<script type="module">
++  import { loadingController } from '@ionic/core';
++  window.loadingController = loadingController;
++</script>
+```
+
+### Events (Angular)
+
+The `Events` service of `@ionic/angular` is removed. Replace it with RxJS observables, for example a `Subject` in an injectable service.
+
+### Header and Footer
+
+The `no-border` attribute is removed. Use the `ion-no-border` class:
 
 ```diff
 -<ion-header no-border>
 +<ion-header class="ion-no-border">
 ```
 
-### Input
-
-- The `placeholder-color` CSS variable on `ion-input` is removed. Use `--placeholder-color` instead:
-
-```diff
- ion-input {
--  placeholder-color: gray;
-+  --placeholder-color: gray;
- }
-```
-
 ### List Header
 
-- `ion-list-header` now requires an `ion-label` child:
+Wrap text inside `ion-list-header` in an `ion-label`. The list header also has a new design with larger, bolder text, and a button inside it defaults to `fill="clear"` and `size="small"`.
 
 ```diff
--<ion-list-header>Header Text</ion-list-header>
-+<ion-list-header>
-+  <ion-label>Header Text</ion-label>
-+</ion-list-header>
+ <ion-list-header>
+-  New This Week
++  <ion-label>New This Week</ion-label>
+   <ion-button>See All</ion-button>
+ </ion-list-header>
 ```
 
 ### Menu
 
-- `ion-menu` `side` attribute now defaults to `start` instead of `left`. In LTR layouts this is the same. No changes needed unless relying on `left`/`right` values explicitly.
-
-### Range
-
-- `ion-range` now requires `ion-label` in the main slot or as a property:
+- The `side` values `left` and `right` are removed. Use `start` and `end`.
+- The `main` attribute is removed. Set `contentId` (Angular, React) or `content-id` (vanilla JS, Vue) on the menu and the same `id` on the content element:
 
 ```diff
--<ion-range>
--  <span slot="start">Low</span>
--</ion-range>
-+<ion-range>
-+  <ion-label>Range</ion-label>
-+</ion-range>
+-<ion-menu>...</ion-menu>
+-<ion-content main>...</ion-content>
++<ion-menu content-id="main">...</ion-menu>
++<ion-content id="main">...</ion-content>
+```
+
+- In Angular, `MenuController.swipeEnable()` is removed. Use `swipeGesture()`.
+- In `ios` mode the menu type now defaults to `"overlay"`.
+
+### Mode
+
+`mode` now cascades from a parent component to its children. A `mode` on the parent is enough, for example on `ion-segment` for all its buttons. If a child must not follow the parent, set a different `mode` on the child.
+
+### Nav Link
+
+`ion-nav-push`, `ion-nav-back` and `ion-nav-set-root` are removed. Use `ion-nav-link` with `router-direction`:
+
+```diff
+-<ion-nav-push component="page-two">...</ion-nav-push>
++<ion-nav-link router-direction="forward" component="page-two">...</ion-nav-link>
+```
+
+`router-direction` accepts `"forward"`, `"back"` and `"root"`.
+
+### Radio
+
+- `ion-radio` must be inside an `ion-radio-group`, even if there is only one.
+- The `checked` property is removed. Set `value` on the `ion-radio-group`.
+- `ion-radio` no longer emits `ionSelect`. Listen to `ionChange` on the `ion-radio-group`.
+
+```diff
+-<ion-radio-group>
+-  <ion-radio>One</ion-radio>
+-  <ion-radio checked>Two</ion-radio>
+-</ion-radio-group>
++<ion-radio-group value="two">
++  <ion-radio value="one">One</ion-radio>
++  <ion-radio value="two">Two</ion-radio>
++</ion-radio-group>
 ```
 
 ### Searchbar
 
-- The `showCancelButton` property now accepts a string value instead of boolean:
+`show-cancel-button` no longer accepts a boolean. Valid values are `"never"`, `"focus"` and `"always"`:
 
 ```diff
--<ion-searchbar showCancelButton></ion-searchbar>
+-<ion-searchbar show-cancel-button></ion-searchbar>
+-<ion-searchbar show-cancel-button="true"></ion-searchbar>
+-<ion-searchbar show-cancel-button="false"></ion-searchbar>
 +<ion-searchbar show-cancel-button="focus"></ion-searchbar>
++<ion-searchbar show-cancel-button="focus"></ion-searchbar>
++<ion-searchbar show-cancel-button="never"></ion-searchbar>
 ```
 
-Valid values: `"never"`, `"focus"`, `"always"`.
+`inputmode` now defaults to `undefined`. Set `inputmode="search"` to get the old behavior.
 
-### Tabs
+### Segment and Segment Button
 
-- `ion-tab-button` must now be placed inside `ion-tab-bar`. Direct children of `ion-tabs` that are tab buttons must be wrapped:
+- `ion-segment` no longer emits `ionSelect`. Listen to `ionChange`.
+- The `checked` property of `ion-segment-button` is removed. Set `value` on the `ion-segment`:
 
 ```diff
- <ion-tabs>
--  <ion-tab-button tab="home">Home</ion-tab-button>
-+  <ion-tab-bar>
-+    <ion-tab-button tab="home">Home</ion-tab-button>
-+  </ion-tab-bar>
- </ion-tabs>
+-<ion-segment>
+-  <ion-segment-button>One</ion-segment-button>
+-  <ion-segment-button checked>Two</ion-segment-button>
+-</ion-segment>
++<ion-segment value="two">
++  <ion-segment-button value="one">One</ion-segment-button>
++  <ion-segment-button value="two">Two</ion-segment-button>
++</ion-segment>
+```
+
+- `--indicator-color-checked` is removed. `--indicator-color` now applies to the checked button.
+- Set the variables `--background`, `--background-checked`, `--background-hover`, `--color`, `--color-checked` and `--color-hover` on `ion-segment-button`. They are not inherited from `ion-segment`.
+- Removed variables: `--color-checked-disabled`, `--background-disabled`, `--color-disabled`, `--background-activated`, `--color-activated`.
+
+### Select Option
+
+The `selected` property is removed. Set `value` on the `ion-select`:
+
+```diff
+-<ion-select>
+-  <ion-select-option>One</ion-select-option>
+-  <ion-select-option selected>Two</ion-select-option>
+-</ion-select>
++<ion-select value="two">
++  <ion-select-option value="one">One</ion-select-option>
++  <ion-select-option value="two">Two</ion-select-option>
++</ion-select>
+```
+
+### Skeleton Text
+
+The `width` property is removed. Use CSS:
+
+```diff
+-<ion-skeleton-text width="60%"></ion-skeleton-text>
++<ion-skeleton-text style="width: 60%"></ion-skeleton-text>
+```
+
+### Split Pane
+
+The `main` attribute is removed. Set `contentId` (Angular, React) or `content-id` (vanilla JS, Vue) on the split pane and the same `id` on the main element:
+
+```diff
+-<ion-split-pane>
+-  ...
+-  <div main>...</div>
+-</ion-split-pane>
++<ion-split-pane content-id="main">
++  ...
++  <div id="main">...</div>
++</ion-split-pane>
 ```
 
 ### Toast
 
-- The `showCloseButton` and `closeButtonText` properties have been replaced with the `buttons` property:
+The `showCloseButton` and `closeButtonText` properties are removed. Use the `buttons` array with `role: 'cancel'`:
 
 ```diff
--const toast = await toastController.create({
--  message: 'Hello',
+ const toast = await toastController.create({
+   message: 'Your settings have been saved.',
 -  showCloseButton: true,
--  closeButtonText: 'Dismiss'
--});
-+const toast = await toastController.create({
-+  message: 'Hello',
-+  buttons: [{ text: 'Dismiss', role: 'cancel' }]
-+});
+-  closeButtonText: 'Close'
++  buttons: [{ text: 'Close', role: 'cancel' }]
+ });
 ```
 
-## Step 5: Update Browser Support
-
-Update `browserslist` or `.browserslistrc` in the project root:
-
-```
-Chrome >=60
-Firefox >=63
-Edge >=79
-Safari >=13
-iOS >=13
-```
-
-## Step 6: Build and Test
+## Step 5: Build and Test
 
 ```bash
 npm run build
@@ -188,6 +316,9 @@ Fix any TypeScript or template errors caused by the changes above.
 
 ## Error Handling
 
-* If Ionicons do not render, verify the icon names were updated from the `md-*`/`ios-*` prefixed format to the unprefixed format.
-* If CSS styling breaks, search for removed CSS variables (e.g., `--margin-*`, `--padding-*` on buttons) and replace with standard CSS properties.
+* If Ionicons do not render, the icon names still use the `md-` or `ios-` prefix. Use names without prefix as described in Step 2.
+* If padding or text alignment is lost, the templates still use CSS utility attributes such as `padding` or `text-center`. Replace them with the `ion-` classes from Step 3.
 * If `showCancelButton` on `ion-searchbar` causes a type error, change the value from a boolean to a string (`"focus"`, `"never"`, or `"always"`).
+* If a menu or split pane does not find its content, the `main` attribute is still in use. Set `contentId` and a matching `id`.
+* If a radio, segment button or select option is no longer preselected, the removed `checked` or `selected` property is still in use. Set `value` on the parent component.
+* If `Events` cannot be imported from `@ionic/angular`, the service is removed. Use RxJS observables.

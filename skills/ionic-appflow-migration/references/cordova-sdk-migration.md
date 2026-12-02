@@ -1,10 +1,19 @@
 # Cordova SDK Migration
 
-Migrate from the legacy Ionic Cordova Live Updates SDK (`cordova-plugin-ionic`) to the Capawesome Live Update plugin (`@capawesome/capacitor-live-update`).
+Migrate from the legacy Ionic Cordova Live Updates SDK (`cordova-plugin-ionic`).
 
-**Scope**: This guide is for **Capacitor apps** that still use the legacy Cordova SDK. If the project is a pure Cordova app without Capacitor, migrate to the Cordova Live Update SDK (`@capawesome/cordova-live-update`) instead, which exposes the same API surface via `cordova.plugins.LiveUpdate`.
+Pick the section that matches the project:
 
-## Import
+- **Capacitor app** that still uses `cordova-plugin-ionic` (`@capacitor/core` is in `package.json`): follow [Capacitor Apps](#capacitor-apps). The target is `@capawesome/capacitor-live-update`.
+- **Pure Cordova app** (`config.xml` in the project root, no `@capacitor/core`): follow [Pure Cordova Apps](#pure-cordova-apps). The target is `@capawesome/cordova-live-update`.
+
+Both SDKs have the same methods and events. Only the way they are installed, configured, and accessed differs.
+
+## Capacitor Apps
+
+The package swap and the Capacitor config are covered in Steps 9.1 and 9.2 of `SKILL.md`. This section covers the code.
+
+### Import
 
 ```diff
 -import { Deploy } from 'cordova-plugin-ionic';
@@ -12,8 +21,6 @@ Migrate from the legacy Ionic Cordova Live Updates SDK (`cordova-plugin-ionic`) 
 ```
 
 For Angular 15 and below, the import path may be `cordova-plugin-ionic/dist/ngx`.
-
-## Method Mapping
 
 ### Sync and Update
 
@@ -36,7 +43,7 @@ The Cordova SDK uses a granular check-download-extract-reload workflow. The Capa
 +}
 ```
 
-To track download progress with the Capawesome SDK, use the `downloadBundleProgress` event listener:
+To track download progress with the Capawesome SDK, use the `downloadBundleProgress` event listener. `progress` is a value between `0` and `1`:
 
 ```typescript
 LiveUpdate.addListener('downloadBundleProgress', (event) => {
@@ -54,12 +61,14 @@ The Cordova `Deploy.sync()` method (automatic variant) maps directly:
 +}
 ```
 
+Call `LiveUpdate.ready()` at app start, before the first `sync()` (see section 3 of `live-update-sdk-migration.md`).
+
 ### Bundle Management
 
 | Cordova SDK (`Deploy`) | Capawesome SDK (`LiveUpdate`) |
 |---|---|
-| `getCurrentVersion()` | `getCurrentBundle()` |
-| `getAvailableVersions()` | `getBundles()` |
+| `getCurrentVersion()` | `getCurrentBundle()` → `{ bundleId }` (`null` means the built-in bundle) |
+| `getAvailableVersions()` | `getBundles()` → `{ bundleIds }` |
 | `getVersionById(versionId)` | `getCurrentBundle()` or `getNextBundle()` |
 | `deleteVersionById(versionId)` | `deleteBundle({ bundleId })` |
 | `reloadApp()` | `reload()` |
@@ -92,11 +101,11 @@ const { versionCode } = await LiveUpdate.getVersionCode();
 const { versionName } = await LiveUpdate.getVersionName();
 ```
 
-## Native Configuration Cleanup
+### Native Configuration Cleanup
 
 Remove leftover Cordova configuration from native projects:
 
-### iOS (`ios/App/App/Info.plist`)
+#### iOS (`ios/App/App/Info.plist`)
 
 Delete these keys if present:
 - `IonAppId`
@@ -106,7 +115,7 @@ Delete these keys if present:
 - `IonMinBackgroundDuration`
 - `IonApi`
 
-### Android (`android/app/src/main/res/values/strings.xml`)
+#### Android (`android/app/src/main/res/values/strings.xml`)
 
 Delete these entries if present:
 - `ionic_app_id`
@@ -116,6 +125,98 @@ Delete these entries if present:
 - `ionic_min_background_duration`
 - `ionic_update_api`
 
-### Capacitor Config
+#### Capacitor Config
 
 Remove any `cordova.preferences.DisableDeploy` entry from `capacitor.config.ts` or `capacitor.config.json`.
+
+Then continue with sections 2 to 7 of `live-update-sdk-migration.md`.
+
+## Pure Cordova Apps
+
+The official setup is described in [Getting Started with Live Updates](https://capawesome.io/docs/cloud/live-updates/setup/) (Cordova tab) and in the `capawesome-cloud` skill's `references/live-updates-cordova.md`. Where they differ from this section, follow them.
+
+### 1. Check the WebView Scheme
+
+The plugin needs the default custom WebView scheme. It does not work if `config.xml` sets `Scheme=file` or `AndroidInsecureFileModeEnabled=true`. If one of these preferences is set, stop and tell the user.
+
+### 2. Replace the Plugin
+
+Use the **Capawesome Cloud app ID** from the import summary:
+
+```bash
+cordova plugin remove cordova-plugin-ionic
+cordova plugin add @capawesome/cordova-live-update --variable APP_ID=<CAPAWESOME_APP_ID>
+```
+
+### 3. Configure the Plugin in `config.xml`
+
+Check `config.xml` and the `cordova` section of `package.json` for a leftover `cordova-plugin-ionic` entry and remove it. Then add these preferences to `config.xml`. Use the channel name that the Appflow configuration used:
+
+```xml
+<preference name="APP_ID" value="<CAPAWESOME_APP_ID>" />
+<preference name="DEFAULT_CHANNEL" value="production" />
+<preference name="AUTO_UPDATE_STRATEGY" value="background" />
+<preference name="AUTO_BLOCK_ROLLED_BACK_BUNDLES" value="true" />
+<preference name="READY_TIMEOUT" value="10000" />
+```
+
+The preferences map to the Capacitor options of Step 9.2 of `SKILL.md`: `APP_ID` is `appId`, `DEFAULT_CHANNEL` is `defaultChannel`, `AUTO_UPDATE_STRATEGY` is `autoUpdateStrategy`, `AUTO_BLOCK_ROLLED_BACK_BUNDLES` is `autoBlockRolledBackBundles`, `READY_TIMEOUT` is `readyTimeout`, `PUBLIC_KEY` is `publicKey`, and `SERVER_DOMAIN` is `serverDomain`.
+
+Cordova reads these preferences only when a platform is added. After every change, remove and add the platforms again:
+
+```bash
+cordova platform rm android ios
+cordova platform add android ios
+```
+
+### 4. Update the Source Code
+
+There are no imports. The plugin is available as `cordova.plugins.LiveUpdate` after the `deviceready` event. Apply the method mapping of [Capacitor Apps](#capacitor-apps) with `cordova.plugins.LiveUpdate` in place of `LiveUpdate`.
+
+Call `ready()` at app start, so that the automatic rollback works:
+
+```javascript
+document.addEventListener('deviceready', async () => {
+  await cordova.plugins.LiveUpdate.ready();
+});
+```
+
+With `AUTO_UPDATE_STRATEGY` set to `background`, no sync code is needed. To prompt the user as soon as an update is downloaded:
+
+```javascript
+cordova.plugins.LiveUpdate.addListener('nextBundleSet', async ({ bundleId }) => {
+  if (!bundleId) return;
+  if (confirm('A new version is available. Install it now?')) {
+    await cordova.plugins.LiveUpdate.reload();
+  }
+});
+```
+
+### 5. Make Updates Version-Compatible
+
+Pin each native release to its own channel. On Android, add a `build-extras.gradle` file that is included through `config.xml`:
+
+```groovy
+android {
+    applicationVariants.all { variant ->
+        variant.resValue "string", "capawesome_live_update_default_channel",
+                         "production-" + variant.versionCode
+    }
+}
+```
+
+On iOS, add this to `config.xml`:
+
+```xml
+<platform name="ios">
+  <config-file target="*-Info.plist" parent="CapawesomeLiveUpdateDefaultChannel">
+    <string>production-$(CURRENT_PROJECT_VERSION)</string>
+  </config-file>
+</platform>
+```
+
+Then upload each bundle to the matching `production-<version>` channel.
+
+### 6. Continue
+
+Continue with Step 10 of `SKILL.md`. In Step 11.1, build the app with `cordova build` in place of `npx cap sync`.

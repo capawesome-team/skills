@@ -1,33 +1,45 @@
 # Capawesome Purchases — Installation and Configuration
 
+Package: `@capawesome-team/capacitor-purchases`. Documentation: https://capawesome.io/docs/sdks/capacitor/purchases/
+
 ## Prerequisites
 
-- **Capacitor 8+** app.
-- A **Capawesome Insiders** license key. Obtain one at [capawesome.io](https://capawesome.io/).
+| Requirement | Value |
+| ----------- | ----- |
+| Capacitor | 8 or later (plugin 0.4.x) |
+| Android | `minSdkVersion` 24 or later |
+| iOS | Deployment target 15.0 or later, Xcode 26.5 or later to build |
+| Access | A [Capawesome Cloud](https://capawesome.io/pricing/) plan with **Purchases** selected as a Premium SDK, and a license key |
 
-## Step 1: Configure the Capawesome npm Registry
+The plugin has no configuration in `capacitor.config.ts`.
 
-Check if the `@capawesome-team` npm registry is already configured:
+## Step 1: Set Up Access to the Premium SDK
 
-```bash
-npm config get @capawesome-team:registry
-```
+The plugin is a Premium SDK. It is installed from the private registry `https://npm.registry.capawesome.io`. A license key of the organization can install only the Premium SDKs that the organization has selected.
 
-If the registry is **not** configured (returns `undefined`), set it up:
+This file holds no registry check of its own. Run the Premium SDK setup of the `capacitor-plugins` skill now. It is the step "Set Up Access to a Premium SDK" (Step 4) of its `SKILL.md`, and its file `references/premium-sdk-setup.md` describes it. Read that file and follow it to its end before any install. It checks the npm configuration of the project, tells the user what to do in the Capawesome Cloud Console, and passes the license key to npm without printing it.
 
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
+Use these values in that setup:
 
-Ask the user for their license key if needed. Wait for confirmation before continuing.
+- SDK name: **Purchases**
+- Package: `@capawesome-team/capacitor-purchases`
+
+If the `capacitor-plugins` skill is not available, tell the user to add it with `npx skills add capawesome-team/skills --skill capacitor-plugins`. Wait until it is there. Never fall back to `npm config set` for the registry or the license key.
 
 ## Step 2: Install the Plugin
 
+The Premium SDK setup can end with the user running the install in an own terminal. Check `package.json` first. If `@capawesome-team/capacitor-purchases` is already listed under `dependencies`, skip the command.
+
 ```bash
 npm install @capawesome-team/capacitor-purchases
-npx cap sync
 ```
+
+If the command fails:
+
+- **`401 Unauthorized`, `403 Forbidden`, or the package is not found**: Use the table "Install errors" in `references/premium-sdk-setup.md` of the `capacitor-plugins` skill.
+- **`ERESOLVE` peer dependency conflict with `@capacitor/core`**: The plugin needs `@capacitor/core` 8.0.0 or later and the app is on an older major version. Upgrade the app with the `capacitor-app-upgrades` skill first.
+
+Do not run `npx cap sync` yet. Step 5 runs it once.
 
 ## Step 3: Configure Android
 
@@ -35,7 +47,9 @@ Skip if `android/` does not exist.
 
 ### Google Play Billing Library Version
 
-The plugin uses Google Play Billing Library 8.2.0 by default. To override, set the `$googlePlayBillingVersion` variable in `android/variables.gradle`:
+The plugin uses version `8.2.0` of `com.android.billingclient:billing` by default. No change is needed for most projects.
+
+Only if another dependency forces a different version, set the `googlePlayBillingVersion` variable in `android/variables.gradle`:
 
 ```diff
  ext {
@@ -44,50 +58,50 @@ The plugin uses Google Play Billing Library 8.2.0 by default. To override, set t
  }
 ```
 
-Only add this if a different version is needed. The default (8.2.0) is correct for most projects.
+### Upload a Build That Contains the Plugin
+
+Google Play only lets an app offer in-app products when an uploaded build declares the `com.android.vending.BILLING` permission. Build the app after this step and upload that build to a testing track before creating products. See `references/google-play-console-setup.md`.
 
 ## Step 4: Configure iOS
 
 Skip if `ios/` does not exist.
 
-### Enable In-App Purchase Capability
+### Check the Deployment Target
 
-Add the `In-App Purchase` capability to the iOS target. In the file `ios/App/App.xcodeproj/project.pbxproj`, verify that the `com.apple.InAppPurchase` entitlement is present. If not, the capability must be enabled.
+The plugin requires iOS 15.0 or later. Capacitor 8 projects already use 15.0. Verify it:
 
-The most reliable way to enable this capability:
-
-1. Open `ios/App/App.xcworkspace` in Xcode.
-2. Select the **App** target.
-3. Go to **Signing & Capabilities**.
-4. Click **+ Capability** and add **In-App Purchase**.
-
-This adds the required entitlement to the project. Alternatively, create or update the file `ios/App/App/App.entitlements`:
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>com.apple.developer.in-app-payments</key>
-    <array>
-        <string>merchant.com.example.app</string>
-    </array>
-</dict>
-</plist>
+```bash
+grep -n "IPHONEOS_DEPLOYMENT_TARGET" ios/App/App.xcodeproj/project.pbxproj
 ```
 
-### iOS Minimum Deployment Target
+If any line shows a value below `15.0`, replace **all** occurrences in `ios/App/App.xcodeproj/project.pbxproj`:
 
-The plugin requires **iOS 15.0** or later. Verify the deployment target in `ios/App/App.xcodeproj/project.pbxproj`:
-
+```diff
+-IPHONEOS_DEPLOYMENT_TARGET = 14.0;
++IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 ```
-IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+
+If `ios/App/Podfile` exists, also update it:
+
+```diff
+-platform :ios, '14.0'
++platform :ios, '15.0'
 ```
 
-If the current target is lower than 15.0, update **all** occurrences in `project.pbxproj`.
+### Enable the In-App Purchase Capability
+
+The plugin documentation requires the **In-App Purchase** capability on the app target. The documentation describes only the way through Xcode, so hand this step to the user:
+
+1. Run `npx cap open ios` to open the project in Xcode.
+2. Tell the user to select the **App** target, open **Signing & Capabilities**, click **+ Capability** and add **In-App Purchase**.
+3. Wait for the user to confirm.
+
+The In-App Purchase capability needs no entitlements key. Do not create or edit an entitlements file for it. The key `com.apple.developer.in-app-payments` belongs to Apple Pay and has nothing to do with in-app purchases. Adding it with a made-up merchant ID breaks code signing.
 
 ## Step 5: Sync
 
 ```bash
 npx cap sync
 ```
+
+Continue with `references/capawesome-purchases-implementation.md`.

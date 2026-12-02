@@ -21,17 +21,16 @@ The plugin embeds the [Node.js for Mobile Apps](https://github.com/nodejs-mobile
 
 #### Variables
 
-Optionally define in `android/variables.gradle`:
+Optionally define in `android/variables.gradle` to use different runtime binaries:
 
-- `$nodejsMobileVersion` version of the Node.js for Mobile Apps runtime (default: `18.20.4-capawesome.1`, a 16 KB page size compatible build)
-- `$nodejsMobileAndroidUrl` download URL of the Android runtime binaries (default: GitHub release of `$nodejsMobileVersion`)
-- `$nodejsMobileAndroidSha256` SHA-256 checksum of that download
+- `$nodejsMobileAndroidUrl` download URL of the Android runtime binaries (default: GitHub release of `24.5.0-capawesome.1` from https://github.com/capawesome-team/nodejs-mobile/releases)
+- `$nodejsMobileAndroidSha256` SHA-256 checksum of that download (default: checksum of the default download)
 
 ### iOS
 
-Only **Swift Package Manager** is supported. CocoaPods is not supported.
+Only **Swift Package Manager** is supported. CocoaPods is not supported. If `ios/App/Podfile` exists, the project uses CocoaPods and the plugin does not work on iOS.
 
-If dependencies were installed with `--ignore-scripts`, the iOS runtime binaries are missing. Download them manually before building:
+If dependencies were installed with lifecycle scripts disabled (`npm install --ignore-scripts`, or `npm config get ignore-scripts` prints `true`), the iOS runtime binaries are missing. Download them manually before building:
 
 ```bash
 node node_modules/@capawesome/capacitor-nodejs/scripts/postinstall.js
@@ -44,6 +43,8 @@ In `capacitor.config.ts`:
 ```typescript
 /// <reference types="@capawesome/capacitor-nodejs" />
 
+import { CapacitorConfig } from '@capacitor/cli';
+
 const config: CapacitorConfig = {
   plugins: {
     Nodejs: {
@@ -52,6 +53,8 @@ const config: CapacitorConfig = {
     },
   },
 };
+
+export default config;
 ```
 
 ## Usage
@@ -132,4 +135,4 @@ await Nodejs.start({
 - On iOS the JS engine runs interpreter-only (no JIT), so execution is slower than on Android.
 - Embedding the runtime increases the app size by several tens of megabytes per CPU architecture.
 - Native addons work on Android only, and only as prebuilds (see `node-gyp-build`).
-- The bundled Node.js version is `18.20.4`, the latest available from Node.js for Mobile Apps.
+- The plugin runs Node.js `24.5.0`. The runtime binaries are built from the Capawesome fork of Node.js for Mobile Apps (https://github.com/capawesome-team/nodejs-mobile).

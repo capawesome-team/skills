@@ -2,8 +2,10 @@
 
 Stripe Terminal SDK bindings for Capacitor applications. Enables in-person payments with Stripe reader devices.
 
+**Package:** `@capacitor-community/stripe-terminal`
+
 **Platforms:** Android, iOS, Web
-**Documentation:** https://github.com/capacitor-community/stripe/tree/main/packages/terminal
+**Documentation:** https://docs.rdlabo.dev/projects/capacitor-stripe-terminal
 
 ## Installation
 
@@ -12,18 +14,31 @@ npm install @capacitor-community/stripe-terminal
 npx cap sync
 ```
 
+Version 8 requires Capacitor 8, iOS 15.0 or later and Android `minSdkVersion` 26 or higher. Never put a Stripe secret key or a reusable connection token into the app.
+
 ## Configuration
 
 ### iOS
 
-Stripe Terminal requires iOS deployment target 14.0 or later. Update `ios/App/Podfile`:
+Add to `ios/App/App/Info.plist`:
 
-```diff
-- platform :ios, '13.0'
-+ platform :ios, '14.0'
+```xml
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Location access is required to accept payments.</string>
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>Bluetooth is used to connect to card readers.</string>
 ```
 
-See also [Stripe iOS configuration docs](https://stripe.com/docs/terminal/payments/setup-integration?terminal-sdk-platform=ios#configure) for additional setup.
+Only if the app must keep a Bluetooth reader connected in the background. Add `bluetooth-central` to the `UIBackgroundModes` array in `ios/App/App/Info.plist`:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>bluetooth-central</string>
+</array>
+```
+
+Tap to Pay also needs an entitlement from Apple and a supported device, OS version, country and Stripe account. See https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/tap-to-pay.
 
 ### Android
 
@@ -38,17 +53,20 @@ Add permissions to `android/app/src/main/AndroidManifest.xml`:
 + <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 ```
 
-Update `minSdkVersion` to 26 in `android/app/build.gradle`:
+`discoverReaders()` rejects if `ACCESS_FINE_LOCATION` was not granted at runtime.
+
+Update `minSdkVersion` to 26 in `android/variables.gradle`:
 
 ```diff
-  ext {
--    minSdkVersion = 23
+ ext {
+-    minSdkVersion = 24
 +    minSdkVersion = 26
+ }
 ```
 
 ### Web
 
-No additional steps are necessary. Note: the Stripe Web Terminal SDK is in beta.
+No additional steps are necessary. On Web only Internet readers are supported. `discoverReaders()` rejects for every other type.
 
 ## Usage
 
@@ -94,7 +112,9 @@ await StripeTerminal.initialize({ isTest: true });
 
 ## Notes
 
-- Reader connection types: `Simulated`, `Internet`, `Bluetooth`, `Usb`, `TapToPay`, `HandOff`.
+- Reader connection types: `Internet` (Web, iOS, Android), `Bluetooth` and `TapToPay` (iOS, Android), `Usb` and `HandOff` (Android only). For simulated readers pass `isTest: true` to `initialize()` with a supported type. Do not rely on `TerminalConnectTypes.Simulated` on iOS or Web.
+- Register the `RequestedConnectionToken` listener before `initialize()`.
+- `isTapToPayAccountLinked()` works on iOS 16.4+ only.
 - `setReaderDisplay()` shows cart information on readers with a display screen. Call before `collectPaymentMethod()`.
 - `clearReaderDisplay()` clears the reader screen.
 - `setSimulatorConfiguration()` allows setting simulated reader state (e.g., `SimulateReaderUpdate.UpdateAvailable`) for testing.
@@ -102,4 +122,3 @@ await StripeTerminal.initialize({ isTest: true });
 - Device update events: `ReportAvailableUpdate`, `StartInstallingUpdate`, `ReaderSoftwareUpdateProgress`, `FinishInstallingUpdate`.
 - Status events: `BatteryLevel`, `ReaderEvent`, `RequestDisplayMessage`, `RequestReaderInput`, `ConnectionStatusChange`, `PaymentStatusChange`.
 - Reconnection events: `ReaderReconnectStarted`, `ReaderReconnectSucceeded`, `ReaderReconnectFailed`.
-- This plugin is still in the release candidate (RC) phase.

@@ -2,6 +2,22 @@
 
 Quasar has built-in Capacitor integration managed through the Quasar CLI. Do **not** install or configure Capacitor manually in a Quasar project — use the Quasar CLI commands instead.
 
+Run the Quasar CLI as `npx quasar`. The command comes from the dev dependency `@quasar/app-vite` (or `@quasar/app-webpack`) of the project, so a global install is not needed.
+
+## Quasar CLI Versions
+
+Read the version of `@quasar/app-vite` in `devDependencies` of `package.json`. Some names in this file depend on its major version:
+
+| `@quasar/app-vite` | Capacitor config file in `src-capacitor/` | Import for boot files |
+| ------------------ | ----------------------------------------- | --------------------- |
+| 3 (current) | `capacitor.config.ts` or `capacitor.config.js`. `capacitor.config.json` is no longer supported. | `import { defineBoot } from '#q-app';` |
+| 2 | `capacitor.config.json` | `import { defineBoot } from '#q-app/wrappers';` |
+| 1 | `capacitor.config.json` | `import { boot } from 'quasar/wrappers';` |
+
+`@quasar/app-vite` 3 supports Capacitor 5 and later. If the project uses `@quasar/app-webpack`, or if the version is unclear, read an existing file in `src/boot/` and use the same import. Always keep the Capacitor config file that already exists in `src-capacitor/`.
+
+The examples in this file use the names of `@quasar/app-vite` 3.
+
 ## Project Structure
 
 Quasar places the Capacitor project in `src-capacitor/` instead of the root:
@@ -22,42 +38,67 @@ my-quasar-app/
 ├── src-capacitor/               # Capacitor project (managed by Quasar CLI)
 │   ├── android/
 │   ├── ios/
-│   └── capacitor.config.json
+│   └── capacitor.config.ts      # or capacitor.config.js, see "Quasar CLI Versions"
 ├── quasar.config.js             # or quasar.config.ts
 └── package.json
 ```
 
 Key differences from plain Vue:
 - The Capacitor native projects live under `src-capacitor/android/` and `src-capacitor/ios/`.
-- The Capacitor config file is at `src-capacitor/capacitor.config.json`.
+- The Capacitor config file is in `src-capacitor/`. Its name depends on the Quasar CLI version (see "Quasar CLI Versions").
+- Quasar builds the web files into `src-capacitor/www`. Do not set another `webDir`.
 - Build and dev commands use the Quasar CLI, not `npx cap` directly.
+
+With `@quasar/app-vite` 3, the Capacitor config file uses a helper of Quasar:
+
+```typescript
+// src-capacitor/capacitor.config.ts
+import { defineCapacitorConfig } from '@quasar/app-vite/capacitor';
+
+export default defineCapacitorConfig({
+  appId: 'org.example.app',
+  appName: 'My App',
+});
+```
 
 ## Adding Capacitor Mode
 
-If the project does not yet have `src-capacitor/`:
+If the project does not yet have `src-capacitor/`, add the Capacitor mode. Pass the app ID and the app name. Without them the CLI asks for them in the terminal. Ask the user for both values:
 
 ```bash
-quasar mode add capacitor
+npx quasar mode add capacitor --app-id org.example.app --app-name "My App"
 ```
 
-This creates the `src-capacitor/` directory and installs the required dependencies.
+This creates the `src-capacitor/` directory and installs the required dependencies. The options `--app-id` and `--app-name` exist in the current Quasar CLI. An older version does not know them and asks for the app ID in the terminal.
+
+The Quasar CLI chooses the Capacitor version itself. This skill cannot pin it in the command. Check the result before a platform is added, which means before the first `quasar dev` or `quasar build` with `-m capacitor`:
+
+1. Read `src-capacitor/package.json`.
+2. If `@capacitor/core`, `@capacitor/cli` and `@capacitor/app` (and `@capacitor/splash-screen`, if listed) all have the major version 8, nothing is to do.
+3. If one of them has another major version, tell the user. To get Capacitor 8, write the range `^8.0.0` for each of these packages in `src-capacitor/package.json`, then install:
+
+   ```bash
+   cd src-capacitor && npm install
+   ```
+
+Quasar adds the platform packages `@capacitor/android` and `@capacitor/ios` later, in the major version of the installed `@capacitor/cli`.
 
 ## Development
 
 Start the development server with hot reload on a device or emulator:
 
 ```bash
-quasar dev -m capacitor -T android
-quasar dev -m capacitor -T ios
+npx quasar dev -m capacitor -T android
+npx quasar dev -m capacitor -T ios
 ```
 
-This automatically opens the native IDE (Android Studio or Xcode) where the app can be deployed to a device or emulator.
+This automatically opens the native IDE (Android Studio or Xcode) where the app can be deployed to a device or emulator. The command keeps running, so start it in a second terminal or as a background process.
 
 ## Building for Production
 
 ```bash
-quasar build -m capacitor -T android
-quasar build -m capacitor -T ios
+npx quasar build -m capacitor -T android
+npx quasar build -m capacitor -T ios
 ```
 
 ## Using Capacitor Plugins
@@ -72,11 +113,11 @@ Create a boot file for Capacitor plugin initialization:
 
 ```typescript
 // src/boot/capacitor.ts
-import { boot } from 'quasar/wrappers';
+import { defineBoot } from '#q-app';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
-export default boot(({ router }) => {
+export default defineBoot(({ router }) => {
   // Deep link handling
   App.addListener('appUrlOpen', (event) => {
     const url = new URL(event.url);
@@ -99,6 +140,8 @@ export default boot(({ router }) => {
 });
 ```
 
+With `@quasar/app-vite` 2, the import is `import { defineBoot } from '#q-app/wrappers';`. With `@quasar/app-vite` 1, the import is `import { boot } from 'quasar/wrappers';` and the function is `boot(...)` in place of `defineBoot(...)`.
+
 Register the boot file in `quasar.config.js` or `quasar.config.ts`:
 
 ```diff
@@ -120,10 +163,10 @@ If the project needs `@ionic/pwa-elements` for web fallback UI:
 
    ```typescript
    // src/boot/pwa-elements.ts
-   import { boot } from 'quasar/wrappers';
+   import { defineBoot } from '#q-app';
    import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
-   export default boot(() => {
+   export default defineBoot(() => {
      defineCustomElements(window);
    });
    ```

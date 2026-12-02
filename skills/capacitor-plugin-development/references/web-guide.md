@@ -68,7 +68,24 @@ window.screen.orientation.addEventListener('change', () => {
 
 ## Permissions
 
-If the plugin requires permissions, implement `checkPermissions()` and `requestPermissions()`:
+If the plugin requires permissions, define a permission status type in `src/definitions.ts` and add `checkPermissions()` and `requestPermissions()` to the plugin interface. Use one key per permission alias. The same alias names must be used on Android and iOS:
+
+```typescript
+import type { PermissionState } from '@capacitor/core';
+
+export interface PermissionStatus {
+  camera: PermissionState;
+}
+
+export interface ExamplePlugin {
+  checkPermissions(): Promise<PermissionStatus>;
+  requestPermissions(): Promise<PermissionStatus>;
+}
+```
+
+`PermissionState` is `'prompt' | 'prompt-with-rationale' | 'granted' | 'denied'`.
+
+Then implement both methods in `src/web.ts`:
 
 ```typescript
 async checkPermissions(): Promise<PermissionStatus> {

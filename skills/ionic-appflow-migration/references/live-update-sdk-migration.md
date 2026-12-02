@@ -1,8 +1,10 @@
 # Live Update SDK Migration
 
-Replace the Ionic Appflow Live Updates SDK with the Capawesome Live Update SDK in the app's source code.
+Replace the Ionic Appflow Live Updates SDK with the Capawesome Live Update SDK in the source code of the app.
 
-This guide covers the Capacitor plugin (`@capawesome/capacitor-live-update`) only. For **pure Cordova apps** (without Capacitor), do not apply the code changes below — there are no imports; the plugin is accessed as `cordova.plugins.LiveUpdate` after `deviceready`. Follow the `capawesome-cloud` skill's `references/live-updates-cordova.md` instead; the option names and the update strategy mapping in section 2 apply by analogy. For **Capacitor apps that still ship the legacy Cordova SDK** (`cordova-plugin-ionic`), read `cordova-sdk-migration.md` for the full `Deploy` → `LiveUpdate` method mapping and the native configuration cleanup.
+This guide covers the Capacitor plugin (`@capawesome/capacitor-live-update`) only. For a **pure Cordova app** (without Capacitor), do not apply the code changes below. Read `cordova-sdk-migration.md` and follow its section "Pure Cordova Apps". For a **Capacitor app that still ships the legacy Cordova SDK** (`cordova-plugin-ionic`), read `cordova-sdk-migration.md` for the `Deploy` → `LiveUpdate` method mapping and the native configuration cleanup, then come back to sections 2 to 7 of this file.
+
+All methods of the plugin are available on Android, iOS, and Electron. They are not available on the web.
 
 ## 1. Update Import Statements and API Calls
 
@@ -20,7 +22,7 @@ Search all TypeScript/JavaScript files for imports of `@capacitor/live-updates` 
 
 Replace **all** references to the `LiveUpdates` class (or `Deploy` class) with `LiveUpdate` (singular).
 
-**`sync()` return value has changed.** The Ionic Capacitor SDK returns `{ activeApplicationPathChanged: boolean }`. The Capawesome SDK returns `{ nextBundleId: string | null }`. Update all code that checks the sync result:
+**`sync()` return value has changed.** The Ionic Capacitor SDK returns `{ activeApplicationPathChanged: boolean }`. The Capawesome SDK returns `{ nextBundleId: string | null }`. A value of `null` means the app is up to date. Update all code that checks the sync result:
 
 ```diff
  const result = await LiveUpdate.sync();
@@ -30,7 +32,7 @@ Replace **all** references to the `LiveUpdates` class (or `Deploy` class) with `
  }
 ```
 
-**`reload()` has the same signature** — no changes needed beyond the class name.
+**`reload()` has the same signature.** No changes are needed beyond the class name. It reloads the web view only. The in-memory state of the app is lost.
 
 **`setConfig()`, `getConfig()`, and `resetConfig()` exist but have different signatures.** The Capawesome SDK splits config and channel management. For the channel, prefer passing it directly to `sync()` (or `fetchLatestBundle()`) — this keeps the selected channel explicit at the call site instead of relying on hidden, persisted state:
 
@@ -64,9 +66,11 @@ Only use `setChannel({ channel })` if the app needs a persistent channel subscri
 
 Apply the section that matches the app's previous `autoUpdateMethod`.
 
+One rule holds for every strategy: call `LiveUpdate.ready()` as early as possible at app start, and always before `sync()` or any other method that changes the bundle.
+
 ### `autoUpdateMethod: 'background'`
 
-No extra code required. Set `autoUpdateStrategy: 'background'` in the Capacitor config.
+No sync code is required. Set `autoUpdateStrategy: 'background'` in the Capacitor config. The plugin checks for an update at app start and on resume (on resume only if the last check is more than 15 minutes old), downloads it in the background, and applies it on the next app start. Add only the `ready()` call from section 3.
 
 ### `autoUpdateMethod: 'always'`
 
@@ -110,7 +114,7 @@ App.addListener('resume', async () => {
 
 ### Force Update Pattern (If Applicable)
 
-If the project extends the splash screen until the update completes, migrate it as follows:
+If the project keeps the splash screen visible until the update is applied, migrate it as follows. Keep `autoUpdateStrategy` unset, so that only one update mechanism runs:
 
 ```diff
  import { SplashScreen } from '@capacitor/splash-screen';
@@ -121,6 +125,7 @@ If the project extends the splash screen until the update completes, migrate it 
 -  const result = await LiveUpdates.sync();
 -  if (result.activeApplicationPathChanged) {
 -    await LiveUpdates.reload();
++  await LiveUpdate.ready();
 +  const { nextBundleId } = await LiveUpdate.sync();
 +  if (nextBundleId) {
 +    await LiveUpdate.reload();
@@ -130,7 +135,7 @@ If the project extends the splash screen until the update completes, migrate it 
  };
 ```
 
-This pattern may impact user experience on slow connections. Consider migrating to the background update strategy instead.
+This pattern needs `launchAutoHide: false` in the `SplashScreen` config of `capacitor.config`. It makes the user wait on a slow connection. Consider the background strategy instead.
 
 ## 3. Add Rollback Protection (Recommended)
 
@@ -145,7 +150,7 @@ LiveUpdate: {
 }
 ```
 
-Call `ready()` as early as possible in app startup, otherwise the app rolls back to the previous bundle after `readyTimeout`:
+Call `ready()` as early as possible at app start. If the app does not call it within `readyTimeout` milliseconds, the plugin goes back to the built-in bundle. `autoBlockRolledBackBundles` then blocks the bundle that caused the rollback, so it is not downloaded again. It has no effect while `readyTimeout` is `0`.
 
 ```typescript
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
@@ -177,11 +182,40 @@ On iOS, add to `ios/App/App/Info.plist`:
 <string>production-$(CURRENT_PROJECT_VERSION)</string>
 ```
 
-Then upload each bundle to the matching `production-<versionCode>` channel. Alternatively, keep Appflow-style per-bundle native version constraints using the `--android-min`/`--android-max`/`--ios-min`/`--ios-max` flags on `apps:liveupdates:upload`, or set them after upload with `apps:liveupdates:setnativeversions` (see `ci-cd-migration.md`).
+The native channel has priority over `defaultChannel` in the Capacitor config. Then upload each bundle to the matching `production-<versionCode>` channel.
 
-## 5. Configure the iOS Privacy Manifest
+Alternatively, keep limits per bundle as in Appflow. Pass them on `apps:liveupdates:upload`, or set them after the upload with `apps:liveupdates:setnativeversions` (see `ci-cd-migration.md`):
 
-Add to `ios/App/PrivacyInfo.xcprivacy` inside the `NSPrivacyAccessedAPITypes` array:
+| Option | Meaning |
+|---|---|
+| `--android-min`, `--android-max` | Lowest and highest Android version code (`versionCode`) that the bundle supports |
+| `--ios-min`, `--ios-max` | Lowest and highest iOS bundle version (`CFBundleVersion`) that the bundle supports |
+| `--android-eq`, `--ios-eq` | The exact version of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle. |
+
+## 5. Set Up Code Signing (If the Appflow Updates Were Signed)
+
+Apply this section if the Appflow pipelines signed live updates (`--signing-key`). This skill does not cover reusing the Appflow key. Generate a new key pair with the Capawesome CLI. Write the private key to a path **outside the repository**:
+
+```bash
+npx @capawesome/cli apps:liveupdates:generatesigningkey --app-type capacitor --public-key-path public.pem --private-key-path <PRIVATE_KEY_PATH>
+```
+
+The command prints a `publicKey` snippet without line breaks. Add it to the `LiveUpdate` config in `capacitor.config`:
+
+```diff
+     LiveUpdate: {
+       appId: '<CAPAWESOME_APP_ID>',
++      publicKey: '-----BEGIN PUBLIC KEY-----...-----END PUBLIC KEY-----',
+     }
+```
+
+Never open, print, or commit the private key file. If it lies inside the repository, add its name to `.gitignore`. Sign every upload with `--private-key <PRIVATE_KEY_PATH>` (see `ci-cd-migration.md`). The path must end in `.pem`. From then on the app only applies bundles that are signed with this key. See [Code Signing](https://capawesome.io/docs/cloud/live-updates/code-signing/).
+
+## 6. Configure the iOS Privacy Manifest
+
+The plugin uses the `UserDefaults` API. Find the privacy manifest of the app: search `ios/App` for a file named `PrivacyInfo.xcprivacy`. It is usually `ios/App/PrivacyInfo.xcprivacy`.
+
+**If the file exists**, add this entry inside the `NSPrivacyAccessedAPITypes` array, unless an entry for `NSPrivacyAccessedAPICategoryUserDefaults` is already there:
 
 ```xml
 <dict>
@@ -194,8 +228,34 @@ Add to `ios/App/PrivacyInfo.xcprivacy` inside the `NSPrivacyAccessedAPITypes` ar
 </dict>
 ```
 
-## 6. Sync the Capacitor Project
+**If the file does not exist**, do not just create it on disk. A new file must also be part of the app target in the Xcode project. Ask the user to create it in Xcode (**File > New File > App Privacy**, target `App`), as described in the [Capacitor documentation](https://capacitorjs.com/docs/ios/privacy-manifest). Then replace its content with:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>NSPrivacyAccessedAPITypes</key>
+    <array>
+      <dict>
+        <key>NSPrivacyAccessedAPIType</key>
+        <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+        <key>NSPrivacyAccessedAPITypeReasons</key>
+        <array>
+          <string>CA92.1</string>
+        </array>
+      </dict>
+    </array>
+  </dict>
+</plist>
+```
+
+The app builds and runs without this file. Apple checks the manifest when the app is uploaded to App Store Connect.
+
+## 7. Sync the Capacitor Project
 
 ```bash
 npx cap sync
 ```
+
+These changes touch native code and native configuration. They reach users with the next native build of the app, not with a live update.

@@ -5,7 +5,7 @@
 Run the official migration tool from the plugin's root directory:
 
 ```bash
-npx @capacitor/plugin-migration-v7-to-v8@latest
+npx --yes @capacitor/plugin-migration-v7-to-v8@latest
 ```
 
 If the automated upgrade completes successfully, skip to **Step 9**.
@@ -151,6 +151,8 @@ Method calls (like `mavenCentral()`) remain unchanged — do not add `=` to thos
 
 ### 7a: Update to Java 21 (recommended)
 
+Java 21 is recommended for Android Gradle Plugin 8.13.0 and Android SDK 36. Java 17 or later is supported. Skip this step if the file already uses `JavaVersion.VERSION_21`.
+
 In `android/build.gradle`:
 
 ```diff
@@ -235,16 +237,23 @@ Update the Capacitor SPM dependency:
  ],
 ```
 
-### 8c: Update Podfile (if plugin has a test app)
+### 8c: Update plugins with the old structure
+
+Apply this step only if the file `ios/Podfile` exists in the plugin (old plugin structure with `ios/Plugin.xcodeproj`).
+
+In `ios/Podfile`:
 
 ```diff
 -platform :ios, '14.0'
 +platform :ios, '15.0'
 ```
 
-### 8d: Update Xcode project (if plugin uses old structure)
+In `ios/Plugin.xcodeproj/project.pbxproj`, update **all** occurrences of the deployment target:
 
-Set **iOS Deployment Target** to **15.0** for both the Project and all Targets in Xcode.
+```diff
+-IPHONEOS_DEPLOYMENT_TARGET = 14.0;
++IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+```
 
 ## Step 9: Sync and Test
 

@@ -64,7 +64,28 @@ If the app already has a custom `Application` class, call `Intune.initialize(thi
 
 #### MSAL Configuration
 
-Create `android/app/src/main/res/raw/auth_config.json` with `client_id`, `authorization_user_agent: "DEFAULT"`, `redirect_uri: "msauth://YOUR_PACKAGE_NAME/YOUR_BASE64_URL_ENCODED_PACKAGE_SIGNATURE"`, `account_mode: "MULTIPLE"`, `broker_redirect_uri_registered: true` and an `AAD` authority. Generate the signature hash with `keytool -exportcert -alias YOUR_KEY_ALIAS -keystore YOUR_KEYSTORE | openssl sha1 -binary | openssl base64`.
+Create `android/app/src/main/res/raw/auth_config.json`:
+
+```json
+{
+  "client_id": "YOUR_CLIENT_ID",
+  "authorization_user_agent": "DEFAULT",
+  "redirect_uri": "msauth://YOUR_PACKAGE_NAME/YOUR_BASE64_URL_ENCODED_PACKAGE_SIGNATURE",
+  "account_mode": "MULTIPLE",
+  "broker_redirect_uri_registered": true,
+  "client_capabilities": "protapp",
+  "authorities": [
+    {
+      "type": "AAD",
+      "audience": {
+        "type": "AzureADMultipleOrgs"
+      }
+    }
+  ]
+}
+```
+
+The `client_capabilities` entry declares that the app supports App Protection Conditional Access. On iOS, the plugin declares it automatically. Generate the signature hash with `keytool -exportcert -alias YOUR_KEY_ALIAS -keystore YOUR_KEYSTORE | openssl sha1 -binary | openssl base64`.
 
 Register the same redirect URI as an **Android** platform redirect URI in Microsoft Entra, and add the MSAL activity to the `application` tag:
 
@@ -107,11 +128,32 @@ Add to `ios/App/App/Info.plist` (the keys keep their legacy `ADAL` names). The p
 </dict>
 ```
 
-Also add to the same file:
+Also add to the same file. The Face ID description is needed because app protection policies may require biometric unlock:
 
-- `CFBundleURLTypes` with the URL name `MSAL` and the scheme `msauth.YOUR_BUNDLE_ID`
-- `LSApplicationQueriesSchemes` with `msauthv2`, `msauthv3`, `http-intunemam` and `https-intunemam`
-- `NSFaceIDUsageDescription`, since app protection policies may require biometric unlock
+```xml
+<key>CFBundleURLTypes</key>
+<array>
+    <dict>
+        <key>CFBundleURLName</key>
+        <string>MSAL</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+            <string>msauth.YOUR_BUNDLE_ID</string>
+        </array>
+    </dict>
+</array>
+<key>LSApplicationQueriesSchemes</key>
+<array>
+    <string>msauthv2</string>
+    <string>msauthv3</string>
+    <string>http-intunemam</string>
+    <string>https-intunemam</string>
+</array>
+<key>NSFaceIDUsageDescription</key>
+<string>This app uses Face ID to secure corporate data.</string>
+```
+
+If `CFBundleURLTypes` or `LSApplicationQueriesSchemes` already exist, add only the new entries to the existing arrays.
 
 Register `msauth.YOUR_BUNDLE_ID://auth` as an **iOS/macOS** platform redirect URI in Microsoft Entra. No `AppDelegate` changes are required.
 
@@ -169,6 +211,7 @@ await Intune.addListener('wipeRequested', async () => {
 - Most host app changes can be automated with [Trapeze](https://trapeze.dev/); the README ships a ready-made `trapeze.yaml`. Trapeze cannot edit `gradle.properties`, and the Gradle insertions are not idempotent — run them only once.
 - Policy **enforcement** (PIN, encryption, copy/paste, screenshots) happens automatically inside the SDK once the native integration is in place. The JS API only covers enrollment, introspection, and web storage cleanup.
 - `loginAndEnrollAccount()` and the `wipe` option of `unenrollAccount(...)` are iOS-only. On Android, use `acquireToken(...)` + `registerAndEnrollAccount(...)` instead.
+- More methods: `acquireTokenSilent(...)`, `remediateCompliance(...)` (App Protection Conditional Access), `protectFile(...)`, `decryptFile(...)`, `isFileEncrypted(...)`, `getSdkVersion()` and `showDiagnosticConsole()`. See the documentation page for their options.
 - The `wipeRequested` event is persisted and replayed on the next launch if no listener was registered, and may be delivered more than once — keep the handler idempotent.
 - Microsoft blocks apps that ship outdated Intune App SDK versions, which is why the plugin tracks the current SDK line and requires iOS 17.
 - This plugin covers the **MAM channel** (no device enrollment). For the MDM channel use the [Managed Configurations](https://capawesome.io/docs/sdks/capacitor/managed-configurations/) plugin.

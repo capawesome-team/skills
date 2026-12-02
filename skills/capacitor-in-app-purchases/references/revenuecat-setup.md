@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Capacitor 8+** app.
+- A Capacitor app on a version that the plugin supports. Read the supported range from the package: `npm view @revenuecat/purchases-capacitor peerDependencies`. Compare it with the `@capacitor/core` version in `package.json`.
 - A **RevenueCat** account. Sign up at [revenuecat.com](https://www.revenuecat.com/).
 - A RevenueCat project with API keys configured for the target platforms.
 
@@ -30,8 +30,9 @@ This mapping allows RevenueCat to manage which products grant which access level
 
 ```bash
 npm install @revenuecat/purchases-capacitor
-npx cap sync
 ```
+
+Do not run `npx cap sync` yet. Step 6 runs it once.
 
 ## Step 4: Configure iOS
 
@@ -39,14 +40,13 @@ Skip if `ios/` does not exist.
 
 ### Enable In-App Purchase Capability
 
-Add the `In-App Purchase` capability to the iOS target. In the file `ios/App/App.xcodeproj/project.pbxproj`, verify that the `com.apple.InAppPurchase` entitlement is present. If not, the capability must be enabled.
+The **In-App Purchase** capability must be enabled on the app target. This needs Xcode, so hand it to the user:
 
-The most reliable way to enable this capability:
+1. Run `npx cap open ios` to open the project in Xcode.
+2. Tell the user to select the **App** target, open **Signing & Capabilities**, click **+ Capability** and add **In-App Purchase**.
+3. Wait for the user to confirm.
 
-1. Open `ios/App/App.xcworkspace` in Xcode.
-2. Select the **App** target.
-3. Go to **Signing & Capabilities**.
-4. Click **+ Capability** and add **In-App Purchase**.
+The In-App Purchase capability needs no entitlements key. Do not create or edit an entitlements file for it.
 
 ## Step 5: Configure Android
 

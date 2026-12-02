@@ -1,8 +1,8 @@
 ---
 name: capgo-cloud-migration
-description: "Guides the agent through migrating an existing Capacitor project from Capgo to Capawesome Cloud. Detects Capgo usage (the @capgo/capacitor-updater plugin, CapacitorUpdater configuration, and @capgo/cli commands in CI/CD) and provides step-by-step migration: replacing the plugin with @capawesome/capacitor-live-update, mapping configuration options and API methods, migrating update strategies, channels, code signing, and CI/CD pipelines. References the capawesome-cloud skill for detailed Capawesome Cloud setup procedures. Do not use for setting up Capawesome Cloud from scratch without an existing Capgo project, for migrating from Ionic Appflow (use the ionic-appflow-migration skill instead), or for non-Capacitor mobile frameworks."
+description: "Guides the agent through migrating an existing Capacitor project from Capgo to Capawesome Cloud. Detects Capgo usage (the @capgo/capacitor-updater plugin, CapacitorUpdater configuration, and @capgo/cli commands in CI/CD) and provides step-by-step migration: creating the app and channels in Capawesome Cloud, replacing the plugin with @capawesome/capacitor-live-update, mapping configuration options, API methods, and events, migrating update strategies, channels, rollouts, rollbacks, code signing, and CI/CD pipelines, and verifying the result. Includes a feature mapping and a Capgo CLI to Capawesome CLI command mapping. References the capawesome-cloud skill for detailed Capawesome Cloud setup procedures. Do not use for setting up Capawesome Cloud from scratch without an existing Capgo project, for migrating from Ionic Appflow (use the ionic-appflow-migration skill instead), or for non-Capacitor mobile frameworks."
 license: MIT
-compatibility: "Requires Node.js 18+, npm, network access, access to the project repository, and a Capawesome Cloud account."
+compatibility: "Requires Node.js 20 or later, npm 10 or later, network access, access to the project repository, and a Capawesome Cloud account."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capgo-cloud-migration
@@ -12,25 +12,31 @@ metadata:
 
 Migrate an existing Capacitor project from Capgo to Capawesome Cloud.
 
+The public guide for this migration is [Migrating from Capgo to Capawesome Cloud](https://capawesome.io/blog/migrating-from-capgo-to-capawesome-cloud/). The Capawesome documentation is at [capawesome.io/docs/cloud](https://capawesome.io/docs/cloud/). Where they disagree with this skill, follow them.
+
 ## Prerequisites
 
-1. A **Capacitor 6, 7, or 8** app currently using Capgo for live updates.
-2. Node.js 18+ and npm installed.
-3. Access to the project's source code repository.
-4. A [Capawesome Cloud](https://console.cloud.capawesome.io) account and organization.
+1. A **Capacitor 6, 7, or 8** app that uses Capgo for live updates. Capacitor 9 is not covered by this skill yet.
+2. Node.js 20 or later and npm 10 or later.
+3. Access to the source code repository of the project.
+4. A [Capawesome Cloud](https://console.cloud.capawesome.io) account and an organization. The plans are listed on the [pricing page](https://capawesome.io/pricing/).
 
 ## General Rules
 
-- Before running any `@capawesome/cli` command for the first time, run it with the `--help` flag to review all available options.
-- Do not remove Capgo configuration, packages, or signing keys until the corresponding Capawesome Cloud feature is fully set up and verified.
-- Determine the Capacitor version from `package.json` (`@capacitor/core`) before making any changes — it affects which plugin version and update strategy to use.
-- The Capgo app ID is a native bundle ID (e.g. `com.example.app`), while the Capawesome Cloud app ID is a UUID. Never copy the Capgo app ID into the Capawesome configuration.
+- Every Capawesome CLI command in this skill is given with the options that avoid terminal questions. Fill in every placeholder before running a command. Run a command with `--help` when an option is unclear.
+- The shell of an agent is usually not a terminal. The CLI then asks no questions. It stops with an error when a required option is missing.
+- Do not remove Capgo configuration, packages, or key files until the matching Capawesome Cloud feature is set up and verified.
+- Read the Capacitor version from `package.json` (`@capacitor/core`) before any change. It decides which plugin version to install.
+- The Capgo app ID is a native bundle ID (e.g. `com.example.app`). The Capawesome Cloud app ID is a UUID. Never copy the Capgo app ID into the Capawesome configuration.
+- Never ask the user to paste a token, an API key, or a private key into the chat. Never open or print a private key file.
+- Never write a price into the project or into a message to the user, and do not compare prices. Link to the [pricing page](https://capawesome.io/pricing/) instead.
+- The plugin swap changes native code. It reaches users only with a new native build that goes through the stores. App versions that are already installed keep the Capgo plugin and keep getting their updates from Capgo.
 
 ## MCP Server
 
 The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
 
-- **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out the Capawesome Cloud steps in this skill directly — creating apps, triggering builds, deploying to channels and stores, rolling back, and diagnosing failed jobs — as an alternative to the Capawesome CLI.
+- **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out most Capawesome Cloud steps in this skill directly, as an alternative to the Capawesome CLI. Uploading a bundle is only possible with the CLI.
 - **If they are not available**, mention once that the server can be added with the command below, then continue with this skill. Never block on it.
 
 ```bash
@@ -43,7 +49,7 @@ The documentation tools need no account and no token. See the `capawesome-mcp` s
 
 ### Step 1: Detect Capgo Usage
 
-Scan the project to determine which Capgo features are in use.
+Scan the project to find out which Capgo features are in use.
 
 #### 1.1 Check for the Capgo Updater Plugin
 
@@ -55,26 +61,26 @@ Search for these signals:
 
 If any signal is found, mark **Live Updates** as in use.
 
-Record the current configuration values from the `CapacitorUpdater` config (all optional):
+Record the current values of the `CapacitorUpdater` config (all optional):
 
 - `appId` (Capgo app ID, a bundle ID like `com.example.app`)
-- `autoUpdate` (`true`, `false`, `'off'`, `'atBackground'`, `'atInstall'`, `'onLaunch'`, `'always'`, or `'onlyDownload'`; default `true`)
-- `directUpdate` (`true`, `'atInstall'`, `'onLaunch'`, or `'always'`; default `false`)
+- `autoUpdate` (`'off'`, `'atBackground'`, `'atInstall'`, `'onLaunch'`, `'always'`, or `'onlyDownload'`. `false` means `'off'` and `true` means `'atBackground'`. The default is `'atBackground'`)
+- `directUpdate` (deprecated in Capgo in favor of the `autoUpdate` modes. `'atInstall'`, `'onLaunch'`, `'always'`, or `true`, which means `'always'`. The default is `false`)
+- `autoSplashscreen` (default `false`. The Capgo documentation names it as required for the modes that apply an update at once)
 - `defaultChannel`
-- `appReadyTimeout` (milliseconds; default `10000`)
-- `autoDeletePrevious` (default `true`)
+- `appReadyTimeout` (in milliseconds, default `10000`)
+- `autoDeletePrevious` (default `true`) and `autoDeleteFailed` (default `true`)
 - `publicKey` (indicates end-to-end encryption is in use)
-- `periodCheckDelay` (seconds)
-- `responseTimeout` (seconds; default `20`)
+- `periodCheckDelay` (in seconds, at least `600`)
+- `responseTimeout` (default `20`)
 - `updateUrl` / `statsUrl` / `channelUrl` (indicates a self-hosted Capgo backend)
-- `autoSplashscreen` (default `false`)
 
 #### 1.2 Check for the Capgo CLI in CI/CD
 
 Search for these signals:
 
 1. `@capgo/cli` in `package.json` (usually devDependencies).
-2. `capgo` or `@capgo/cli` commands (e.g. `bundle upload`, `channel set`) in CI/CD configuration files (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`, `bitrise.yml`, `Jenkinsfile`, `azure-pipelines.yml`) and npm scripts.
+2. `capgo` or `@capgo/cli` commands (e.g. `bundle upload`, `channel set`) in CI/CD configuration files (e.g., `.github/workflows/*.yml`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`, `bitrise.yml`, `Jenkinsfile`, `azure-pipelines.yml`) and npm scripts.
 3. A `CAPGO_API_KEY` (or similar) secret referenced in CI/CD files.
 
 If any signal is found, mark **CI/CD** as in use and record every Capgo CLI command with its options.
@@ -83,9 +89,9 @@ If any signal is found, mark **CI/CD** as in use and record every Capgo CLI comm
 
 Search for these signals:
 
-1. `.capgo_key_v2` or `.capgo_key_v2.pub` files in the project root (created by `npx @capgo/cli key create`).
+1. `.capgo_key_v2` or `.capgo_key_v2.pub` files in the project root (created by `npx @capgo/cli key create`). Check only whether the files exist. Do not open them.
 2. A `publicKey` value in the `CapacitorUpdater` config.
-3. `--key-v2` or `--key-data-v2` flags on `bundle upload` commands in CI/CD.
+3. `--key-v2` or `--key-data-v2` options on `bundle upload` commands in CI/CD.
 
 If any signal is found, mark **Code Signing** as in use.
 
@@ -98,85 +104,105 @@ Search for `capgo build` commands (e.g. `build request`, `build credentials`) in
 List the existing Capgo channels so they can be recreated in Capawesome Cloud:
 
 ```bash
-npx @capgo/cli channel list <CAPGO_APP_ID>
+npx @capgo/cli@latest channel list <CAPGO_APP_ID>
 ```
 
-If the command fails (e.g. no API key available), ask the user to list their channels from the Capgo Console instead.
+If the command fails (e.g. no API key available), ask the user to read the channel names and the default channel from the Capgo Console instead.
 
 #### 1.6 Present Findings
 
-Present the detected features (Live Updates, CI/CD, Code Signing, Native Builds) and recorded configuration to the user. Ask the user to confirm which features to migrate.
+Present the detected features (Live Updates, CI/CD, Code Signing, Native Builds) and the recorded configuration to the user. Ask the user to confirm which features to migrate.
 
 ### Step 2: Set Up Capawesome Cloud
 
-#### 2.1 Authenticate
+#### 2.1 Check the CLI and the Login
 
 ```bash
-npx @capawesome/cli login
+npx @capawesome/cli whoami
 ```
+
+The command prints `Logged in as <email>.` when a login exists. If it prints `Not logged in.`, ask the user to run `npx @capawesome/cli login` in their own terminal. The login opens a browser or takes a pasted token, so it needs a person. Wait for the user's confirmation, then run `whoami` again.
 
 #### 2.2 Create an App
 
-Skip if the user already has a Capawesome Cloud app ID.
+Skip this step if the user already has a Capawesome Cloud app ID.
+
+Find the ID of the organization first. If the list holds more than one organization, ask the user which one to use:
 
 ```bash
-npx @capawesome/cli apps:create
+npx @capawesome/cli organizations:list --json
 ```
 
-Save the returned **app ID** (UUID) for subsequent steps. This replaces the Capgo app ID everywhere, but has a different format — it is **not** the native bundle ID.
+Create the app:
+
+```bash
+npx @capawesome/cli apps:create --name "<APP_NAME>" --organization-id <ORGANIZATION_ID> --type capacitor --yes --json
+```
+
+The JSON output holds the `id` of the app. Save it as `<APP_ID>` for all later steps. It replaces the Capgo app ID everywhere. It is **not** the native bundle ID.
 
 #### 2.3 Recreate Channels
 
-Create one Capawesome Cloud channel for each Capgo channel recorded in Step 1.5:
+Every new app already has a channel named `default`. Create one Capawesome Cloud channel for each Capgo channel from Step 1.5. `--ignore-errors` makes the command succeed when the channel already exists:
 
 ```bash
-npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name <CHANNEL_NAME>
+npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name <CHANNEL_NAME> --ignore-errors
 ```
 
-Capgo channel settings like `--self-assign`, `--disable-auto-update`, or device targeting (`--ios`/`--android`) have no channel-level equivalent in Capawesome Cloud:
+If Capgo had a default channel (`--default` or `--state default`), make the same channel the default channel of the app. Devices that ask for no channel then get their updates from it:
 
-- Device self-assignment is not required — the Live Update SDK can request any channel via `sync({ channel })` or `setChannel()` without a server-side opt-in.
-- Update blocking by native version is configured per bundle at upload time (`--android-min`, `--ios-min`, and related flags).
+```bash
+npx @capawesome/cli apps:update --app-id <APP_ID> --channel <CHANNEL_NAME>
+```
+
+Some Capgo channel settings have no channel-level equivalent in Capawesome Cloud:
+
+- `--self-assign`: not needed. The Live Update SDK can ask for any channel with `sync({ channel })` or `setChannel()`, without a setting on the server.
+- `--disable-auto-update` (blocks updates by version type): there is no bundle version to compare. Native compatibility is handled with versioned channels or with native version limits per bundle (`--android-min`, `--ios-min`, and related options of the upload). See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes/).
+- `--ios`, `--android`, `--dev`, `--emulator`: there is no platform or device type switch per channel. Use separate channels. To put one test device on another channel, use `apps:devices:forcechannel`.
+
+Read `references/feature-mapping.md` for the full list of Capgo features and their Capawesome Cloud counterparts.
 
 ### Step 3: Replace the Plugin
 
-Skip this step if Live Updates was not detected or the user chose not to migrate it.
-
-#### 3.1 Remove the Capgo Updater Plugin
+Skip Steps 3 to 6 if Live Updates was not detected or the user chose not to migrate it.
 
 ```bash
 npm uninstall @capgo/capacitor-updater
 ```
 
-#### 3.2 Install the Capawesome Live Update Plugin
-
-Install the version matching the project's Capacitor version:
+Install the Capawesome plugin version that matches the Capacitor version of the project:
 
 - **Capacitor 8**: `npm install @capawesome/capacitor-live-update@latest`
 - **Capacitor 7**: `npm install @capawesome/capacitor-live-update@v7-lts`
 - **Capacitor 6**: `npm install @capawesome/capacitor-live-update@v6-lts`
 
+The plugin has two native settings that this skill does not repeat. Apply them with the `capawesome-cloud` skill (Live Updates) or the `capacitor-plugins` skill (`references/capawesome-live-update.md`):
+
+1. **iOS privacy manifest.** The plugin uses the `UserDefaults` API, which needs an entry in `PrivacyInfo.xcprivacy`.
+2. **Versioned channels.** A bundle must only reach native versions that can run it. Set this up before the first production release. It replaces Capgo's `--min-update-version` and `--disable-auto-update`. See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes/).
+
 ### Step 4: Update the Capacitor Configuration
 
-Replace the `CapacitorUpdater` plugin config with `LiveUpdate` in `capacitor.config.ts` (or `.json`). Map the configuration options as follows:
+Replace the `CapacitorUpdater` plugin config with `LiveUpdate` in `capacitor.config.ts` (or `capacitor.config.json`). Map the options as follows:
 
 | Capgo (`CapacitorUpdater`) | Capawesome (`LiveUpdate`) | Notes |
 |---|---|---|
-| `appId` | `appId` | **Different value** — use the Capawesome Cloud app ID (UUID) from Step 2 |
-| `appReadyTimeout` | `readyTimeout` | Both in milliseconds. Capgo defaults to `10000`, Capawesome to `0` (disabled) — set `readyTimeout: 10000` explicitly to keep rollback protection |
-| `autoDeletePrevious` | `autoDeleteBundles` | Capgo defaults to `true`, Capawesome to `false` — set `autoDeleteBundles: true` explicitly |
-| `autoDeleteFailed` | *(remove)* | Use `autoBlockRolledBackBundles: true` to prevent re-installing bundles that caused a rollback |
-| `autoUpdate` | `autoUpdateStrategy` or code | See Step 6 for the strategy mapping |
-| `autoSplashscreen` (+ `autoSplashscreenLoader`, `autoSplashscreenTimeout`) | *(remove)* | Handled in code — see the Force Update pattern in Step 6 |
+| `appId` | `appId` | **Different value**. Use the Capawesome Cloud app ID (UUID) from Step 2 |
+| `appReadyTimeout` | `readyTimeout` | Both in milliseconds. Capgo defaults to `10000`, Capawesome to `0` (off). Set `readyTimeout: 10000` to keep the automatic rollback |
+| `autoDeletePrevious` | `autoDeleteBundles` | Capgo defaults to `true`, Capawesome to `false`. Set `autoDeleteBundles: true` |
+| `autoDeleteFailed` | *(remove)* | Use `autoBlockRolledBackBundles: true`. It blocks a bundle that caused a rollback, so it is not installed again. It needs `readyTimeout` above `0` |
+| `autoUpdate` | `autoUpdateStrategy` or code | See Step 6 |
+| `directUpdate` | *(remove)* | Handled in code. See Step 6 |
+| `autoSplashscreen` (+ `autoSplashscreenLoader`, `autoSplashscreenTimeout`) | *(remove)* | Handled in code. See the Force Update pattern in Step 6 |
 | `defaultChannel` | `defaultChannel` | Same value |
-| `directUpdate` | *(remove)* | Handled in code — see Step 6 |
-| `periodCheckDelay` | *(remove)* | Handled in code — sync on the App `resume` event instead (Step 6) |
-| `publicKey` | `publicKey` | **New value required** — generate a new key pair in Step 7. Do not reuse the Capgo key |
-| `resetWhenUpdate` | *(remove)* | Handled automatically by the SDK |
-| `responseTimeout` | `httpTimeout` | **Unit change**: Capgo uses seconds (default `20`), Capawesome uses milliseconds (default `60000`) — multiply by 1000 |
-| `statsUrl` | *(remove)* | Not needed |
-| `updateUrl` / `channelUrl` | `serverDomain` | Only set for a self-hosted reverse proxy. Domain only, without scheme or path. Default is `api.cloud.capawesome.io` |
-| `version` | *(remove)* | The native version code is used by the SDK |
+| `periodCheckDelay` | *(remove)* | Handled in code. See Step 6 |
+| `publicKey` | `publicKey` | **New value required**. Generate a new key pair in Step 7. Do not reuse the Capgo key |
+| `resetWhenUpdate` | *(remove)* | The app goes back to the built-in bundle after a native update by itself |
+| `responseTimeout` | `httpTimeout` | Capgo documents the default as `20` (20 seconds). Capawesome uses milliseconds (default `60000`). Multiply a value in seconds by 1000 |
+| `statsUrl` | *(remove)* | Not needed. Capawesome Cloud records update checks by itself (see Live Update Analytics) |
+| `updateUrl` / `channelUrl` | `serverDomain` | Only set it when the app must reach the API through a reverse proxy that the user runs. A domain without scheme and path. The default is `api.cloud.capawesome.io` |
+| `version` | *(remove)* | The SDK uses the native version code |
 
 All other Capgo options (`allowModifyUrl`, `allowModifyAppId`, `allowManualBundleError`, `allowPreview`, `persistCustomId`, `persistModifyUrl`, `allowSetDefaultChannel`, `keepUrlPathAfterReload`, `disableJSLogging`, `osLogging`, `shakeMenu`, `shakeMenuGesture`, `allowShakeChannelSelector`, `localS3`, `localHost`, `localWebHost`, `localSupa`, `localSupaAnon`, `localApi`, `localApiFiles`) have no equivalent — remove them.
 
@@ -216,31 +242,28 @@ Search all TypeScript/JavaScript files for imports of `@capgo/capacitor-updater`
 +import { LiveUpdate } from '@capawesome/capacitor-live-update';
 ```
 
-Replace **all** references to the `CapacitorUpdater` class with `LiveUpdate`, applying the method mapping below. Read `references/api-mapping.md` for the complete method, event, and result-field mapping. The most common replacements:
+Replace **all** references to the `CapacitorUpdater` class with `LiveUpdate`. Read `references/api-mapping.md` for the complete method, event, and result-field mapping. The most common replacements:
 
-**App ready notification** — `notifyAppReady()` becomes `ready()`. Keep it as early as possible in app startup:
+**App ready notification.** `notifyAppReady()` becomes `ready()`. Call it as early as possible at app start, and always before `sync()` or any other method that changes the bundle:
 
 ```diff
--import { CapacitorUpdater } from '@capgo/capacitor-updater';
-+import { LiveUpdate } from '@capawesome/capacitor-live-update';
-
 -CapacitorUpdater.notifyAppReady();
 +void LiveUpdate.ready();
 ```
 
-**Check for updates** — `getLatest()` becomes `fetchLatestBundle()`. The result fields change (`version` → `bundleId`, `url` → `downloadUrl`):
+**Check for updates.** `getLatest()` becomes `fetchLatestBundle()`. The result fields change (`version` → `bundleId`, `url` → `downloadUrl`). `bundleId` is `null` when no bundle is available:
 
 ```diff
 -const latest = await CapacitorUpdater.getLatest();
 -if (latest.url) {
 -  console.log('Update available:', latest.version);
 +const result = await LiveUpdate.fetchLatestBundle();
-+if (result.downloadUrl) {
++if (result.bundleId && result.downloadUrl) {
 +  console.log('Update available:', result.bundleId);
  }
 ```
 
-**Download a bundle** — `download()` becomes `downloadBundle()`:
+**Download a bundle.** `download()` becomes `downloadBundle()`. Pass the values that `fetchLatestBundle()` returned:
 
 ```diff
 -const bundle = await CapacitorUpdater.download({
@@ -248,12 +271,13 @@ Replace **all** references to the `CapacitorUpdater` class with `LiveUpdate`, ap
 -  version: latest.version
 -});
 +await LiveUpdate.downloadBundle({
-+  url: result.downloadUrl,
-+  bundleId: result.bundleId
++  artifactType: result.artifactType,
++  bundleId: result.bundleId,
++  url: result.downloadUrl
 +});
 ```
 
-**Set the next bundle** — `next()` becomes `setNextBundle()`. Capgo's `set()` (apply immediately) becomes `setNextBundle()` followed by `reload()`:
+**Set the next bundle.** `next()` becomes `setNextBundle()`. Capgo's `set()` (apply at once) becomes `setNextBundle()` followed by `reload()`:
 
 ```diff
 -await CapacitorUpdater.next({ id: bundle.id });
@@ -266,86 +290,31 @@ Replace **all** references to the `CapacitorUpdater` class with `LiveUpdate`, ap
 +await LiveUpdate.reload();
 ```
 
-**Channel switching** — prefer passing the channel directly to `sync(...)` or `fetchLatestBundle(...)` instead of persisting it with `setChannel()`:
+**Channel switching.** Pass the channel directly to `sync(...)` or `fetchLatestBundle(...)`. Use `setChannel({ channel })` only if the channel must be kept across app restarts. `setChannel({ channel: null })` replaces Capgo's `unsetChannel()`:
 
 ```diff
 -await CapacitorUpdater.setChannel({ channel: 'beta', triggerAutoUpdate: true });
 +await LiveUpdate.sync({ channel: 'beta' });
 ```
 
-Use `setChannel({ channel })` only if the channel assignment must persist across app restarts, and `setChannel({ channel: null })` as the replacement for Capgo's `unsetChannel()`.
-
 ### Step 6: Migrate the Update Strategy
 
-Map the recorded `autoUpdate` and `directUpdate` values to a Capawesome update strategy.
+Map the recorded `autoUpdate` value to a Capawesome update strategy. A deprecated `directUpdate` value counts like the `autoUpdate` mode of the same name (`true` counts as `'always'`).
 
-#### 6.1 Background Updates (Capgo default)
+| Capgo `autoUpdate` | What Capgo does | Section of `references/update-strategies.md` |
+|---|---|---|
+| `true`, `'atBackground'` (default) | Downloads in the foreground, applies when the app goes to the background | 1. Background |
+| `'atInstall'` | Applies at once only after a fresh install or a store update. Otherwise like `'atBackground'` | 1. Background. No option applies an update at once only after an install. Tell the user. If the user needs it, use 3. Force Update |
+| `'onLaunch'` | Applies at once on a cold start. Otherwise like `'atBackground'` | 3. Force Update |
+| `'always'` | Checks on every return to the foreground and applies at once | 2. Always Latest |
+| `'onlyDownload'` | Downloads and never applies by itself | 4. Manual |
+| `false`, `'off'` | No automatic checks | 4. Manual |
 
-For `autoUpdate: true`, `'atBackground'`, `'atInstall'`, or `'onLaunch'` **without** `directUpdate`, use the background strategy: set `autoUpdateStrategy: 'background'` in the config (already done in Step 4) — no sync code is needed. Downloaded updates are applied on the next app start.
+Read `references/update-strategies.md` and apply the section that the table names. It holds the code for each strategy. If `periodCheckDelay` was set, also apply its section 5.
 
-#### 6.2 Always Latest (Capgo `autoUpdate: 'always'`)
+Only the background strategy sets `autoUpdateStrategy: 'background'` in the config. For Force Update and Manual, remove `autoUpdateStrategy` from the `LiveUpdate` config of Step 4.
 
-Combine the background strategy with a `nextBundleSet` listener that prompts the user to apply the update immediately. Add this code early in the app's initialization:
-
-```typescript
-import { LiveUpdate } from '@capawesome/capacitor-live-update';
-
-LiveUpdate.addListener('nextBundleSet', async (event) => {
-  if (event.bundleId) {
-    const shouldReload = confirm('A new update is available. Install now?');
-    if (shouldReload) {
-      await LiveUpdate.reload();
-    }
-  }
-});
-```
-
-Copy this snippet exactly. Do not simplify or omit the `confirm()` dialog.
-
-#### 6.3 Force Update (Capgo `directUpdate` / `autoSplashscreen`)
-
-If Capgo was configured with `directUpdate` (any non-`false` value), replicate it by extending the splash screen until the sync completes. Omit `autoUpdateStrategy` from the config and add:
-
-```typescript
-import { SplashScreen } from '@capacitor/splash-screen';
-import { LiveUpdate } from '@capawesome/capacitor-live-update';
-
-const initializeApp = async () => {
-  const { nextBundleId } = await LiveUpdate.sync();
-  if (nextBundleId) {
-    await LiveUpdate.reload();
-  } else {
-    await SplashScreen.hide();
-  }
-};
-
-initializeApp();
-```
-
-This replaces both `directUpdate` and `autoSplashscreen` — no separate splash screen config is needed. This pattern may impact user experience on slow connections; consider the background strategy instead.
-
-#### 6.4 Manual / Download-Only (Capgo `autoUpdate: 'off'` or `'onlyDownload'`)
-
-Keep `autoUpdateStrategy` unset and migrate the existing manual `getLatest()`/`download()`/`next()` flow using the method mapping from Step 5, or replace the whole flow with a single `sync()` call. A common pattern is to sync on the App `resume` event:
-
-```typescript
-import { App } from '@capacitor/app';
-import { LiveUpdate } from '@capawesome/capacitor-live-update';
-
-void LiveUpdate.ready();
-
-App.addListener('resume', async () => {
-  await LiveUpdate.sync();
-});
-```
-
-With this pattern, downloaded updates are applied on the next app start.
-
-#### 6.5 Periodic Checks (Capgo `periodCheckDelay`)
-
-There is no interval-based check option. The background strategy already checks for updates on app start and resume (throttled to once every 15 minutes). For a custom interval, sync on the App `resume` event (see 6.4) or implement a JavaScript timer that calls `sync()`.
-
-#### 6.6 Sync the Capacitor Project
+Then sync the native projects:
 
 ```bash
 npx cap sync
@@ -355,15 +324,36 @@ npx cap sync
 
 Skip this step if Code Signing was not detected.
 
-Capgo's key system (`.capgo_key_v2`) provides end-to-end encryption, while Capawesome Cloud uses RSA signing for bundle integrity verification. The keys are **not** interchangeable — generate a new key pair:
+Capgo's key system (`.capgo_key_v2`) provides end-to-end encryption. Capawesome Cloud signs bundles with an RSA key pair, so that the app only applies bundles that come from the owner of the private key. The keys are **not** interchangeable. Generate a new key pair and write the private key to a path **outside the repository**:
 
 ```bash
-npx @capawesome/cli apps:liveupdates:generatesigningkey --app-type capacitor
+npx @capawesome/cli apps:liveupdates:generatesigningkey --app-type capacitor --public-key-path public.pem --private-key-path <PRIVATE_KEY_PATH>
 ```
 
-This prints the `publicKey` config snippet for `capacitor.config.ts`. Store the private key securely (e.g. as a CI/CD secret) and never commit it. Sign every upload by passing `--private-key` (see Step 8).
+The command prints a `publicKey` snippet without line breaks. Put that value into the `LiveUpdate` config in `capacitor.config`:
 
-Keep the `.capgo_key_v2` files until the migration is verified, then delete them (Step 9).
+```diff
+     LiveUpdate: {
+       appId: '<CAPAWESOME_APP_ID>',
++      publicKey: '-----BEGIN PUBLIC KEY-----...-----END PUBLIC KEY-----',
+     }
+```
+
+Rules for the private key:
+
+- Never open, print, or commit it. If it lies inside the repository, add its file name to `.gitignore`.
+- Sign every upload with `--private-key <PRIVATE_KEY_PATH>` (see Step 8). The path must end in `.pem`.
+- For CI/CD, the user stores it as a secret of the CI system.
+
+To make sure that a channel only accepts signed bundles, mark it as protected. Use `--protected` on `apps:channels:create`, or for an existing channel:
+
+```bash
+npx @capawesome/cli apps:channels:update --app-id <APP_ID> --channel-id <CHANNEL_ID> --protected
+```
+
+Get the channel ID with `npx @capawesome/cli apps:channels:list --app-id <APP_ID> --json`.
+
+Keep the `.capgo_key_v2` files until the migration is verified, then delete them (Step 10).
 
 ### Step 8: Update CI/CD Pipelines
 
@@ -371,96 +361,89 @@ Skip this step if CI/CD was not detected.
 
 #### 8.1 Replace Authentication
 
-Generate a token in the [Capawesome Cloud Console](https://console.cloud.capawesome.io) and store it as a CI/CD secret named `CAPAWESOME_CLOUD_TOKEN`. Then replace the Capgo API key:
+The user creates a token in the [Capawesome Cloud Console](https://console.cloud.capawesome.io/settings/tokens) and stores it as a CI/CD secret named `CAPAWESOME_TOKEN`.
+
+The Capawesome CLI reads the token from the environment variable `CAPAWESOME_TOKEN` (or `CAPAWESOME_CLOUD_TOKEN`) by itself. Expose the secret as an environment variable of the job and remove the Capgo login step. The token then never appears in a command:
 
 ```diff
--- run: npx @capgo/cli@latest login "$CAPGO_API_KEY"
-+- run: npx @capawesome/cli login --token ${{ secrets.CAPAWESOME_CLOUD_TOKEN }}
++env:
++  CAPAWESOME_TOKEN: ${{ secrets.CAPAWESOME_TOKEN }}
+ steps:
+-  - run: npx @capgo/cli@latest login "$CAPGO_API_KEY"
 ```
 
-Capgo commands often pass `--apikey` (or `-a`) inline instead of using `login` — remove those flags; the Capawesome CLI uses the token from `login --token`.
+The example uses the GitHub Actions syntax. Capgo commands often pass `--apikey` (or `-a`) inline. Remove those options too.
 
 #### 8.2 Replace CLI Commands
 
-Use the following command mapping (Capgo identifies apps by bundle ID as a positional argument; Capawesome uses `--app-id <UUID>`):
-
-| Capgo CLI | Capawesome CLI Equivalent |
-|---|---|
-| `npx @capgo/cli login <API_KEY>` | `npx @capawesome/cli login --token <TOKEN>` |
-| `npx @capgo/cli init <API_KEY> <BUNDLE_ID>` | No equivalent — follow this skill's steps instead |
-| `npx @capgo/cli app add <BUNDLE_ID>` | `npx @capawesome/cli apps:create --name <NAME>` |
-| `npx @capgo/cli app list` | `npx @capawesome/cli apps:list` |
-| `npx @capgo/cli app delete <BUNDLE_ID>` | `npx @capawesome/cli apps:delete --app-id <APP_ID>` |
-| `npx @capgo/cli bundle upload <BUNDLE_ID> --path <PATH> --channel <CH>` | `npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <PATH> --channel <CH>` |
-| `bundle upload --delta` / `--delta-only` | `apps:liveupdates:upload --artifact-type manifest` |
-| `bundle upload --key-v2 <KEY_PATH>` | `apps:liveupdates:upload --private-key <KEY_PATH>` |
-| `bundle upload --rollout <PCT>` | `apps:liveupdates:upload --rollout-percentage <PCT>` |
-| `bundle upload --min-update-version <V>` | `--android-min`/`--ios-min` flags (**native** version constraints, not bundle versions) |
-| `bundle upload -e <URL>` (external/self-hosted) | `apps:liveupdates:register --url <URL>` |
-| `bundle zip` | `apps:liveupdates:bundle` |
-| `bundle list` / `bundle delete` / `bundle cleanup` | Manage bundles in the Console; set a bundle limit per channel for automatic cleanup |
-| `channel add <CH> <BUNDLE_ID>` | `apps:channels:create --app-id <APP_ID> --name <CH>` |
-| `channel delete <CH> <BUNDLE_ID>` | `apps:channels:delete --app-id <APP_ID> --name <CH>` |
-| `channel list <BUNDLE_ID>` | `apps:channels:list --app-id <APP_ID>` |
-| `channel set <CH> <BUNDLE_ID> --bundle <V>` | `apps:liveupdates:rollback --app-id <APP_ID> --channel <CH>` (previous bundle) or re-upload the desired bundle |
-| `channel set <CH> <BUNDLE_ID> --rollout-percentage <PCT>` | `apps:liveupdates:rollout --app-id <APP_ID> --channel <CH> --percentage <PCT>` |
-| `key create` | `apps:liveupdates:generatesigningkey` |
-| `build request` (Capgo native builds) | `apps:builds:create` — use the `capawesome-cloud` skill's Native Builds section |
-| `doctor` | `doctor` |
+Read `references/cli-mapping.md` and replace every recorded Capgo CLI command with its Capawesome CLI equivalent. Capgo takes the app as a bundle ID in a positional argument. Capawesome takes `--app-id <UUID>`.
 
 **Example upload replacement:**
 
 ```diff
 -npx @capgo/cli@latest bundle upload com.example.app --apikey "$CAPGO_API_KEY" --path ./dist --channel production
-+npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path ./dist --channel production
++npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path ./dist --channel production --yes
 ```
 
-There is no equivalent for Capgo's `--bundle <VERSION>` flag — Capawesome Cloud assigns a bundle ID automatically. Use `--git-ref` to associate a Git reference and `--custom-property key=value` for custom metadata instead.
+There is no equivalent for Capgo's `--bundle <VERSION>` option. Capawesome Cloud assigns the bundle ID itself. Use `--git-ref` to link a Git reference and `--custom-property key=value` for own metadata, for example a version number.
 
-### Step 9: Test and Verify
+Pin the CLI version in a pipeline, for example `npx @capawesome/cli@4.30.0`.
 
-#### 9.1 Verify Live Updates
+### Step 9: Migrate Native Builds
 
-Ask the user whether to test live update functionality. If accepted:
+Skip this step if Native Builds was not detected.
+
+Capgo `build request` maps to Capawesome Cloud Native Builds, and store submission maps to App Store Publishing. Use the `capawesome-cloud` skill to set them up: Git connection, signing certificates, environments, and store destinations. Then replace the commands with the mapping in `references/cli-mapping.md`.
+
+### Step 10: Test and Verify
+
+#### 10.1 Verify Live Updates
+
+Ask the user whether to test live updates. If yes:
 
 1. Make a small, visible change in the app (e.g., append " - Migration Test" to a heading).
 2. Build the web assets: `npm run build`.
-3. Upload the bundle:
+3. Upload the bundle. `<WEB_ASSETS_DIR>` is the `webDir` of `capacitor.config` (e.g. `www` or `dist`):
    ```bash
-   npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --channel <CHANNEL_NAME>
+   npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --channel <CHANNEL_NAME> --path <WEB_ASSETS_DIR> --yes
    ```
+   Add `--private-key <PRIVATE_KEY_PATH>` if code signing is set up.
 4. Revert the visible change, rebuild, and sync:
    ```bash
    npm run build && npx cap sync
    ```
-5. Open the native project (`npx cap open ios` or `npx cap open android`) and run on a device or emulator.
-6. Verify the live update is applied. With `autoUpdateStrategy: "background"`, force-close and reopen the app, or switch away from the app and return after more than 15 minutes to trigger a check.
+5. The user runs the app on a device or emulator (`npx cap run android` or `npx cap run ios`). Do not use live reload for this test.
+6. The user checks that the change from step 1 appears. With `autoUpdateStrategy: "background"`, force-close the app and open it again. The update is downloaded at the first start and applied at the next one.
 
-#### 9.2 Clean Up
+#### 10.2 Clean Up
 
 After all features are verified:
 
-1. Confirm `@capgo/capacitor-updater` and `@capgo/cli` are removed from `package.json`.
-2. Confirm the `CapacitorUpdater` config is removed from `capacitor.config.ts`/`capacitor.config.json`.
-3. Delete `.capgo_key_v2` and `.capgo_key_v2.pub` from the project root (if present).
+1. Confirm that `@capgo/capacitor-updater` and `@capgo/cli` are removed from `package.json`.
+2. Confirm that the `CapacitorUpdater` config is removed from `capacitor.config.ts` or `capacitor.config.json`.
+3. Ask the user before deleting `.capgo_key_v2` and `.capgo_key_v2.pub` from the project root (if present). Bundles for app versions that still use Capgo need the old key.
 4. Remove Capgo CI/CD secrets (e.g. `CAPGO_API_KEY`) and any remaining `@capgo/cli` commands.
-5. Remind the user to cancel their Capgo subscription once all app versions using Capgo have been phased out.
+5. Tell the user to keep Capgo running until no installed app version uses the Capgo plugin any more.
 
 ## Error Handling
 
-- `npx cap sync` fails after the plugin swap → Verify the installed `@capawesome/capacitor-live-update` version matches the Capacitor version in `package.json` (`@latest` for 8, `@v7-lts` for 7, `@v6-lts` for 6).
-- `CapacitorUpdater is not defined` or similar runtime errors → Ensure all imports were updated from `@capgo/capacitor-updater` to `@capawesome/capacitor-live-update` and the class name changed from `CapacitorUpdater` to `LiveUpdate`.
-- App reverts to the previous bundle after an update → `LiveUpdate.ready()` is not called early enough (Capgo's `notifyAppReady()` equivalent). Add it as the first call in app initialization, or increase `readyTimeout`.
-- No update is applied although a bundle was uploaded → Verify the `appId` in the config is the Capawesome Cloud UUID (not the Capgo bundle ID) and that the upload targeted the channel the device resolves (check with `getChannel()`).
-- Updates not detected with `autoUpdateStrategy: "background"` → Updates are only checked if the last check was more than 15 minutes ago. Force-close and restart the app.
-- Signature verification fails after enabling code signing → The Capgo key pair was reused. Generate a new key pair with `apps:liveupdates:generatesigningkey`, update `publicKey` in the config, and re-upload with `--private-key`.
+- `npx cap sync` fails after the plugin swap → Check that the installed `@capawesome/capacitor-live-update` version matches the Capacitor version in `package.json` (`@latest` for 8, `@v7-lts` for 7, `@v6-lts` for 6).
+- `CapacitorUpdater is not defined` or a similar runtime error → An import still points to `@capgo/capacitor-updater`, or the class name was not changed from `CapacitorUpdater` to `LiveUpdate`.
+- The app goes back to the built-in bundle after an update → `LiveUpdate.ready()` is not called in time (the equivalent of Capgo's `notifyAppReady()`). Call it as the first step of the app start, or raise `readyTimeout`.
+- No update is applied although a bundle was uploaded → Check that `appId` in the config is the Capawesome Cloud UUID (not the Capgo bundle ID) and that the upload went to the channel of the device (check with `getChannel()`). The **Analytics** page of the app in the Console shows why devices got no update.
+- Updates are not found with `autoUpdateStrategy: "background"` → On resume, a check only runs if the last one is more than 15 minutes old. Force-close and restart the app.
+- `downloadBundle()` rejects with `BUNDLE_ALREADY_EXISTS` → The bundle is already on the device. Check with `getBundles()` first.
+- Signature verification fails → The bundle was signed with a key that does not belong to the `publicKey` of the app, or the Capgo key pair was reused. Generate a new key pair (Step 7), update `publicKey`, ship a new native build, and upload with `--private-key`.
+- An upload to a protected channel fails → The bundle is not signed. Add `--private-key`.
 - `setConfig is not a function` → The installed plugin release is outdated. Update to the latest release of the matching dist-tag (`@latest` for Capacitor 8, `@v7-lts` for 7, `@v6-lts` for 6) — all current tag releases include `setConfig()`.
-- `fetchChannels()` returns an error → Channel discovery must be enabled for the app in the Capawesome Cloud Console.
-- CI/CD pipeline fails after migration → Ensure the `CAPAWESOME_CLOUD_TOKEN` secret is set, `login --token` runs before other commands, and every command passes `--app-id` with the Capawesome Cloud UUID.
+- `fetchChannels()` returns no channels or an error → Channel discovery is off for the app. Turn it on with `npx @capawesome/cli apps:update --app-id <APP_ID> --channel-discovery true`.
+- `You must provide ... when running in non-interactive environment` → A required option is missing. Add the option that the message names.
+- A CI/CD pipeline fails after the migration → Check that the `CAPAWESOME_TOKEN` secret is set as an environment variable of the job and that every command passes `--app-id` with the Capawesome Cloud UUID.
 
 ## Related Skills
 
-- **`capawesome-cloud`** — Detailed Capawesome Cloud setup procedures for Live Updates, Native Builds, and App Store Publishing.
-- **`capawesome-cli`** — Installing, configuring, and using the Capawesome CLI.
-- **`ionic-appflow-migration`** — Use this skill instead if the project migrates from Ionic Appflow rather than Capgo.
-- **`capawesome-mcp`** — Connect an MCP client to the hosted Capawesome MCP server for always-current documentation and Capawesome Cloud management.
+- **`capawesome-cloud`**: Setup of Live Updates, Native Builds, App Store Publishing, and Automations in Capawesome Cloud.
+- **`capawesome-cli`**: Installation, authentication, and CI/CD usage of the Capawesome CLI.
+- **`capacitor-plugins`**: Installation and platform configuration of `@capawesome/capacitor-live-update` and other plugins.
+- **`ionic-appflow-migration`**: Use this skill instead if the project migrates from Ionic Appflow, not from Capgo.
+- **`capawesome-mcp`**: Connect an MCP client to the hosted Capawesome MCP server for current documentation and Capawesome Cloud management.

@@ -13,7 +13,7 @@ npm install @capawesome/capacitor-pdf-generator
 npx cap sync
 ```
 
-No additional permissions or configuration are required. On Web, all methods reject as unimplemented.
+No additional permissions or configuration are required. On Web, all methods reject as unimplemented. Use `window.print()` with print CSS there.
 
 ## Usage
 

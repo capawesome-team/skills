@@ -2,6 +2,8 @@
 
 Unofficial Capacitor plugin for the ML Kit GenAI Prompt API. Runs on-device text and multimodal prompts through Gemini Nano.
 
+**Package:** `@capacitor-mlkit/genai-prompt`
+
 **Platforms:** Android
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-prompt/
 
@@ -16,9 +18,14 @@ npx cap sync
 
 ### Android
 
-Requires `minSdkVersion` 26 or higher in `android/variables.gradle`.
+Requires API level 26 or higher. If `minSdkVersion` in `android/variables.gradle` is lower than `26`, raise it:
 
-Optional `variables.gradle` variable: `mlkitGenaiPromptVersion` (default: `1.0.0-beta2`).
+```diff
+-    minSdkVersion = 24
++    minSdkVersion = 26
+```
+
+Optional `android/variables.gradle` variable: `mlkitGenaiPromptVersion` (default: `1.0.0-beta2`).
 
 ### iOS
 
@@ -46,3 +53,4 @@ console.log(text);
 - Powered by Gemini Nano via Android AICore. Requires a Gemini-Nano-capable device with a locked bootloader; unsupported devices report `FeatureStatus.Unavailable`.
 - The feature model must be downloaded once via `downloadFeature()`; track progress with the `downloadProgress` event and stream partial output with `inferenceProgress`.
 - Supports an optional `imagePath` for multimodal prompts. Prompts should stay under ~4,000 tokens; output is not moderated. Validated for English and Korean.
+- `generateContent()` also takes the optional `temperature`, `topK` and `maxOutputTokens`. Avoid use cases that need more than 256 output tokens.

@@ -15,7 +15,7 @@ npx cap sync
 
 ### Android
 
-If you are using Proguard, add the following to your `proguard-rules.pro` file:
+If the app uses Proguard, add the following rule to `android/app/proguard-rules.pro`:
 
 ```
 -keep class io.capawesome.capacitorjs.plugins.** { *; }

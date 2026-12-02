@@ -4,18 +4,13 @@ Capacitor plugin for scanning documents with the native, full-screen scanner on 
 
 **Package:** `@capawesome-team/capacitor-document-scanner`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/document-scanner/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-document-scanner
@@ -32,11 +27,9 @@ No `android/app/src/main/AndroidManifest.xml` changes are required. The Google-p
 
 #### Variables
 
-To change the default dependency version, add to `android/variables.gradle` inside the `ext` block:
+Optionally define in `android/variables.gradle` inside the `ext` block:
 
-```groovy
-playServicesMlkitDocumentScannerVersion = '16.0.0'
-```
+- `$playServicesMlkitDocumentScannerVersion` version of `com.google.android.gms:play-services-mlkit-document-scanner` (default: `16.0.0`)
 
 This is only needed to resolve dependency conflicts with other plugins.
 

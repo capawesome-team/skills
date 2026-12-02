@@ -15,11 +15,14 @@ npx cap sync
 
 ### iOS
 
-Add the **Sign in with Apple** capability:
+The app needs the **Sign in with Apple** capability. Add its entitlement by the rule in [ios-entitlements.md](ios-entitlements.md):
 
-1. Open your app target in Xcode.
-2. Go to the **Signing & Capabilities** tab.
-3. Click **+ Capability** and add **Sign in with Apple**.
+```xml
+<key>com.apple.developer.applesignin</key>
+<array>
+    <string>Default</string>
+</array>
+```
 
 ### Web
 

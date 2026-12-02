@@ -5,14 +5,15 @@ Unofficial Capacitor plugin for PostHog analytics. Supports event capture, user 
 **Package:** `@capawesome/capacitor-posthog`
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/posthog/
-**Capawesome Insiders:** No
 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-posthog posthog-js
+npm install @capawesome/capacitor-posthog posthog-js@1
 npx cap sync
 ```
+
+Keep the version of `posthog-js`. The plugin only accepts version 1 (`^1.306.2`).
 
 ### Android Variables
 
@@ -22,6 +23,8 @@ Defined in `android/variables.gradle`:
 - `$androidxCoreKtxVersion` version of `androidx.core:core-ktx` (default: `1.13.1`)
 
 ## Configuration
+
+The Capacitor configuration only works on Android and iOS. On the Web, call `Posthog.setup()` at runtime instead (see Usage).
 
 Configure via `capacitor.config.ts`:
 
@@ -63,8 +66,11 @@ Key configuration options:
 | `apiHost` | `https://us.i.posthog.com` | API host or reverse proxy URL |
 | `uiHost` | - | PostHog UI host (Web only, for reverse proxy setups) |
 | `enableSessionReplay` | `false` | Enable session recording |
+| `sessionReplayConfig` | - | Session recording options, such as `maskAllTextInputs`, `maskAllImages`, `captureNetworkTelemetry` |
+| `captureApplicationLifecycleEvents` | `true` | Capture application lifecycle events (since 8.3.0) |
+| `autoCaptureExceptions` | `false` | Capture unhandled exceptions automatically (since 8.5.0) |
 
-Alternatively, call `Posthog.setup()` at runtime instead of using Capacitor config.
+Alternatively, call `Posthog.setup()` at runtime instead of using Capacitor config. Never do both.
 
 ## Usage
 
@@ -121,7 +127,9 @@ await Posthog.reset();
 
 ## Notes
 
-- If using Capacitor config for setup, do not call `setup()` at runtime.
+- If using Capacitor config for setup, do not call `setup()` at runtime. Without Capacitor config, call `setup()` before any other method.
+- `captureException({ message, name, stacktrace, properties })` reports a handled exception (since 8.5.0).
+- Other methods: `alias()`, `group()`, `register()` / `unregister()` (super properties), `setPersonProperties()`, `getDistinctId()`, `getSessionId()`, `getFeatureFlagPayload()`, `optIn()` / `optOut()` / `isOptOut()`, `startSessionRecording()` / `stopSessionRecording()`.
 - `flush()` is only available on Android and iOS.
 - `screen()` is only available on Android and iOS.
 - For reverse proxy setups, set `apiHost` to the proxy URL and `uiHost` to the PostHog app host. `uiHost` is Web-only.

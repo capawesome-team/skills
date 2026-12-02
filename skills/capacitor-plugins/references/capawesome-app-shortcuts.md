@@ -31,10 +31,40 @@ In `capacitor.config.json`:
 
 ### iOS
 
-Add to `ios/App/App/AppDelegate.swift`:
+Check whether `ios/App/App/SceneDelegate.swift` exists. If it does, the app uses the UIScene lifecycle (default since Capacitor 8.5). Apply only the matching variant.
+
+**UIScene lifecycle.** Add to `ios/App/App/SceneDelegate.swift`:
 
 ```diff
-+ import CapawesomeCapacitorAppShortcuts
++ import AppShortcutsPlugin
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+
+        window = UIWindow(windowScene: windowScene)
+        window?.rootViewController = CAPBridgeViewController()
+        window?.makeKeyAndVisible()
+
++        if let shortcutItem = connectionOptions.shortcutItem {
++            NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
++        }
+
+        SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+    }
+
++    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
++        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
++        completionHandler(true)
++    }
+```
+
+**No UIScene lifecycle.** Add to `ios/App/App/AppDelegate.swift` instead:
+
+```diff
++ import AppShortcutsPlugin
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -42,7 +72,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
 +        if let shortcutItem = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
 +            NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+            return true
++            return false
 +        }
         return true
     }
@@ -51,6 +81,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 +        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
 +        completionHandler(true)
 +    }
+```
+
+**CocoaPods.** If the project uses CocoaPods (`ios/App/Podfile` exists) instead of Swift Package Manager, import `CapawesomeCapacitorAppShortcuts` in place of `AppShortcutsPlugin`:
+
+```diff
++ import CapawesomeCapacitorAppShortcuts
 ```
 
 ## Usage
@@ -96,7 +132,8 @@ await AppShortcuts.addListener('click', (event) => {
 
 ## Notes
 
-- On iOS, the `AppDelegate.swift` modifications are required for handling shortcuts when the app is launched from a shortcut.
+- On iOS, the `SceneDelegate.swift` or `AppDelegate.swift` modifications are required for handling shortcuts when the app is launched from a shortcut.
+- The `shortcuts` config option is only available on Android and iOS.
 - On iOS, the `icon` and `description` must be used together on each shortcut.
 - `icon` supports platform-specific values:
   - Android: drawable resource name (e.g., `"alert_dark_frame"`), R.drawable integer, or base64 image string.

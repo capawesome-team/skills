@@ -2,6 +2,8 @@
 
 Capacitor plugin for reading app configurations written by a MDM (Mobile Device Management) provider such as VMWare Workspace One.
 
+**Package:** `@capacitor-community/mdm-appconfig`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/mdm-appconfig
 

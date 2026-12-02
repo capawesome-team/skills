@@ -22,7 +22,7 @@ This plugin only affects natively rendered strings (e.g. permission dialogs, not
 
 #### Variables
 
-This project variable can be set in `android/app/variables.gradle`:
+This project variable can be set in `android/variables.gradle`:
 
 - `$androidxAppCompatVersion` version of `androidx.appcompat:appcompat` (default: `1.7.1`)
 
@@ -45,7 +45,7 @@ To integrate the app language into the system settings (Android 13+), declare th
     android:localeConfig="@xml/locales_config">
 ```
 
-To persist the selected language across app restarts on Android 12 and below, add the following `<service>` inside the `<application>` tag of `AndroidManifest.xml`:
+To persist the selected language across app restarts on Android 12 and below, add the following `<service>` inside the `<application>` tag of `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <service

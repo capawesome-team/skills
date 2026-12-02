@@ -5,18 +5,11 @@ Capacitor plugin for NFC tag reading, writing, and emulation. Supports NDEF, Hos
 **Package:** `@capawesome-team/capacitor-nfc`
 **Platforms:** Android, iOS, Web
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/nfc/
-**Capawesome Insiders:** Yes (requires license key)
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-nfc
@@ -52,7 +45,7 @@ To use Host Card Emulation, add the following service **inside** the `applicatio
 </service>
 ```
 
-Create `android/app/src/main/res/xml/apduservice.xml`:
+Create `android/app/src/main/res/xml/apduservice.xml`. This example declares one AID group with two proprietary AIDs:
 
 ```xml
 <host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
@@ -66,6 +59,12 @@ Create `android/app/src/main/res/xml/apduservice.xml`:
 </host-apdu-service>
 ```
 
+The file references the string resources `servicedesc` and `aiddescription`. Add both to `android/app/src/main/res/values/strings.xml`. More details: https://developer.android.com/develop/connectivity/nfc/hce#manifest-declaration
+
+#### Launch the app from an NFC tag (optional)
+
+This needs an intent filter in `android/app/src/main/AndroidManifest.xml`. See https://developer.android.com/guide/topics/connectivity/nfc/nfc#dispatching.
+
 #### Proguard
 
 If using Proguard, add to `android/app/proguard-rules.pro`:
@@ -78,7 +77,7 @@ If using Proguard, add to `android/app/proguard-rules.pro`:
 
 #### Entitlements
 
-The `ios/App/App/App.entitlements` file must contain:
+The app needs the **Near Field Communication Tag Reading** capability. Add its entitlement by the rule in [ios-entitlements.md](ios-entitlements.md). The entitlements file must contain this key with both values:
 
 ```xml
 <key>com.apple.developer.nfc.readersession.formats</key>
@@ -96,6 +95,10 @@ Add to `ios/App/App/Info.plist`:
 <key>NFCReaderUsageDescription</key>
 <string>The app enables the reading and writing of various NFC tags.</string>
 ```
+
+#### Launch the app from an NFC tag (optional)
+
+The tag needs a URI record with a universal link or a supported URL scheme. See https://developer.apple.com/documentation/corenfc/adding_support_for_background_tag_reading.
 
 ## Usage
 
@@ -135,13 +138,44 @@ const write = async () => {
 };
 ```
 
-### Check NFC support and status
+### Check NFC availability and status
 
 ```typescript
 import { Nfc } from '@capawesome-team/capacitor-nfc';
 
-const { nfc } = await Nfc.isSupported();
-const { isEnabled } = await Nfc.isEnabled(); // Android only
+const { nfc, hce } = await Nfc.isAvailable(); // hce: Host Card Emulation
+const { isEnabled } = await Nfc.isEnabled();
+```
+
+### Send raw commands
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { Nfc, NfcTagTechType } from '@capawesome-team/capacitor-nfc';
+
+// Call this inside a `nfcTagScanned` handler.
+const readSignature = async () => {
+  if (Capacitor.getPlatform() === 'android') {
+    await Nfc.connect({ techType: NfcTagTechType.NfcA });
+    const result = await Nfc.transceive({ data: [60, 0] });
+    await Nfc.close();
+    return result;
+  }
+  return Nfc.transceive({ techType: NfcTagTechType.NfcA, data: [60, 0] });
+};
+```
+
+### Respond to APDU commands (HCE, Android only)
+
+```typescript
+import { Nfc } from '@capawesome-team/capacitor-nfc';
+
+await Nfc.addListener('commandReceived', async (event) => {
+  const command = event.data;
+  const isSelect = command[0] === 0x00 && command[1] === 0xa4;
+  // 0x9000 = success, 0x6D00 = instruction not supported
+  await Nfc.respond({ data: isSelect ? [0x90, 0x00] : [0x6d, 0x00] });
+});
 ```
 
 ## Notes
@@ -150,6 +184,10 @@ const { isEnabled } = await Nfc.isEnabled(); // Android only
 - `write()`, `makeReadOnly()`, `erase()`, `format()`, and `transceive()` must be called from within a `nfcTagScanned` handler.
 - `makeReadOnly()` is permanent and cannot be undone.
 - `format()` is only available on Android.
-- On Android, `transceive()` requires calling `connect()` first and `close()` after.
-- On iOS, the scan session displays a system NFC Reader Session alert.
+- `transceive()` is only available on Android and iOS. On Android it requires calling `connect()` first and `close()` after. On iOS pass the `techType` to `transceive()` itself.
+- On iOS, the scan session displays a system NFC Reader Session alert. Change its text with `setAlertMessage()` (iOS only).
+- `isSupported()` is deprecated. Use `isAvailable()` (since 7.2.0).
+- `isEnabled()` works on all platforms. On iOS and Web it tells whether NFC reading is available, because there is no global NFC switch.
+- `openSettings()`, `getAntennaInfo()`, `respond()` and the events `commandReceived` and `nfcLinkDeactivated` are only available on Android. The event `scanSessionCanceled` is only available on iOS. `scanSessionError` reports a failed session.
+- `checkPermissions()` and `requestPermissions()` are only needed on Web. On Android and iOS they always return `granted`.
 - The `NfcUtils` class provides helper methods for creating NDEF records (text, URI, etc.).

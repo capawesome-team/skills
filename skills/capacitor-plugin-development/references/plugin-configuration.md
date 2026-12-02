@@ -23,7 +23,7 @@ App developers configure plugin values under `plugins.<PluginJSName>` in their C
 Or in TypeScript:
 
 ```typescript
-import { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   plugins: {
@@ -79,15 +79,27 @@ declare module '@capacitor/cli' {
 }
 ```
 
-Add this declaration to `src/definitions.ts` or a separate `src/config.ts` file that is re-exported from `src/index.ts`.
+Add this declaration to `src/definitions.ts` or a separate `src/config.ts` file that is re-exported from `src/index.ts`. Put this line at the top of the file that holds the declaration, so that the types of `@capacitor/cli` are loaded:
+
+```typescript
+/// <reference types="@capacitor/cli" />
+```
+
+App developers only get the types if their Capacitor config file is `capacitor.config.ts` and it references the types of the plugin in its first line. Document this line in the plugin README:
+
+```typescript
+/// <reference types="@capawesome/capacitor-example" />
+```
 
 ## Reading Configuration on iOS
 
 ```swift
 let style = getConfig().getString("style") ?? "light"
-let maxRetries = getConfig().getInt("maxRetries") ?? 3
+let maxRetries = getConfig().getInt("maxRetries", 3)
 let iconColor = getConfig().getString("iconColor") ?? "#000000"
 ```
+
+`getString` returns an optional. `getInt`, `getBoolean` and `getDouble` take the default value as the second argument and return a non-optional value.
 
 ## Reading Configuration on Android
 

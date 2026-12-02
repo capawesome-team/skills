@@ -2,6 +2,8 @@
 
 Control screen brightness on iOS and Android devices.
 
+**Package:** `@capacitor-community/screen-brightness`
+
 **Platforms:** Android, iOS
 **Documentation:** https://github.com/capacitor-community/screen-brightness
 

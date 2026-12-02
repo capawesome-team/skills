@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for the Intercom live chat and customer support plat
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-intercom
+npm install @capawesome/capacitor-intercom @intercom/messenger-js-sdk@0.0.20
 npx cap sync
 ```
+
+Keep the version of `@intercom/messenger-js-sdk`. The plugin only accepts version 0.0.20 (`^0.0.20`).
 
 Requires an active [Intercom](https://www.intercom.com/) account. The **App ID** and the platform-specific **API keys** are in the Intercom dashboard under **Settings → Installation**.
 
@@ -21,7 +23,7 @@ Requires an active [Intercom](https://www.intercom.com/) account. The **App ID**
 
 #### Variables
 
-Defined in your app's `variables.gradle`:
+Defined in `android/variables.gradle`:
 
 - `$intercomSdkVersion` version of `io.intercom.android:intercom-sdk-base` (default: `18.4.0`)
 
@@ -61,7 +63,7 @@ To manage push notifications yourself (and coexist with other push plugins), dis
 
 #### Push Notifications
 
-1. Enable the **Push Notifications** capability for the app target in Xcode.
+1. The app needs the **Push Notifications** capability. It is the `aps-environment` key with the value `development` in the entitlements file of the app. Add the key by the rule in [ios-entitlements.md](ios-entitlements.md).
 2. Register for remote notifications (e.g. via `@capacitor-firebase/messaging` or `@capacitor/push-notifications`).
 3. Forward the APNs device token as a hexadecimal string:
 
@@ -137,6 +139,7 @@ const { count } = await Intercom.getUnreadConversationCount();
 - `initialize(...)` must be called before every other method.
 - Identity verification: generate the user hash (HMAC) or JWT on your backend and call `setUserHash(...)` / `setUserJwt(...)` **before** logging in the user. Never ship the secret key in the app.
 - Spaces (`present`): `home`, `messages`, `help-center`, `tickets`. Content types (`presentContent`): `article`, `carousel`, `conversation`, `help-center-collections`, `survey`. `help-center-collections` takes `ids`, the others take `id`.
+- More methods: `logEvent(...)` and `setInAppMessagesVisible(...)`.
 - The deprecated `register*` login methods are intentionally not exposed — use `loginUser(...)` and `loginUnidentifiedUser(...)`.
 - Android and iOS only: `handlePushNotification(...)`, `isIntercomPushNotification(...)`, `sendPushTokenToIntercom(...)`, `setBottomPadding(...)`, and the `carousel` and `help-center-collections` content types.
 - `messengerShown` / `messengerHidden` are not emitted on Android (the SDK exposes no visibility hook).

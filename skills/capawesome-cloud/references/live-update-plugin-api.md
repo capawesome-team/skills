@@ -1,15 +1,19 @@
 # Live Update Plugin API Reference
 
-The Capacitor and Cordova plugins share the same method and event surface (full API parity). Only the runtime access differs:
+The Capacitor and Cordova plugins share the same methods. The runtime access differs:
 
 - **Capacitor** — `import { LiveUpdate } from "@capawesome/capacitor-live-update";` then call `LiveUpdate.<method>()`.
 - **Cordova** — access via `cordova.plugins.LiveUpdate.<method>()` after the `deviceready` event has fired. For TypeScript typings: `import type { LiveUpdatePlugin } from "@capawesome/cordova-live-update";`.
 
 The method signatures below use the Capacitor `LiveUpdate` object; for Cordova, replace `LiveUpdate` with `cordova.plugins.LiveUpdate`.
 
-> **"Since" versions:** These markers indicate when a feature was introduced on the plugin's mainline — not availability per Capacitor version. The latest `v6-lts` (Capacitor 6) and `v7-lts` (Capacitor 7) releases include all features of the latest v8 (`latest`) release. Always install the latest release of the app's dist-tag.
+> **"Since" versions:** These markers show when a feature was introduced on the main line of the plugin. They do not say what a Capacitor 6 or 7 release holds. The `v6-lts` and `v7-lts` releases can lack features of the v8 line, for example Electron support. On Capacitor 6 or 7, check the README of the installed version (`node_modules/@capawesome/capacitor-live-update/README.md`) before using a feature whose "Since" version is higher than the installed version, for example a feature marked 8.x. Always install the latest release of the app's dist-tag.
 
 > `getBundles()` is deprecated — use `getDownloadedBundles()` instead.
+
+> All methods work on Android, iOS and Electron (Capacitor) and on Android and iOS (Cordova). They do not work on the web platform.
+
+> The Cordova plugin documents the events `downloadBundleProgress` and `nextBundleSet`. Before using the `reloaded` event, the `ErrorCode` values, or result fields marked with a version of 8.3.0 or higher in a Cordova app, check https://capawesome.io/docs/sdks/cordova/live-update/.
 
 ## Methods
 
@@ -19,15 +23,17 @@ The method signatures below use the Capacitor `LiveUpdate` object; for Cordova, 
 ready() => Promise<ReadyResult>
 ```
 
-Notify the plugin that the app is ready. Call as early as possible to prevent rollback. Returns `{ currentBundleId, previousBundleId, rollback }`.
+Notify the plugin that the app is ready. Call as early as possible to prevent rollback. Always call it before `sync()` or any other method that changes the bundle. Returns `{ currentBundleId, previousBundleId, rollback }`.
 
 ### sync(options?)
 
 ```typescript
-sync(options?: { channel?: string }) => Promise<{ nextBundleId: string | null }>
+sync(options?: { channel?: string }) => Promise<{ nextBundleId: string | null; customProperties?: { [key: string]: string } }>
 ```
 
-Fetch the latest bundle from Capawesome Cloud, download it, and set it as the next bundle. Call `reload()` or restart the app to apply. Returns `null` if up-to-date.
+Fetch the latest bundle from Capawesome Cloud, download it, and set it as the next bundle. Call `reload()` or restart the app to apply. `nextBundleId` is `null` if the app is up-to-date. `customProperties` holds the custom properties of the next bundle when it has some. Since 8.9.0.
+
+The `channel` option overrides the channel for this single call. It is not persisted. A forced channel of the device in Capawesome Cloud wins over it.
 
 ### reload()
 
@@ -35,7 +41,7 @@ Fetch the latest bundle from Capawesome Cloud, download it, and set it as the ne
 reload() => Promise<void>
 ```
 
-Reload the app to apply the next bundle immediately.
+Reload the app to apply the next bundle immediately. Only the web view is reloaded. The native process is not restarted and the in-memory state of the app is lost. Web resources that hold an exclusive lock, such as IndexedDB or WebSockets, are not released on their own and can keep the new bundle from starting. Release them before the call, or apply the bundle at the next app start instead.
 
 ### reset()
 
@@ -65,7 +71,7 @@ downloadBundle(options: {
 }) => Promise<void>
 ```
 
-Download a bundle from a URL.
+Download a bundle from a URL. The call fails with the error code `BUNDLE_ALREADY_EXISTS` if a bundle with the same identifier is already on the device. The value `public` is reserved and cannot be used as `bundleId`. `checksum` and `signature` are only supported for the `zip` artifact type. On Electron only `zip` is supported.
 
 ### setNextBundle(options)
 
@@ -137,7 +143,7 @@ Get the currently resolved channel.
 fetchChannels(options?: { limit?: number; offset?: number; query?: string }) => Promise<{ channels: Array<{ id: string; name: string }> }>
 ```
 
-Fetch available channels (requires channel discovery enabled). Since 8.2.0.
+Fetch available channels. Works only when channel discovery is enabled for the app (`npx @capawesome/cli apps:update --app-id <APP_ID> --channel-discovery true`). `limit` defaults to `50`. Meant for development and QA. Since 8.2.0.
 
 ### setCustomId(options)
 
@@ -167,7 +173,7 @@ Get the unique device identifier.
 getVersionCode() => Promise<{ versionCode: string }>
 ```
 
-Get the native version code (`versionCode` on Android, `CFBundleVersion` on iOS).
+Get the native version code (`versionCode` on Android, `CFBundleVersion` on iOS, `version` from `electron/package.json` on Electron).
 
 ### getVersionName()
 
@@ -175,7 +181,7 @@ Get the native version code (`versionCode` on Android, `CFBundleVersion` on iOS)
 getVersionName() => Promise<{ versionName: string }>
 ```
 
-Get the native version name (`versionName` on Android, `CFBundleShortVersionString` on iOS).
+Get the native version name (`versionName` on Android, `CFBundleShortVersionString` on iOS, `version` from `electron/package.json` on Electron).
 
 ### isSyncing()
 
@@ -258,3 +264,38 @@ LiveUpdate.addListener('reloaded', () => {
 ```typescript
 LiveUpdate.removeAllListeners() => Promise<void>
 ```
+
+Notes on the events:
+
+- `downloadBundleProgress`: on Android and iOS the event is only sent if there is something to download and its size is known.
+- `nextBundleSet`: sent when a bundle becomes the next bundle, through an automatic update or through `setNextBundle()`. Since 7.3.0.
+- `reloaded`: sent after `reload()`. To check whether an update was applied, read the result of `ready()` instead. Since 7.4.0.
+
+## Error Codes
+
+The Capacitor plugin exports the enum `ErrorCode`. A rejected call carries one of these values in `error.code`. Since 8.9.0.
+
+| `ErrorCode` | Value | Meaning |
+| --- | --- | --- |
+| `BundleAlreadyExists` | `BUNDLE_ALREADY_EXISTS` | A bundle with the given identifier already exists on the device. |
+| `BundleNotFound` | `BUNDLE_NOT_FOUND` | No bundle with the given identifier exists on the device. |
+| `RequestFailed` | `REQUEST_FAILED` | A request to the server failed: no connection, a timeout, a server error, or a failed download. |
+| `SyncInProgress` | `SYNC_IN_PROGRESS` | A sync is already in progress. |
+
+```typescript
+import { ErrorCode, LiveUpdate } from "@capawesome/capacitor-live-update";
+
+const sync = async () => {
+  try {
+    const result = await LiveUpdate.sync();
+    return result.nextBundleId;
+  } catch (error) {
+    if (error.code === ErrorCode.RequestFailed) {
+      return null;
+    }
+    throw error;
+  }
+};
+```
+
+Full reference: https://capawesome.io/docs/sdks/capacitor/live-update/

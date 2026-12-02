@@ -5,15 +5,15 @@
 Run the official migration tool from the plugin's root directory:
 
 ```bash
-npx @capacitor/plugin-migration-v4-to-v5@latest
+npx --yes @capacitor/plugin-migration-v4-to-v5@latest
 ```
 
-If the automated upgrade completes successfully, skip to **Step 8**.
+If the automated upgrade completes successfully, skip to **Step 7**. Steps 7 and 8 are changes in the plugin code. Check them by hand in every case.
 If any steps fail, continue with the manual steps below.
 
 ## Step 2: Update Capacitor Dependencies
 
-In `package.json`, update `@capacitor/cli`, `@capacitor/core`, `@capacitor/android`, and `@capacitor/ios` to `latest-5` version.
+In `package.json`, update `@capacitor/cli`, `@capacitor/core`, `@capacitor/android`, and `@capacitor/ios` to `latest-5` version. Write the version range `^5.0.0` for each of these packages in `devDependencies`, and for `@capacitor/core` in `peerDependencies`.
 
 ```bash
 npm install
@@ -52,6 +52,8 @@ In `android/build.gradle`:
 
 ### 5a: Update Gradle plugin to 8.0.0
 
+In `android/build.gradle`:
+
 ```diff
  dependencies {
 -    classpath 'com.android.tools.build:gradle:7.2.1'
@@ -72,6 +74,8 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 
 ### 6a: Update to Java 17
 
+In `android/build.gradle`:
+
 ```diff
  compileOptions {
 -    sourceCompatibility JavaVersion.VERSION_11
@@ -82,6 +86,8 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 ```
 
 ### 6b: Update Kotlin version (if used)
+
+In `android/build.gradle`:
 
 ```diff
 -ext.kotlin_version = project.hasProperty("kotlin_version") ? rootProject.ext.kotlin_version : '1.7.0'
@@ -97,7 +103,7 @@ Replace `kotlin-stdlib-jdk7` or `kotlin-stdlib-jdk8` with `kotlin-stdlib`:
 
 ### 6c: Move package to build.gradle
 
-Remove `package` from `AndroidManifest.xml` and add `namespace` to `build.gradle`:
+Remove `package` from `android/src/main/AndroidManifest.xml` and add `namespace` to `android/build.gradle`:
 
 ```diff
 # AndroidManifest.xml

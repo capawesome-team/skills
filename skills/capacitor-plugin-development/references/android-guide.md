@@ -2,7 +2,7 @@
 
 ## Architecture
 
-A Capacitor Android plugin consists of a single Java or Kotlin class that extends `com.getcapacitor.Plugin` and uses the `@CapacitorPlugin` annotation. The file lives in `android/src/main/java/<package-path>/`.
+A Capacitor Android plugin consists of a single Java or Kotlin class that extends `com.getcapacitor.Plugin` and uses the `@CapacitorPlugin` annotation. The file lives in `android/src/main/java/<package-path>/`. In a plugin that was generated with `--android-lang kotlin`, it lives in `android/src/main/kotlin/<package-path>/`.
 
 For separation of concerns, create a separate implementation class for the platform logic and a plugin class for the bridge.
 
@@ -50,7 +50,9 @@ public class Example {
 
 ## Using Kotlin
 
-The default scaffold generates Java. To convert to Kotlin:
+The default scaffold generates Java. For a new plugin, pass `--android-lang kotlin` to the plugin generator (see `scaffolding.md`). The generator then creates Kotlin sources and a Gradle file that is set up for Kotlin.
+
+To convert an existing Java plugin, the user can do this in Android Studio:
 
 1. Right-click the Java file in Android Studio.
 2. Select **Code > Convert Java File to Kotlin File**.
@@ -234,7 +236,7 @@ int maxRetries = getConfig().getInt("maxRetries", 3);
   }
   ```
   Document the variable in the plugin's README under an "Android Variables" section.
-- Declare required permissions directly in the plugin's `AndroidManifest.xml` at `android/src/main/AndroidManifest.xml`. Optional permissions should be documented in the README for app developers to add manually.
+- Declare required install-time permissions directly in the plugin's `AndroidManifest.xml` at `android/src/main/AndroidManifest.xml`. Optional permissions should be documented in the README for app developers to add manually.
 
 ## Permissions
 
@@ -272,6 +274,30 @@ public class ExamplePlugin extends Plugin {
     private void permissionCallback(PluginCall call) {
         // Handle permission result
         checkPermissions(call);
+    }
+}
+```
+
+With `permissions` defined in the `@CapacitorPlugin` annotation, the methods `checkPermissions()` and `requestPermissions()` of the base class already work. The overrides above are only needed to add own logic.
+
+It is best practice to also request a missing permission inside the plugin method that needs it:
+
+```java
+@PluginMethod()
+public void takePhoto(PluginCall call) {
+    if (getPermissionState("camera") != PermissionState.GRANTED) {
+        requestPermissionForAlias("camera", call, "cameraPermsCallback");
+    } else {
+        loadCamera(call);
+    }
+}
+
+@PermissionCallback
+private void cameraPermsCallback(PluginCall call) {
+    if (getPermissionState("camera") == PermissionState.GRANTED) {
+        loadCamera(call);
+    } else {
+        call.reject("Permission is required to take a picture");
     }
 }
 ```

@@ -4,18 +4,13 @@ Capacitor plugin for reliable background file uploads and downloads that survive
 
 **Package:** `@capawesome-team/capacitor-file-transfer`
 **Platforms:** Android, iOS
-**Capawesome Insiders:** Yes (requires license key)
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-transfer/
+
+**Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
 
-Set up the Capawesome npm registry:
-
-```bash
-npm config set @capawesome-team:registry https://npm.registry.capawesome.io
-npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
-```
-
-Install the package:
+The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
 npm install @capawesome-team/capacitor-file-transfer
@@ -42,7 +37,7 @@ If using Proguard, add to `android/app/proguard-rules.pro`:
 
 Optionally define in `android/variables.gradle` to change the dependency version:
 
-- `okhttpVersion` — version of `com.squareup.okhttp3:okhttp` (default: `4.12.0`)
+- `$okhttpVersion` version of `com.squareup.okhttp3:okhttp` (default: `4.12.0`)
 
 ### iOS
 
