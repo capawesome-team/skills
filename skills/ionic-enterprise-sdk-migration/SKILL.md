@@ -90,7 +90,7 @@ The license key of an organization installs only the Premium SDKs that the organ
 3. **The user creates a license key.** This is done on the **License keys** page of the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/license-keys). Owners and Admins can create one. A key that already exists works as soon as the selection is saved.
 4. **Configure the npm registry.** Follow **Step 4 of the `capacitor-plugins` skill**. It checks the npm configuration and gives the user the two commands that set up the registry `https://npm.registry.capawesome.io` for the `@capawesome-team` scope with the license key. The user runs them in their own terminal. In its part 4.2 send only the third step. The user did the first two already. Do not repeat that setup here.
 
-Wait for the user's confirmation of steps 2 and 3 before continuing. See [Getting Started with Premium SDKs](https://capawesome.io/docs/insiders/getting-started/) and [License Keys](https://capawesome.io/docs/cloud/license-keys/).
+Wait for the user's confirmation of steps 2 and 3 before continuing. See [Getting Started with Premium SDKs](https://capawesome.io/docs/cloud/license-keys/setup/) and [License Keys](https://capawesome.io/docs/cloud/license-keys/).
 
 ### Step 3: Migrate Each Plugin
 

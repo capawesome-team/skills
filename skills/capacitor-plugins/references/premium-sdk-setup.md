@@ -49,7 +49,7 @@ npm config set @capawesome-team:registry https://npm.registry.capawesome.io
 npm config set //npm.registry.capawesome.io/:_authToken <YOUR_LICENSE_KEY>
 ```
 
-Good to know for the user: an install error with a valid key usually means that the SDK is not selected on the Billing page. The selection needs a Capawesome Cloud plan, see https://capawesome.io/pricing/. Customers with a license from before the Capawesome Cloud plans find their key in their Customer Portal, see https://capawesome.io/docs/insiders/getting-started/.
+Good to know for the user: an install error with a valid key usually means that the SDK is not selected on the Billing page. The selection needs a Capawesome Cloud plan, see https://capawesome.io/pricing/. Customers with a license from before the Capawesome Cloud plans find their key in their Customer Portal, see https://capawesome.io/docs/cloud/license-keys/setup/.
 
 Never run the two commands yourself. **Wait** until the user confirms that the steps are done. Then run the check of 4.1 again.
 
@@ -59,7 +59,7 @@ Never run the two commands yourself. **Wait** until the user confirms that the s
 
 ## 4.3 Tell the user about CI and builds in Capawesome Cloud
 
-Tell the user this once and do not wait for an answer: the npm configuration of the user account works only on this computer. A CI pipeline, a build platform or a build in Capawesome Cloud needs its own setup. The guides store the license key as a secret or variable named `CAPAWESOME_NPM_REGISTRY_TOKEN` and show the setup for each platform: https://capawesome.io/docs/insiders/integrations/. Change a pipeline only if the user asks for it, and then follow the guide of that platform.
+Tell the user this once and do not wait for an answer: the npm configuration of the user account works only on this computer. A CI pipeline, a build platform or a build in Capawesome Cloud needs its own setup. The guides store the license key as a secret or variable named `CAPAWESOME_NPM_REGISTRY_TOKEN` and show the setup for each platform: https://capawesome.io/docs/cloud/license-keys/integrations/. Change a pipeline only if the user asks for it, and then follow the guide of that platform.
 
 Then go on with Step 5 of `SKILL.md`. Run the `npm install` line of the reference file yourself, as for any other plugin.
 
@@ -69,7 +69,7 @@ Use the first row that fits.
 
 | npm error | Cause | Fix |
 | --- | --- | --- |
-| `401 Unauthorized`, and `test -f .npmrc && grep -c '^//npm.registry.capawesome.io/:_authToken' .npmrc` prints `1` or more | The `.npmrc` file of the project has its own token line. It wins over the configuration of the user account. It reads a variable that is not set in this shell, or it holds an old key. | Tell the user and let the user decide. Never change the file yourself. Either the user removes the token line. Then run 4.1 again. Or the user sets the variable and runs the install line of Step 5 in their own terminal. Then check that `package.json` lists the package, skip the install of Step 5 and go on with Step 6. If a pipeline or a build in Capawesome Cloud uses the line, it can move to a separate file, see "Managing multiple environments" in https://capawesome.io/docs/insiders/integrations/capawesome-cloud/. If the user says that the line holds the current key, use the next row. |
+| `401 Unauthorized`, and `test -f .npmrc && grep -c '^//npm.registry.capawesome.io/:_authToken' .npmrc` prints `1` or more | The `.npmrc` file of the project has its own token line. It wins over the configuration of the user account. It reads a variable that is not set in this shell, or it holds an old key. | Tell the user and let the user decide. Never change the file yourself. Either the user removes the token line. Then run 4.1 again. Or the user sets the variable and runs the install line of Step 5 in their own terminal. Then check that `package.json` lists the package, skip the install of Step 5 and go on with Step 6. If a pipeline or a build in Capawesome Cloud uses the line, it can move to a separate file, see "Managing multiple environments" in https://capawesome.io/docs/cloud/license-keys/integrations/capawesome-cloud/. If the user says that the line holds the current key, use the next row. |
 | `401 Unauthorized`, "Not authenticated." | The key is wrong, or the organization has not selected any Premium SDK yet. Both cases give the same message. | Ask the user to check the selection on the Billing page and the key on the License keys page. To fix the key, the user runs the second command of 4.2 again. Then run the install again. |
 | `403 Forbidden`, "This Premium SDK is not selected for your organization." | The key is valid, but this SDK is not selected. | Ask the user to select the SDK on the Billing page (4.2, step 1). No new key is needed. Then run the install again. |
 | Package or version not found | The package name is wrong, or npm did not ask the Capawesome registry. With a perpetual license, the version can also be newer than the 12 months of updates. | Compare the package name with the reference file and repeat 4.1. |

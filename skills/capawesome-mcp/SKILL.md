@@ -110,7 +110,7 @@ Documentation tools:
 Apply these rules:
 
 - **Read the whole page before writing code** against a plugin API, a CLI command, or a Cloud workflow. Search snippets regularly omit required configuration steps.
-- **Narrow with `section`** when the question belongs to one part of the documentation: `sdks` (plugin references and guides), `cloud` (Capawesome Cloud), `insiders` (the Premium SDKs pages) or `blog`.
+- **Narrow with `section`** when the question belongs to one part of the documentation: `sdks` (plugin references and guides), `cloud` (Capawesome Cloud and the license keys of the Premium SDKs) or `blog`.
 
 Capawesome Cloud tools (`cloud_*`). Read `references/toolsets.md` for the full tool list and the toolset each tool belongs to.
 
