@@ -89,5 +89,5 @@ Obtain the access token using the Google Cloud CLI: `gcloud auth print-access-to
 - **Background notifications**: Close the app or put it in the background before sending. Verify the system notification appears and tapping it fires `notificationActionPerformed`.
 - **Foreground notifications**: Keep the app open and verify the `notificationReceived` listener fires.
 - **Data-only messages**: On Android, data push notifications trigger `notificationReceived` even in the background. On iOS, the listener is only called in the background for silent push notifications, which are messages with the `content-available` key.
-- **Web**: Register with the VAPID key first (see `references/web-setup.md`). When the browser tab is not focused, the notification arrives through the service worker.
+- **Web**: Pass the VAPID key first (see `references/web-setup.md`). It goes to `register()` in the Installation ID flow and to `getToken()` in the token flow. When the browser tab is not focused, the notification arrives through the service worker.
 - **No `registered` event (Installation ID flow)**: Check that the switch is set on the platform under test, see `references/android-setup.md` and `references/ios-setup.md`, and that the listener is added before `register()` is called.

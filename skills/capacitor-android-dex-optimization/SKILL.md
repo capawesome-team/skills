@@ -105,7 +105,30 @@ Otherwise, in `android/app/build.gradle`, update the `release` build type. Repla
    +-keep class io.capawesome.capacitorjs.plugins.** { *; }
    ```
 
-3. Do not add rules for `com.getcapacitor.**` classes, `@JavascriptInterface` methods, Firebase or Play Services. `@capacitor/android` declares its own consumer rules that keep every class annotated with `@CapacitorPlugin` together with its `@PluginMethod`, `@PermissionCallback` and `@ActivityCallback` methods. AGP's default rules keep `@JavascriptInterface` methods, and the large SDKs ship consumer rules of their own.
+3. Do not add rules for `com.getcapacitor.**` classes, `@JavascriptInterface` methods, Firebase or Play Services. `@capacitor/android` declares its own consumer rules that keep every class annotated with `@CapacitorPlugin` together with its `@PluginMethod`, `@PermissionCallback` and `@ActivityCallback` methods. AGP's default rules keep `@JavascriptInterface` methods, and the large SDKs ship consumer rules of their own. The one exception is item 4.
+
+4. **Only if the AGP version recorded in Step 1 is 9 or newer:** check for libraries with old keep rules. AGP 9 no longer keeps a constructor just because its class is kept. Older versions of three libraries relied on that, so they fail at runtime in a release build. List the versions that the release build of the app uses:
+
+   ```bash
+   (cd android && ./gradlew app:dependencies --configuration releaseRuntimeClasspath) | grep -E "androidx.room:room-runtime|androidx.work:work-runtime|com.google.firebase:firebase-components"
+   ```
+
+   Where a line shows `->`, the version after the arrow is the one in the app. No output means that the app has none of the three. If the app has product flavors, the configuration is named `<flavor>ReleaseRuntimeClasspath`.
+
+   | Library | Artifact | Fixed in | Rule |
+   | ------- | -------- | -------- | ---- |
+   | Room | `androidx.room:room-runtime` | 2.7 | `-keep class * extends androidx.room.RoomDatabase { <init>(); }` |
+   | WorkManager | `androidx.work:work-runtime` | 2.10 | `-keepclassmembers class * extends androidx.work.InputMerger { <init>(); }` |
+   | firebase-components, used by Firebase and ML Kit | `com.google.firebase:firebase-components` | 18.0.1 | `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }` |
+
+   For each library with a version below "Fixed in", upgrade the dependency that brings it, or append its rule to `android/app/proguard-rules.pro`. Copy the rule exactly. It keeps only the constructor, so it stays narrow. Example for Room:
+
+   ```diff
+   +# Room below 2.7: AGP 9 no longer keeps the constructor of a kept class
+   +-keep class * extends androidx.room.RoomDatabase { <init>(); }
+   ```
+
+   The table is from https://capacitorjs.com/docs/android/troubleshooting#libraries-with-old-keep-rules. If another library fails the same way, copy its class-only keep rule into `android/app/proguard-rules.pro` and add `{ <init>(); }` to it.
 
 ### Step 4: Build a Signed Release APK
 
@@ -193,6 +216,7 @@ Summarize for the user:
 - **App crashes on startup with `NullPointerException` at `com.getcapacitor.Plugin.getPermissionStates`**: The app is on Capacitor below 8.6.0 and the `-keep @interface com.getcapacitor.** { *; }` rule is missing from `android/app/proguard-rules.pro`. Add it (Step 3) and rebuild, or upgrade to Capacitor 8.6.0, which ships the rule (ionic-team/capacitor#8646).
 - **Build fails with `Missing class <name>`**: Follow the `missing_rules.txt` decision table in Step 4.
 - **Build fails because `proguard-android.txt` is not supported (AGP 9)**: Replace it with `proguard-android-optimize.txt` as in Step 2.
+- **AGP 9: Room, WorkManager, Firebase or ML Kit fails at runtime, and only in the release build**: An old version of the library relies on keep rules that AGP 9 no longer applies. Upgrade the library or add its constructor rule (Step 3, item 4). Do not add a broad `-keep class` rule for the whole library.
 - **A plugin method is not found at runtime (`NoSuchMethodException`) or a plugin class is renamed in `mapping.txt`**: Add the plugin's documented keep rule from its README (Step 3, item 2). If the README has none, add `-keep class <plugin Android package>.** { *; }` for that plugin only and report it to the user as a candidate for an upstream fix.
 - **`adb install` fails with `INSTALL_PARSE_FAILED_NO_CERTIFICATES`**: The release APK is unsigned. Rerun `assembleRelease` with the four `-Pandroid.injected.signing.*` properties from Step 4.
 - **Permission checks return an empty result on Capacitor 8.5.2 or 8.5.3 without crashing**: Capacitor 8.5.2 added a null check in `getPermissionStates()` that hides the crash but returns an empty permission map, and `requestPermissions()` still throws. The keep rule from Step 3 is still required on those versions.

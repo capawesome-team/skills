@@ -53,6 +53,7 @@ A count above `0` means that the file names the switch. The switch is on with `a
 | None of these | Nothing is set up yet. Ask the user. |
 
 - **Nothing is set up yet:** ask the user which flow the app should use. Never decide this alone, because the server of the app must send to the same kind of target. Recommend the Installation ID flow for an app whose server does not store FCM tokens yet. FCM registration tokens are deprecated in version 9.
+- **Intercom needs the token flow on Android.** `@capawesome/capacitor-intercom` takes the FCM registration token on Android for the push notifications of Intercom, and `getToken()` rejects while the switch is on. If `package.json` lists that plugin, do not recommend the Installation ID flow. Tell the user about this before the user picks a flow. See [capawesome-intercom.md](capawesome-intercom.md).
 - **Never turn the switch on without the user's yes.** In an app whose server sends to FCM tokens, the server must change to the `fid` field together with the switch. The token flow keeps working while the switch is off. Move such an app only when the user asks for it.
 - If the signs do not agree, tell the user and ask which flow the app should use. This is the case when the switch is on for one platform and off for the other, or when the code calls `register()` while the switch of a native platform is off. One app uses one flow.
 
@@ -136,11 +137,21 @@ Optional. To prevent the automatic registration at app start (auto-init), set `F
 <false/>
 ```
 
-#### Combined use with Authentication (version 8 and older)
+#### Combined use with Authentication
 
-Version 9 needs no step here. Skip this section in a Capacitor 9 project.
+Only if `@capacitor-firebase/authentication` is also installed.
 
-With version 8 or older, only if `@capacitor-firebase/authentication` is also installed: the URL of a sign-in redirect must reach Firebase Authentication. The file that gets a URL open depends on the lifecycle of the app. Check it:
+**Version 9.** There is no step. The Authentication plugin handles URL opens itself. Never add `Auth.auth().canHandle` to `ios/App/App/App.swift`, `ios/App/App/AppDelegate.swift` or `ios/App/App/SceneDelegate.swift`.
+
+An app that comes from version 8 can still have this check. Search for it after the update to version 9:
+
+```bash
+grep -rn "Auth.auth().canHandle" ios/App/App
+```
+
+Delete the check in every file that the command prints. Never move it into the `.onOpenURL` closure of `ios/App/App/App.swift`. "URL opens" in [firebase-authentication.md](firebase-authentication.md) says which lines to remove. Skip the rest of this section in a Capacitor 9 project.
+
+**Version 8 or older.** The URL of a sign-in redirect must reach Firebase Authentication. The file that gets a URL open depends on the lifecycle of the app. Check it:
 
 ```bash
 grep -c "UIApplicationSceneManifest" ios/App/App/Info.plist

@@ -56,10 +56,17 @@ If the count is `0`, add the entry to `android/app/src/main/AndroidManifest.xml`
  </application>
 ```
 
+If the count is above `0`, the entry exists. Read it in the file. With `android:value="true"` the switch is on. Change nothing. With `android:value="false"` the switch is off. Set the value to `true`. Never add a second entry:
+
+```diff
+-    <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="false" />
++    <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+```
+
 The entry switches the app from FCM registration tokens to Firebase Installation IDs on Android:
 
 - With the entry set to `true`, `register()` and `unregister()` work. `getToken()` and `deleteToken()` reject, and the `tokenReceived` event is no longer emitted.
-- Without the entry, `getToken()`, `deleteToken()` and `tokenReceived` work. They are deprecated in plugin version 9. `register()` and `unregister()` reject.
+- Without the entry, or with the entry set to `false`, `getToken()`, `deleteToken()` and `tokenReceived` work. They are deprecated in plugin version 9. `register()` and `unregister()` reject.
 
 Set the switch on iOS too, see `references/ios-setup.md`. Then one code path works on both platforms.
 

@@ -60,7 +60,9 @@ FirebaseMessaging.addListener('notificationReceived', async ({ notification }) =
 
 The `tokenReceived` event is only emitted for a new token. So also send the token of `getToken()` at every app start.
 
-On Android, `sendPushTokenToIntercom()` takes the FCM registration token. Version 9 of `@capacitor-firebase/messaging` deprecates `getToken()` and `tokenReceived`, but both still work while its Installation ID switch is off. In an app that sends its push token to Intercom, keep that switch off: do not add the `firebase_messaging_installation_id_enabled` entry to `android/app/src/main/AndroidManifest.xml`. With the switch on, `getToken()` rejects and `tokenReceived` is no longer emitted. See [firebase-messaging.md](firebase-messaging.md).
+On Android, `sendPushTokenToIntercom()` takes the FCM registration token. Version 9 of `@capacitor-firebase/messaging` deprecates `getToken()` and `tokenReceived`, but both still work while its Installation ID switch is off. In an app that sends its push token to Intercom, keep that switch off: do not add the `firebase_messaging_installation_id_enabled` entry to `android/app/src/main/AndroidManifest.xml`. With the switch on, `getToken()` rejects and `tokenReceived` is no longer emitted.
+
+If the switch is already on, stop. The commands under "Registration: Installation ID or FCM token" in [firebase-messaging.md](firebase-messaging.md) show whether it is on. The app then uses the Installation ID flow, and its server sends to Firebase Installation IDs. Never turn the switch off on your own. Tell the user that the push notifications of Intercom on Android need the FCM token, and that the app cannot read this token while the switch is on. Ask how to go on: leave out the push notifications of Intercom on Android, or move the app and its server back to the token flow. On iOS the switch does not matter for Intercom, because Intercom takes the APNs device token there.
 
 ### iOS
 
@@ -76,8 +78,21 @@ To manage push notifications yourself (and coexist with other push plugins), dis
 #### Push Notifications
 
 1. The app needs the **Push Notifications** capability. It is the `aps-environment` key with the value `development` in the entitlements file of the app. Add the key by the rule in [ios-entitlements.md](ios-entitlements.md).
-2. Register for remote notifications (e.g. via `@capacitor-firebase/messaging` or `@capacitor/push-notifications`).
-3. Forward the APNs device token as a hexadecimal string:
+2. Register for remote notifications with the push plugin that the app already has. Check `package.json` for `@capacitor-firebase/messaging` and `@capacitor/push-notifications`. An app has only one of the two. Never install `@capacitor/push-notifications` next to `@capacitor-firebase/messaging`.
+3. Forward the APNs device token as a hexadecimal string. The code depends on the push plugin of the app.
+
+With `@capacitor-firebase/messaging`, use its `apnsTokenReceived` event. The event is iOS only and needs version 8.2.0 or newer of that plugin. It also needs the `AppDelegate.swift` methods of [firebase-messaging.md](firebase-messaging.md):
+
+```typescript
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+import { Intercom } from '@capawesome/capacitor-intercom';
+
+await FirebaseMessaging.addListener('apnsTokenReceived', async ({ token }) => {
+  await Intercom.sendPushTokenToIntercom({ token });
+});
+```
+
+With `@capacitor/push-notifications`:
 
 ```typescript
 import { PushNotifications } from '@capacitor/push-notifications';

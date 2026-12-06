@@ -271,6 +271,32 @@ const initializePushNotifications = async (): Promise<void> => {
 };
 ```
 
+## Move from the Token Flow to the Installation ID Flow
+
+Apply this section only in a Capacitor 9 project, and only when the user wants the app to move from FCM tokens to Firebase Installation IDs. Follow the order. The switch comes last. Once it is on, `getToken()` and `deleteToken()` reject on that platform and `tokenReceived` is no longer emitted.
+
+1. Tell the user what changes on the server, and wait for the user's yes. The server must send to the `fid` field of the FCM HTTP v1 API. It stores the Firebase Installation ID of an app instance and removes the FCM token that it stored for this app instance before.
+2. Find every use of the token API. Replace `src` with the folder of the web source code:
+
+   ```bash
+   grep -rn "FirebaseMessaging.getToken\|FirebaseMessaging.deleteToken\|tokenReceived\|GetTokenOptions" src
+   ```
+
+3. Replace each use. The code is in the section "Installation ID Flow (Plugin Version 9)" under "Core Implementation":
+
+   | Token flow | Installation ID flow |
+   | ---------- | -------------------- |
+   | `getToken(options)` and the `token` that it returns | `register(options)`. The ID does not come back from the call. It arrives as `event.installationId` in the `registered` listener |
+   | `tokenReceived` listener | `registered` listener. Add it before the call to `register()` |
+   | `deleteToken()` | `unregister()`, with the `unregistered` listener if the backend must forget the ID |
+   | `GetTokenOptions` | `RegisterOptions`. It has the same two options, `vapidKey` and `serviceWorkerRegistration` |
+
+   Where the code sent the token to the backend, send `event.installationId` from the `registered` listener.
+
+4. Run the command of item 2 again. It must print nothing. Never go on while a token call is left.
+5. Set the switch on every native platform of the project, in the same change. Follow the section "Enable Firebase Installation IDs (Plugin Version 9)" in `references/android-setup.md` and in `references/ios-setup.md`.
+6. Run `npx cap sync` and test with the Firebase Installation ID as the target, see `references/testing.md`.
+
 ## Optional Features
 
 ### Topic Subscriptions (Android/iOS Only)

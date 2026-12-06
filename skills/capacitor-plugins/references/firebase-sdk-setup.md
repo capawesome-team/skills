@@ -34,7 +34,14 @@ The reference file of each plugin marks the steps, methods and options that diff
 Version 9 of the plugins supports Swift Package Manager (SPM) only. Firebase does not publish version 13 of its Apple SDKs to CocoaPods. Check the iOS project before installing version 9:
 
 - `ios/App/CapApp-SPM/Package.swift` exists: the project uses SPM. Go on.
-- `ios/App/Podfile` exists: the project uses CocoaPods. Stop and tell the user that the iOS project must move to SPM first. The `capacitor-app-spm-migration` skill does that. Go on after the migration.
+- `ios/App/Podfile` exists: the project uses CocoaPods. Do not install version 9 yet. First check `package.json` for ML Kit plugins:
+
+  ```bash
+  grep -n '"@capacitor-mlkit/' package.json
+  ```
+
+  - The command prints a line: stop. The ML Kit plugins support only CocoaPods on iOS, and version 9 of the Firebase plugins supports only SPM. One iOS project uses only one of the two. Tell the user that the ML Kit plugins and version 9 of the Firebase plugins cannot be in the same iOS project today. Ask how to go on: stay on version 8 of the Firebase plugins with Capacitor 8, do without the ML Kit plugins on iOS, or do without the Firebase plugins on iOS. Never start the move to SPM before the user has decided.
+  - The command prints nothing: stop and tell the user that the iOS project must move to SPM first. The `capacitor-app-spm-migration` skill does that. Go on after the migration.
 
 Version 8 supports CocoaPods and SPM.
 
@@ -178,14 +185,14 @@ Only two plugins need the entry:
 
 Remove the entry of every other `@capacitor-firebase/*` plugin. These plugins do not need it, and with Capacitor CLI 9.0.0 the entry stops the iOS build.
 
-The `symlink` option needs Capacitor CLI 9.1.0 or newer. With CLI 9.0.0 the iOS build fails. Read `version` in `node_modules/@capacitor/cli/package.json`. If it is lower than `9.1.0`, update the Capacitor packages first:
+Only if the project needs one of these two entries: the `symlink` option needs Capacitor CLI 9.1.0 or newer. With CLI 9.0.0 the iOS build fails. Read `version` in `node_modules/@capacitor/cli/package.json`. If it is lower than `9.1.0`, tell the user that the Capacitor packages of the project must be updated to 9.1.0 or newer, and ask before the update. After the user's yes, run:
 
 ```bash
 npm install @capacitor/core@^9.1.0 @capacitor/ios@^9.1.0 @capacitor/android@^9.1.0
 npm install -D @capacitor/cli@^9.1.0
 ```
 
-Leave out `@capacitor/android` if the project has no `android/` directory.
+Leave out `@capacitor/android` if the project has no `android/` directory. A project that needs neither of the two entries skips this update.
 
 ### Version 8 (Capacitor 8)
 
@@ -194,6 +201,8 @@ Only with SPM, so only if `ios/App/CapApp-SPM/Package.swift` exists. Every insta
 In a Capacitor 7 or 6 project the option does not exist. Skip this section there.
 
 ### The entry
+
+The entry has the same form for every plugin: the package name is the key and `"symlink": true` is the value. With version 8, add one such entry for each installed `@capacitor-firebase/*` plugin, for example with the key `@capacitor-firebase/firestore`.
 
 Merge all entries into one `packageOptions` object. Keep the entries of other plugins. This example has the two entries of version 9:
 

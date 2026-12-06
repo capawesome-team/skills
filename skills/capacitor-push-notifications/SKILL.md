@@ -100,6 +100,20 @@ Auto-detect the following by reading project files — do **not** ask the user f
 
       A count above `0` means that the file names the switch. Read the entry to see its value. The switch is on with `android:value="true"` in the manifest and with `<true/>` in `Info.plist`.
 
+      Check first whether the signs agree. One app uses one flow. The signs do **not** agree in these cases:
+
+      - The switch is on for one native platform and off for the other.
+      - The code calls `register()` or `unregister()` while the switch of a native platform is off. These calls reject there.
+      - The switch is on while the code still uses `getToken()`, `deleteToken()` or `tokenReceived`. With the switch on, the two calls reject on that platform and the event is not emitted.
+      - The code uses both APIs, for example `register()` and `getToken()`.
+
+      In such a case, stop. Tell the user what was found and ask which flow the app should use. Then make the project agree with the answer:
+
+      - **Installation ID flow**: If the code still uses the token API, follow "Move from the Token Flow to the Installation ID Flow" in `references/implementation.md`. If only the switch of one platform is off, Steps 4 and 5 set it.
+      - **Token flow**: Remove the `<meta-data>` entry of the switch from `android/app/src/main/AndroidManifest.xml` and the key `FirebaseMessagingInstallationIdEnabled` with its value from `ios/App/App/Info.plist`. Remove the calls of `register()` and `unregister()` from the code.
+
+      If the signs agree, read the flow from this table:
+
       | What the project has | Flow |
       | -------------------- | ---- |
       | A switch that is on, or code that calls `register()` or `unregister()` | Installation ID flow. The app already uses it. |
@@ -115,7 +129,7 @@ Auto-detect the following by reading project files — do **not** ask the user f
 
    An app that stays on tokens keeps working with plugin version 9 while the switch is off. Tell the user once that the token API is deprecated. A move to Installation IDs also changes the server of the user: it must send to the `fid` field of the FCM HTTP v1 API and remove the stored tokens. Move only when the user asks for it.
 
-   If the signs do not agree, tell the user and ask which flow the app should use. This is the case when the switch is on for one platform and off for the other, or when the code calls `register()` while the switch of a native platform is off. One app uses one flow.
+   The move has a fixed order. Replace the token calls in the code first, then set the switch on both native platforms. The steps are in `references/implementation.md`, section "Move from the Token Flow to the Installation ID Flow". Never set the switch while the code still calls `getToken()` or `deleteToken()`.
 
 ### Step 2: Set Up Firebase
 
@@ -226,7 +240,7 @@ The implementation covers:
 3. Listening for incoming notifications
 4. Handling notification taps
 
-Use one flow only. Never add `register()` to an app on the token flow, and never add `getToken()` to an app on the Installation ID flow.
+Use one flow only. Never add `register()` to an app on the token flow, and never add `getToken()` to an app on the Installation ID flow. An app that moves from tokens to Installation IDs follows the section "Move from the Token Flow to the Installation ID Flow" in `references/implementation.md`.
 
 ### Step 9: Configure Optional Features
 
@@ -255,7 +269,7 @@ For each selected feature, read `references/implementation.md` and apply the rel
 - **`npm install` fails with a peer dependency conflict**: The plugin major version does not match the Capacitor major version, or the `firebase` version is outside the supported range. Use the line for the detected Capacitor version in Step 3.
 - **Plugin version 9 in a project with `ios/App/Podfile`**: Plugin version 9 supports Swift Package Manager only, so an iOS project on CocoaPods cannot use it. Move the project with the `capacitor-app-spm-migration` skill, then run `npx cap sync` again.
 - **Plugin version 9: `register()` or `unregister()` rejects on Android or iOS**: The switch for Firebase Installation IDs is off. For the Installation ID flow, add it as described in `references/android-setup.md` and `references/ios-setup.md`, then run `npx cap sync`. For the token flow, use `getToken()` and `deleteToken()` instead.
-- **Plugin version 9: `getToken()` or `deleteToken()` rejects on Android or iOS, or `tokenReceived` never fires**: The switch for Firebase Installation IDs is on. Use `register()`, `unregister()` and the `registered` event, see `references/implementation.md`.
+- **Plugin version 9: `getToken()` or `deleteToken()` rejects on Android or iOS, or `tokenReceived` never fires**: The switch for Firebase Installation IDs is on while the code still uses the token API. Replace the token calls with `register()`, `unregister()` and the `registered` event. The steps are in `references/implementation.md`, section "Move from the Token Flow to the Installation ID Flow".
 - **Plugin version 9: no `registered` event after `register()`**: Add the `registered` listener before the call to `register()`. The ID is never returned by `register()` itself.
 - **Plugin version 8 on iOS with Swift Package Manager: package identity collision while resolving packages**: Add the `packageOptions` entry with `symlink: true` from `references/ios-setup.md`. It needs Capacitor CLI 8.4.0 or later.
 - **Plugin version 9 on iOS: the build stops because of a `symlink` entry**: Plugin version 9 needs no `symlink` entry for `@capacitor-firebase/messaging`, and with Capacitor CLI 9.0.0 the entry stops the iOS build. Remove it as described in `references/ios-setup.md`.

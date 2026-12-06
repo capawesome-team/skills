@@ -128,9 +128,30 @@ These methods tell the plugin about new APNs device tokens and incoming push not
 
 Skip this section if `@capacitor-firebase/authentication` is not in `package.json`.
 
-**Plugin version 9:** There is nothing to add. The Authentication plugin handles URL opens itself. Never add `Auth.auth().canHandle(url)` to `App.swift`, `AppDelegate.swift` or `SceneDelegate.swift`. Skip the rest of this section.
+**Plugin version 9:** There is nothing to add. The Authentication plugin handles URL opens itself. Never add `Auth.auth().canHandle(url)` to `App.swift`, `AppDelegate.swift` or `SceneDelegate.swift`.
+
+An app that comes from plugin version 8 can still have the check in `application(_:open:options:)` of `ios/App/App/AppDelegate.swift`. In a Capacitor 9 project iOS no longer calls this method, so the check is dead code. Look for it:
+
+```bash
+grep -n "canHandle" ios/App/App/AppDelegate.swift
+```
+
+If a line is printed, delete the check:
+
+```diff
+ func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+-    if Auth.auth().canHandle(url) {
+-        return true
+-    }
+     return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
+ }
+```
+
+Delete the line `import FirebaseAuth` too, if no other code in the file uses `Auth`. If the method now only returns the `ApplicationDelegateProxy` call, delete the whole method. The upgrade to Capacitor 9 removes such a method, see the reference `upgrade-v8-to-v9.md` of the `capacitor-app-upgrades` skill.
 
 A Capacitor 9 project must also not have a method `scene(_:openURLContexts:)` in `ios/App/App/SceneDelegate.swift`. Such a method takes URL opens away from `.onOpenURL` in `App.swift`, and then no plugin sees them. If the file still has this method with a `canHandle` check, the upgrade to Capacitor 9 is not finished. Use the `capacitor-app-upgrades` skill.
+
+Skip the rest of this section.
 
 **Plugin version 8 or older:** Add the following to `ios/App/App/AppDelegate.swift`:
 
@@ -266,12 +287,20 @@ If the count is `0`, add the key to `ios/App/App/Info.plist` inside the top-leve
  </dict>
 ```
 
+If the count is above `0`, the key exists. Read the line below it. With `<true/>` the switch is on. Change nothing. With `<false/>` the switch is off. Set the value to `<true/>`. Never add the key a second time:
+
+```diff
+     <key>FirebaseMessagingInstallationIdEnabled</key>
+-    <false/>
++    <true/>
+```
+
 The key belongs in `Info.plist`, never in `GoogleService-Info.plist`.
 
 The key switches the app from FCM registration tokens to Firebase Installation IDs on iOS:
 
 - With the key set to `true`, `register()` and `unregister()` work. `getToken()` and `deleteToken()` reject, and the `tokenReceived` event is no longer emitted.
-- Without the key, `getToken()`, `deleteToken()` and `tokenReceived` work. They are deprecated in plugin version 9. `register()` and `unregister()` reject.
+- Without the key, or with the key set to `<false/>`, `getToken()`, `deleteToken()` and `tokenReceived` work. They are deprecated in plugin version 9. `register()` and `unregister()` reject.
 
 Set the switch on Android too, see `references/android-setup.md`. Then one code path works on both platforms.
 

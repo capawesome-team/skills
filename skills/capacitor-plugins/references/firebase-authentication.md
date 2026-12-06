@@ -30,11 +30,23 @@ Optional. To change the version of `com.google.firebase:firebase-auth`, set `fir
 
 Version 9 supports Swift Package Manager (SPM) only. The check is in [Firebase SDK Setup](firebase-sdk-setup.md) under "iOS dependency manager".
 
-#### URL opens (version 8 and older)
+#### URL opens
 
-Version 9 needs no step for URL opens. Skip this section in a Capacitor 9 project.
+**Version 9.** There is no step. The plugin handles URL opens itself. Never add `Auth.auth().canHandle` to `ios/App/App/App.swift`, `ios/App/App/AppDelegate.swift` or `ios/App/App/SceneDelegate.swift`.
 
-With version 8 or older, the file that gets a URL open depends on the lifecycle of the app. Check it:
+An app that comes from version 8 can still have this check. Search for it after the update to version 9:
+
+```bash
+grep -rn "Auth.auth().canHandle" ios/App/App
+```
+
+Delete the check in every file that the command prints. In `AppDelegate.swift` and `SceneDelegate.swift`, the check is the `if` block or the `for` block that the two diffs for version 8 below add. Remove that block and leave the other lines of the method as they are. Remove the line `import FirebaseAuth` too, unless other code of the file uses it.
+
+Never move the check into the `.onOpenURL` closure of `ios/App/App/App.swift`. The `capacitor-app-upgrades` skill moves URL code of the app into that closure. This check is the exception. If it is already there, delete it there too and keep the call of `SceneDelegateProxy.shared.handle(openURL:)`.
+
+Skip the rest of this section in a Capacitor 9 project.
+
+**Version 8 or older.** The file that gets a URL open depends on the lifecycle of the app. Check it:
 
 ```bash
 grep -c "UIApplicationSceneManifest" ios/App/App/Info.plist
@@ -239,7 +251,7 @@ await FirebaseAuthentication.signOut();
 - Phone number sign-in uses a listener pattern: attach the `phoneCodeSent` listener, then call `signInWithPhoneNumber()`, then `confirmVerificationCode()`. On Android, also attach `phoneVerificationCompleted` (Android only). On Web, the `recaptchaVerifier` option is required.
 - `signInWithGameCenter()` is iOS only. `signInWithPlayGames()` and `getPendingAuthResult()` are Android only. `getRedirectResult()` and `setPersistence()` are Web only.
 - For the Firebase Emulator call `useEmulator({ host: '10.0.2.2', port: 9099 })` before any other method. `10.0.2.2` reaches the host computer from an Android emulator. In a Capacitor 9 project the app needs the `ACCESS_LOCAL_NETWORK` permission on Android 17 or newer. See "Firebase Emulator on Android" in [Firebase SDK Setup](firebase-sdk-setup.md).
-- Canceled flows with version 9: if the user cancels a sign-in or link flow, the call rejects with the error code `SIGN_IN_CANCELED` (`ErrorCode.SignInCanceled`) on every platform. With version 8 the code depends on the platform and the provider: `auth/web-context-canceled`, `auth/popup-closed-by-user` or no code.
+- Canceled flows with version 9: if the user cancels a sign-in or link flow, the call rejects with the error code `SIGN_IN_CANCELED` (`ErrorCode.SignInCanceled`) on every platform. With version 8 the code depends on the platform and the provider: `auth/web-context-canceled`, `auth/popup-closed-by-user`, `auth/user-cancelled` or no code. `auth/user-cancelled` is the code on Android and Web when the user cancels on the page of the provider. Version 9 uses the new code in two more places. On Android and iOS, the `phoneVerificationFailed` listener reports a closed reCAPTCHA page with it. On Android, `getPendingAuthResult()` rejects with it if the pending flow was canceled. Check code that compares one of the old codes.
 - Link methods with version 9: a provider link method such as `linkWithGoogle()` rejects with `No user is signed in.` before the flow opens, if no user is signed in on the native layer. `linkWithPhoneNumber()` does the same on Android and iOS and sends no code. With `skipNativeAuth` no user is signed in on the native layer. Start the phone verification with `signInWithPhoneNumber()` there.
 - With version 9, a link call that starts while a sign-in is still running rejects. Wait until the sign-in has finished.
 - With version 9 on Android and iOS, a call that sets a password rejects with the error code `auth/password-does-not-meet-requirements` if the password does not meet the password policy of the Firebase project. With version 8 only the Web returns this code.

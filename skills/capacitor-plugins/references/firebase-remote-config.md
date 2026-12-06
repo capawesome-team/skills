@@ -59,4 +59,4 @@ const { value: maintenance } = await FirebaseRemoteConfig.getNumber({ key: 'upco
 - On Android, `setSettings()` keeps its values across app starts.
 - `addConfigUpdateListener()` / `removeConfigUpdateListener()` are Android/iOS only.
 - The getters also return a `source` field: `Static` (0), `Default` (1), or `Remote` (2). With version 9 the `source` property is no longer optional in the types.
-- `setDefaults()` sets default values. `getAll()` returns all values (since 8.3.0). `setCustomSignals()` sets signals for targeting.
+- `setDefaults()` sets default values and `getAll()` returns all values. Both need version 8.3.0 or newer. `setCustomSignals()` sets signals for targeting and needs version 8.4.0 or newer.
