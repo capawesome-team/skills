@@ -10,13 +10,13 @@ Capacitor plugin for native Google AdMob ads (banner, interstitial, rewarded vid
 ## Installation
 
 ```bash
-npm install @capacitor-community/admob
+npm install @capacitor-community/admob@9
 npx cap sync
 ```
 
-Version 8 requires Capacitor 8.5 or later, iOS 15 or later and Android API 24 or later. In a Capacitor 7 project install `@capacitor-community/admob@7`.
+This installs version 9, the version for Capacitor 9. It needs iOS 16 or later and Android API 26 or later. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Version 8 needs Capacitor 8.5 or later, iOS 15 or later and Android API 24 or later.
 
-The plugin ships the Google Mobile Ads SDK (25.4.x on Android, 13.11.0 on iOS). Do not add a second Mobile Ads dependency.
+The plugin ships the Google Mobile Ads SDK. Do not add a second Mobile Ads dependency. In version 9 it ships Google Mobile Ads Next-Gen 1.2.1 on Android and Google Mobile Ads 13.13.0 on iOS. In version 8 it ships Google Mobile Ads 25.4.x on Android and 13.11.0 on iOS.
 
 ## Configuration
 
@@ -42,7 +42,8 @@ Replace `[APP_ID]` with the AdMob **application** ID, not an ad unit ID.
 
 Optional. Override these in `android/variables.gradle` only when a specific version is needed:
 
-- `playServicesAdsVersion`: version of `com.google.android.gms:play-services-ads` (default: `25.4.+`)
+- In version 9, `mobileAdsNextGenVersion`: version of `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` (default: `1.2.1`)
+- In version 8, `playServicesAdsVersion`: version of `com.google.android.gms:play-services-ads` (default: `25.4.+`)
 - `userMessagingPlatformVersion`: version of `com.google.android.ump:user-messaging-platform` (default: `4.0.0`)
 - `androidxCoreKTXVersion`: version of `androidx.core:core-ktx` (default: `1.15.0`)
 
@@ -67,6 +68,17 @@ Add the following to `ios/App/App/Info.plist` inside the outermost `<dict>`:
 ```
 
 Replace `[APP_ID]` with the AdMob application ID. Describe the real tracking use in `NSUserTrackingUsageDescription`. The `SKAdNetworkItems` snippet has only Google's own identifier. Add the other IDs from Google's [iOS setup guide](https://developers.google.com/admob/ios/quick-start#update_your_infoplist).
+
+Only in a CocoaPods project, which has the file `ios/App/Podfile`. A project with Swift Package Manager needs no step. Add the local pod of the WebView Native UI Engine to the app target in `ios/App/Podfile`, outside the `def capacitor_pods` block:
+
+```diff
+ target 'App' do
+   capacitor_pods
++  pod 'WebViewNativeUIEngine', :path => '../../node_modules/@webview-native-ui/engine'
+ end
+```
+
+In version 8, first install the engine as a direct dependency with `npm install '@webview-native-ui/engine@^1.0.10'`. In version 9, the engine comes with the plugin. Then run `npx cap sync ios`.
 
 ## Usage
 
@@ -131,6 +143,7 @@ await AdMob.showRewardVideoAd();
 ## Notes
 
 - Always call `AdMob.initialize()` before showing ads.
+- In version 9 on Android, remove a `com.google.android.gms:play-services-ads` dependency of the app, and check that the mediation adapters of the app support the Next-Gen SDK. The mute and volume methods of the plugin resolve without an effect on Android.
 - The recommended order is: `requestConsentInfo()` -> `showConsentForm()` (if required) -> check `canRequestAds` -> `initialize()` -> show ads.
 - For tests use Google's demo ad units: banner `ca-app-pub-3940256099942544/6300978111` on Android and `ca-app-pub-3940256099942544/2934735716` on iOS.
 - The banner sits above the WebView and can cover HTML.

@@ -7,22 +7,30 @@ Handle Android apps that draw their content behind the status bar and the naviga
 Edge-to-edge means the app content extends behind the system bars (status bar and navigation bar). The bars stay visible, but they sit on top of the content. The app is responsible for keeping its content out of those areas.
 
 - Starting with **Android 15 (API 35)**, the system enforces edge-to-edge for apps that target SDK 35 or later.
-- Apps that target **SDK 36** can no longer opt out on Android 16. Capacitor 8 targets SDK 36.
+- Apps that target **SDK 36 or higher** can no longer opt out on Android 16 and later. Capacitor 8 targets SDK 36. Capacitor 9 targets SDK 37.
 - Android WebView versions below 140 have a bug: `env(safe-area-inset-*)` returns incorrect values there.
 
-Pick the approach by the Capacitor version in `package.json`:
+Pick the approach by the major version of `@capacitor/core` in `package.json`:
 
 | Capacitor | Approach |
 | --------- | -------- |
-| 8 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. |
+| 9 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. The default of `insetsHandling` is `native`. |
+| 8 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. The default of `insetsHandling` is `css`. |
 | 8, legacy app that should keep its old layout | `@capawesome/capacitor-android-edge-to-edge-support` 8.x with `insetsHandling: 'disable'`. |
 | 7 | `@capawesome/capacitor-android-edge-to-edge-support` 7.x (deprecated) or `@capacitor-community/safe-area`. |
 
-## Capacitor 8: Built-in Support
+## Capacitor 8 and 9: Built-in Support
 
 The `SystemBars` plugin ships with `@capacitor/core` since 8.0.0. There is nothing to install. It handles the insets on Android and offers an API for the style and the visibility of the system bars.
 
-Upgrade to **Capacitor 8.6.1 or later** before working on insets. The releases up to 8.6.1 fixed several inset and keyboard problems:
+The two versions differ in two points:
+
+| | Capacitor 8 | Capacitor 9 |
+| --- | --- | --- |
+| Default of `insetsHandling` | `css` | `native` |
+| `EdgeToEdge.enable(this)` in `MainActivity` | Recommended. The Capacitor 8 template does not have it. | Needed. The Capacitor 9 template has it. An upgraded project gets it in the upgrade. |
+
+In a Capacitor 8 project, upgrade to **Capacitor 8.6.1 or later** before working on insets. The releases up to 8.6.1 fixed several inset and keyboard problems:
 
 ```bash
 npm install @capacitor/core@^8.6.1 @capacitor/android@^8.6.1 @capacitor/ios@^8.6.1
@@ -30,7 +38,7 @@ npm install -D @capacitor/cli@^8.6.1
 npx cap sync
 ```
 
-Leave out the platform package of a platform the project does not have.
+Leave out the platform package of a platform the project does not have. Skip this upgrade in a Capacitor 9 project.
 
 ### Step 1: Set `viewport-fit=cover`
 
@@ -46,17 +54,31 @@ The `insetsHandling` option of `SystemBars` controls how Capacitor works around 
 
 | Value | Behavior |
 | ----- | -------- |
+| `native` | Default in Capacitor 9. Recommended. Available since 8.5.2. On WebView versions below 140 it pads the WebView and sets the `env(safe-area-inset-*)` values to `0px`. On version 140 and later the WebView follows the `viewport-fit` meta tag, and the `env(safe-area-inset-*)` values are correct. It does not inject the `--safe-area-inset-*` variables. |
 | `css` | Default in Capacitor 8. Same as `native`, and it also injects the CSS variables `--safe-area-inset-top`, `--safe-area-inset-right`, `--safe-area-inset-bottom` and `--safe-area-inset-left` with correct values. |
-| `native` | Recommended. Available since 8.5.2. On WebView versions below 140 it pads the WebView and sets the `env(safe-area-inset-*)` values to `0px`. On version 140 and later the WebView follows the `viewport-fit` meta tag, and the `env(safe-area-inset-*)` values are correct. |
 | `disable` | Not recommended. Turns the insets handling off. The app has to handle the insets itself. Required when a plugin such as `@capawesome/capacitor-android-edge-to-edge-support` handles them. |
 
-`native` does not inject the `--safe-area-inset-*` variables. CSS written with the pattern in Step 4 works with both values.
+In Capacitor 9, an unknown value also falls back to `native`.
+
+CSS written with the pattern in Step 4 works with `native` and with `css`. CSS that reads a `--safe-area-inset-*` variable on its own, without the `env()` fallback, gets no value with `native`. Search the web code for such places before choosing the value. `src` is the usual source folder. Use the folder of the project:
+
+```bash
+grep -rn -e "--safe-area-inset-" src
+```
+
+Then choose:
+
+- **Capacitor 9 project, no hit or every hit uses the pattern of Step 4**: Leave the option out. The default `native` applies.
+- **Capacitor 9 project, hits without the `env()` fallback**: This happens after an upgrade from Capacitor 8, where the variables were injected by default. Change these places to the pattern of Step 4. If that is not possible now, set `insetsHandling: 'css'` to keep the behavior of Capacitor 8.
+- **Capacitor 8 project**: Leave the option out to keep the default `css`. `native` is the recommended value and the default of Capacitor 9. To use it now, set `insetsHandling: 'native'`. This needs Capacitor 8.5.2 or later and CSS that uses the pattern of Step 4.
+
+To set a value, add the option under `plugins.SystemBars` in the Capacitor configuration file:
 
 ```typescript
 const config: CapacitorConfig = {
   plugins: {
     SystemBars: {
-      insetsHandling: 'css',
+      insetsHandling: 'native',
       style: 'DARK',
     },
   },
@@ -65,7 +87,20 @@ const config: CapacitorConfig = {
 
 ### Step 3: Enable Edge-to-Edge in `MainActivity`
 
-The Capacitor documentation recommends calling `EdgeToEdge.enable(this)` in the activity when `insetsHandling` is not `disable`. Add it to `android/app/src/main/java/<package path>/MainActivity.java`, right after `super.onCreate(...)`:
+`SystemBars` applies the insets only when edge-to-edge is enabled in the activity. This holds for `native` and for `css`. Skip this step if `insetsHandling` is `disable`.
+
+- In Capacitor 9, edge-to-edge in `MainActivity` is needed. A project created with Capacitor 9 already has it. A project that was upgraded from Capacitor 8 has it only if the upgrade added it.
+- In Capacitor 8, the Capacitor documentation recommends it. The template does not have it.
+
+Check whether the activity already enables it:
+
+```bash
+grep -rn -e "EdgeToEdge.enable" -e "enableEdgeToEdge" android/app/src/main/java
+```
+
+If the command prints a line of the main activity, skip the rest of this step. If it prints nothing, add the call right after `super.onCreate(...)`.
+
+For a Java activity, edit `android/app/src/main/java/<package path>/MainActivity.java`:
 
 ```diff
  package com.example.app;
@@ -84,7 +119,25 @@ The Capacitor documentation recommends calling `EdgeToEdge.enable(this)` in the 
 +}
 ```
 
-Keep the `package` line of the existing file. If `onCreate` already exists, add only the `EdgeToEdge.enable(this);` line and the two imports.
+For a Kotlin activity, edit `android/app/src/main/java/<package path>/MainActivity.kt`:
+
+```diff
+ package com.example.app
+
++import android.os.Bundle
++import androidx.activity.enableEdgeToEdge
+ import com.getcapacitor.BridgeActivity
+
+-class MainActivity : BridgeActivity()
++class MainActivity : BridgeActivity() {
++    override fun onCreate(savedInstanceState: Bundle?) {
++        super.onCreate(savedInstanceState)
++        enableEdgeToEdge()
++    }
++}
+```
+
+Keep the `package` line of the existing file. If `onCreate` already exists, add only the imports and the `EdgeToEdge.enable(this);` or `enableEdgeToEdge()` line.
 
 ### Step 4: Apply Safe-Area CSS
 
@@ -131,7 +184,7 @@ await SystemBars.setAnimation({ animation: 'NONE' });
 
 ### `@capacitor/status-bar` on Android 15 and Later
 
-The `@capacitor/status-bar` plugin still exists for legacy functionality. Its `setOverlaysWebView()` method is supported on iOS and on Android 14 and lower (or Android 15 with the edge-to-edge opt-out). In an app that targets SDK 36, `overlaysWebView: false` and `setBackgroundColor()` have no effect on Android 16. Use `SystemBars` for the style and the visibility.
+The `@capacitor/status-bar` plugin still exists for legacy functionality. Its `setOverlaysWebView()` method is supported on iOS and on Android 14 and lower (or Android 15 with the edge-to-edge opt-out). In an app that targets SDK 36 or higher, `overlaysWebView: false` and `setBackgroundColor()` have no effect on Android 16 and later. Capacitor 8 targets SDK 36 and Capacitor 9 targets SDK 37, so this applies to both. Use `SystemBars` for the style and the visibility.
 
 ## Keeping the Old Layout: `@capawesome/capacitor-android-edge-to-edge-support`
 
@@ -239,7 +292,7 @@ Before Capacitor 8.6.1, `SystemBars` kept reporting the navigation bar inset whi
 Check every screen with content at an edge in these configurations:
 
 - Android API level 34 or lower, where edge-to-edge is not enforced by default.
-- Android 15 and 16, with gesture navigation and with three-button navigation.
+- Android 15 and 16, with gesture navigation and with three-button navigation. For a Capacitor 9 app also Android 17, the version it targets.
 - An Android WebView below 140, if users run older devices.
 - Landscape orientation, for the left and right insets.
 - The keyboard open on screens with inputs near the bottom edge.

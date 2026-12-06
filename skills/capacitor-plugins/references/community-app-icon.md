@@ -10,9 +10,18 @@ Capacitor plugin for programmatically changing the app icon.
 ## Installation
 
 ```bash
-npm install @capacitor-community/app-icon
+npm install @capacitor-community/app-icon@8
 npx cap sync
 ```
+
+This installs version 8, the version for Capacitor 9. It needs iOS 16 or later and Android `minSdkVersion` 26 or higher. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor-community/app-icon@8` |
+| 8 | `@capacitor-community/app-icon@7` |
+| 7 | `@capacitor-community/app-icon@6` |
+| 6 | `@capacitor-community/app-icon@5` |
 
 ## Configuration
 
