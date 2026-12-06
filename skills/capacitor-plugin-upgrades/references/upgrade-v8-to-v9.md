@@ -4,6 +4,14 @@ Source of all steps: the official guide [Updating plugins to 9.0](https://capaci
 
 Capacitor 9 requires Node.js 24 or later, Xcode 27 or later and Android Studio 2026.1.4 or later.
 
+Check the Node.js version before Step 1:
+
+```bash
+node --version
+```
+
+If the major version is below 24, stop and tell the user to update Node.js. Do not run the migration tool first. Version 0.0.6 of the tool does not check the Node.js version itself. It changes `package.json` first, then deletes `node_modules` and `package-lock.json` and runs `npm install`. So an old Node.js is not caught before these changes.
+
 ## Step 1: Attempt Automated Upgrade
 
 Run the official migration tool from the plugin's root directory:
@@ -183,9 +191,14 @@ In `android/gradle/wrapper/gradle-wrapper.properties`:
 
 ### 6c: Update Google Services plugin (if used)
 
+In `android/build.gradle`, if the file has this line:
+
 ```diff
--classpath 'com.google.gms:google-services:4.4.4'
-+classpath 'com.google.gms:google-services:4.5.0'
+ dependencies {
+     classpath 'com.android.tools.build:gradle:9.4.1'
+-    classpath 'com.google.gms:google-services:4.4.4'
++    classpath 'com.google.gms:google-services:4.5.0'
+ }
 ```
 
 ### 6d: Clean up gradle.properties
@@ -453,8 +466,10 @@ npm install
 
 If the migration tool did not run or stopped with an error, regenerate the Gradle wrapper JAR and the wrapper scripts for the version from Step 6b. The tool does this itself when it runs to the end.
 
+Run it from the plugin root. The parentheses run the command in a subshell, so the shell stays in the plugin root:
+
 ```bash
-cd android && ./gradlew wrapper --gradle-version 9.8.2 --distribution-type all
+(cd android && ./gradlew wrapper --gradle-version 9.8.2 --distribution-type all)
 ```
 
 If `package.json` has a `verify` script, run it. In a plugin from the official generator it builds the plugin for iOS, Android and the web:
@@ -465,7 +480,7 @@ npm run verify
 
 If the plugin has a test or example app (for example the folder `example-app/`), that app must be on Capacitor 9 too. Upgrade it with the `capacitor-app-upgrades` skill, file `references/upgrade-v8-to-v9.md`. Then run `npx cap sync` in the folder of that app and build it on both platforms. Also build a release of the app with `minifyEnabled true` (see Step 8).
 
-In a Capacitor 9 app, `npx cap sync` points the `Package.swift` of each SPM plugin at the local `@capacitor/ios` package. If the example app installs the plugin from the plugin folder, this can change the `Package.swift` in the plugin root. After the tests, read the file. If the Capacitor dependency is no longer the line from Step 9b, change it back.
+In a Capacitor 9 app, `npx cap sync` points the `Package.swift` of each SPM plugin at the local `@capacitor/ios` package. If the example app installs the plugin from the plugin folder, this can change the `Package.swift` in the plugin root. The sync replaces the Capacitor dependency with a local path and sets `package:` of the `Capacitor` product to `capacitor-ios`. After the tests, and before a commit or a publish, read the file. If these two lines are no longer the lines from Step 9b, change both back.
 
 ## Error Handling
 

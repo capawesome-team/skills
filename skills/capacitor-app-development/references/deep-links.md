@@ -185,7 +185,7 @@ The file that receives the links depends on the entry point of the iOS project. 
 | ----- | ----------- | --------------------- | ---------------------------- |
 | `ios/App/App/App.swift` exists | SwiftUI entry point of Capacitor 9 | The modifiers `.onOpenURL` and `.onContinueUserActivity` in `ios/App/App/App.swift` | The closures of these two modifiers |
 | No `App.swift`, and `ios/App/App/Info.plist` has the key `UIApplicationSceneManifest` | UIScene lifecycle of Capacitor 8.5 | `ios/App/App/SceneDelegate.swift` | `scene(_:openURLContexts:)` and `scene(_:continue:)` of the `SceneDelegate` |
-| No `App.swift`, and `Info.plist` has no key `UIApplicationSceneManifest` | Old lifecycle, Capacitor 8.4 and older | `ios/App/App/AppDelegate.swift` | `application(_:open:options:)` and `application(_:continue:restorationHandler:)` of the `AppDelegate` |
+| No `App.swift`, and `Info.plist` has no key `UIApplicationSceneManifest` | Old `AppDelegate` lifecycle | `ios/App/App/AppDelegate.swift` | `application(_:open:options:)` and `application(_:continue:restorationHandler:)` of the `AppDelegate` |
 
 If `@capacitor/core` in `package.json` has the major version 9 and `ios/App/App/App.swift` does not exist, the iOS project has not been moved to the Capacitor 9 entry point. Finish the upgrade with the `capacitor-app-upgrades` skill first.
 

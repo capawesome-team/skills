@@ -109,6 +109,8 @@ npx quasar build -m capacitor -T ios
 
 Capacitor plugins work the same way as in plain Vue — import them and use them with the Composition API. The only difference is initialization patterns.
 
+Install a Capacitor plugin in `src-capacitor/`, not in the root of the project. The Capacitor packages are in `src-capacitor/package.json`. Read the major version of `@capacitor/core` there and name it in the install command, as Step 4 of the main skill says. Run `npx cap sync` in `src-capacitor/` too. The web code in `src/` can import a package that is installed in `src-capacitor/`.
+
 ### Boot Files for App-Wide Plugin Initialization
 
 Quasar uses **boot files** for initialization logic that must run before the app starts. Use boot files for app-wide Capacitor plugin setup instead of `App.vue`.

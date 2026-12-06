@@ -135,7 +135,7 @@ Capacitor 9 moves to the Android Gradle Plugin 9 and Gradle 9. Both remove thing
 | A duplicate plugin failure for Kotlin | The Android Gradle Plugin 9 brings Kotlin itself. | In the `build.gradle` files under `android/`, remove the line `apply plugin: 'kotlin-android'` and the dependencies `org.jetbrains.kotlin:kotlin-gradle-plugin` and `org.jetbrains.kotlin:kotlin-stdlib`. |
 | A duplicate class error, and a `build.gradle` of the app or of a plugin depends on `androidx.core:core-ktx` in a version below `1.19.0` | Version 1.19.0 of `androidx.core:core` took over the content of `core-ktx`. | Remove the `core-ktx` dependency, or replace it with `androidx.core:core` in the version of `androidxCoreVersion`. |
 | `android/app/build.gradle` still has `getDefaultProguardFile('proguard-android.txt')` | The Android Gradle Plugin 9 removed the file `proguard-android.txt`. | Replace it with `getDefaultProguardFile('proguard-android-optimize.txt')`. |
-| `android/gradle.properties` has `android.builtInKotlin=false` or `android.sdk.defaultTargetSdkToCompileSdkIfUnset=false` | The first line turns off the Kotlin support of the Android Gradle Plugin 9. The second stops it from taking `targetSdkVersion` from `compileSdkVersion`. The AGP Upgrade Assistant of Android Studio writes such lines. | Remove both lines. |
+| `android/gradle.properties` has one of the ten `android.*` flags listed under "For the last row" below | The AGP Upgrade Assistant of Android Studio writes these flags to keep the behavior of the Android Gradle Plugin 8. A Capacitor 9 app needs none of them. Two of them break the build. `android.builtInKotlin=false` turns off the Kotlin support of the Android Gradle Plugin 9. `android.sdk.defaultTargetSdkToCompileSdkIfUnset=false` stops it from taking `targetSdkVersion` from `compileSdkVersion`. | Remove every one of these lines. |
 
 For the first row, remove these lines. `npx cap sync android` adds the module back in the generated files when a Cordova plugin needs it.
 
@@ -167,6 +167,21 @@ For the first row, remove these lines. `npx cap sync android` adds the module ba
 If the app loads `.aar` files from `android/app/libs` by name, keep a `repositories { flatDir { dirs 'libs' } }` block.
 
 If native code of the app uses classes of the Cordova layer, such as `com.getcapacitor.cordova.CordovaPlugin`, and no Cordova plugin is installed, these classes are no longer found. Remove the use, or set `forceCordovaInclusion` to `true` in the Capacitor configuration file and run `npx cap sync android`.
+
+For the last row, remove every one of these lines that `android/gradle.properties` has:
+
+```diff
+-android.defaults.buildfeatures.resvalues=true
+-android.sdk.defaultTargetSdkToCompileSdkIfUnset=false
+-android.enableAppCompileTimeRClass=false
+-android.usesSdkInManifest.disallowed=false
+-android.uniquePackageNames=false
+-android.dependency.useConstraints=true
+-android.r8.strictFullModeForKeepRules=false
+-android.r8.optimizedResourceShrinking=false
+-android.builtInKotlin=false
+-android.newDsl=false
+```
 
 These are single fixes. The full list of steps for Capacitor 9 is in the `capacitor-app-upgrades` skill and in the official guide: https://capacitorjs.com/docs/v9/updating/9-0
 
@@ -342,6 +357,16 @@ Do not add `-keep class com.getcapacitor.** { *; }`. `@capacitor/android` alread
 - If a class of the app or of a plugin is missing at runtime, add a narrow keep rule for the class in the error to `android/app/proguard-rules.pro`, for example `-keep class com.example.MyModel { <fields>; }`. Do not keep a whole package.
 - If the release build fails with "Missing classes", add the rules that R8 lists in `android/app/build/outputs/mapping/release/missing_rules.txt`.
 - To turn R8 off, set `minifyEnabled false` in the `release` block.
+
+**Libraries with old keep rules (Capacitor 9)**: The Android Gradle Plugin 9 no longer keeps a constructor just because its class is kept. Older versions of the libraries below rely on that, so they fail at runtime in a release build. The fix is the rule of the library, not a `{ <fields>; }` rule. If a dependency of the app brings one of them in a version below "Fixed in", upgrade the library or add its rule to `android/app/proguard-rules.pro`:
+
+| Library | Fixed in | Rule |
+| ------- | -------- | ---- |
+| Room | 2.7 | `-keep class * extends androidx.room.RoomDatabase { <init>(); }` |
+| WorkManager | 2.10 | `-keepclassmembers class * extends androidx.work.InputMerger { <init>(); }` |
+| firebase-components, used by Firebase and ML Kit | 18.0.1 | `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }` |
+
+If another library fails the same way, copy its class-only keep rule into `android/app/proguard-rules.pro` and add `{ <init>(); }` to it.
 
 Guide: https://capacitorjs.com/docs/v9/android/troubleshooting#using-r8
 

@@ -122,7 +122,7 @@ npx cap run android --live-reload --host <LAN_IP> --port <PORT> --target <DEVICE
 
 Capacitor 9 removed `--live-reload`, `-l`, `--host`, `--port` and `--https`. Capacitor 8 and older have no `--url`. Never mix the two forms.
 
-With a live reload option, the command does not exit after the app has started. It waits until it is stopped with Ctrl+C. Start it as a background process.
+With a live reload option, the command does not exit after the app has started. It prints `Press Ctrl+C to quit.` and waits, so it blocks the shell. Start it as a background process. Stop it with Ctrl+C (the `SIGINT` signal) after this line was printed. Only then does the CLI remove the dev server URL from the copied configuration file of the native project (`android/app/src/main/assets/capacitor.config.json` or `ios/App/App/capacitor.config.json`). If the process was ended in any other way, the URL stays in that file as `server.url`. Then run `npx cap sync <platform>` or `npx cap copy <platform>`, which write the file again.
 
 ### `npx cap open`
 

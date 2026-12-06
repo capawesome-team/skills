@@ -63,7 +63,12 @@ These versions have no `--url` option.
 
 ### The Command Keeps Running
 
-In all versions, the command does not exit after the app has started. It prints `Press Ctrl+C to quit.` and waits. Start it as a background process. Stop it with Ctrl+C (the `SIGINT` signal) when live reload is no longer needed. The CLI then removes the live reload URL from the native project again.
+In all versions, the command does not exit after the app has started. It prints `Press Ctrl+C to quit.` and waits, so it blocks the shell.
+
+- **Start**: Start it as a background process. Never run it as a foreground command of an agent, because it does not return.
+- **What it changes**: The CLI writes the live reload URL as `server.url` into the copied configuration file of the native project. This is `android/app/src/main/assets/capacitor.config.json` on Android and `ios/App/App/capacitor.config.json` on iOS.
+- **Stop**: Stop it with Ctrl+C (the `SIGINT` signal) after the line `Press Ctrl+C to quit.` was printed. Only then does the CLI write the copied configuration file back.
+- **After a kill**: If the process was ended in any other way, `server.url` stays in that file. This is the case after a plain `kill`, after a closed terminal and after a stop before the line was printed. The next build of the native project then still loads the app from the dev server. Run `npx cap sync <platform>` or `npx cap copy <platform>`. Both write the file again from the Capacitor configuration of the project.
 
 ## Option B: Ionic CLI
 
@@ -158,7 +163,7 @@ In a Capacitor 9 project on Android 17, the page does not load until the app has
 
 This section applies when all three points are true:
 
-1. The project is on Capacitor 9. A Capacitor 9 app targets API 37 (`targetSdkVersion = 37` in `android/variables.gradle`).
+1. The project is on Capacitor 9. A Capacitor 9 app targets API 37. The sign is `compileSdkVersion = 37` in `android/variables.gradle`. The Android Gradle Plugin 9 takes the target API from this value when `android/app/build.gradle` sets no `targetSdkVersion`.
 2. The device or emulator runs Android 17 or later.
 3. The live reload URL is an address on the local network, such as the LAN IP address of the development machine.
 
@@ -167,6 +172,8 @@ The app then needs the permission `ACCESS_LOCAL_NETWORK` to load the page. Witho
 ### With `npx cap run android --url`
 
 Nothing to do. The CLI declares the permission only while it builds the app, so `android/app/src/main/AndroidManifest.xml` stays as it was. After the install, it grants the permission with `adb` and restarts the app.
+
+If the command is ended while Gradle builds the app, two lines stay in `AndroidManifest.xml`: the comment `<!-- capacitor:local-network -->` and the `<uses-permission>` line below it. `npx cap sync` does not remove them. The next run with `--url` does. Or delete the two lines.
 
 This does not add the permission to the project. An app whose own code connects to devices on the local network must still declare and request the permission itself (see `references/troubleshooting-android.md`).
 

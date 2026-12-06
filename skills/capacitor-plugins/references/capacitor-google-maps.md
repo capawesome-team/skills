@@ -51,14 +51,23 @@ Add the API key inside the `<application>` tag of `android/app/src/main/AndroidM
 <meta-data android:name="com.google.android.geo.API_KEY" android:value="YOUR_API_KEY_HERE"/>
 ```
 
-Only for location features. Add before `<application>`:
+Only for location features. The permissions depend on the plugin version.
+
+In version 9, `ACCESS_COARSE_LOCATION` alone is enough to show the current location on the map. Add before `<application>`:
 
 ```xml
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+```
+
+Add `ACCESS_FINE_LOCATION` below it only if the app needs the precise location. Google Play asks for a declaration in the Play Console for an app that declares `ACCESS_FINE_LOCATION`. Tell the user before adding it:
+
+```xml
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 ```
 
-In version 9, `ACCESS_COARSE_LOCATION` alone is enough to show the current location on the map. Leave out `ACCESS_FINE_LOCATION` unless the app needs the precise location. Google Play asks for a declaration in the Play Console for an app that declares `ACCESS_FINE_LOCATION`. Tell the user. In version 9, `enableCurrentLocation()` rejects when the app declares none of the two permissions.
+In version 9, `enableCurrentLocation()` rejects when the app declares none of the two permissions.
+
+In version 8 and older, add both lines before `<application>`.
 
 Optional `android/variables.gradle` variables. The defaults depend on the plugin version:
 

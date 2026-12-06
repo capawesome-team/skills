@@ -38,7 +38,7 @@ Optional. In `capacitor.config.json` (or `capacitor.config.ts`):
 
 - `launchShowDuration` (number, default `500`): How long the launch splash screen is shown, in ms, when `launchAutoHide` is on.
 - `launchAutoHide` (boolean, default `true`): Hide the splash after `launchShowDuration`. Set it to `false` to keep the splash until the app calls `hide()`.
-- `launchFadeOutDuration` (number): Fade out duration in ms. On Android only with the Android 12 Splash Screen API. In version 9 the default is `0`. In version 8 and older it is `200`. To keep the fade out of 200 ms in version 9, set `launchFadeOutDuration` to `200`.
+- `launchFadeOutDuration` (number): Fade out duration of the launch splash screen in ms. In version 9, Android and iOS read it. In version 8 and older, only Android reads it. On Android it only works with the Android 12 Splash Screen API. In version 9 the default is `0`. In version 8 and older it is `200`. To keep the fade out of 200 ms in version 9, set `launchFadeOutDuration` to `200`.
 - `backgroundColor` (string): `#RRGGBB` or `#RRGGBBAA`.
 - `androidSplashResourceName` (string, default `splash`): Android only.
 - `androidScaleType` (default `FIT_XY`): `CENTER`, `CENTER_CROP`, `CENTER_INSIDE`, `FIT_CENTER`, `FIT_END`, `FIT_START`, `FIT_XY` or `MATRIX`. Android only.

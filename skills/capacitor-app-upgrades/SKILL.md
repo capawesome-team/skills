@@ -75,12 +75,12 @@ For multi-version jumps (e.g., 6 → 9), apply each upgrade in order:
 2. Run `npx cap sync`, build, and verify on both platforms
 3. Read and apply `references/upgrade-v7-to-v8.md`
 4. Run `npx cap sync`, build, and verify on both platforms
-5. Read and apply `references/upgrade-v8-to-v8-5.md`
-6. Run `npx cap sync`, build, and verify on both platforms
+5. Apply `references/upgrade-v8-to-v8-5.md` as the rule above says. Skip it if the folder `ios/` does not exist. The target version of this example is 9, so skip it too if `ios/App/App/Info.plist` already has the key `UIApplicationSceneManifest`.
+6. If the file was applied, run `npx cap sync`, build, and verify on both platforms
 7. Read and apply `references/upgrade-v8-to-v9.md`
 8. Run `npx cap sync`, build, and verify on both platforms
 
-A jump that ends on 8 (e.g., 5 → 8) follows the same pattern and ends with `references/upgrade-v8-to-v8-5.md`.
+A jump that ends on 8 (e.g., 5 → 8) follows the same pattern and ends with `references/upgrade-v8-to-v8-5.md`, applied as the rule above says.
 
 Do **not** skip intermediate versions.
 
@@ -94,12 +94,12 @@ After completing all upgrade steps, sync the project:
 npx cap sync
 ```
 
-Compile both platforms without a device.
+Compile both platforms without a device. Run every command from the project root.
 
-Android:
+Android. The parentheses run the command in a subshell, so the shell stays in the project root:
 
 ```bash
-cd android && ./gradlew assembleDebug
+(cd android && ./gradlew assembleDebug)
 ```
 
 iOS, if the file `ios/App/CapApp-SPM/Package.swift` exists (Swift Package Manager):

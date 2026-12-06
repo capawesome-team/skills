@@ -9,6 +9,8 @@ npx cap sync
 
 This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Do not use the `latest` tag and do not leave the version out.
 
+In a Quasar project, the Capacitor packages are in `src-capacitor/package.json`, not in the `package.json` of the root. Look for `@capacitor/app` and `@capacitor/core` there, and run both commands in `src-capacitor/`.
+
 For a Quasar project use a boot file (see `quasar.md`). For a Nuxt project use a client plugin (see `nuxt.md`). The composables below are for plain Vue (Vite) projects.
 
 The samples import with relative paths. A project from `npm create vite` has no `@/` alias.
