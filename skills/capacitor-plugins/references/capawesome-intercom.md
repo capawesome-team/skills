@@ -31,15 +31,23 @@ The plugin depends on `intercom-sdk-base` on purpose: the full `intercom-sdk` ar
 
 #### Push Notifications
 
-Delivered through Firebase Cloud Messaging. Forward the token and incoming messages from JavaScript:
+Delivered through Firebase Cloud Messaging. Forward the FCM token and incoming messages from JavaScript. Forward the FCM token on Android only. On iOS, Intercom needs the APNs device token (see below):
 
 ```typescript
+import { Capacitor } from '@capacitor/core';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 import { Intercom } from '@capawesome/capacitor-intercom';
 
-FirebaseMessaging.addListener('tokenReceived', async ({ token }) => {
+if (Capacitor.getPlatform() === 'android') {
+  // Forward a new FCM token.
+  await FirebaseMessaging.addListener('tokenReceived', async ({ token }) => {
+    await Intercom.sendPushTokenToIntercom({ token });
+  });
+
+  // Forward the current FCM token at every app start.
+  const { token } = await FirebaseMessaging.getToken();
   await Intercom.sendPushTokenToIntercom({ token });
-});
+}
 
 FirebaseMessaging.addListener('notificationReceived', async ({ notification }) => {
   const data = notification.data ?? {};
@@ -49,6 +57,10 @@ FirebaseMessaging.addListener('notificationReceived', async ({ notification }) =
   }
 });
 ```
+
+The `tokenReceived` event is only emitted for a new token. So also send the token of `getToken()` at every app start.
+
+On Android, `sendPushTokenToIntercom()` takes the FCM registration token. Version 9 of `@capacitor-firebase/messaging` deprecates `getToken()` and `tokenReceived`, but both still work while its Installation ID switch is off. In an app that sends its push token to Intercom, keep that switch off: do not add the `firebase_messaging_installation_id_enabled` entry to `android/app/src/main/AndroidManifest.xml`. With the switch on, `getToken()` rejects and `tokenReceived` is no longer emitted. See [firebase-messaging.md](firebase-messaging.md).
 
 ### iOS
 

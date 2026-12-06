@@ -14,9 +14,11 @@ Complete the [Firebase SDK Setup](firebase-sdk-setup.md) for each target platfor
 ## Installation
 
 ```bash
-npm install @capacitor-firebase/performance firebase@12
+npm install @capacitor-firebase/performance@9 firebase@13
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). In a Capacitor 8 project, run `npm install @capacitor-firebase/performance@8 firebase@12`. In a Capacitor 7 or 6 project, use `@7` or `@6` with `firebase@11`.
 
 ## Configuration
 
@@ -24,31 +26,16 @@ npx cap sync
 
 Add the Performance Monitoring Gradle plugin. Follow [Add the Performance Monitoring plugin to your app](https://firebase.google.com/docs/perf-mon/get-started-android#add-perfmon-plugin). It adds a `com.google.firebase:perf-plugin` classpath line to `android/build.gradle` and applies the plugin `com.google.firebase.firebase-perf` in `android/app/build.gradle`. Take the plugin version from that page.
 
-Optional. To change the version of `com.google.firebase:firebase-perf`, set `firebasePerfVersion` in `android/variables.gradle` (default: `22.0.4`).
+Optional. To change the version of `com.google.firebase:firebase-perf`, set `firebasePerfVersion` in `android/variables.gradle` (default: `23.0.1` with version 9, `22.0.4` with version 8).
 
 ### iOS
 
+Version 9 supports Swift Package Manager (SPM) only. The check is in [Firebase SDK Setup](firebase-sdk-setup.md) under "iOS dependency manager".
+
 #### Swift Package Manager
 
-Only if `ios/App/CapApp-SPM/Package.swift` exists. Add this entry to `capacitor.config.json` (or `capacitor.config.ts`). It avoids a SwiftPM package identity collision. Keep the `packageOptions` entries of other plugins.
-
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/performance": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-`packageOptions` requires Capacitor CLI 8.4.0 or newer.
+- **Version 9:** the plugin needs no `packageOptions` entry. If `capacitor.config.json` (or `capacitor.config.ts`) has a `symlink` entry for `@capacitor-firebase/performance` under `experimental.ios.spm.packageOptions`, remove it. With Capacitor CLI 9.0.0 the entry stops the iOS build.
+- **Version 8:** only if `ios/App/CapApp-SPM/Package.swift` exists. Add the `symlink` entry for `@capacitor-firebase/performance`. "Swift Package Manager options" in [Firebase SDK Setup](firebase-sdk-setup.md) shows the entry.
 
 ## Usage
 
@@ -75,7 +62,10 @@ const { enabled } = await FirebasePerformance.isEnabled();
 ## Notes
 
 - Trace name: no leading/trailing whitespace, no leading underscore, max 100 characters.
+- With version 9 on Android and iOS, `startTrace()` rejects with `traceName is invalid.` for a trace name that is empty, longer than 100 characters or starts with an underscore. With version 8 the call resolved and no trace was recorded. On Android, a later call for such a trace, for example `stopTrace()`, now rejects with `No trace was found with the provided traceName.`, as on iOS.
 - `putMetric()` sets a metric and `getMetric()` reads it. Metric values are floored to the nearest integer.
 - `getAttribute()`, `getAttributes()` and `removeAttribute()` read and remove trace attributes.
+- Read the result of `getAttributes()` from the key `attributes`. Version 9 no longer returns the old key `result` on Android and iOS.
+- `getAttribute()` with version 9 returns `value: null` on every platform for an attribute that is not set. With version 8, `value` was missing on Android.
 - `record()` is Web only.
 - `setEnabled()` takes effect on the next app start.

@@ -14,39 +14,26 @@ Complete the [Firebase SDK Setup](firebase-sdk-setup.md) for each target platfor
 ## Installation
 
 ```bash
-npm install @capacitor-firebase/storage
+npm install @capacitor-firebase/storage@9 firebase@13
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). In a Capacitor 8 project, run `npm install @capacitor-firebase/storage@8 firebase@12`. In a Capacitor 7 or 6 project, use `@7` or `@6` with `firebase@11`.
 
 ## Configuration
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-storage`, set `firebaseStorageVersion` in `android/variables.gradle` (default: `22.0.1`).
+Optional. To change the version of `com.google.firebase:firebase-storage`, set `firebaseStorageVersion` in `android/variables.gradle` (default: `23.0.0` with version 9, `22.0.1` with version 8).
 
 ### iOS
 
+Version 9 supports Swift Package Manager (SPM) only. The check is in [Firebase SDK Setup](firebase-sdk-setup.md) under "iOS dependency manager".
+
 #### Swift Package Manager
 
-Only if `ios/App/CapApp-SPM/Package.swift` exists. Add this entry to `capacitor.config.json` (or `capacitor.config.ts`). It avoids a SwiftPM package identity collision. Keep the `packageOptions` entries of other plugins.
-
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/storage": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-`packageOptions` requires Capacitor CLI 8.4.0 or newer.
+- **Version 9:** the plugin needs no `packageOptions` entry. If `capacitor.config.json` (or `capacitor.config.ts`) has a `symlink` entry for `@capacitor-firebase/storage` under `experimental.ios.spm.packageOptions`, remove it. With Capacitor CLI 9.0.0 the entry stops the iOS build.
+- **Version 8:** only if `ios/App/CapApp-SPM/Package.swift` exists. Add the `symlink` entry for `@capacitor-firebase/storage`. "Swift Package Manager options" in [Firebase SDK Setup](firebase-sdk-setup.md) shows the entry.
 
 ## Usage
 
@@ -80,10 +67,14 @@ const { items } = await FirebaseStorage.listFiles({ path: 'images' });
 
 ## Notes
 
-- The `firebase` package is only needed on the Web. If the project targets the Web and `package.json` does not list it, run `npm install firebase@12`.
+- The plugin uses the `firebase` package only on the Web. The bundler of the app still needs it at build time, so keep it in the install command.
 - `uploadFile()` and `downloadFile()` use a callback for progress: `progress` (0-1), `bytesTransferred`, `totalBytes`, `completed`. `bytesTransferred` and `totalBytes` are Android/Web only.
 - On Android and iOS, pass the file as `uri`. On Web, pass a `Blob` as `blob` to `uploadFile()`.
 - `downloadFile()` requires plugin version 8.2.0 or newer. On Android and iOS it writes to `uri`. On Web the file is in `event.blob`.
 - `getMetadata()` and `updateMetadata()` read and change file metadata. `listFiles()` supports `maxResults` and `pageToken`.
+- `getMetadata()` with version 9 returns `generation` and `metadataGeneration` as strings on every platform. With version 8, iOS returned numbers.
+- `listFiles()` with version 9 returns the `path` of each file without a leading slash on every platform, for example `images/mountains.png`. With version 8, Android returned `/images/mountains.png`.
 - For emulator on Android, enable cleartext traffic: `{ "server": { "cleartext": true } }`. Do not ship this setting to production.
 - `useEmulator()` default port is 9199. For Android Emulator use host `10.0.2.2`.
+- For the emulator on Android in a Capacitor 9 project, the app needs the `ACCESS_LOCAL_NETWORK` permission on Android 17 or newer. See "Firebase Emulator on Android" in [Firebase SDK Setup](firebase-sdk-setup.md).
+- For the emulator on iOS with version 9: the Firebase SDK does not send Auth and App Check tokens over HTTP to an emulator host other than `localhost`. If such a token exists, for example because a user is signed in, the call rejects with an `unauthenticated` error. This affects a real device that connects to the emulator on the computer. The simulator is not affected. Use the simulator or connect to the emulator over HTTPS.

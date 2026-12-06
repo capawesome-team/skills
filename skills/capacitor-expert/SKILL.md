@@ -1,6 +1,6 @@
 ---
 name: capacitor-expert
-description: "A comprehensive starting point for AI agents to work with Capacitor. Covers core concepts, version requirements for Capacitor 6 to 8, CLI, app creation, plugins and Premium SDKs, framework integration, best practices, storage, security, testing, troubleshooting, upgrading, the UIScene lifecycle of Capacitor 8.5, and Capawesome Cloud (live updates, native builds, app store publishing, automations). Pair with the other Capacitor skills in this collection for deeper topic-specific guidance. Do not use for non-Capacitor mobile frameworks."
+description: "A comprehensive starting point for AI agents to work with Capacitor. Covers core concepts, version requirements for Capacitor 6 to 9, CLI, app creation, plugins and Premium SDKs, framework integration, best practices, storage, security, testing, troubleshooting, upgrading, the UIScene lifecycle of Capacitor 8.5, the SwiftUI entry point of Capacitor 9, and Capawesome Cloud (live updates, native builds, app store publishing, automations). Pair with the other Capacitor skills in this collection for deeper topic-specific guidance. Do not use for non-Capacitor mobile frameworks."
 license: MIT
 compatibility: "Requires Node.js and npm. Xcode on macOS is required for iOS and Android Studio for Android."
 metadata:
@@ -39,13 +39,22 @@ Capacitor is a cross-platform native runtime for building web apps that run nati
 
 ### Versions
 
-This skill covers Capacitor 6, 7 and 8. Capacitor 9 is not covered by this skill yet. Read the version of the project from `@capacitor/core` in `package.json` and use the values of that version.
+This skill covers Capacitor 6, 7, 8 and 9. Capacitor 9 is the current major version. Read the version of the project from `@capacitor/core` in `package.json` and use the values of that version.
 
 | Capacitor | Node.js | Xcode | Android Studio | JDK | iOS deployment target | Android `minSdkVersion` |
 | --------- | ------- | ----- | -------------- | --- | --------------------- | ----------------------- |
 | 6 | 18+ | 15.0+ | Hedgehog 2023.1.1+ | 17 | 13.0 | 22 |
 | 7 | 20+ | 16.0+ | Ladybug 2024.2.1+ | 21 | 14.0 | 23 |
 | 8 | 22+ | 26.0+ | Otter 2025.2.1+ | 21 | 15.0 | 24 |
+| 9 | 24+ | 27.0+ | 2026.1.4+ | The JDK that Android Studio installs | 16.0 | 26 |
+
+Facts about Capacitor 9:
+
+- The iOS app starts from a SwiftUI `App` struct in `ios/App/App/App.swift`. `AppDelegate.swift` no longer holds the entry point, and URL opens arrive in the `.onOpenURL` modifier of `App.swift`. Every app needs this change, also one that is already on 8.5.
+- New iOS projects use **Swift Package Manager** (SPM). An SPM project builds Capacitor from `node_modules/@capacitor/ios`, so `npm install` and `npx cap sync ios` must run before Xcode resolves the packages. CocoaPods is still supported with `npx cap add ios --packagemanager CocoaPods`.
+- `compileSdkVersion` and `targetSdkVersion` are 37. The Android project uses Android Gradle Plugin 9.4.1 and Gradle 9.8.2. Release builds of a new project run R8 (`minifyEnabled true`).
+- The default of `insetsHandling` of the `SystemBars` plugin is `'native'`. It no longer injects the `--safe-area-inset-*` CSS variables.
+- `npx cap run` has one `--url` option for live reload. The options `--live-reload`, `--host`, `--port` and `--https` are gone.
 
 Facts about Capacitor 8:
 
@@ -111,9 +120,9 @@ Run `npx cap sync` after every change to this file. For details, see [App Config
 npm create vite@latest my-app -- --template react-ts
 cd my-app && npm install
 
-# 2. Install Capacitor 8
-npm install @capacitor/core@8
-npm install -D @capacitor/cli@8
+# 2. Install Capacitor 9
+npm install @capacitor/core@9
+npm install -D @capacitor/cli@9
 
 # 3. Initialize Capacitor
 npx cap init "My App" com.example.myapp --web-dir dist
@@ -122,7 +131,7 @@ npx cap init "My App" com.example.myapp --web-dir dist
 npm run build
 
 # 5. Add platforms
-npm install @capacitor/android@8 @capacitor/ios@8
+npm install @capacitor/android@9 @capacitor/ios@9
 npx cap add android
 npx cap add ios
 
@@ -134,13 +143,9 @@ npx cap run android --target <DEVICE_ID>
 
 Pass the name, the app ID and `--web-dir` to `npx cap init`, and `--target` to `npx cap run`. Without them the commands ask questions in the terminal.
 
-The npm tag `latest` of the official Capacitor packages no longer fits a Capacitor 8 project, so always pin the version.
+A new project is created with Capacitor 9. Always name the major version of an official Capacitor package. In an existing project it is the major version of `@capacitor/core` in `package.json`: use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Never use the npm tag `latest` and never leave the version out. The next major version would break the command.
 
-**Web asset directories by framework:**
-- Angular: `dist/<project-name>/browser` (Angular 17+ with application builder)
-- React (Vite): `dist`
-- Vue (Vite): `dist`
-- Vanilla: `www`
+**Web asset directories by framework:** Angular `dist/<project-name>/browser` (Angular 17+ with application builder), React (Vite) `dist`, Vue (Vite) `dist`, Vanilla `www`.
 
 For the full guided creation flow, see [capacitor-app-creation](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-creation/SKILL.md).
 
@@ -155,7 +160,8 @@ All commands: `npx cap <command>`. Most important commands:
 | `npx cap sync` | Copy web assets + update native dependencies (run after every plugin install, config change, or web build) |
 | `npx cap copy` | Copy web assets only (faster, no native dependency update) |
 | `npx cap run <platform> --target <id>` | Sync, build, and deploy to device/emulator |
-| `npx cap run <platform> --live-reload --port <port>` | Run with live reload against a running dev server |
+| `npx cap run <platform> --url <url>` | Capacitor 9: run with live reload against a running dev server, for example `--url http://192.168.1.68:5173` |
+| `npx cap run <platform> --live-reload --port <port>` | Capacitor 8 and older: run with live reload against a running dev server |
 | `npx cap open <platform>` | Open native project in IDE |
 | `npx cap build <platform>` | Build a signed AAB, APK or IPA |
 | `npx cap doctor` | Diagnose configuration issues |
@@ -219,11 +225,11 @@ The step "Set Up Access to a Premium SDK" (Step 4) of the [capacitor-plugins](ht
 ### Installing a Plugin
 
 ```bash
-npm install @capacitor/camera@8
+npm install @capacitor/camera@9
 npx cap sync
 ```
 
-Pin every official `@capacitor/*` plugin to the Capacitor version of the project (`@capacitor/core` in `package.json`). The example is for Capacitor 8. A few official plugins count their versions in another way. The reference files of the `capacitor-plugins` skill name the version to install. After installation, apply any required platform configuration (permissions in `AndroidManifest.xml`, `Info.plist` entries, etc.) as documented by the plugin.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. A few official plugins count their versions in another way. The reference files of the `capacitor-plugins` skill name the version to install. After installation, apply any required platform configuration (permissions in `AndroidManifest.xml`, `Info.plist` entries, etc.) as documented by the plugin.
 
 ### Using a Plugin
 
@@ -242,7 +248,7 @@ For the full plugin index and setup guides, see [capacitor-plugins](https://gith
 
 Create custom Capacitor plugins with native iOS (Swift) and Android (Java/Kotlin) implementations:
 
-1. Scaffold with `npm init @capacitor/plugin@0.22.0`. Version 0.22.0 of the generator creates a plugin for Capacitor 8. The generator asks questions in the terminal. Pass its command-line options to avoid them.
+1. Scaffold with `npm init @capacitor/plugin@0.23.0`. Version 0.23.0 of the generator creates a plugin for Capacitor 9. Use `@0.22.0` for a Capacitor 8 plugin. The generator asks questions in the terminal. Pass its command-line options to avoid them.
 2. Define the TypeScript API in `src/definitions.ts`.
 3. Implement the web layer in `src/web.ts`.
 4. Implement iOS plugin in `ios/Sources/`.
@@ -324,8 +330,8 @@ For full setup, see [Edge-to-Edge](https://github.com/capawesome-team/skills/blo
 
 Deep links open specific content in the app from external URLs.
 
-- **iOS**: Universal Links via `apple-app-site-association` hosted at `https://<domain>/.well-known/`.
-- **Android**: App Links via `assetlinks.json` hosted at `https://<domain>/.well-known/`.
+- **iOS**: Universal Links via `apple-app-site-association` hosted at `https://<domain>/.well-known/`. Add `applinks:<domain>` to the `com.apple.developer.associated-domains` array in the entitlements file of the app. The Deep Links guide below holds the steps to find that file, or to create it and add `CODE_SIGN_ENTITLEMENTS` to `project.pbxproj` when the app has none.
+- **Android**: App Links via `assetlinks.json` hosted at `https://<domain>/.well-known/`. Add `<intent-filter android:autoVerify="true">` to `android/app/src/main/AndroidManifest.xml`.
 
 ```typescript
 import { App } from '@capacitor/app';
@@ -335,9 +341,6 @@ App.addListener('appUrlOpen', (event) => {
   // Route to the appropriate page
 });
 ```
-
-- **iOS**: Add `applinks:<domain>` to the `com.apple.developer.associated-domains` array in the entitlements file of the app. The Deep Links guide below holds the steps to find that file, or to create it and add `CODE_SIGN_ENTITLEMENTS` to `project.pbxproj` when the app has none.
-- **Android**: Add `<intent-filter android:autoVerify="true">` to `android/app/src/main/AndroidManifest.xml`.
 
 For full setup, see [Deep Links](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-development/references/deep-links.md).
 
@@ -398,15 +401,15 @@ For details, see [Testing](https://github.com/capawesome-team/skills/blob/main/s
 - **`npx cap sync` fails**: Verify `@capacitor/core` and `@capacitor/cli` versions match. Run `cd android && ./gradlew clean`.
 - **Build fails after config changes**: Clean with `cd android && ./gradlew clean`, then rebuild.
 - **Plugin not found at runtime**: Run `npx cap sync` after plugin installation. Verify with `npx cap ls android`.
-- **Gradle or JDK errors**: Use JDK 17 for Capacitor 6 and JDK 21 for Capacitor 7 and 8. Verify `ANDROID_HOME` is set.
+- **Gradle or JDK errors**: Use JDK 17 for Capacitor 6 and JDK 21 for Capacitor 7 and 8. For Capacitor 9, use the JDK that Android Studio 2026.1.4 or later installs. Verify `ANDROID_HOME` is set.
 - **Content hidden behind the system bars**: See the edge-to-edge section above.
 - **Release build crashes with `minifyEnabled true`**: See [capacitor-android-dex-optimization](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-android-dex-optimization/SKILL.md).
 
 ### iOS
 
 - **Build fails with "no such module"**: Run `npx cap sync ios`. For CocoaPods: `cd ios/App && pod install --repo-update`.
-- **The project must build with Xcode 27**: The app has to adopt the UIScene lifecycle of Capacitor 8.5. See [iOS Troubleshooting](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-development/references/troubleshooting-ios.md).
-- **Deployment target errors**: Use 13.0 for Capacitor 6, 14.0 for Capacitor 7 and 15.0 for Capacitor 8.
+- **The project must build with Xcode 27**: A Capacitor 8 app has to adopt the UIScene lifecycle of Capacitor 8.5. A Capacitor 9 app needs Xcode 27 and the SwiftUI entry point in `ios/App/App/App.swift`. See [iOS Troubleshooting](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-development/references/troubleshooting-ios.md).
+- **Deployment target errors**: Use 13.0 for Capacitor 6, 14.0 for Capacitor 7, 15.0 for Capacitor 8 and 16.0 for Capacitor 9.
 - **Simulator cannot receive push notifications**: Use a physical device for push notification testing.
 - **Permission denied permanently**: Cannot re-request on iOS. Guide user to Settings > App > Permissions.
 - **WebView not loading**: Verify `webDir` in `capacitor.config.ts` matches the actual build output directory.
@@ -415,7 +418,7 @@ For details, see [Testing](https://github.com/capawesome-team/skills/blob/main/s
 
 - **Live reload not connecting**: Ensure device and dev machine are on the same network. Bind the dev server to `0.0.0.0`.
 - **Plugin not found**: Run `npx cap sync`. Verify plugin is in `package.json` dependencies.
-- **`Capacitor is not defined`**: Install `@capacitor/core` in the major version of `@capacitor/cli` in `package.json`. For Capacitor 8: `npm install @capacitor/core@8`.
+- **`Capacitor is not defined`**: Install `@capacitor/core` in the major version of `@capacitor/cli` in `package.json`. For Capacitor 9: `npm install @capacitor/core@9`. For Capacitor 8: `npm install @capacitor/core@8`.
 
 For full troubleshooting, see [Android Troubleshooting](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-development/references/troubleshooting-android.md) and [iOS Troubleshooting](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-development/references/troubleshooting-ios.md).
 
@@ -425,7 +428,8 @@ Apply each major version jump one after the other -- do not skip intermediate ve
 
 Do not run `npx cap migrate`. It is an interactive command that cannot be invoked by an agent. Apply all upgrade steps manually using the per-version reference files.
 
-Inside Capacitor 8, the step from 8.4 to 8.5 changes the iOS project (UIScene lifecycle). Guide: https://capacitorjs.com/docs/updating/8-5
+- Inside Capacitor 8, the step from 8.4 to 8.5 changes the iOS project (UIScene lifecycle). Guide: https://capacitorjs.com/docs/updating/8-5
+- The step from Capacitor 8 to 9 changes the entry point of the iOS project (`App.swift`) and moves the Android project to Android Gradle Plugin 9. Guide: https://capacitorjs.com/docs/updating/9-0
 
 For app upgrades, see [capacitor-app-upgrades](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-upgrades/SKILL.md). For plugin upgrades, see [capacitor-plugin-upgrades](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-plugin-upgrades/SKILL.md). To move an iOS project from CocoaPods to SPM, see [capacitor-app-spm-migration](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-spm-migration/SKILL.md).
 
@@ -456,9 +460,9 @@ For full Capawesome Cloud setup, see [capawesome-cloud](https://github.com/capaw
 
 ## Push Notifications
 
-Set up push notifications using Firebase Cloud Messaging (FCM) via `@capacitor-firebase/messaging`. The plugin major version must match the Capacitor major version. For Capacitor 8: `npm install @capacitor-firebase/messaging@8 firebase@^12.6.0`.
+Set up push notifications using Firebase Cloud Messaging (FCM) via `@capacitor-firebase/messaging`. The plugin major version must match the Capacitor major version. For Capacitor 9: `npm install @capacitor-firebase/messaging@9 firebase@13`. For Capacitor 8: `npm install @capacitor-firebase/messaging@8 firebase@12`. Requires Firebase project setup, platform-specific configuration (APNs for iOS, `google-services.json` for Android), and permission handling. `@capacitor/push-notifications` must not be installed at the same time.
 
-Requires Firebase project setup, platform-specific configuration (APNs for iOS, `google-services.json` for Android), and permission handling. `@capacitor/push-notifications` must not be installed at the same time.
+Version 9 of the plugin supports Swift Package Manager only on iOS. An iOS project on CocoaPods must move to Swift Package Manager first, see [capacitor-app-spm-migration](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-app-spm-migration/SKILL.md). Version 9 registers a device with a Firebase Installation ID (`register()`). The FCM token API (`getToken()`) is deprecated there and still works. The skill below detects which of the two a project uses and asks the user when nothing is set up yet.
 
 For the full setup guide, see [capacitor-push-notifications](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-push-notifications/SKILL.md).
 
@@ -469,9 +473,7 @@ Set up in-app purchases and subscriptions with either:
 - **Capawesome Purchases** (`@capawesome-team/capacitor-purchases`): Uses StoreKit 2 and the Google Play Billing Library directly, with no third-party backend. It is a Premium SDK and requires Capacitor 8.
 - **RevenueCat** (`@revenuecat/purchases-capacitor`) -- full managed backend with receipt validation, analytics, and integrations.
 
-Both require App Store Connect (iOS) and/or Google Play Console (Android) product configuration.
-
-For the full setup guide, see [capacitor-in-app-purchases](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-in-app-purchases/SKILL.md).
+Both require App Store Connect (iOS) and/or Google Play Console (Android) product configuration. For the full setup guide, see [capacitor-in-app-purchases](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-in-app-purchases/SKILL.md).
 
 ## Related Skills
 

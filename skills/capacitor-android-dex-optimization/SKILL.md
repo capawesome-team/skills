@@ -2,7 +2,7 @@
 name: capacitor-android-dex-optimization
 description: "Guides the agent through enabling R8 in a Capacitor Android app so that it meets the Google Play DEX code optimization requirement (at least 25% obfuscation, optimization and shrinking from February 2027 for apps with more than 10 MB of DEX code). Covers `minifyEnabled true` with `proguard-android-optimize.txt` in `android/app/build.gradle`, the `-keep @interface com.getcapacitor.** { *; }` rule that prevents the startup crash in R8 full mode, per-plugin keep rules, resolving R8 'Missing class' build errors via `missing_rules.txt`, building a signed release APK with the debug keystore, and verifying with logcat, `mapping.txt` and the `r8.json` file inside the app bundle. Use when Play Console reports a DEX code optimization finding, when a Capacitor app crashes on startup after enabling `minifyEnabled`, or when R8 fails the release build. Do not use for iOS, resource shrinking, Capacitor plugin projects, Capacitor version upgrades, or non-Capacitor mobile frameworks."
 license: MIT
-compatibility: "Requires a Capacitor 6, 7 or 8 app with an `android/` platform, Android Gradle Plugin 8.0 or newer, a JDK matching the Capacitor version, and `adb` for on-device verification."
+compatibility: "Requires a Capacitor 6, 7, 8 or 9 app with an `android/` platform, Android Gradle Plugin 8.0 or newer, a JDK matching the Capacitor version, and `adb` for on-device verification."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-android-dex-optimization
@@ -12,7 +12,7 @@ metadata:
 
 Enable R8 in a Capacitor Android app and add the keep rules a Capacitor app needs so that the release build passes the Google Play DEX code optimization requirement without crashing at startup.
 
-The Android project that `npx cap add android` generates sets `minifyEnabled false`, so R8 never runs and Google Play measures close to 0% obfuscation, optimization and shrinking. From February 2027, Google Play requires at least 25% in each category for apps with more than 10 MB of DEX code. Play reads the numbers from the `r8.json` file inside the app bundle for apps built with AGP 8.10 or newer.
+Up to Capacitor 8, the Android project that `npx cap add android` generates sets `minifyEnabled false`, so R8 never runs and Google Play measures close to 0% obfuscation, optimization and shrinking. A new Capacitor 9 project sets `minifyEnabled true`. An app that was upgraded to Capacitor 9 by hand can still have `minifyEnabled false`. From February 2027, Google Play requires at least 25% in each category for apps with more than 10 MB of DEX code. Play reads the numbers from the `r8.json` file inside the app bundle for apps built with AGP 8.10 or newer.
 
 ## Prerequisites
 
@@ -20,10 +20,10 @@ The Android project that `npx cap add android` generates sets `minifyEnabled fal
 | ----------- | ------- |
 | Capacitor   | 6+      |
 | Android Gradle Plugin | 8.0+ (8.10+ for the `r8.json` check in Step 6) |
-| JDK         | 17 for Capacitor 6, 21 for Capacitor 7 and 8 |
+| JDK         | 17 for Capacitor 6, 21 for Capacitor 7 and 8. For Capacitor 9, the JDK that Android Studio 2026.1.4 or later installs |
 | `adb`       | installed, with a device or emulator connected for Step 5 |
 
-The project must be a Capacitor **app** (not a plugin) with an existing `android/` directory. Capacitor 9 is not covered by this skill yet.
+The project must be a Capacitor **app** (not a plugin) with an existing `android/` directory.
 
 ## Agent Behavior
 
@@ -41,10 +41,10 @@ The project must be a Capacitor **app** (not a plugin) with an existing `android
 3. Read the AGP version from `android/build.gradle`:
 
    ```groovy
-   classpath 'com.android.tools.build:gradle:8.13.0'
+   classpath 'com.android.tools.build:gradle:9.4.1'
    ```
 
-   The Capacitor templates use AGP 8.2.1 (Capacitor 6), 8.7.2 (Capacitor 7) and 8.13.0 (Capacitor 8). If the major version is below 8, abort and direct the user to the `capacitor-app-upgrades` skill first. Record whether the version is 8.10 or newer (this decides whether Step 6 applies).
+   The Capacitor templates use AGP 8.2.1 (Capacitor 6), 8.7.2 (Capacitor 7), 8.13.0 (Capacitor 8) and 9.4.1 (Capacitor 9). If the major version is below 8, abort and direct the user to the `capacitor-app-upgrades` skill first. Record whether the version is 8.10 or newer (this decides whether Step 6 applies).
 
 4. Read the `release` build type in `android/app/build.gradle`. Record the values of `minifyEnabled`, `shrinkResources` (if present) and the `proguardFiles` line.
 5. Read `android/app/proguard-rules.pro` and record every existing rule.
@@ -63,7 +63,9 @@ The project must be a Capacitor **app** (not a plugin) with an existing `android
 
 ### Step 2: Enable R8
 
-In `android/app/build.gradle`, update the `release` build type. Replace `minifyEnabled false` with `minifyEnabled true` and replace `proguard-android.txt` with `proguard-android-optimize.txt`:
+If Step 1 recorded `minifyEnabled true` and `proguard-android-optimize.txt` for the `release` build type, R8 is already on. This is the state of a new Capacitor 9 project. Change nothing in this step and continue with Step 3.
+
+Otherwise, in `android/app/build.gradle`, update the `release` build type. Replace `minifyEnabled false` with `minifyEnabled true` and replace `proguard-android.txt` with `proguard-android-optimize.txt`:
 
 ```diff
  android {

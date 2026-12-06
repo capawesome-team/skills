@@ -14,15 +14,53 @@ Complete the [Firebase SDK Setup](firebase-sdk-setup.md) for each target platfor
 ## Installation
 
 ```bash
-npm install @capacitor-firebase/messaging firebase@12
+npm install @capacitor-firebase/messaging@9 firebase@13
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). In a Capacitor 8 project, run `npm install @capacitor-firebase/messaging@8 firebase@12`. In a Capacitor 7 or 6 project, use `@7` or `@6` with `firebase@11`.
+
+## Registration: Installation ID or FCM token
+
+Version 9 has two flows to register the app instance with FCM. A native switch on Android and iOS selects the flow. Find out the flow before the configuration.
+
+| | Installation ID flow | Token flow |
+| --- | --- | --- |
+| Plugin version | 9 | 9 (deprecated), 8 and older |
+| Methods | `register()`, `unregister()` | `getToken()`, `deleteToken()` |
+| Events | `registered`, `unregistered`, both with `installationId` | `tokenReceived` with `token` |
+| Native switch on Android and iOS | On | Off, the default |
+| The server of the app sends to | The Firebase Installation ID (FID), in the `fid` field of the FCM HTTP v1 API | The FCM registration token |
+
+- With the switch on, `getToken()` and `deleteToken()` reject and `tokenReceived` is no longer emitted. With the switch off, `register()` and `unregister()` reject. The Web has no switch.
+- Version 8 and older only have the token flow. Skip the switch and the check below there.
+
+In a Capacitor 9 project, first detect what the project has. Run only the commands for files that exist. Replace `src` with the folder of the web source code:
+
+```bash
+grep -c "firebase_messaging_installation_id_enabled" android/app/src/main/AndroidManifest.xml
+grep -c "FirebaseMessagingInstallationIdEnabled" ios/App/App/Info.plist
+grep -rn "FirebaseMessaging.register\|FirebaseMessaging.unregister" src
+grep -rn "FirebaseMessaging.getToken\|FirebaseMessaging.deleteToken\|tokenReceived" src
+```
+
+A count above `0` means that the file names the switch. The switch is on with `android:value="true"` in the manifest and with `<true/>` in `Info.plist`.
+
+| What the project has | Flow |
+| --- | --- |
+| A switch that is on, or code that calls `register()` or `unregister()` | Installation ID flow. The app already uses it. |
+| No switch that is on, and code that uses `getToken()`, `deleteToken()` or `tokenReceived` | Token flow. The app stays on tokens. |
+| None of these | Nothing is set up yet. Ask the user. |
+
+- **Nothing is set up yet:** ask the user which flow the app should use. Never decide this alone, because the server of the app must send to the same kind of target. Recommend the Installation ID flow for an app whose server does not store FCM tokens yet. FCM registration tokens are deprecated in version 9.
+- **Never turn the switch on without the user's yes.** In an app whose server sends to FCM tokens, the server must change to the `fid` field together with the switch. The token flow keeps working while the switch is off. Move such an app only when the user asks for it.
+- If the signs do not agree, tell the user and ask which flow the app should use. This is the case when the switch is on for one platform and off for the other, or when the code calls `register()` while the switch of a native platform is off. One app uses one flow.
 
 ## Configuration
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-messaging`, set `firebaseMessagingVersion` in `android/variables.gradle` (default: `25.0.1`).
+Optional. To change the version of `com.google.firebase:firebase-messaging`, set `firebaseMessagingVersion` in `android/variables.gradle` (default: `26.0.2` with version 9, `25.0.1` with version 8). With version 9, never use a value below `26.0.2`. With an older version a topic call can stay open for good. If `android/variables.gradle` sets a lower value in a Capacitor 9 project, raise it to `26.0.2`. Other plugins can read the same variable.
 
 Add the notification icon inside the `<application>` tag of `android/app/src/main/AndroidManifest.xml`. Replace `push_icon_name` with the name of the icon resource. The icon should be white pixels on a transparent background. Without this entry Android uses the app icon, which often shows as a white square.
 
@@ -30,7 +68,15 @@ Add the notification icon inside the `<application>` tag of `android/app/src/mai
 <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@mipmap/push_icon_name" />
 ```
 
-Optional. To prevent automatic token generation, add this inside the `<application>` tag of `android/app/src/main/AndroidManifest.xml`:
+Version 9, only for the Installation ID flow: the switch must be on. If the entry is missing, add it only with the user's yes (see "Registration: Installation ID or FCM token" above). It goes inside the `<application>` tag of `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<meta-data
+    android:name="firebase_messaging_installation_id_enabled"
+    android:value="true" />
+```
+
+Optional. To prevent the automatic registration at app start (auto-init), add this inside the `<application>` tag of `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <meta-data
@@ -41,7 +87,11 @@ Optional. To prevent automatic token generation, add this inside the `<applicati
     android:value="false" />
 ```
 
+Version 9, only if the app uses topics: with `firebase-messaging` 26.0.2 the Firebase SDK sends topic requests directly to the FCM Registration API. Tell the user: if the API key of the Android app has API restrictions, the FCM Registration API and the Firebase Installations API must be on its allowlist.
+
 ### iOS
+
+Version 9 supports Swift Package Manager (SPM) only. The check is in [Firebase SDK Setup](firebase-sdk-setup.md) under "iOS dependency manager".
 
 Must NOT have `@capacitor/push-notifications` or another push notification plugin installed at the same time.
 
@@ -52,7 +102,7 @@ The app needs the **Push Notifications** capability. It is the `aps-environment`
 <string>development</string>
 ```
 
-The user must upload the APNs certificate or the APNs auth key to Firebase. See [Upload the APNS Certificate or Key to Firebase](https://capacitorjs.com/docs/guides/push-notifications-firebase#upload-the-apns-certificate-or-key-to-firebase).
+The user must upload the APNs certificate or the APNs auth key to Firebase. See [Upload the APNS Certificate or Key to Firebase](https://capacitorjs.com/docs/guides/push-notifications-firebase#upload-the-apns-certificate-or-key-to-firebase). Take only that section from the guide. The other iOS steps of the guide are for `@capacitor/push-notifications`. For this plugin, follow the README of the plugin.
 
 Add to `ios/App/App/AppDelegate.swift`:
 
@@ -70,9 +120,27 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 }
 ```
 
-These three methods stay in `AppDelegate.swift`, also in an app with the UIScene lifecycle.
+These three methods stay in `AppDelegate.swift`, also in an app with the UIScene lifecycle and in a Capacitor 9 project.
 
-Only if `@capacitor-firebase/authentication` is also installed: the URL of a sign-in redirect must reach Firebase Authentication. The file that gets a URL open depends on the lifecycle of the app. Check it:
+Version 9, only for the Installation ID flow: the switch must be on. If the key is missing, add it only with the user's yes (see "Registration: Installation ID or FCM token" above). Set `FirebaseMessagingInstallationIdEnabled` to `YES` in `ios/App/App/Info.plist`:
+
+```xml
+<key>FirebaseMessagingInstallationIdEnabled</key>
+<true/>
+```
+
+Optional. To prevent the automatic registration at app start (auto-init), set `FirebaseMessagingAutoInitEnabled` to `NO` in `ios/App/App/Info.plist`:
+
+```xml
+<key>FirebaseMessagingAutoInitEnabled</key>
+<false/>
+```
+
+#### Combined use with Authentication (version 8 and older)
+
+Version 9 needs no step here. Skip this section in a Capacitor 9 project.
+
+With version 8 or older, only if `@capacitor-firebase/authentication` is also installed: the URL of a sign-in redirect must reach Firebase Authentication. The file that gets a URL open depends on the lifecycle of the app. Check it:
 
 ```bash
 grep -c "UIApplicationSceneManifest" ios/App/App/Info.plist
@@ -104,34 +172,10 @@ If the count is above `0`, the app uses the UIScene lifecycle, which is the temp
  }
 ```
 
-Optional. To prevent automatic token generation, set `FirebaseMessagingAutoInitEnabled` to `NO` in `ios/App/App/Info.plist`:
-
-```xml
-<key>FirebaseMessagingAutoInitEnabled</key>
-<false/>
-```
-
 #### Swift Package Manager
 
-Only if `ios/App/CapApp-SPM/Package.swift` exists. Add this entry to `capacitor.config.json` (or `capacitor.config.ts`). It avoids a SwiftPM package identity collision. Keep the `packageOptions` entries of other plugins.
-
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/messaging": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-`packageOptions` requires Capacitor CLI 8.4.0 or newer.
+- **Version 9:** the plugin needs no `packageOptions` entry. If `capacitor.config.json` (or `capacitor.config.ts`) has a `symlink` entry for `@capacitor-firebase/messaging` under `experimental.ios.spm.packageOptions`, remove it. With Capacitor CLI 9.0.0 the entry stops the iOS build.
+- **Version 8:** only if `ios/App/CapApp-SPM/Package.swift` exists. Add the `symlink` entry for `@capacitor-firebase/messaging`. "Swift Package Manager options" in [Firebase SDK Setup](firebase-sdk-setup.md) shows the entry.
 
 ### Capacitor Config (iOS)
 
@@ -153,9 +197,38 @@ Sets how a push notification is shown while the app is in the foreground. In `ca
 
 1. Configure Web Credentials with FCM (VAPID key). See [Configure Web Credentials with FCM](https://firebase.google.com/docs/cloud-messaging/js/client#configure_web_credentials_with).
 2. Add a `firebase-messaging-sw.js` file to the root of the domain. The file can be empty if the app does not need push notifications in the background.
-3. Pass the VAPID public key to `getToken({ vapidKey: 'YOUR_VAPID_KEY' })`.
+3. Pass the VAPID public key to the call that registers the app. With the Installation ID flow of version 9 that is `register({ vapidKey: 'YOUR_VAPID_KEY' })`. With the token flow it is `getToken({ vapidKey: 'YOUR_VAPID_KEY' })`. Never use `register()` together with `getToken()` on the Web.
 
 ## Usage
+
+Version 9 with the Installation ID flow:
+
+```typescript
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+await FirebaseMessaging.addListener('registered', (event) => {
+  // Send event.installationId to the server of the app.
+  console.log('registered', event.installationId);
+});
+await FirebaseMessaging.addListener('unregistered', (event) => {
+  // Remove event.installationId from the server of the app.
+  console.log('unregistered', event.installationId);
+});
+await FirebaseMessaging.addListener('notificationReceived', (event) => {
+  console.log('notificationReceived', event);
+});
+await FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
+  console.log('notificationActionPerformed', event);
+});
+
+await FirebaseMessaging.requestPermissions();
+await FirebaseMessaging.register();
+
+// For example after sign-out:
+await FirebaseMessaging.unregister();
+```
+
+The token flow, with version 8 and older or with version 9 while the switch is off:
 
 ```typescript
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
@@ -163,8 +236,9 @@ import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 await FirebaseMessaging.requestPermissions();
 const { token } = await FirebaseMessaging.getToken();
 
-await FirebaseMessaging.subscribeToTopic({ topic: 'news' });
-
+await FirebaseMessaging.addListener('tokenReceived', (event) => {
+  console.log('tokenReceived', event.token);
+});
 await FirebaseMessaging.addListener('notificationReceived', (event) => {
   console.log('notificationReceived', event);
 });
@@ -173,12 +247,28 @@ await FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
 });
 ```
 
+Topics, with both flows. Android and iOS only:
+
+```typescript
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+await FirebaseMessaging.subscribeToTopic({ topic: 'news' });
+await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
+```
+
 ## Notes
 
+- `register()` does not return the FID. The FID comes with the `registered` event. The event is emitted after every successful `register()` call, also if the FID has not changed. Send the FID to the server of the app and remove an FCM token that the server stored for this app instance.
+- `register()` does not change FCM auto-init. On the Web, and on Android and iOS while auto-init is off, the app instance only registers when `register()` is called. Call it at every app start then.
+- `unregister()` stops push notifications for the app instance, for example after sign-out. The `unregistered` event has the FID that is no longer active. While auto-init is on, the SDK may register the app instance again, for example at the next app start.
+- Subscribe to the topics again when the FID changes.
+- On the Web, `register()` requests the notification permission if it is not granted or denied yet. It rejects if the permission is denied.
+- `getToken()` also turns FCM auto-init on again. `deleteToken()` stops push notifications for the device, for example after sign-out.
 - `subscribeToTopic()` / `unsubscribeFromTopic()` are Android/iOS only.
-- The `tokenReceived` and `notificationActionPerformed` listeners are Android/iOS only. The `apnsTokenReceived` listener is iOS only.
+- With version 9 on Android, `subscribeToTopic()`, `unsubscribeFromTopic()` and `deleteToken()` wait for the Firebase SDK, as on iOS. They resolve when the operation is done and reject when it fails. Without a network connection a topic call waits and the SDK tries again later, so do not let the start of the app wait for it. On a device without Google Play services a topic call rejects with `Google Play services are not available on this device.` With version 8 these calls resolved at once on Android.
+- `isSupported()` with version 9 returns `false` on an Android device without Google Play services. With version 8 it always returned `true` on Android. It always returns `true` on iOS.
+- The `tokenReceived` and `notificationActionPerformed` listeners are Android/iOS only. The `apnsTokenReceived` listener is iOS only. On Android and iOS, `registered` and `unregistered` are only emitted while the switch is on.
 - With the app in the background, `notificationReceived` is only called for data push notifications on Android and for silent push notifications on iOS.
-- Notification channels (`createChannel()`, `deleteChannel()`, `listChannels()`) are Android SDK 26+ only.
+- Notification channels (`createChannel()`, `deleteChannel()`, `listChannels()`) are Android only. With version 8 they need Android SDK 26 or newer.
 - On Android, `checkPermissions()` / `requestPermissions()` only needed on Android 13+.
-- `deleteToken()` stops push notifications for the device, for example after sign-out.
 - For a full push notification setup, use the `capacitor-push-notifications` skill.

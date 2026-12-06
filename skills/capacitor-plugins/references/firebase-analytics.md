@@ -14,25 +14,29 @@ Complete the [Firebase SDK Setup](firebase-sdk-setup.md) for each target platfor
 ## Installation
 
 ```bash
-npm install @capacitor-firebase/analytics firebase@12
+npm install @capacitor-firebase/analytics@9 firebase@13
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). In a Capacitor 8 project, run `npm install @capacitor-firebase/analytics@8 firebase@12`. In a Capacitor 7 or 6 project, use `@7` or `@6` with `firebase@11`.
 
 ## Configuration
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-analytics`, set `firebaseAnalyticsVersion` in `android/variables.gradle` (default: `23.0.0`).
+Optional. To change the version of `com.google.firebase:firebase-analytics`, set `firebaseAnalyticsVersion` in `android/variables.gradle` (default: `24.0.0` with version 9, `23.0.0` with version 8).
 
 To disable Analytics data collection or Advertising ID collection, see [Configure Analytics data collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=android).
 
 ### iOS
 
+Version 9 supports Swift Package Manager (SPM) only. The check is in [Firebase SDK Setup](firebase-sdk-setup.md) under "iOS dependency manager".
+
 To disable Analytics data collection, see [Configure Analytics data collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=ios).
 
-#### CocoaPods
+#### CocoaPods (version 8 and older)
 
-Only if `ios/App/Podfile` exists. Add the pod to `ios/App/Podfile` under `# Add your Pods here` (not in `def capacitor_pods`):
+Only with version 8 or older and only if `ios/App/Podfile` exists. Add the pod to `ios/App/Podfile` under `# Add your Pods here` (not in `def capacitor_pods`):
 
 ```diff
  target 'App' do
@@ -46,27 +50,10 @@ To disable IDFA collection, use `CapacitorFirebaseAnalytics/AnalyticsWithoutAdId
 
 #### Swift Package Manager
 
-Only if `ios/App/CapApp-SPM/Package.swift` exists. Add this entry to `capacitor.config.json` (or `capacitor.config.ts`). It avoids a SwiftPM package identity collision. Keep the `packageOptions` entries of other plugins.
+- **Version 9:** the plugin needs no `packageOptions` entry. If `capacitor.config.json` (or `capacitor.config.ts`) has a `symlink` entry for `@capacitor-firebase/analytics` under `experimental.ios.spm.packageOptions`, remove it. With Capacitor CLI 9.0.0 the entry stops the iOS build.
+- **Version 8:** only if `ios/App/CapApp-SPM/Package.swift` exists. Add the `symlink` entry for `@capacitor-firebase/analytics`. "Swift Package Manager options" in [Firebase SDK Setup](firebase-sdk-setup.md) shows the entry.
 
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/analytics": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-`packageOptions` requires Capacitor CLI 8.4.0 or newer.
-
-To disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport` package trait in the same `spm` object:
+To disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport` package trait in `capacitor.config.json` (or `capacitor.config.ts`). In version 9 this trait replaces the pod `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport`:
 
 ```json
 {
@@ -83,7 +70,7 @@ To disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport` package tra
 }
 ```
 
-SPM trait support requires Capacitor CLI 8.3.0+ and Xcode 16.3+ (Swift 6.1+).
+Package traits need the `swiftToolsVersion` of the example. In a Capacitor 8 project they also need Capacitor CLI 8.3.0 or newer and Xcode 16.3 or newer.
 
 ## Usage
 
@@ -107,11 +94,35 @@ await FirebaseAnalytics.setCurrentScreen({
 await FirebaseAnalytics.setEnabled({ enabled: true });
 ```
 
+Consent mode with version 9. `setConsent()` takes one optional property per consent type, so one call sets several types:
+
+```typescript
+import { ConsentStatus, FirebaseAnalytics } from '@capacitor-firebase/analytics';
+
+await FirebaseAnalytics.setConsent({
+  adStorage: ConsentStatus.Denied,
+  analyticsStorage: ConsentStatus.Granted,
+});
+```
+
+Consent mode with version 8. `setConsent()` takes `type` and `status`, so each consent type needs its own call:
+
+```typescript
+import { ConsentStatus, ConsentType, FirebaseAnalytics } from '@capacitor-firebase/analytics';
+
+await FirebaseAnalytics.setConsent({
+  type: ConsentType.AnalyticsStorage,
+  status: ConsentStatus.Granted,
+});
+```
+
 ## Notes
 
 - `getAppInstanceId()`, `resetAnalyticsData()`, `setSessionTimeoutDuration()` are Android/iOS only.
 - `isEnabled()` is Web only.
-- The `screenClassOverride` option of `setCurrentScreen()` is Android/iOS only.
+- The `screenClassOverride` option of `setCurrentScreen()` is Android/iOS only. In a Capacitor 9 app on iOS, Firebase records the SwiftUI hosting controller of the app as screen class, unless `screenClassOverride` is set. The name starts with `_TtGC7SwiftUI19UIHostingController`. In a Capacitor 8 app it was `CAPBridgeViewController`.
 - `setEnabled()` takes effect on the next app run.
-- The `initiateOnDeviceConversionMeasurementWith...()` methods are iOS only. `logTransaction()` is iOS 15.0+ only.
-- Consent mode supported via `setConsent()`. `getAppInstanceId()` returns no ID if the analytics storage consent is set to denied.
+- The `initiateOnDeviceConversionMeasurementWith...()` methods and `logTransaction()` are iOS only.
+- `setConsent()` with version 9: the properties are `adPersonalization`, `adStorage`, `adUserData`, `analyticsStorage`, `functionalityStorage`, `personalizationStorage` and `securityStorage`. The last three only exist on Web. On Android and iOS, setting them has no effect. A consent type that is not set keeps its status. By default, every consent type is granted. A call without any consent type rejects. That includes a call with the old options `type` and `status`. A status other than `ConsentStatus.Granted` or `ConsentStatus.Denied` rejects on all platforms. The `ConsentType` enum is removed.
+- With version 9 on Web, call `setConsent()` after every page load. Set all consent types with one call at the start of the page. Until the first other call of the plugin, a `setConsent()` call replaces the call before it. So never use one call per consent type there. On Android and iOS the status is kept across app starts.
+- `getAppInstanceId()` returns no ID if the analytics storage consent is set to denied.
