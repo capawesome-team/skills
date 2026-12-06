@@ -19,8 +19,9 @@ Before publishing, verify the following:
    - `peerDependencies`: `@capacitor/core` allows the supported Capacitor major version (e.g., `>=9.0.0` for a Capacitor 9 plugin, `>=8.0.0` for a Capacitor 8 plugin).
    - `capacitor.ios.src` and `capacitor.android.src` — point to the native source directories.
    - `repository`, `author`, `license` — are set correctly.
-6. **README** — contains usage instructions, installation steps, and the generated API docs.
-7. **CHANGELOG** — documents changes for the version being published.
+6. **`Package.swift` names the Capacitor repository**: In a Capacitor 9 plugin, the file must contain the entry for `https://github.com/ionic-team/capacitor.git`. A sync of a test app replaces it with a local path. If the entry is gone, put it back as described in the section "Put the Capacitor Entry Back in `Package.swift`" of `scaffolding.md`.
+7. **README**: contains usage instructions, installation steps, and the generated API docs.
+8. **CHANGELOG**: documents changes for the version being published.
 
 ## `package.json` Capacitor Fields
 

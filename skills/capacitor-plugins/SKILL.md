@@ -106,7 +106,11 @@ The major version of the plugin must fit the Capacitor major version of the proj
 The table covers Capacitor 8, 7 and 6. In a Capacitor 9 project:
 
 - **Official plugins and the six pinned community plugins**: The sentence below the command says that the command installs the version for Capacitor 9. Run the command as it is. Never remove the version. If the sentence names another Capacitor version for the command, tell the user and stop.
-- **Capawesome, ML Kit and RevenueCat plugins** (`@capawesome/*`, `@capawesome-team/*`, `@capacitor-mlkit/*`, `@revenuecat/*`): These plugins have no release for Capacitor 9 yet. Their newest version accepts Capacitor 9 only by the version range of `@capacitor/core` in its `peerDependencies`, for example `>=8.0.0`. No release says that it is built for Capacitor 9. npm installs the plugin without an error, but the plugin does not state that it supports Capacitor 9. Tell the user this before the install and ask whether to go on. If the user agrees, run the command as it is.
+- **Capawesome, ML Kit and RevenueCat plugins** (`@capawesome/*`, `@capawesome-team/*`, `@capacitor-mlkit/*`, `@revenuecat/*`): These plugins have no release for Capacitor 9 yet. npm installs the newest version without an error, because the version range of `@capacitor/core` in its `peerDependencies`, for example `>=8.0.0`, also allows Capacitor 9. The risk comes after the install:
+  - **The native build of the app can fail.** The native code and the build files of the plugin are made for an older Capacitor version. For example, a plugin that still applies the Kotlin Gradle plugin in its `android/build.gradle` stops the Android build of a Capacitor 9 app with a duplicate plugin error.
+  - **`npx cap sync` prints a warning.** In a project with Swift Package Manager, the sync prints `<plugin> is built for Capacitor 8, it might cause issues` for a plugin whose `Package.swift` names Capacitor 8.
+
+  Tell the user both points before the install and ask whether to go on. If the user agrees, run the command as it is.
 - **Other community plugins**: Use the version that the reference file names for Capacitor 9. If it names none, read the Documentation page of the reference file. If that page names none as well, tell the user before the install and ask whether to go on.
 
 If npm answers that the version does not exist, the plugin has no version for the Capacitor version of the project. Tell the user and stop. If npm stops with `ERESOLVE`, see Error Handling.

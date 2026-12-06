@@ -57,7 +57,7 @@ Add permissions to `android/app/src/main/AndroidManifest.xml`:
 
 `discoverReaders()` rejects if `ACCESS_FINE_LOCATION` was not granted at runtime.
 
-In a Capacitor 9 project, `minSdkVersion` in `android/variables.gradle` is 26 already and there is nothing to change. In a Capacitor 8 project, raise `minSdkVersion` to 26 in `android/variables.gradle`:
+In a Capacitor 9 project, `minSdkVersion` in `android/variables.gradle` is 26 already and there is nothing to change. In a project with Capacitor 8 or older, raise `minSdkVersion` to 26 in `android/variables.gradle`. The diff shows the default of Capacitor 8 as the old value:
 
 ```diff
  ext {

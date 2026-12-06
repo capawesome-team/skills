@@ -52,7 +52,7 @@ public class Example {
 
 The default scaffold generates Java. For a new plugin, pass `--android-lang kotlin` to the plugin generator (see `scaffolding.md`). The generator then creates Kotlin sources and a Gradle file that is set up for Kotlin.
 
-A Capacitor 9 plugin uses Android Gradle Plugin 9, which bundles the Kotlin Gradle plugin. To see which case applies, read the version of `com.android.tools.build:gradle` in `android/build.gradle`. A Capacitor 9 plugin has `9.4.1`, a Capacitor 8 plugin has `8.13.0`. In a Capacitor 9 plugin, do not add `apply plugin: 'kotlin-android'`, a `kotlin_version` variable, or the dependencies `kotlin-gradle-plugin` and `kotlin-stdlib` to `android/build.gradle`. They cause a duplicate plugin build failure. A Capacitor 8 plugin with Kotlin keeps the Kotlin lines that the generator wrote into `android/build.gradle`.
+A Capacitor 9 plugin uses Android Gradle Plugin 9, which bundles the Kotlin Gradle plugin. To see which case applies, read `@capacitor/core` in `devDependencies` of the plugin's `package.json`. Its first number is the Capacitor major version, `9` or `8`. The version of `com.android.tools.build:gradle` in `android/build.gradle` shows the same. It starts with `9.` in a Capacitor 9 plugin and with `8.` in a Capacitor 8 plugin. In a Capacitor 9 plugin, do not add `apply plugin: 'kotlin-android'`, a `kotlin_version` variable, or the dependencies `kotlin-gradle-plugin` and `kotlin-stdlib` to `android/build.gradle`. They cause a duplicate plugin build failure. A Capacitor 8 plugin with Kotlin keeps the Kotlin lines that the generator wrote into `android/build.gradle`.
 
 To convert an existing Java plugin, the user can do this in Android Studio:
 

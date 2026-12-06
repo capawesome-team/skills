@@ -251,6 +251,8 @@ npm run dev -- --host
 
 Vite prints the network URL of the dev server (the default port is 5173). The device must be in the same network as the computer. Then run the app with the address of the dev server. The options depend on the Capacitor major version of the project (`@capacitor/core` in `package.json`).
 
+With a live reload option, `npx cap run` does not exit after the app has started. It prints `Press Ctrl+C to quit.` and waits, so it blocks the shell. Start it as a background process. Stop it with Ctrl+C (the `SIGINT` signal) after this line was printed. Only then does the CLI remove the dev server URL from the copied configuration file of the native project (`android/app/src/main/assets/capacitor.config.json` or `ios/App/App/capacitor.config.json`). If the process was ended in any other way, the URL stays in that file as `server.url`. Then run `npx cap sync <platform>` or `npx cap copy <platform>`, which write the file again.
+
 In a Capacitor 9 project, pass the URL of the dev server with `--url`:
 
 ```bash
@@ -267,7 +269,7 @@ npx cap run android --live-reload --host <ip-address> --port 5173 --target <andr
 npx cap run ios --live-reload --host <ip-address> --port 5173 --target <ios-target-id>
 ```
 
-Capacitor 9 removed the options `--live-reload`, `--host` and `--port`. Capacitor 8 and older do not have `--url`. The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
+Capacitor 9 removed the options `--live-reload`, `--host`, `--port` and `--https`. Capacitor 8 and older do not have `--url`. The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
 
 ## Error Handling
 

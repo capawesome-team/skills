@@ -80,7 +80,7 @@ Where custom native code goes in a Capacitor 9 project:
 | `application(_:open:options:)` of the `AppDelegate`, or `scene(_:openURLContexts:)` of the `SceneDelegate` | The `.onOpenURL` closure in `App.swift`, next to the `SceneDelegateProxy.shared.handle(openURL:)` call |
 | `application(_:continue:restorationHandler:)` of the `AppDelegate`, or `scene(_:continue:)` of the `SceneDelegate` | The `.onContinueUserActivity` closure in `App.swift`, next to the `SceneDelegateProxy.shared.handle(userActivity:)` call |
 | Window setup, such as a `UIWindow` or `scene(_:willConnectTo:options:)` | `App.swift` owns the window. A change of the root view controller goes into `CapacitorView.swift`. A change of the window goes into the scene body in `App.swift`. |
-| `application(_:didFinishLaunchingWithOptions:)` and the remote notification callbacks | They stay in `AppDelegate.swift`. |
+| `application(_:didFinishLaunchingWithOptions:)`, `applicationWillTerminate` and the remote notification callbacks | They stay in `AppDelegate.swift`. iOS does not call `applicationWillTerminate` for a suspended app. It can call it when it ends an app that still runs in the background. So save data when the app goes to the background, in the JavaScript `pause` event, and do not rely on this method. |
 | `applicationDidBecomeActive`, `applicationWillResignActive`, `applicationDidEnterBackground`, `applicationWillEnterForeground` | iOS does not call them under the scene lifecycle. Move the code into the matching `SceneDelegate` methods, or observe the `UIApplication` notifications. |
 
 See `references/deep-links.md` for the diff of the `.onOpenURL` closure.

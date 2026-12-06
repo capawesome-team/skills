@@ -332,11 +332,11 @@ In Capacitor 8, `ios/App/CapApp-SPM/Package.swift` loaded Capacitor as a prebuil
 ```diff
      dependencies: [
 -        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.6.2")
-+        .package(name: "capacitor", path: "../../../node_modules/@capacitor/ios")
++        .package(name: "capacitor-ios", path: "../../../node_modules/@capacitor/ios")
      ],
 ```
 
-Do **not** edit this file by hand. `npx cap sync` in Step 10 regenerates it. The consequences are:
+Do **not** edit this file by hand. `npx cap sync` in Step 10 regenerates it. The CLI writes the line, and the name in it can differ between Capacitor 9 releases. The consequences are:
 
 - `npm install` and `npx cap sync ios` must run before Xcode resolves the packages. A CI pipeline needs both commands before `xcodebuild`.
 - The first build after the upgrade takes longer.
@@ -380,7 +380,7 @@ SPM projects that were created before Capacitor 9 have a file `ios/debug.xcconfi
    - If the file holds other settings than `CAPACITOR_DEBUG = true`, keep the file and delete only the line `CAPACITOR_DEBUG = true`. Skip number 3.
    - If the file holds only `CAPACITOR_DEBUG = true`, continue with number 3.
 
-3. In `ios/App/App.xcodeproj/project.pbxproj`, delete **every** line that contains `debug.xcconfig`. These are the two `baseConfigurationReference` lines, the `PBXFileReference` line and the entry in the `children` list of a `PBXGroup`:
+3. In `ios/App/App.xcodeproj/project.pbxproj`, delete **every** line that contains the exact text `/* debug.xcconfig */`. These are the two `baseConfigurationReference` lines, the `PBXFileReference` line and the entry in the `children` list of a `PBXGroup`. Do not search for `debug.xcconfig` alone. That text also matches other files, for example `Pods-App.debug.xcconfig`, and their lines must stay:
 
    ```diff
    -		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -501,63 +501,63 @@ If the old file has other per-scene UIKit methods with code of the app, keep the
 
 ### 7d: Rework AppDelegate.swift
 
+A Capacitor 8 project has one of three forms of `ios/App/App/AppDelegate.swift`:
+
+- The file of the Swift Package Manager template.
+- The file of the CocoaPods template. It also has the methods `application(_:open:options:)` and `application(_:continue:restorationHandler:)`, and it writes the `UISceneConfiguration(...)` call on one line.
+- An older file that got the method `application(_:configurationForConnecting:options:)` from `upgrade-v8-to-v8-5.md`. There the method sits right below `var window: UIWindow?`, above `application(_:didFinishLaunchingWithOptions:)`.
+
+The order of the methods, the comments and the line breaks differ between the forms. So find each part by the text that is named below. Do not rely on its position or on a fixed block of lines.
+
 Apply these changes to `ios/App/App/AppDelegate.swift`:
 
-1. Remove the attribute line `@UIApplicationMain` or `@main` above the class. Do not replace it. `@main` now belongs to `App.swift`. Two entry points do not compile.
-2. Change the base class from `UIResponder` to `NSObject`.
-3. Remove the property `var window: UIWindow?`.
-4. Replace the method `application(_:configurationForConnecting:options:)` with the version below. The name of the configuration is now `nil`. If the class does not have this method, add it.
-5. Add the method `application(_:supportedInterfaceOrientationsFor:)`. Without it an orientation that was locked with `ScreenOrientation.lock()` holds only until the device rotates. If the class already has this method with code of the app, keep that code and add the call to `ApplicationDelegateProxy` to it.
+1. Find the line `@UIApplicationMain` or `@main` above `class AppDelegate`. Delete it. Do not replace it. `@main` now belongs to `App.swift`. Two entry points do not compile.
+2. In the line that starts with `class AppDelegate:`, replace `UIResponder` with `NSObject`. Keep all other names in that line.
+3. Delete the line `var window: UIWindow?`.
+4. Search the file for `configurationForConnecting`. If the text occurs, delete the whole method that contains it, from its line `func application(` to the closing brace of the method. Put the method `application(_:configurationForConnecting:options:)` of the target file below in its place. The new method passes `name: nil` instead of `name: "Default Configuration"`. If the text does not occur, add the method of the target file to the class. If the old method does more than create the configuration, set `delegateClass` to `SceneDelegate.self` and return the configuration, stop and ask the user.
+5. Search the file for `supportedInterfaceOrientationsFor`. If the text does not occur, add the method `application(_:supportedInterfaceOrientationsFor:)` of the target file to the class. Without it an orientation that was locked with `ScreenOrientation.lock()` holds only until the device rotates. If the class already has this method with code of the app, keep that code and add the call to `ApplicationDelegateProxy` to it.
 6. Keep `import Capacitor`.
+7. Handle the other methods of the old template as described below the target file.
 
-```diff
- import UIKit
- import Capacitor
- 
--@UIApplicationMain
--class AppDelegate: UIResponder, UIApplicationDelegate {
--
--    var window: UIWindow?
--
-+class AppDelegate: NSObject, UIApplicationDelegate {
-     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-         return true
-     }
- 
--    func application(_ application: UIApplication,
--                     configurationForConnecting connectingSceneSession: UISceneSession,
--                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
--        let config = UISceneConfiguration(name: "Default Configuration",
--                                          sessionRole: connectingSceneSession.role)
--        config.delegateClass = SceneDelegate.self
--        return config
--    }
-+    func application(
-+        _ application: UIApplication,
-+        configurationForConnecting connectingSceneSession: UISceneSession,
-+        options: UIScene.ConnectionOptions
-+    ) -> UISceneConfiguration {
-+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
-+        configuration.delegateClass = SceneDelegate.self
-+        return configuration
-+    }
-+
-+    func application(
-+        _ application: UIApplication,
-+        supportedInterfaceOrientationsFor window: UIWindow?
-+    ) -> UIInterfaceOrientationMask {
-+        ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
-+    }
- }
+This is the target file. It is the `AppDelegate.swift` of the Capacitor 9 app template:
+
+```swift
+import UIKit
+import Capacitor
+
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
+    }
+
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
+    }
+}
 ```
 
-Then handle the methods of the old template:
+Then handle the other methods of the old template:
 
-- `application(_:open:options:)` and `application(_:continue:restorationHandler:)`: iOS no longer calls them. If the body only returns `ApplicationDelegateProxy.shared.application(...)`, delete the method. If it holds code of the app, move that code into `App.swift` (Step 7a) first, then delete the method.
+- `application(_:open:options:)` and `application(_:continue:restorationHandler:)`: iOS no longer calls them. If the body holds only comments and the line `return ApplicationDelegateProxy.shared.application(...)`, delete the method. If it holds code of the app, move that code into `App.swift` (Step 7a) first, then delete the method.
 - `applicationWillResignActive`, `applicationDidEnterBackground`, `applicationWillEnterForeground` and `applicationDidBecomeActive`: iOS no longer calls them. If the body is empty or holds only comments, delete the method. If it holds code of the app, do not delete that code. Tell the user that the method is no longer called and ask where the code should go.
 - `applicationWillTerminate`: If the body is empty or holds only comments, delete the method. If it holds code of the app, keep the method and tell the user to check that this code still runs.
 
 Keep all other code of the app in `application(_:didFinishLaunchingWithOptions:)` and all remote notification methods (push token registration and delivery). They keep working.
+
+Last, compare `AppDelegate.swift` with the target file. If the old file held no code of the app, the result has the same class line and the same three methods, and no other method. Blank lines and comments can differ. If the old file held code of the app, the result has that code in addition.
 
 ### 7e: Update Info.plist
 
@@ -604,34 +604,38 @@ rm ios/App/App/Base.lproj/Main.storyboard
 
 Do **not** delete `ios/App/App/Base.lproj/LaunchScreen.storyboard`.
 
-Then remove the references from `ios/App/App.xcodeproj/project.pbxproj`. Delete **every** line that contains `Main.storyboard`, and the whole `PBXVariantGroup` block of `Main.storyboard`. Do not delete lines that contain `LaunchScreen.storyboard`.
+Then remove the references from `ios/App/App.xcodeproj/project.pbxproj`. Keep this order. Do not delete lines that contain `LaunchScreen.storyboard`.
 
-```diff
--		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
-```
+1. Delete the whole `PBXVariantGroup` block of `Main.storyboard` first. The block starts at the line that ends with `/* Main.storyboard */ = {` and ends at the next line `};`. Most lines inside the block do not contain `Main.storyboard`. If the first line is deleted before the rest, the rest of the block is hard to find.
 
-```diff
--		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
-```
+   ```diff
+   -		504EC30B1FED79650016851F /* Main.storyboard */ = {
+   -			isa = PBXVariantGroup;
+   -			children = (
+   -				504EC30C1FED79650016851F /* Base */,
+   -			);
+   -			name = Main.storyboard;
+   -			sourceTree = "<group>";
+   -		};
+   ```
 
-```diff
--				504EC30B1FED79650016851F /* Main.storyboard */,
-```
+2. Then delete **every** line that still contains `Main.storyboard`. In a project from the Capacitor template these are four lines:
 
-```diff
--				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
-```
+   ```diff
+   -		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
+   ```
 
-```diff
--		504EC30B1FED79650016851F /* Main.storyboard */ = {
--			isa = PBXVariantGroup;
--			children = (
--				504EC30C1FED79650016851F /* Base */,
--			);
--			name = Main.storyboard;
--			sourceTree = "<group>";
--		};
-```
+   ```diff
+   -		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+   ```
+
+   ```diff
+   -				504EC30B1FED79650016851F /* Main.storyboard */,
+   ```
+
+   ```diff
+   -				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
+   ```
 
 The IDs in the project can differ from the ones shown. After the edit, the string `Main.storyboard` must not occur in `project.pbxproj`.
 
@@ -859,10 +863,10 @@ npx cap sync
 
 `npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9).
 
-If the folder `android/` exists, regenerate the Gradle wrapper JAR and the wrapper scripts for the version from Step 4c:
+If the folder `android/` exists, regenerate the Gradle wrapper JAR and the wrapper scripts for the version from Step 4c. Run the command from the project root. The parentheses run it in a subshell, so the shell stays in the project root:
 
 ```bash
-cd android && ./gradlew wrapper --gradle-version 9.8.2 --distribution-type all
+(cd android && ./gradlew wrapper --gradle-version 9.8.2 --distribution-type all)
 ```
 
 Build and run on both platforms to verify:
@@ -874,10 +878,10 @@ npx cap run ios --target <ios-target-id>
 
 Get the target IDs with `npx cap run android --list` and `npx cap run ios --list`. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
-If R8 is on (Step 4g), compile an Android release build to see whether R8 reports missing classes:
+If R8 is on (Step 4g), compile an Android release build to see whether R8 reports missing classes. Run the command from the project root:
 
 ```bash
-cd android && ./gradlew assembleRelease
+(cd android && ./gradlew assembleRelease)
 ```
 
 Confirm these points on iOS. Ask the user to check the ones that need a person:

@@ -2,7 +2,7 @@
 name: ionic-app-creation
 description: "Guides the agent through creating a new Ionic app using the Ionic CLI. Covers project scaffolding with ionic start in a form that asks no terminal questions, framework selection (Angular, React, Vue), template selection (blank, tabs, sidemenu, list), Capacitor integration, and optional Tailwind CSS setup. After app creation with Capacitor integration, delegates to the capacitor-app-creation skill for further Capacitor setup. Do not use for existing Ionic projects, migrating Ionic apps, upgrading Capacitor versions, or non-Ionic mobile frameworks."
 license: MIT
-compatibility: "Requires Node.js and npm; the Ionic CLI is installed as part of the procedure. Xcode on macOS is required for iOS and Android Studio for Android."
+compatibility: "Requires Node.js 24+ and npm. The Ionic CLI is installed as part of the procedure. Xcode 27+ on macOS is required for iOS and Android Studio 2026.1.4+ for Android."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/ionic-app-creation

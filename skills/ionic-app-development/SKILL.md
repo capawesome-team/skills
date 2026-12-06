@@ -373,7 +373,15 @@ ionic serve --external --no-open
 npx cap run android --target <DEVICE_ID> --url http://<LAN_IP>:8100
 ```
 
-The first command does not exit, so run it in the background. The option `--url` needs the Capacitor CLI 9 or later. iOS devices and older Android versions are not affected. For them the commands with `--livereload` above still work in a Capacitor 9 project.
+Neither command exits, so run both in the background. The second command builds and starts the app. Then it prints `App running with live reload listening for: <url>. Press Ctrl+C to quit.` and waits.
+
+While the second command runs, the file `android/app/src/main/assets/capacitor.config.json` holds the dev server address as `server.url`. The command removes the entry only when it is stopped with Ctrl+C (the signal `SIGINT`) after the line `Press Ctrl+C to quit.` was printed. If the process ends in another way, the entry stays in the file until the next `npx cap sync` or `npx cap copy`. So after the command has ended, write the file again:
+
+```bash
+npx cap copy android
+```
+
+The option `--url` needs the Capacitor CLI 9 or later. iOS devices and older Android versions are not affected. For them the commands with `--livereload` above still work in a Capacitor 9 project.
 
 ### Debugging Tips
 

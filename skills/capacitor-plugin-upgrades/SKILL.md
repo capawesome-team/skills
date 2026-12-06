@@ -22,6 +22,14 @@ Upgrade a Capacitor plugin to a newer major version (4→5, 5→6, 6→7, 7→8,
 | 8              | 22+     |
 | 9              | 24+     |
 
+Check the installed Node.js version before the first change:
+
+```bash
+node --version
+```
+
+If it is older than the row of the target version, stop and tell the user to update Node.js. Do this before Step 2. Each reference file runs a migration tool first, and the tool changes files of the plugin.
+
 The project must be a Capacitor plugin (not an app project).
 
 ## Procedures
@@ -66,10 +74,11 @@ Capacitor 8.5 moved iOS apps to the UIScene lifecycle. Most plugins need no chan
 | ------- | ------ |
 | `UIApplication.shared.applicationState` | Still works in a single-scene app. In scene-aware code, read the `activationState` of the window scene instead. |
 | Observers of `.capacitorOpenURL` or `.capacitorOpenUniversalLink` | No change. Capacitor still posts both notifications with the same payload. |
-| `.capacitorSceneWillConnect`, `.capacitorSceneOpenURL`, `.capacitorSceneOpenUniversalLink` | These notifications exist only in Capacitor 8.5 and later. A plugin that also supports Capacitor 8.0 to 8.4 must stay on `.capacitorOpenURL` and `.capacitorOpenUniversalLink`. |
+| `.capacitorSceneOpenURL`, `.capacitorSceneOpenUniversalLink` | These notifications exist only in Capacitor 8.5 and later. A plugin that also supports Capacitor 8.0 to 8.4 must stay on `.capacitorOpenURL` and `.capacitorOpenUniversalLink`. |
+| `.capacitorSceneWillConnect` | This notification exists only in Capacitor 8.5 and later. Capacitor posts it in one place only, in `SceneDelegateProxy.scene(_:willConnectTo:options:)`. The Capacitor 9 app template starts the app from `ios/App/App/App.swift` and never calls this method. So the notification is not posted in an app that starts from `App.swift`, and an observer in the plugin never runs. When the target version is 9, tell the user if the plugin depends on this notification. |
 | `tmpWindow` or `TmpViewController` | Both were removed in Capacitor 8.5. Delete the code that uses them. Use the `viewController` of the bridge to present screens. |
 
-Source: [Updating to 8.5](https://capacitorjs.com/docs/v8/updating/8-5#audit-your-custom-code-and-plugins).
+Source: [Updating to 8.5](https://capacitorjs.com/docs/v8/updating/8-5#audit-your-custom-code-and-plugins). The row for `.capacitorSceneWillConnect` comes from the iOS source code and the app template of Capacitor 9.1.0.
 
 ### Step 4: Final Verification
 

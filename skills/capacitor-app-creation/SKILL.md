@@ -20,11 +20,11 @@ The requirements of Capacitor 9 are:
 
 1. **Node.js 24+** installed. Verify with `node --version`.
 2. For **iOS**: macOS with Xcode 27.0+ installed. Verify with `xcodebuild -version`. Install Xcode Command Line Tools: `xcode-select --install`.
-3. For **Android**: Android Studio 2026.1.4+ installed with Android SDK (API 26+).
+3. For **Android**: Android Studio 2026.1.4+ installed with the Android SDK Platform for API 37. A Capacitor 9 project compiles against API 37 (`compileSdkVersion = 37` in `android/variables.gradle`). API 26 is only the lowest Android version that the app runs on (`minSdkVersion = 26`).
 
 If a tool is older, stop and tell the user which tool to update. Do not install an older Capacitor version unless the user asks for it.
 
-If the user asks for a Capacitor 8 app, replace `@9` with `@8` in every command of this skill. Capacitor 8 needs Node.js 22+, Xcode 26.0+ and Android Studio 2025.2.1+ with Android SDK (API 24+).
+If the user asks for a Capacitor 8 app, replace `@9` with `@8` in every command of this skill. Capacitor 8 needs Node.js 22+, Xcode 26.0+ and Android Studio 2025.2.1+ with the Android SDK Platform for API 36. A Capacitor 8 project has `compileSdkVersion = 36` and `minSdkVersion = 24`.
 
 ## Agent Behavior
 

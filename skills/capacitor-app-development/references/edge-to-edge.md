@@ -15,6 +15,7 @@ Pick the approach by the major version of `@capacitor/core` in `package.json`:
 | Capacitor | Approach |
 | --------- | -------- |
 | 9 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. The default of `insetsHandling` is `native`. |
+| 9, legacy app that should keep its old layout | Built-in `SystemBars` plugin with the default `insetsHandling` and no `viewport-fit=cover` in the viewport meta tag. `@capawesome/capacitor-android-edge-to-edge-support` has no release for Capacitor 9. See "Capacitor 9: Keep the Old Layout Without the Plugin". |
 | 8 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. The default of `insetsHandling` is `css`. |
 | 8, legacy app that should keep its old layout | `@capawesome/capacitor-android-edge-to-edge-support` 8.x with `insetsHandling: 'disable'`. |
 | 7 | `@capawesome/capacitor-android-edge-to-edge-support` 7.x (deprecated) or `@capacitor-community/safe-area`. |
@@ -196,17 +197,21 @@ Despite its name, this plugin does not turn edge-to-edge on. It applies the syst
 
 | Plugin version | Capacitor version | Status |
 | -------------- | ----------------- | ------ |
-| 8.x | 8 and later | Active support |
+| 8.x | 8 | Active support |
 | 7.x | 7 | Deprecated |
+
+The plugin has no release for Capacitor 9. In a Capacitor 9 project (`@capacitor/core` 9 in `package.json`), use the built-in handling instead. See "Capacitor 9: Keep the Old Layout Without the Plugin" below.
 
 ### Installation
 
+In a Capacitor 8 project:
+
 ```bash
-npm install @capawesome/capacitor-android-edge-to-edge-support
+npm install @capawesome/capacitor-android-edge-to-edge-support@8
 npx cap sync
 ```
 
-On Capacitor 7, install version 7 instead: `npm install @capawesome/capacitor-android-edge-to-edge-support@7`.
+This installs version 8, the version for Capacitor 8. On Capacitor 7, install version 7 instead: `npm install @capawesome/capacitor-android-edge-to-edge-support@7`.
 
 On Capacitor 8, the built-in insets handling of `SystemBars` is always on by default. Turn it off, so the two mechanisms do not run at the same time:
 
@@ -282,6 +287,20 @@ To move a Capacitor 8 project from the plugin to the built-in handling:
 4. Replace calls to `EdgeToEdge.setBackgroundColor()`, `EdgeToEdge.setStatusBarColor()` and `EdgeToEdge.setNavigationBarColor()` with background elements, and `EdgeToEdge.getInsets()` with the CSS variables (see `references/safe-area.md`).
 5. Add `viewport-fit=cover`, apply the safe-area CSS, and enable edge-to-edge in `MainActivity` as described above.
 6. Check every screen with content at the top or bottom edge. The CSS has never seen non-zero insets on Android before.
+
+A project that was upgraded to Capacitor 9 and still has the plugin follows the same steps without step 1. To keep the old layout there, leave out `viewport-fit=cover` and the safe-area CSS in step 5, as the next section describes.
+
+### Capacitor 9: Keep the Old Layout Without the Plugin
+
+In a Capacitor 9 project, the built-in `SystemBars` plugin keeps the web content out of the system bars when all three points are true:
+
+1. `insetsHandling` is not `disable`. The default is `native`, so leave the option out.
+2. Edge-to-edge is enabled in `MainActivity` (Step 3 above).
+3. The viewport meta tag in the `index.html` of the web app has no `viewport-fit=cover`.
+
+Capacitor then pads the WebView by the size of the system bars. The web content never reaches under the bars, and the CSS needs no safe-area handling on Android.
+
+If the tag has `viewport-fit=cover`, the web content reaches under the bars on Android WebView 140 and later. Do not remove the value without asking the user, because the tag also applies on iOS. Keep it and apply the safe-area CSS of Step 4 instead.
 
 ## Keyboard
 

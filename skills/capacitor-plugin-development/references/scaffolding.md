@@ -88,10 +88,15 @@ Confirm the Capacitor version of the generated plugin. Read the generated `packa
 
 | Generator version | `@capacitor/core`, `@capacitor/android` and `@capacitor/ios` in `devDependencies` | `@capacitor/core` in `peerDependencies` | Capacitor package in `Package.swift` |
 | --- | --- | --- | --- |
-| `0.23.0` (Capacitor 9) | `^9.0.0` | `>=9.0.0` | `https://github.com/ionic-team/capacitor.git` with `from: "9.0.0"` |
+| `0.23.0` (Capacitor 9) | `^9.0.0` | `>=9.0.0` | One of the two entries below the table |
 | `0.22.0` (Capacitor 8) | `^8.0.0` | `>=8.0.0` | `https://github.com/ionic-team/capacitor-swift-pm.git` with `from: "8.0.0"` |
 
-If the versions are different, the generator did not run in the pinned version. Delete the generated folder and run the pinned command again.
+A plugin from the generator `0.23.0` has one of these two entries in `dependencies` of `Package.swift`. Both pass the check:
+
+- `.package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")`. The generator writes this entry.
+- `.package(name: "capacitor-ios", path: "example-app/node_modules/@capacitor/ios")`. The sync of the example app writes this entry over the first one. This is the usual case right after the generator has run. See the section "Put the Capacitor Entry Back in `Package.swift`" below.
+
+If the versions in `package.json` are different, or `Package.swift` has neither of the two entries, the generator did not run in the pinned version. Delete the generated folder and run the pinned command again.
 
 ## What the Generator Runs
 
@@ -102,6 +107,8 @@ The generator does more than write files. After it has written the plugin, it ru
 3. If the plugin folder is not inside a Git repository, it runs `git init` and creates a first commit.
 
 If step 2 fails, the generator prints `WARN: Could not create test application`. The plugin itself is still complete.
+
+In a Capacitor 9 plugin, step 2 also changes `Package.swift` in the plugin root, and the first commit of step 3 holds the changed file. See the section "Put the Capacitor Entry Back in `Package.swift`" below.
 
 ## Check the Example App
 
@@ -133,6 +140,40 @@ Check the result in this order. `<major>` is the Capacitor major version of the 
    ```
 
 The example app is only for testing. It is not published to npm. If the repair fails, test the plugin in a Capacitor `<major>` app as described in `testing-and-workflow.md`.
+
+## Put the Capacitor Entry Back in `Package.swift`
+
+This section is for a Capacitor 9 plugin. Skip it for a Capacitor 8 plugin from the generator `0.22.0`.
+
+In a Capacitor 9 app with Swift Package Manager, `npx cap sync` rewrites the `Package.swift` of every plugin, so that the app and its plugins use the same `@capacitor/ios` package. The example app installs the plugin from the plugin root (`file:..`). So the sync changes the file `Package.swift` in the plugin root itself. `npx cap add ios` syncs too. The generator runs it before its first commit, so that commit already holds the rewritten file.
+
+The rewritten entry is a path into `node_modules` of the example app. That folder is not part of the Git repository and not part of the npm package. So the file must not be committed or published in this form.
+
+Read `Package.swift` in the plugin root at these points:
+
+- Right after the generator has run.
+- Before every `git commit`.
+- Before `npm publish`.
+
+If the file does not contain the text `https://github.com/ionic-team/capacitor.git`, a sync has rewritten it. Change these two lines back:
+
+```diff
+     dependencies: [
+-        .package(name: "capacitor-ios", path: "example-app/node_modules/@capacitor/ios")
++        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")
+     ],
+```
+
+```diff
+             dependencies: [
+-                .product(name: "Capacitor", package: "capacitor-ios")
++                .product(name: "Capacitor", package: "capacitor")
+             ],
+```
+
+The path in the file can differ from the one shown. It points at the `@capacitor/ios` package of the app that was synced last. Change no other line of the file.
+
+The next sync rewrites the file again. This is expected. Leave the file as it is while testing, and put the entry back before the next commit.
 
 ## Post-Scaffold Steps
 
