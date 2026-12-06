@@ -1,8 +1,8 @@
 ---
 name: capacitor-plugins
-description: "Guides the agent through installing, configuring, and using Capacitor plugins from six sources: official Capacitor plugins, Capawesome plugins, Capacitor Community plugins, Capacitor Firebase plugins, Capacitor MLKit plugins, and RevenueCat plugins. Covers the plugin version that fits the Capacitor version of the project (Capacitor 6, 7 and 8), installation, access to the Capawesome Premium SDKs (Capawesome Cloud plan, SDK selection, license key, private npm registry), platform-specific configuration (Android, iOS and Web), and basic usage examples. Use when a Capacitor plugin has to be added, set up or used in an app. Do not use for migrating Capacitor apps or plugins to a newer version, setting up Capacitor Live Updates, or non-Capacitor mobile frameworks."
+description: "Guides the agent through installing, configuring, and using Capacitor plugins from six sources: official Capacitor plugins, Capawesome plugins, Capacitor Community plugins, Capacitor Firebase plugins, Capacitor MLKit plugins, and RevenueCat plugins. Covers the plugin version that fits the Capacitor version of the project (Capacitor 6, 7, 8 and 9), installation, access to the Capawesome Premium SDKs (Capawesome Cloud plan, SDK selection, license key, private npm registry), platform-specific configuration (Android, iOS and Web), and basic usage examples. Use when a Capacitor plugin has to be added, set up or used in an app. Do not use for migrating Capacitor apps or plugins to a newer version, setting up Capacitor Live Updates, or non-Capacitor mobile frameworks."
 license: MIT
-compatibility: "Requires Node.js and npm. Xcode with CocoaPods or Swift Package Manager is required for iOS plugins and Android Studio for Android plugins."
+compatibility: "Requires Node.js and npm. Xcode with CocoaPods or Swift Package Manager is required for iOS plugins and Android Studio for Android plugins. The minimum versions depend on the Capacitor version of the project. Capacitor 9 needs Node.js 24, Xcode 27 and Android Studio 2026.1.4 or later."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-plugins
@@ -14,10 +14,10 @@ Install, configure, and use Capacitor plugins from official, Capawesome, communi
 
 ## Prerequisites
 
-1. **Capacitor 6, 7, or 8** app. Capacitor 9 is not covered by this skill yet.
-2. Node.js and npm installed.
-3. For iOS plugins: Xcode installed. CocoaPods or Swift Package Manager (SPM) for dependency management.
-4. For Android plugins: Android Studio installed.
+1. **Capacitor 6, 7, 8, or 9** app. The Capawesome, ML Kit and RevenueCat plugins have no release for Capacitor 9 yet. Step 5 says what holds for them in a Capacitor 9 project.
+2. Node.js and npm installed. Capacitor 9 needs Node.js 24 or later.
+3. For iOS plugins: Xcode installed. CocoaPods or Swift Package Manager (SPM) for dependency management. Capacitor 9 needs Xcode 27 or later.
+4. For Android plugins: Android Studio installed. Capacitor 9 needs Android Studio 2026.1.4 or later.
 5. For a Capawesome Premium SDK: a Capawesome Cloud plan, the SDK selected for the organization, and a license key. Step 4 covers this.
 
 ## Agent Behavior
@@ -71,7 +71,7 @@ Auto-detect the following by reading project files — do **not** ask the user f
 1. **Platforms**: Check which directories exist (`android/`, `ios/`). These are the platforms to configure.
 2. **Build tool / framework**: Check for `vite.config.ts`, `angular.json`, `webpack.config.js`, `next.config.js`, etc.
 3. **iOS dependency manager**: The project uses Swift Package Manager (SPM) if the file `ios/App/CapApp-SPM/Package.swift` exists. Otherwise it uses CocoaPods, with the file `ios/App/Podfile`.
-4. **Capacitor major version**: Read the version range of `@capacitor/core` under `dependencies` in `package.json`. Its first number is the Capacitor major version, for example `8` for `^8.0.2`. If the range has no number (for example `latest`), read `version` in `node_modules/@capacitor/core/package.json`. Step 5 needs this number. If it is higher than `8`, tell the user that this skill does not cover that Capacitor version yet, and ask whether to go on.
+4. **Capacitor major version**: Read the version range of `@capacitor/core` under `dependencies` in `package.json`. Its first number is the Capacitor major version, for example `8` for `^8.0.2`. If the range has no number (for example `latest`), read `version` in `node_modules/@capacitor/core/package.json`. Step 5 needs this number. If it is higher than `9`, tell the user that this skill does not cover that Capacitor version yet, and ask whether to go on.
 
 ### Step 4: Set Up Access to a Premium SDK
 
@@ -97,10 +97,17 @@ The major version of the plugin must fit the Capacitor major version of the proj
 
 | Plugin source | Command in the reference file | Capacitor 8 | Capacitor 7 or 6 |
 | --- | --- | --- | --- |
-| Official (`@capacitor/*`) | Pinned to the version for Capacitor 8, for example `npm install @capacitor/camera@8`. The one exception is `@capacitor/watch`. Its command has no version, and its reference file says why. | Run it as it is. Never remove the version. Without it npm installs a newer version, which fails in a Capacitor 8 project. | Replace the version with the one that the sentence below the command names. If it names none for the Capacitor version of the project, tell the user and stop. |
+| Official (`@capacitor/*`) | Pinned to the version for Capacitor 9, for example `npm install @capacitor/camera@9`. The sentence below the command names the version for the older Capacitor versions: `@8`, `@7` and `@6`. Nine plugins have version numbers of their own, for example `@capacitor/inappbrowser@5` for Capacitor 9. Their reference files show a table with the version for each Capacitor version. The one exception is `@capacitor/watch`. Its command has no version, and its reference file says why. | Replace the version with the one that the sentence or the table below the command names for Capacitor 8. Write it exactly as it is shown there. It can be a tag such as `latest-8`. Never run the command as it is. It installs a version that fails in a Capacitor 8 project. | Replace the version with the one that the sentence or the table names for Capacitor 7 or 6. If it names none for the Capacitor version of the project, tell the user and stop. |
 | Firebase and ML Kit (`@capacitor-firebase/*`, `@capacitor-mlkit/*`) | The plugin package has no version. npm installs version 8, the version for Capacitor 8. The `firebase` package is pinned to `@12`. | Run it as it is. | Add the Capacitor major version to the plugin package: `@7` or `@6`, for example `npm install @capacitor-mlkit/barcode-scanning@7`. With `@7` or `@6` plugins use `firebase@11`. |
 | Capawesome (`@capawesome/*`, `@capawesome-team/*`) | The plugin package has no version. npm installs the newest version, which does not fit Capacitor 7 or 6. | Run it as it is. | Open the Documentation page of the reference file, read its Compatibility table and add the plugin version that it names for the Capacitor version of the project. |
-| Community and RevenueCat | With or without a version. | Run it as it is. | Use the version that the reference file names for that Capacitor version. If it names none, read the Documentation page of the reference file. |
+| Community (`@capacitor-community/*`) | Six plugins are pinned to the version for Capacitor 9, like the official plugins: `admob`, `app-icon`, `facebook-login`, `stripe`, `stripe-identity` and `stripe-terminal`. The sentence below the command names the version for the older Capacitor versions. `app-icon` has version numbers of its own, and its reference file shows a table. The other commands have no version. | A pinned command: replace the version with the one that the reference file names for Capacitor 8. Never run it as it is. A command without a version: run it as it is. | Use the version that the reference file names for that Capacitor version. If it names none, read the Documentation page of the reference file. |
+| RevenueCat (`@revenuecat/*`) | The plugin package has no version. | Run it as it is. | Use the version that the reference file names for that Capacitor version. If it names none, read the Documentation page of the reference file. |
+
+The table covers Capacitor 8, 7 and 6. In a Capacitor 9 project:
+
+- **Official plugins and the six pinned community plugins**: The sentence below the command says that the command installs the version for Capacitor 9. Run the command as it is. Never remove the version. If the sentence names another Capacitor version for the command, tell the user and stop.
+- **Capawesome, ML Kit and RevenueCat plugins** (`@capawesome/*`, `@capawesome-team/*`, `@capacitor-mlkit/*`, `@revenuecat/*`): These plugins have no release for Capacitor 9 yet. Their newest version accepts Capacitor 9 only by the version range of `@capacitor/core` in its `peerDependencies`, for example `>=8.0.0`. No release says that it is built for Capacitor 9. npm installs the plugin without an error, but the plugin does not state that it supports Capacitor 9. Tell the user this before the install and ask whether to go on. If the user agrees, run the command as it is.
+- **Other community plugins**: Use the version that the reference file names for Capacitor 9. If it names none, read the Documentation page of the reference file. If that page names none as well, tell the user before the install and ask whether to go on.
 
 If npm answers that the version does not exist, the plugin has no version for the Capacitor version of the project. Tell the user and stop. If npm stops with `ERESOLVE`, see Error Handling.
 
@@ -120,7 +127,7 @@ When the reference file offers **variants or optional features** for a platform 
 Typical configuration includes:
 
 - **Android**: Gradle variables in `android/variables.gradle`, permissions and meta-data entries in `android/app/src/main/AndroidManifest.xml`, ProGuard rules in `android/app/proguard-rules.pro`
-- **iOS**: entries in `ios/App/App/Info.plist`, Podfile or SPM changes, modifications of `ios/App/App/AppDelegate.swift`
+- **iOS**: entries in `ios/App/App/Info.plist`, Podfile or SPM changes, modifications of `ios/App/App/AppDelegate.swift`. If the file `ios/App/App/App.swift` exists, the app starts from the SwiftUI entry point of Capacitor 9. Then code that handles a URL or a universal link goes into the `.onOpenURL` or the `.onContinueUserActivity` closure of that file, not into `AppDelegate.swift`. If a reference file shows such code only for `AppDelegate.swift`, read the Documentation page of the reference file for the Capacitor 9 form before any change.
 
 When a reference file asks for an iOS entitlement, add it by the one rule in `references/ios-entitlements.md`. The rule says when to add the key to an existing entitlements file and how to create the file.
 
@@ -441,7 +448,7 @@ Every Capacitor Firebase plugin needs the Firebase SDK setup first. Read `refere
 - **`npm install` stops with `ERESOLVE` (peer dependency conflict)**: A package of the command does not fit a package of the project. Most often the plugin version does not fit the Capacitor version. Apply the version rule of Step 5. To see what a version needs, run `npm view <package-name>@<version> peerDependencies` and compare the range of `@capacitor/core` with the project. A second package of the command, such as `firebase`, can need an older version too. Never add `--force` or `--legacy-peer-deps` without asking the user.
 - **Installation of a Premium SDK fails with `401 Unauthorized` or `403 Forbidden`**: Use the table under "Install errors" in `references/premium-sdk-setup.md`. With a valid license key, the usual cause is that the organization has not selected the SDK on the Billing page of the Capawesome Cloud Console (https://console.cloud.capawesome.io/organizations/_/billing).
 - **`npm install` or `npm ci` fails with `401` for `@capawesome-team` packages on another machine or in CI**: The npm configuration of Step 4 exists only for the user account on the computer of the user. Another machine or a pipeline needs its own setup. See 4.3 in `references/premium-sdk-setup.md`.
-- **`npx cap sync` fails**: Ensure all native dependencies are installed. On iOS with CocoaPods, run `cd ios/App && pod install`. On Android, sync Gradle files.
+- **`npx cap sync` fails**: Ensure all native dependencies are installed. In a CocoaPods project, which has the file `ios/App/Podfile`, run `cd ios/App && pod install`. A project with Swift Package Manager, the default for new Capacitor 8 and 9 projects, has no `pod install`. There, run `npm install` and then `npx cap sync` again. On Android, sync Gradle files.
 - **Android build fails**: Check that required Gradle variables are set in `android/variables.gradle`. Verify permissions are added to `android/app/src/main/AndroidManifest.xml`.
 - **iOS build fails**: Check that required `ios/App/App/Info.plist` entries are present. Verify the deployment target meets the plugin's minimum requirement.
 - **Plugin not found at runtime**: Ensure `npx cap sync` was run after installation. For iOS, verify the dependency was installed (pod for CocoaPods, package for SPM). For Android, verify the Gradle sync completed.

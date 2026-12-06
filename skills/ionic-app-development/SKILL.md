@@ -366,6 +366,15 @@ ionic capacitor run ios --livereload --external --target=<DEVICE_ID> --public-ho
 
 `<LAN_IP>` is the IP address of the development machine in the local network, for example the output of `ipconfig getifaddr en0` on macOS. The device and the development machine must be on the same network.
 
+In a Capacitor 9 project (`@capacitor/core` in `package.json` starts with `9.`), an Android device with Android 17 or later blocks this connection. The app targets API 37 and needs the permission `ACCESS_LOCAL_NETWORK` to reach the development machine. Without it the web view shows `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING`. In that case start the dev server and the app in two steps. The Capacitor CLI then grants the permission by itself:
+
+```bash
+ionic serve --external --no-open
+npx cap run android --target <DEVICE_ID> --url http://<LAN_IP>:8100
+```
+
+The first command does not exit, so run it in the background. The option `--url` needs the Capacitor CLI 9 or later. iOS devices and older Android versions are not affected. For them the commands with `--livereload` above still work in a Capacitor 9 project.
+
 ### Debugging Tips
 
 - Use the `debugger` keyword to set breakpoints in code.
@@ -414,7 +423,14 @@ Ionic emits an `ionBackButton` event when the Android hardware back button is pr
 | 99       | Menu       |
 | 0        | Navigation |
 
-For Capacitor apps, install `@capacitor/app` to enable hardware back button support. Pin it to the major version of `@capacitor/core` in `package.json`, for Capacitor 8 with `npm install @capacitor/app@8`. The npm tag `latest` of the official Capacitor packages no longer fits a Capacitor 8 project, so always pin the version. See the framework-specific skills for implementation patterns.
+For Capacitor apps, install `@capacitor/app` to enable hardware back button support:
+
+```bash
+npm install @capacitor/app@9
+npx cap sync
+```
+
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Do not use the `latest` tag and do not leave the version out. See the framework-specific skills for implementation patterns.
 
 ## Error Handling
 
@@ -425,6 +441,7 @@ For Capacitor apps, install `@capacitor/app` to enable hardware back button supp
 - **Dark mode not working**: Verify the correct dark palette CSS import is present. For the class method, ensure `.ion-palette-dark` is applied to the `<html>` element.
 - **CSS custom properties not applying**: Ionic components use Shadow DOM. Use the component's documented CSS custom properties (e.g., `--background`, `--color`) rather than targeting internal elements directly. Check the component reference file for available properties.
 - **Live reload not working on device**: Ensure the device and development machine are on the same network. Use `ionic capacitor run <platform> --livereload --external --target=<DEVICE_ID> --public-host=<LAN_IP>`. The flags `--livereload` and `--external` belong to the Ionic CLI, not to `npx cap run`.
+- **The app shows `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING` during live reload**: The project uses Capacitor 9 and the device runs Android 17 or later. Use the two commands with `--url` from the section "Testing on Devices".
 - **A CLI command waits for input**: The command asks a question in the terminal. Stop it and run it again with all arguments and `--no-interactive`.
 - **`ion-picker-legacy` or `pickerController` not found**: They are removed in Ionic 9. Use the inline `ion-picker` from `references/components-form.md`.
 - **`ionViewWillEnter` not firing**: This lifecycle event only fires with Ionic's routing components (`ion-router-outlet`). It does not fire with standard framework routers unless Ionic's routing integration is used.

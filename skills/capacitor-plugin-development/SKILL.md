@@ -2,7 +2,7 @@
 name: capacitor-plugin-development
 description: "Guides the agent through creating and maintaining Capacitor plugins from scratch. Covers scaffolding a new plugin project, designing the TypeScript API, implementing native iOS (Swift) and Android (Java/Kotlin) bridges, implementing the web layer, defining TypeScript type definitions, plugin configuration values, plugin hooks, development workflow with local testing, documentation generation, and publishing to npm. Do not use for installing existing plugins into an app, upgrading existing plugins to newer Capacitor versions, adding SPM support to plugins, or non-Capacitor plugin frameworks."
 license: MIT
-compatibility: "Requires Node.js 22+ and npm 6+. Xcode 26+ on macOS is required for iOS and Android Studio 2025.2.1+ for Android. A plugin for an older Capacitor major version needs the tool versions of that version."
+compatibility: "Requires Node.js 24+ and npm 6+. Xcode 27+ on macOS is required for iOS and Android Studio 2026.1.4+ for Android. A plugin for an older Capacitor major version needs the tool versions of that version."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-plugin-development
@@ -14,17 +14,19 @@ Create and maintain Capacitor plugins — scaffolding, native API bridging (iOS/
 
 ## Prerequisites
 
-This skill creates a Capacitor 8 plugin. It runs the plugin generator in the pinned version `0.22.0`, which creates a plugin for Capacitor 8. Capacitor 9 is not covered by this skill yet.
+This skill creates a Capacitor 9 plugin. It runs the plugin generator in the pinned version `0.23.0`, which creates a plugin for Capacitor 9. The requirements of Capacitor 9 are:
 
 | Requirement | Version |
 | --- | --- |
-| Node.js | 22+ |
+| Node.js | 24+ |
 | npm | 6+ |
-| Xcode | 26+ (for iOS) |
-| Android Studio | Otter 2025.2.1+ (for Android) |
-| Capacitor | 8 |
+| Xcode | 27+ (for iOS) |
+| Android Studio | 2026.1.4+ (for Android) |
+| Capacitor | 9 |
 
-To maintain an existing plugin on an older Capacitor major version, use the tool versions of that version. To move a plugin to a newer Capacitor major version, use the `capacitor-plugin-upgrades` skill.
+Create a Capacitor 8 plugin only if the user asks for one. The pinned generator version for Capacitor 8 is `0.22.0`. See `references/scaffolding.md`.
+
+To see the Capacitor major version of an existing plugin, read `@capacitor/core` in `devDependencies` of its `package.json`. To maintain an existing plugin on an older Capacitor major version, use the tool versions of that version (Capacitor 8: Node.js 22+, Xcode 26+, Android Studio Otter 2025.2.1+). To move a plugin to a newer Capacitor major version, use the `capacitor-plugin-upgrades` skill.
 
 ## Agent Behavior
 
@@ -64,7 +66,7 @@ Gather the following from the user (or infer from context):
 - Description
 - Android language (`java` or `kotlin`)
 
-Run the generator with **all** options and with the pinned version, as shown in `references/scaffolding.md`. In a shell without a terminal, the generator exits with an error when a value is missing or invalid. Do not use the `latest` tag of the generator. It can create a plugin for a newer Capacitor major version than this skill covers. After the run, confirm that `@capacitor/core` in `devDependencies` of the generated `package.json` is `^8.0.0`. Check the generated example app as described in the section "Check the Example App" of `references/scaffolding.md`. Then verify the scaffold with `npm run verify`.
+Run the generator with **all** options and with the pinned version, as shown in `references/scaffolding.md`. In a shell without a terminal, the generator exits with an error when a value is missing or invalid. Do not use the `latest` tag of the generator. It can create a plugin for a newer Capacitor major version than this skill covers. After the run, confirm that `@capacitor/core` in `devDependencies` of the generated `package.json` is `^9.0.0`. For a Capacitor 8 plugin from the generator `0.22.0` it is `^8.0.0`. Check the generated example app as described in the section "Check the Example App" of `references/scaffolding.md`. Then verify the scaffold with `npm run verify`.
 
 ### Step 3: Design the TypeScript API
 
@@ -140,6 +142,7 @@ A plugin that was generated with `--android-lang kotlin` has its sources in `and
    - Define permission aliases in the `@CapacitorPlugin` annotation.
    - Implement `checkPermissions()` and `requestPermissions()`.
    - Document which permissions the app developer must add to `AndroidManifest.xml`.
+5. In a Capacitor 9 plugin, apply the Gradle and R8 rules in the section "Best Practices" of `references/android-guide.md`. Capacitor 9 apps run R8 in release builds.
 
 After implementation, verify:
 
@@ -195,11 +198,14 @@ npm publish --access public
 
 ## Error Handling
 
-- **The plugin generator fails**: Ensure Node.js 22+ and npm 6+ are installed. Run `node -v` and `npm -v` to check.
-- **The generated `package.json` has `@capacitor/core` in a major version other than 8**: The generator ran in another version than `0.22.0`. Delete the generated folder and run the pinned command from `references/scaffolding.md` again.
+- **The plugin generator fails**: Ensure Node.js 24+ and npm 6+ are installed. Run `node -v` and `npm -v` to check. For a Capacitor 8 plugin, Node.js 22+ is enough.
+- **The generated `package.json` has `@capacitor/core` in a major version other than 9**: The generator ran in another version than `0.23.0`. Delete the generated folder and run the pinned command from `references/scaffolding.md` again.
 - **The generator exits with "Refusing to prompt for missing/invalid options"**: An option is missing or invalid. Run it again with all options from `references/scaffolding.md`.
 - **`npm run verify:ios` fails with "module not found"**: In a generated plugin, `verify:ios` builds the Swift package from `Package.swift`. Check that the missing module is listed in `Package.swift`, both as a `.package(...)` entry in `dependencies` and as a `.product(...)` entry in the `dependencies` of the target. In a plugin with the old structure (the file `ios/Podfile` exists), run `cd ios && pod install --repo-update && cd ..` to install CocoaPods dependencies.
 - **`npm run verify:android` fails with build errors**: Open `android/` in Android Studio, sync Gradle, and check for missing dependencies or SDK version mismatches.
+- **The Android build of a Capacitor 9 plugin fails with a duplicate plugin error for Kotlin**: `android/build.gradle` still applies `kotlin-android` or lists `kotlin-gradle-plugin`. Remove them as described in the section "Using Kotlin" of `references/android-guide.md`.
+- **The Android build of a Capacitor 9 app fails because two modules have the same namespace**: The plugin uses a `namespace` that another module of the app also uses, often the generator default `com.mycompany.plugins.example`. Set a unique `namespace` in `android/build.gradle` of the plugin.
+- **A plugin method works in a debug build but fails in a release build of a Capacitor 9 app**: R8 removed or renamed code that the plugin looks up by name. Add keep rules as described in the section "Best Practices" of `references/android-guide.md`.
 - **`npm run build` fails with TypeScript errors**: Check `src/definitions.ts` for type mismatches. Ensure the web implementation in `src/web.ts` correctly implements the plugin interface.
 - **`registerPlugin()` name mismatch**: The first argument to `registerPlugin()` in `src/index.ts` must exactly match the `jsName` property on iOS and the `@CapacitorPlugin(name = "...")` value on Android. A mismatch causes the plugin to not load.
 - **iOS: Methods not callable from JavaScript**: Ensure all plugin methods are marked with `@objc` and listed in the `pluginMethods` array of `CAPBridgedPlugin`.

@@ -29,11 +29,18 @@ npx cap add android
 npx cap add ios
 ```
 
-Creates the `android/` or `ios/` directory with a full native project. Install the platform package first, in the major version of `@capacitor/core` in `package.json`. For Capacitor 8 that is `npm install @capacitor/android@8` or `npm install @capacitor/ios@8`. The npm tag `latest` of the official Capacitor packages no longer fits a Capacitor 8 project, so always pin the version.
+Creates the `android/` or `ios/` directory with a full native project. Install the platform package first:
+
+```bash
+npm install @capacitor/android@9
+npm install @capacitor/ios@9
+```
+
+This installs version 9, the version for Capacitor 9. The major version must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Never install the package without a version.
 
 Option for iOS only:
 
-- `--packagemanager <manager>`: `SPM` or `CocoaPods`. Capacitor 8 creates an SPM project by default. Capacitor 7 and earlier create a CocoaPods project by default.
+- `--packagemanager <manager>`: `SPM` or `CocoaPods`. Capacitor 8 and 9 create an SPM project by default. Capacitor 7 and earlier create a CocoaPods project by default.
 
 ### `npx cap sync`
 
@@ -84,17 +91,38 @@ Without `--target` or `--target-name` the command asks for a device in the termi
 Options:
 - `--list`: List available target devices.
 - `--target <id>`: Deploy to a specific device by ID.
-- `--target-name <name>`: Deploy to a device by name (e.g., `"iPhone 17 Pro"`).
-- `--target-name-sdk-version <version>`: Use with `--target-name` to pick a device with a specific OS version (e.g., `"26.0"` for iOS 26 or `"35"` for Android API 35).
+- `--target-name <name>`: Deploy to a device by name (e.g., `"iPhone 17 Pro"`). Capacitor 8 and 9.
+- `--target-name-sdk-version <version>`: Use with `--target-name` to pick a device with a specific OS version (e.g., `"26.0"` for iOS 26 or `"35"` for Android API 35). Capacitor 8 and 9.
 - `--flavor <name>`: Android build flavor.
 - `--scheme <name>`: iOS build scheme.
 - `--configuration <name>`: iOS scheme configuration.
-- `--live-reload` or `-l`: Set the live reload URL via the CLI. It overrides `server.url` of the configuration (see `references/live-reload.md`).
-- `--host <host>`: Live reload host.
-- `--port <port>`: Live reload port.
-- `--https`: Use HTTPS for live reload.
 - `--forwardPorts <port1:port2>`: Run `adb reverse` for Android live reload.
 - `--no-sync`: Skip the sync step before building.
+
+The live reload options depend on the major version of `@capacitor/cli` in `package.json`. See `references/live-reload.md` for the full setup.
+
+Capacitor 9:
+
+- `--url <url>`: Load the app from this URL, for example `http://192.168.1.68:5173`. It overrides `server.url` of the configuration. The URL must start with `http://` or `https://`.
+
+```bash
+npx cap run android --url http://<LAN_IP>:<PORT> --target <DEVICE_ID>
+```
+
+Capacitor 8 and older:
+
+- `--live-reload` or `-l`: Set the live reload URL via the CLI. It overrides `server.url` of the configuration.
+- `--host <host>`: Live reload host.
+- `--port <port>`: Live reload port.
+- `--https`: Use HTTPS for live reload. Capacitor 7 and 8.
+
+```bash
+npx cap run android --live-reload --host <LAN_IP> --port <PORT> --target <DEVICE_ID>
+```
+
+Capacitor 9 removed `--live-reload`, `-l`, `--host`, `--port` and `--https`. Capacitor 8 and older have no `--url`. Never mix the two forms.
+
+With a live reload option, the command does not exit after the app has started. It waits until it is stopped with Ctrl+C. Start it as a background process.
 
 ### `npx cap open`
 
@@ -153,7 +181,7 @@ npx cap ls [platform]
 
 ### `npx cap migrate`
 
-Interactive command intended to migrate a project to a newer Capacitor version. **Do not invoke from an agent** — it requires interactive input and cannot be driven by a script. For all upgrade work, use the `capacitor-app-upgrades` skill, which performs the upgrade manually step-by-step.
+Moves a project to a newer Capacitor version. **Do not run it.** App upgrades are done by hand, step by step, so that every change is visible. Use the `capacitor-app-upgrades` skill for all upgrade work.
 
 ### `npx cap spm-migration-assistant`
 

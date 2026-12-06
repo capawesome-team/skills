@@ -60,7 +60,16 @@ Notes:
 
 ## Self-Hosted CI/CD
 
-For self-hosted CI/CD pipelines (GitHub Actions, GitLab CI, Bitbucket Pipelines, etc.), the general workflow is:
+For self-hosted CI/CD pipelines (GitHub Actions, GitLab CI, Bitbucket Pipelines, etc.), the general workflow is below.
+
+The tool versions of the runner depend on the major version of `@capacitor/core` in `package.json`:
+
+| Capacitor | Node.js | JDK | Android SDK platform (`compileSdkVersion`) | Xcode |
+| --------- | ------- | --- | ------------------------------------------ | ----- |
+| 6 | 18+ | 17 | 34 | 15.0+ |
+| 7 | 20+ | 21 | 35 | 16.0+ |
+| 8 | 22+ | 21 | 36 | 26.0+ |
+| 9 | 24+ | See "Android Build" | 37 | 27.0+ |
 
 ### Web Build
 
@@ -69,7 +78,7 @@ npm ci
 npm run build
 ```
 
-Use the Node.js version that the Capacitor version needs: 18+ for Capacitor 6, 20+ for Capacitor 7, 22+ for Capacitor 8.
+Use the Node.js version of the table above. The Capacitor CLI 9 does not run on a Node.js version below 24.
 
 ### Android Build
 
@@ -91,9 +100,11 @@ cd android && ./gradlew bundleRelease
 The AAB is at `android/app/build/outputs/bundle/release/app-release.aab`.
 
 Android builds require:
-- Java: JDK 17 for Capacitor 6, JDK 21 for Capacitor 7 and Capacitor 8.
-- Android SDK and build tools.
+- Java: JDK 17 for Capacitor 6, JDK 21 for Capacitor 7 and Capacitor 8. For Capacitor 9, read the Java version from the line `sourceCompatibility JavaVersion.VERSION_<n>` in `android/app/capacitor.build.gradle` and install that JDK version. `npx cap sync android` writes this file.
+- Android SDK and build tools, with the SDK platform of the `compileSdkVersion` in `android/variables.gradle`: 34 for Capacitor 6, 35 for Capacitor 7, 36 for Capacitor 8, 37 for Capacitor 9.
 - A signing keystore for release builds.
+
+In a Capacitor 9 project, the release build runs R8 by default (`minifyEnabled true` in `android/app/build.gradle`). R8 does not run in debug builds, so a problem can show up in the pipeline first. Test the release build on a device. For a problem that only shows in the release build, see "ProGuard / R8 Stripping Plugin Code" in `references/troubleshooting-android.md`.
 
 Alternatively, `npx cap build android` creates a signed AAB or APK. Pass the keystore values from environment variables (see `references/cli.md`).
 
@@ -127,10 +138,11 @@ cd ios/App && xcodebuild -exportArchive -archivePath build/App.xcarchive -export
 
 iOS builds require:
 - macOS runner.
-- Xcode in the version the Capacitor version needs: 15.0+ for Capacitor 6, 16.0+ for Capacitor 7, 26.0+ for Capacitor 8. Xcode 27 needs a project that has adopted the UIScene lifecycle (Capacitor 8.5).
+- Xcode in the version the Capacitor version needs: 15.0+ for Capacitor 6, 16.0+ for Capacitor 7, 26.0+ for Capacitor 8, 27.0+ for Capacitor 9. Xcode 27 needs a project that has adopted the UIScene lifecycle (Capacitor 8.5). A Capacitor 9 project also needs the SwiftUI entry point `ios/App/App/App.swift` (see `references/troubleshooting-ios.md`).
 - Apple signing certificate and provisioning profile installed on the runner.
 - An `ExportOptions.plist` file specifying the export method and signing identity.
 - With CocoaPods: use `npx cap sync ios --deployment` so `Podfile.lock` is kept.
+- With SPM in a Capacitor 9 project: `npm ci` and `npx cap sync ios` must run before `xcodebuild`. `ios/App/CapApp-SPM/Package.swift` points at `node_modules/@capacitor/ios`, and Xcode builds Capacitor from this folder. The first build of a clean runner takes longer for this reason.
 
 Alternatively, `npx cap build ios` archives and exports in one command.
 

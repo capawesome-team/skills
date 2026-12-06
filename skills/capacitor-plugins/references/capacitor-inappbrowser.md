@@ -10,17 +10,24 @@ Opens URLs in WebView, in-app system browser, or external browser.
 ## Installation
 
 ```bash
-npm install @capacitor/inappbrowser@4
+npm install @capacitor/inappbrowser@5
 npx cap sync
 ```
 
-This installs version 4, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. Use `@2` for Capacitor 7 and `@1` for Capacitor 6. Without a version, npm installs version 5, which fails in a Capacitor 8 project.
+This installs version 5, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/inappbrowser@5` |
+| 8 | `@capacitor/inappbrowser@4` |
+| 7 | `@capacitor/inappbrowser@2` |
+| 6 | `@capacitor/inappbrowser@1` |
 
 ## Configuration
 
 ### Android
 
-Version 4 (Capacitor 8) requires a minimum Android SDK of 26. This is higher than the Capacitor 8 default. In `android/variables.gradle`:
+Minimum SDK 26. In a Capacitor 9 project there is nothing to change. `minSdkVersion` in `android/variables.gradle` is 26 there already. In a project with Capacitor 8 or older, 26 is higher than the default. Raise the value in `android/variables.gradle`. The diff shows the default of Capacitor 8 as the old value:
 
 ```diff
  ext {
@@ -28,6 +35,15 @@ Version 4 (Capacitor 8) requires a minimum Android SDK of 26. This is higher tha
 +    minSdkVersion = 26
  }
 ```
+
+In version 5, the plugin no longer declares the location permissions `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`. Without them, a page in the Web View gets no location. Only if pages in the Web View need the location, add the permissions before `<application>` in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+```
+
+If the approximate location is enough, add only `ACCESS_COARSE_LOCATION`. Google Play can ask for a declaration in the Play Console for an app that declares location permissions. Tell the user. Version 4 still declares both permissions itself.
 
 ## Usage
 

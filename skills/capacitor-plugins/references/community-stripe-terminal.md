@@ -10,11 +10,13 @@ Stripe Terminal SDK bindings for Capacitor applications. Enables in-person payme
 ## Installation
 
 ```bash
-npm install @capacitor-community/stripe-terminal
+npm install @capacitor-community/stripe-terminal@9
 npx cap sync
 ```
 
-Version 8 requires Capacitor 8, iOS 15.0 or later and Android `minSdkVersion` 26 or higher. Never put a Stripe secret key or a reusable connection token into the app.
+This installs version 9, the version for Capacitor 9. It needs iOS 16.0 or later and Android `minSdkVersion` 26 or higher. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Version 8 needs iOS 15.0 or later and Android `minSdkVersion` 26 or higher.
+
+Never put a Stripe secret key or a reusable connection token into the app.
 
 ## Configuration
 
@@ -55,7 +57,7 @@ Add permissions to `android/app/src/main/AndroidManifest.xml`:
 
 `discoverReaders()` rejects if `ACCESS_FINE_LOCATION` was not granted at runtime.
 
-Update `minSdkVersion` to 26 in `android/variables.gradle`:
+In a Capacitor 9 project, `minSdkVersion` in `android/variables.gradle` is 26 already and there is nothing to change. In a Capacitor 8 project, raise `minSdkVersion` to 26 in `android/variables.gradle`:
 
 ```diff
  ext {

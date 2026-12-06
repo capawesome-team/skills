@@ -7,16 +7,16 @@ Configure style, visibility, and background color of the Status Bar.
 **Platforms:** Android, iOS
 **Documentation:** https://capacitorjs.com/docs/apis/status-bar
 
-For edge-to-edge apps on Capacitor 8, see also the System Bars API ([capacitor-system-bars.md](capacitor-system-bars.md)).
+For edge-to-edge apps on Capacitor 9 or 8, see also the System Bars API ([capacitor-system-bars.md](capacitor-system-bars.md)).
 
 ## Installation
 
 ```bash
-npm install @capacitor/status-bar@8
+npm install @capacitor/status-bar@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
@@ -68,7 +68,7 @@ await StatusBar.setOverlaysWebView({ overlay: true });
 
 ## Notes
 
-- **Android 16+ breaking change**: For apps that target Android 16 (API level 36) with Capacitor 8, `overlaysWebView` and `backgroundColor` no longer function due to enforced edge-to-edge behavior. The same applies to `setOverlaysWebView()` and `setBackgroundColor()`.
+- **Android 16+ breaking change**: For apps that target Android 16 (API level 36) or higher with Capacitor 8 or 9, `overlaysWebView` and `backgroundColor` no longer function due to enforced edge-to-edge behavior. The same applies to `setOverlaysWebView()` and `setBackgroundColor()`.
 - Animation parameter is iOS-only. `Animation.Slide` does not work on iOS 15+.
 - The `statusTap` window event is iOS only: `window.addEventListener('statusTap', ...)`.
 - Events: `statusBarVisibilityChanged` and `statusBarOverlayChanged`.

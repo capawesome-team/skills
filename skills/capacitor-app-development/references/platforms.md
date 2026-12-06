@@ -8,15 +8,25 @@ Capacitor supports multiple target platforms. Each platform has its own native p
 - **Language**: Java or Kotlin. The generated `MainActivity` is a Java file.
 - **Build system**: Gradle.
 - **WebView**: Android System WebView (Chromium-based), updated via Google Play. Capacitor requires WebView version 60 or higher.
-- **Minimum SDK**: API 22 for Capacitor 6, API 23 for Capacitor 7, API 24 (Android 7) for Capacitor 8.
-- **Tooling for Capacitor 8**: Android Studio Otter 2025.2.1 or newer, JDK 21, `compileSdkVersion` and `targetSdkVersion` 36.
+- **Versions**: The SDK levels and the tools depend on the major version of `@capacitor/core` in `package.json`:
 
-Add the Android platform. The version after `@` is the major version of `@capacitor/core` in `package.json`. The example is for Capacitor 8:
+  | Capacitor | `minSdkVersion` | `compileSdkVersion` and `targetSdkVersion` | Android Studio | JDK |
+  | --------- | --------------- | ------------------------------------------ | -------------- | --- |
+  | 6 | 22 | 34 | Hedgehog 2023.1.1+ | 17 |
+  | 7 | 23 | 35 | Ladybug 2024.2.1+ | 21 |
+  | 8 | 24 (Android 7) | 36 | Otter 2025.2.1+ | 21 |
+  | 9 | 26 (Android 8) | 37 | 2026.1.4+ | The JDK that Android Studio ships |
+
+- **Capacitor 9**: `MainActivity` enables edge-to-edge (see `references/edge-to-edge.md`). Release builds run R8 by default (see `references/troubleshooting-android.md`). The app targets Android 17, where a connection to a device on the local network needs the permission `ACCESS_LOCAL_NETWORK` (see `references/troubleshooting-android.md`).
+
+Add the Android platform:
 
 ```bash
-npm install @capacitor/android@8
+npm install @capacitor/android@9
 npx cap add android
 ```
+
+This installs version 9, the version for Capacitor 9. The major version must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 Build and run. Without `--target` the CLI asks for a device in the terminal, so list the devices first:
 
@@ -38,17 +48,27 @@ npx cap open android
 - **Build system**: Xcode Build System.
 - **Dependency manager**: Swift Package Manager (default for new projects since Capacitor 8) or CocoaPods. See `references/ios-package-managers.md`.
 - **WebView**: WKWebView.
-- **Minimum deployment target**: iOS 13.0 for Capacitor 6, iOS 14.0 for Capacitor 7, iOS 15.0 for Capacitor 8.
-- **Xcode**: Capacitor 8 requires Xcode 26.0 or later. Xcode 27 requires the UIScene lifecycle, which Capacitor adopts in version 8.5. See `references/troubleshooting-ios.md`.
+- **Versions**: The deployment target and the Xcode version depend on the major version of `@capacitor/core` in `package.json`:
 
-Add the iOS platform. The version after `@` is the major version of `@capacitor/core` in `package.json`. Capacitor 8 creates an SPM project by default:
+  | Capacitor | Minimum deployment target | Xcode |
+  | --------- | ------------------------- | ----- |
+  | 6 | iOS 13.0 | 15.0+ |
+  | 7 | iOS 14.0 | 16.0+ |
+  | 8 | iOS 15.0 | 26.0+ |
+  | 9 | iOS 16.0 | 27.0+ |
+
+- **Entry point**: A Capacitor 9 app starts from the SwiftUI `App` struct in `ios/App/App/App.swift`. Up to Capacitor 8 the app starts from `ios/App/App/AppDelegate.swift`. Xcode 27 requires the UIScene lifecycle, which Capacitor adopts in version 8.5 with `ios/App/App/SceneDelegate.swift`. See `references/troubleshooting-ios.md`.
+
+Add the iOS platform. Capacitor 8 and 9 create an SPM project by default:
 
 ```bash
-npm install @capacitor/ios@8
+npm install @capacitor/ios@9
 npx cap add ios
 ```
 
-To create a CocoaPods project with Capacitor 8:
+This installs version 9, the version for Capacitor 9. The major version must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
+
+To create a CocoaPods project with Capacitor 8 or 9:
 
 ```bash
 npx cap add ios --packagemanager CocoaPods

@@ -5,7 +5,7 @@
 Run the official migration tool from the plugin's root directory:
 
 ```bash
-npx --yes @capacitor/plugin-migration-v4-to-v5@latest
+npx --yes @capacitor/plugin-migration-v4-to-v5@0.0.13
 ```
 
 If the automated upgrade completes successfully, skip to **Step 7**. Steps 7 and 8 are changes in the plugin code. Check them by hand in every case.

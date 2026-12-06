@@ -10,11 +10,11 @@ Photo capture, video recording, gallery selection and photo editing.
 ## Installation
 
 ```bash
-npm install @capacitor/camera@8
+npm install @capacitor/camera@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
@@ -57,8 +57,8 @@ Gallery selection uses the Android Photo Picker (Android 11, API level 30, or hi
 The `tools:ignore` attribute needs `xmlns:tools="http://schemas.android.com/tools"` on the `<manifest>` tag.
 
 Optional `android/variables.gradle` variables:
-- `androidxExifInterfaceVersion` (default: `1.4.1`)
-- `androidxMaterialVersion` (default: `1.13.0`)
+- `androidxExifInterfaceVersion`: In version 9 the default is `1.4.2`. In version 8 it is `1.4.1`.
+- `androidxMaterialVersion`: In version 9 the default is `1.14.0`. In version 8 it is `1.13.0`.
 
 ### Web
 
