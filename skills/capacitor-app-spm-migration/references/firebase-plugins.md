@@ -1,6 +1,6 @@
 # Firebase Plugins After the Move to Swift Package Manager
 
-Step 12 of `SKILL.md` sends the agent here when Step 2 recorded a `@capacitor-firebase/*` plugin. Read two major versions from `package.json`: the one of `@capacitor/core` and the one of the `@capacitor-firebase/*` plugins. Then pick the section:
+Step 9 of `SKILL.md` sends the agent here when Step 2 recorded a `@capacitor-firebase/*` plugin. Read two major versions from `package.json`: the one of `@capacitor/core` and the one of the `@capacitor-firebase/*` plugins. Then pick the section:
 
 | `@capacitor/core` | `@capacitor-firebase/*` | Section |
 | ----------------- | ----------------------- | ------- |
@@ -65,7 +65,7 @@ Capacitor 8 only. The plugins ask for other settings under SPM, for example one 
 
 ## Crashlytics: Add the dSYM Upload Again
 
-The dSYM upload of Crashlytics is a Run Script build phase in the Xcode project. The old `project.pbxproj` is not restored, so the new project does not have this phase. Step 10 of `SKILL.md` lists the Run Script phases of the old project.
+The dSYM upload of Crashlytics is a Run Script build phase in the Xcode project. The old `project.pbxproj` is not restored, so the new project does not have this phase. Section 4 of `references/xcode-project.md` lists the Run Script phases of the old project. It does not carry this phase over, because its old script uses a path of CocoaPods.
 
 Tell the user that the upload must be set up again in Xcode. Follow the section "dSYM upload" in the file `references/firebase-crashlytics.md` of the `capacitor-plugins` skill:
 
