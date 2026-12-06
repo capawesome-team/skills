@@ -10,11 +10,11 @@ GPS position tracking with altitude, heading, and speed data.
 ## Installation
 
 ```bash
-npm install @capacitor/geolocation@8
+npm install @capacitor/geolocation@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
@@ -69,5 +69,6 @@ await Geolocation.clearWatch({ id: watchId });
 - `requestPermissions()` is not available on Web. It throws if the system location services are disabled.
 - Options: `enableHighAccuracy`, `timeout`, `maximumAge`, `minimumUpdateInterval` (Android only), `interval`, `enableLocationFallback` (Android).
 - Since 8.0.0, `timeout` applies to all requests on Android and iOS. Use a higher `timeout` if requests time out.
-- Native errors have codes from `OS-PLUG-GLOC-0002` to `OS-PLUG-GLOC-0018`, for example `OS-PLUG-GLOC-0003` when the permission was denied and `OS-PLUG-GLOC-0007` when location services are off.
+- Native errors have codes from `OS-PLUG-GLOC-0002` to `OS-PLUG-GLOC-0018`, for example `OS-PLUG-GLOC-0003` when the permission was denied and `OS-PLUG-GLOC-0007` when location services are off. Version 9 adds `OS-PLUG-GLOC-0019` for an error of the location button.
+- Version 9 adds the `<os-location-button>` element and `getLocationButtonState()`. The element puts the system location button of Android into the web UI. A tap gives the app the precise location for the current session, without the wider precise location permission. On iOS and Web the element renders nothing. A Capacitor 9 app targets Android 17 (API level 37). If such an app needs the precise location only for single actions of the user, Google Play requires this button or a declaration in the Play Console. Tell the user, and follow the "Location Button" section of the documentation.
 - The plugin does not support background geolocation.

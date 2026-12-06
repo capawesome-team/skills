@@ -10,17 +10,26 @@ Barcode/QR scanning using Outsystems Barcode libs.
 ## Installation
 
 ```bash
-npm install @capacitor/barcode-scanner@3
+npm install @capacitor/barcode-scanner@4
 npx cap sync
 ```
 
-This installs version 3, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. Use `@2` for Capacitor 7 and `@1` for Capacitor 6. Without a version, npm installs version 4, which fails in a Capacitor 8 project.
+This installs version 4, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/barcode-scanner@4` |
+| 8 | `@capacitor/barcode-scanner@latest-8` |
+| 7 | `@capacitor/barcode-scanner@2` |
+| 6 | `@capacitor/barcode-scanner@1` |
+
+For Capacitor 8, never install `@3`. It can resolve to version 3.1.7, which needs Capacitor 9. That version was published by mistake and is deprecated. The tag `latest-8` points to the newest version 3 for Capacitor 8.
 
 ## Configuration
 
 ### Android
 
-Minimum SDK 26. This is higher than the Capacitor default. In `android/variables.gradle`:
+Minimum SDK 26. In a Capacitor 9 project there is nothing to change. `minSdkVersion` in `android/variables.gradle` is 26 there already. In a project with Capacitor 8 or older, 26 is higher than the default. Raise the value in `android/variables.gradle`. The diff shows the default of Capacitor 8 as the old value:
 
 ```diff
  ext {
@@ -67,4 +76,4 @@ console.log(result.ScanResult, result.format);
 - MAXICODE and UPC_EAN_EXTENSION unsupported on iOS. A `hint` with an unsupported format scans any format.
 - iOS does not tell `UPC_A` and `EAN_13` apart. A `hint` with one of them scans both.
 - Other options: `scanInstructions`, `scanButton`, `scanText`, `scanOrientation` (`PORTRAIT`, `LANDSCAPE`, `ADAPTIVE`), `web.showCameraSelection`, `web.scannerFPS`.
-- With Android `targetSdk` 36, `scanOrientation` has no effect on large screens (tablets) on Android 16 and higher.
+- With Android `targetSdk` 36 or higher, `scanOrientation` has no effect on large screens (tablets) on Android 16 and higher.

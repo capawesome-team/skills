@@ -52,6 +52,8 @@ public class Example {
 
 The default scaffold generates Java. For a new plugin, pass `--android-lang kotlin` to the plugin generator (see `scaffolding.md`). The generator then creates Kotlin sources and a Gradle file that is set up for Kotlin.
 
+A Capacitor 9 plugin uses Android Gradle Plugin 9, which bundles the Kotlin Gradle plugin. To see which case applies, read `@capacitor/core` in `devDependencies` of the plugin's `package.json`. Its first number is the Capacitor major version, `9` or `8`. The version of `com.android.tools.build:gradle` in `android/build.gradle` shows the same. It starts with `9.` in a Capacitor 9 plugin and with `8.` in a Capacitor 8 plugin. In a Capacitor 9 plugin, do not add `apply plugin: 'kotlin-android'`, a `kotlin_version` variable, or the dependencies `kotlin-gradle-plugin` and `kotlin-stdlib` to `android/build.gradle`. They cause a duplicate plugin build failure. A Capacitor 8 plugin with Kotlin keeps the Kotlin lines that the generator wrote into `android/build.gradle`.
+
 To convert an existing Java plugin, the user can do this in Android Studio:
 
 1. Right-click the Java file in Android Studio.
@@ -228,15 +230,48 @@ int maxRetries = getConfig().getInt("maxRetries", 3);
 - Use variables for dependency versions in `build.gradle` so app developers can override them in `variables.gradle`:
   ```groovy
   ext {
-      androidxSqliteVersion = project.hasProperty('androidxSqliteVersion') ? rootProject.ext.androidxSqliteVersion : '2.4.0'
+      androidxSqliteVersion = rootProject.hasProperty('androidxSqliteVersion') ? rootProject.ext.androidxSqliteVersion : '2.4.0'
   }
 
   dependencies {
       implementation "androidx.sqlite:sqlite:$androidxSqliteVersion"
   }
   ```
-  Document the variable in the plugin's README under an "Android Variables" section.
+  Call `hasProperty()` on `rootProject`, as shown. The older form `project.hasProperty(...)` is deprecated in Gradle 9, which Capacitor 9 uses, and becomes an error in Gradle 10. Document the variable in the plugin's README under an "Android Variables" section.
 - Declare required install-time permissions directly in the plugin's `AndroidManifest.xml` at `android/src/main/AndroidManifest.xml`. Optional permissions should be documented in the README for app developers to add manually.
+- Keep the Android `namespace` in `android/build.gradle` unique. Android Gradle Plugin 9 fails the build of a Capacitor 9 app when two modules have the same namespace.
+- Capacitor 9 apps run R8 in release builds by default. If the plugin has classes or methods that are looked up by name or called from native code, add keep rules to `android/proguard-rules.pro`. Keep the rules narrow, because they apply to every app that uses the plugin. Do not add global options such as `-dontobfuscate`. They fail the build of the app. The file reaches the apps only with these two entries. A plugin from the generator `0.23.0` already has both. Add them to another plugin:
+
+  ```diff
+   // android/build.gradle
+       defaultConfig {
+  +        consumerProguardFiles "proguard-rules.pro"
+       }
+  ```
+
+  ```diff
+   // package.json
+     "files": [
+  +    "android/proguard-rules.pro",
+  ```
+
+  To test, build a release of the example app with `minifyEnabled true` in `example-app/android/app/build.gradle` and call each plugin method.
+
+## Removed APIs (Capacitor 9)
+
+Capacitor 9 removed the Java APIs that were deprecated in earlier major versions. Do not use them in new code. Examples:
+
+| Removed | Use instead |
+| --- | --- |
+| `@NativePlugin` | `@CapacitorPlugin` |
+| `saveCall(call)`, `getSavedCall()`, `freeSavedCall()` on `Plugin` | `call.setKeepAlive(true)`, `bridge.getSavedCall(callbackId)`, `call.release(bridge)` |
+| `call.save()`, `call.isSaved()` | `call.setKeepAlive(true)`, `call.isKeptAlive()` |
+| `call.hasOption("key")` | Typed accessors such as `call.getString("key")` |
+| `hasPermission(...)`, `pluginRequestPermission(...)`, `pluginRequestAllPermissions()` | `getPermissionState(alias)`, `requestPermissionForAlias(...)`, `requestAllPermissions(call, callbackName)` with `@PermissionCallback` |
+| `startActivityForResult(call, intent, requestCode)` with an `int` | `startActivityForResult(call, intent, "callbackName")` with `@ActivityCallback` |
+| `getConfigValue("key")` | `getConfig()` and its typed accessors |
+
+The full list is in the `capacitor-plugin-upgrades` skill (reference `upgrade-v8-to-v9.md`) and in the official guide [Updating plugins to 9.0](https://capacitorjs.com/docs/v9/updating/plugins/9-0#android).
 
 ## Permissions
 

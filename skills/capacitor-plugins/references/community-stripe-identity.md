@@ -10,11 +10,11 @@ Stripe Identity SDK bindings for Capacitor applications. Enables identity verifi
 ## Installation
 
 ```bash
-npm install @capacitor-community/stripe-identity
+npm install @capacitor-community/stripe-identity@9
 npx cap sync
 ```
 
-Version 8 requires Capacitor 8, iOS 15.0 or later and Android `minSdkVersion` 24 or higher.
+This installs version 9, the version for Capacitor 9. It needs iOS 16.0 or later and Android `minSdkVersion` 26 or higher. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Version 8 needs iOS 15.0 or later and Android `minSdkVersion` 24 or higher.
 
 ## Configuration
 

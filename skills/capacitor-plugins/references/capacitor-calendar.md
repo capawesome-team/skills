@@ -10,11 +10,18 @@ Create, find, modify and remove events in the device calendar.
 ## Installation
 
 ```bash
-npm install @capacitor/calendar@1
+npm install @capacitor/calendar@2
 npx cap sync
 ```
 
-This installs version 1, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. The plugin has no version for Capacitor 7 or 6. Without a version, npm installs version 2, which fails in a Capacitor 8 project.
+This installs version 2, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/calendar@2` |
+| 8 | `@capacitor/calendar@1` |
+
+The plugin has no version for Capacitor 7 or 6.
 
 ## Configuration
 

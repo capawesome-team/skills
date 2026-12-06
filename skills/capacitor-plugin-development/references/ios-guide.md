@@ -196,26 +196,27 @@ A generated plugin is both a Swift Package Manager library and a CocoaPods libra
 
 ### Swift Package Manager
 
-In `Package.swift`, add the package to `dependencies` and the product to the `dependencies` of the target. Example for `FirebaseFirestore` version `11.8.0` or newer, but lower than `12.0.0`, in a plugin for Capacitor 8:
+In `Package.swift`, add the package to `dependencies` and the product to the `dependencies` of the target. Example for `FirebaseFirestore` version `11.8.0` or newer, but lower than `12.0.0`, in a plugin for Capacitor 9:
 
 ```swift
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0"),
+        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "11.8.0")
     ],
     targets: [
         .target(
             name: "ExamplePlugin",
             dependencies: [
-                .product(name: "Capacitor", package: "capacitor-swift-pm"),
-                .product(name: "Cordova", package: "capacitor-swift-pm"),
+                .product(name: "Capacitor", package: "capacitor"),
                 .product(name: "FirebaseFirestore", package: "firebase-ios-sdk")
             ],
             path: "ios/Sources/ExamplePlugin")
     ]
 ```
 
-Only add the new package and the new product. Do not change the `capacitor-swift-pm` entries of an existing `Package.swift` here. Use the `capacitor-plugin-upgrades` skill for that.
+A plugin for Capacitor 6, 7 or 8 takes Capacitor from the repository `capacitor-swift-pm`. A generated Capacitor 8 plugin has `.package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")` with the products `.product(name: "Capacitor", package: "capacitor-swift-pm")` and `.product(name: "Cordova", package: "capacitor-swift-pm")`.
+
+Only add the new package and the new product. Do not change the Capacitor entries of an existing `Package.swift` here. Use the `capacitor-plugin-upgrades` skill for that.
 
 If the plugin has no `Package.swift` yet, see the `capacitor-plugin-spm-support` skill.
 
@@ -266,11 +267,32 @@ public let pluginMethods: [CAPPluginMethod] = [
 
 Permission statuses must use the strings: `granted`, `denied`, `prompt`, or `prompt-with-rationale`.
 
-## UIScene Lifecycle (Capacitor 8.5 and Later)
+## Compatibility Notes
+
+### UIScene Lifecycle (Capacitor 8.5 and Later)
 
 Since Capacitor 8.5, iOS apps use the UIScene lifecycle. Follow these rules in plugin code:
 
 - To react to URL opens, observe the notifications `.capacitorOpenURL` and `.capacitorOpenUniversalLink`. Capacitor posts them on the old and on the new lifecycle with the same payload.
+- A Capacitor 9 app starts from a SwiftUI `App` struct in `ios/App/App/App.swift`. URL opens reach the app there, and Capacitor still posts `.capacitorOpenURL` and `.capacitorOpenUniversalLink`. So the rule above also holds in a Capacitor 9 app.
 - The notifications `.capacitorSceneWillConnect`, `.capacitorSceneOpenURL` and `.capacitorSceneOpenUniversalLink` exist only in Capacitor 8.5 and later. Do not use them in a plugin that also supports Capacitor 8.0 to 8.4.
 - Do not read `UIApplication.shared.applicationState` in scene-aware code. Read the `activationState` of the window scene.
 - To present a screen, use `self.bridge?.viewController`. The property `tmpWindow` and the class `TmpViewController` were removed in Capacitor 8.5.
+
+### Removed APIs (Capacitor 9)
+
+Capacitor 9 removed the Swift and Objective-C APIs that were deprecated in earlier major versions. Do not use them in new code. Examples:
+
+| Removed | Use instead |
+| --- | --- |
+| `bridge?.getWebView()` | `bridge?.webView` |
+| `bridge?.presentVC(_:animated:completion:)` | `bridge?.viewController?.present(_:animated:completion:)` |
+| `bridge?.getSavedCall(_:)` | `bridge?.savedCall(withID:)` |
+| `bridge?.releaseCall(callbackId:)` | `bridge?.releaseCall(withID:)` |
+| `call.hasOption(_:)` | Typed accessors such as `call.getString(_:)` |
+| `getConfigValue(_:)` | `getConfig()` and its typed accessors |
+| `CAPBridge` class | `ApplicationDelegateProxy.shared` and `Notification.Name.capacitor*` constants |
+
+The full list is in the `capacitor-plugin-upgrades` skill (reference `upgrade-v8-to-v9.md`) and in the official guide [Updating plugins to 9.0](https://capacitorjs.com/docs/v9/updating/plugins/9-0#ios).
+
+In Capacitor 9 the Cordova compatibility layer is only part of an app that has a Cordova plugin installed. Do not use its classes in a plugin, and do not list the `Cordova` product in the `Package.swift` of a Capacitor 9 plugin.

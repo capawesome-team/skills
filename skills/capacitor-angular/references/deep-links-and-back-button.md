@@ -1,13 +1,13 @@
 # Deep Links and Android Back Button in Angular
 
-Both patterns use a root service with a listener of the `@capacitor/app` plugin. Install the plugin if `@capacitor/app` is not in `package.json`. Name the major version of `@capacitor/core` of the project. For a Capacitor 8 project:
+Both patterns use a root service with a listener of the `@capacitor/app` plugin. Install the plugin if `@capacitor/app` is not in `package.json`:
 
 ```bash
-npm install @capacitor/app@8
+npm install @capacitor/app@9
 npx cap sync
 ```
 
-For a Capacitor 6 or 7 project, use `@capacitor/app@6` or `@capacitor/app@7`. Do not use the `latest` tag and do not leave the version out.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Do not use the `latest` tag and do not leave the version out.
 
 ## Deep Link Routing
 

@@ -15,12 +15,13 @@ Before publishing, verify the following:
    - `main` — points to `dist/plugin.cjs.js`.
    - `module` — points to `dist/esm/index.js`.
    - `types` — points to `dist/esm/index.d.ts`.
-   - `files` — includes everything an app needs to build the plugin. In a generated plugin these are `android/src/main/`, `android/build.gradle`, `dist/`, `ios/Sources`, `ios/Tests`, `Package.swift`, and the `.podspec`. `Package.swift` must be listed. Without it, apps that use Swift Package Manager cannot use the plugin.
-   - `peerDependencies`: `@capacitor/core` allows the supported Capacitor major version (e.g., `>=8.0.0`).
+   - `files`: includes everything an app needs to build the plugin. In a generated plugin these are `android/src/main/`, `android/build.gradle`, `dist/`, `ios/Sources`, `ios/Tests`, `Package.swift`, and the `.podspec`. `Package.swift` must be listed. Without it, apps that use Swift Package Manager cannot use the plugin. A generated Capacitor 9 plugin also lists `android/proguard-rules.pro`. If `android/build.gradle` has the line `consumerProguardFiles "proguard-rules.pro"`, this file must be listed, so that the R8 rules of the plugin reach the apps.
+   - `peerDependencies`: `@capacitor/core` allows the supported Capacitor major version (e.g., `>=9.0.0` for a Capacitor 9 plugin, `>=8.0.0` for a Capacitor 8 plugin).
    - `capacitor.ios.src` and `capacitor.android.src` — point to the native source directories.
    - `repository`, `author`, `license` — are set correctly.
-6. **README** — contains usage instructions, installation steps, and the generated API docs.
-7. **CHANGELOG** — documents changes for the version being published.
+6. **`Package.swift` names the Capacitor repository**: In a Capacitor 9 plugin, the file must contain the entry for `https://github.com/ionic-team/capacitor.git`. A sync of a test app replaces it with a local path. If the entry is gone, put it back as described in the section "Put the Capacitor Entry Back in `Package.swift`" of `scaffolding.md`.
+7. **README**: contains usage instructions, installation steps, and the generated API docs.
+8. **CHANGELOG**: documents changes for the version being published.
 
 ## `package.json` Capacitor Fields
 
@@ -61,7 +62,7 @@ To see which files the package will contain without publishing, run:
 npm pack --dry-run
 ```
 
-Check that the list contains `Package.swift`, the `.podspec`, the `dist/` folder and the native source folders, and that it does not contain the `example-app` folder.
+Check that the list contains `Package.swift`, the `.podspec`, the `dist/` folder and the native source folders, and that it does not contain the `example-app` folder. In a plugin with `consumerProguardFiles "proguard-rules.pro"` in `android/build.gradle`, the list must also contain `android/proguard-rules.pro`.
 
 ## Publishing Options
 

@@ -71,15 +71,17 @@ npx quasar mode add capacitor --app-id org.example.app --app-name "My App"
 
 This creates the `src-capacitor/` directory and installs the required dependencies. The options `--app-id` and `--app-name` exist in the current Quasar CLI. An older version does not know them and asks for the app ID in the terminal.
 
-The Quasar CLI chooses the Capacitor version itself. This skill cannot pin it in the command. Check the result before a platform is added, which means before the first `quasar dev` or `quasar build` with `-m capacitor`:
+The Quasar CLI chooses the Capacitor version itself. This skill cannot pin it in the command. `@quasar/app-vite` 3.10.4 writes the range `^8.0.0` for the Capacitor packages, so the new Capacitor mode starts with Capacitor 8. Check the result before a platform is added, which means before the first `quasar dev` or `quasar build` with `-m capacitor`:
 
 1. Read `src-capacitor/package.json`.
-2. If `@capacitor/core`, `@capacitor/cli` and `@capacitor/app` (and `@capacitor/splash-screen`, if listed) all have the major version 8, nothing is to do.
-3. If one of them has another major version, tell the user. To get Capacitor 8, write the range `^8.0.0` for each of these packages in `src-capacitor/package.json`, then install:
+2. If `@capacitor/core`, `@capacitor/cli` and `@capacitor/app` (and `@capacitor/splash-screen`, if listed) all have the same major version, and it is 8 or 9, nothing is to do.
+3. If the major versions differ, or the major version is not 8 or 9, tell the user. Then write the same range for each of these packages in `src-capacitor/package.json` and install. Use `^8.0.0` for Capacitor 8, the version of the Quasar template. Use `^9.0.0` only if the user asks for Capacitor 9. Capacitor 9 needs Node.js 24 or later.
 
    ```bash
    cd src-capacitor && npm install
    ```
+
+If the user asks for Capacitor 9 and the check finds Capacitor 8, change the ranges to `^9.0.0` in the same way. Tell the user first that the Quasar template uses Capacitor 8.
 
 Quasar adds the platform packages `@capacitor/android` and `@capacitor/ios` later, in the major version of the installed `@capacitor/cli`.
 
@@ -94,6 +96,8 @@ npx quasar dev -m capacitor -T ios
 
 This automatically opens the native IDE (Android Studio or Xcode) where the app can be deployed to a device or emulator. The command keeps running, so start it in a second terminal or as a background process.
 
+In a Capacitor 9 project (`@capacitor/core` 9 in `src-capacitor/package.json`), the web view on a device with Android 17 can show `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING`. A Capacitor 9 app targets Android 17 and needs the permission `ACCESS_LOCAL_NETWORK` to load the dev server from the local network. Quasar sets `server.url` for the dev server and does not run `npx cap run --url`, so the Capacitor CLI does not grant the permission. The official guide [Live Reload on Android 17](https://capacitorjs.com/docs/v9/guides/live-reload#live-reload-on-android-17) has two workarounds. Both need the permission in `src-capacitor/android/app/src/main/AndroidManifest.xml`. Ask the user before this change, because the permission then is part of every build of the app.
+
 ## Building for Production
 
 ```bash
@@ -104,6 +108,8 @@ npx quasar build -m capacitor -T ios
 ## Using Capacitor Plugins
 
 Capacitor plugins work the same way as in plain Vue — import them and use them with the Composition API. The only difference is initialization patterns.
+
+Install a Capacitor plugin in `src-capacitor/`, not in the root of the project. The Capacitor packages are in `src-capacitor/package.json`. Read the major version of `@capacitor/core` there and name it in the install command, as Step 4 of the main skill says. Run `npx cap sync` in `src-capacitor/` too. The web code in `src/` can import a package that is installed in `src-capacitor/`.
 
 ### Boot Files for App-Wide Plugin Initialization
 

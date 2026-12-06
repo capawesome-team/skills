@@ -5,7 +5,7 @@
 Run the official migration tool from the plugin's root directory:
 
 ```bash
-npx --yes @capacitor/plugin-migration-v7-to-v8@latest
+npx --yes @capacitor/plugin-migration-v7-to-v8@0.0.1
 ```
 
 If the automated upgrade completes successfully, skip to **Step 9**.

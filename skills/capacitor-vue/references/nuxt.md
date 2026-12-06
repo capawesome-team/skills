@@ -45,14 +45,14 @@ In a Nuxt 3 project, the folders `components/`, `composables/`, `layouts/`, `pag
 
 ## Adding Capacitor
 
-1. Install Capacitor in version 8:
+1. Install Capacitor core and CLI in version 9:
 
    ```bash
-   npm install @capacitor/core@8
-   npm install -D @capacitor/cli@8
+   npm install @capacitor/core@9
+   npm install -D @capacitor/cli@9
    ```
 
-   Always name the version `8`. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers.
+   This installs Capacitor 9. Capacitor 9 needs Node.js 24 or later. Check with `node --version` before the install and tell the user if Node.js is older. Always name the major version. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers. If the user asks for an older version, use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 2. Initialize Capacitor with the correct web directory. Pass the app name, the app ID and the web directory. Without them the CLI asks for them in the terminal. Ask the user for the app name and the app ID (reverse-domain format, e.g. `com.example.app`):
 
@@ -88,11 +88,13 @@ In a Nuxt 3 project, the folders `components/`, `composables/`, `layouts/`, `pag
 
    ```bash
    npx nuxt generate
-   npm install @capacitor/android@8 @capacitor/ios@8
+   npm install @capacitor/android@9 @capacitor/ios@9
    npx cap add android
    npx cap add ios
    npx cap sync
    ```
+
+   The platform packages must have the major version of `@capacitor/core` in `package.json`. Use `@8`, `@7` or `@6` if the project has an older Capacitor version.
 
    Use `npx nuxt generate` (not `npx nuxt build`) to produce the static SPA output. Older guides write `npx nuxi generate`. It is the same command.
 

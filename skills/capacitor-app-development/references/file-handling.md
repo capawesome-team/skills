@@ -61,13 +61,21 @@ This avoids loading the file content into JavaScript memory entirely.
 Use the `@capacitor/file-transfer` plugin to write a download directly to device storage. `Filesystem.downloadFile()` is deprecated since version 7.1.0 of the Filesystem plugin in favor of this plugin. Do not use it in new code.
 
 ```bash
-npm install @capacitor/file-transfer@2
+npm install @capacitor/file-transfer@3
 npx cap sync
 ```
 
-This plugin counts its versions in its own way. Version 2 is for Capacitor 8. Use `@1` for Capacitor 7. Without a version, npm installs a version that does not fit a Capacitor 8 project.
+This installs version 3, the version for Capacitor 9. This plugin counts its versions in its own way, so its major is not the Capacitor major. Pick the version by the major version of `@capacitor/core` in `package.json`:
 
-If the install fails with a peer dependency conflict, the plugin version does not support the Capacitor version of the app. Read the supported range of a version with `npm view @capacitor/file-transfer@2 peerDependencies`.
+| Capacitor | Install |
+| --------- | ------- |
+| 9 | `@capacitor/file-transfer@3` |
+| 8 | `@capacitor/file-transfer@2` |
+| 7 | `@capacitor/file-transfer@1` |
+
+The plugin has no version for Capacitor 6. Never install it without a version. Without one, npm installs the newest version, which only fits the newest Capacitor major.
+
+If the install fails with a peer dependency conflict, the plugin version does not support the Capacitor version of the app. Read the supported range of a version with `npm view @capacitor/file-transfer@3 peerDependencies`.
 
 ```typescript
 import { FileTransfer } from '@capacitor/file-transfer';

@@ -7,9 +7,18 @@ Keep content out of the areas that system bars, notches, the Dynamic Island and 
 The `env(safe-area-inset-top)`, `env(safe-area-inset-right)`, `env(safe-area-inset-bottom)` and `env(safe-area-inset-left)` CSS functions return the distance that content must stay clear of on each edge.
 
 - **iOS**: The WebView returns correct `env(safe-area-inset-*)` values.
-- **Android**: WebView versions below 140 have a bug and return incorrect values. Capacitor 8 works around it with the built-in `SystemBars` plugin (see `references/edge-to-edge.md`). On Capacitor 7 a plugin is needed.
+- **Android**: WebView versions below 140 have a bug and return incorrect values. Capacitor 8 and 9 work around it with the built-in `SystemBars` plugin (see `references/edge-to-edge.md`). On Capacitor 7 a plugin is needed.
 
-On Capacitor 8.6.1 or later, `viewport-fit=cover` plus the CSS pattern below handles safe areas on iOS and Android without a plugin.
+On Capacitor 8.6.1 or later and on Capacitor 9, `viewport-fit=cover` plus the CSS pattern below handles safe areas on iOS and Android without a plugin. On Android, edge-to-edge must also be enabled in `MainActivity` (Step 3 of `references/edge-to-edge.md`).
+
+The inset handling of `SystemBars` on Android has another default in each version. Read the major version of `@capacitor/core` in `package.json`:
+
+| Capacitor | Default of `insetsHandling` | `--safe-area-inset-*` variables | `env(safe-area-inset-*)` |
+| --------- | --------------------------- | ------------------------------- | ------------------------ |
+| 9 | `native` | Not injected. | Correct on WebView 140 and later. `0px` below 140, where the WebView itself is padded. |
+| 8 | `css` | Injected with correct values. | Same as with `native`. |
+
+If the Capacitor configuration file sets `plugins.SystemBars.insetsHandling`, that value applies instead of the default.
 
 ## Step 1: Set `viewport-fit=cover`
 
@@ -21,7 +30,7 @@ Add `viewport-fit=cover` to the viewport meta tag in `index.html`:
 
 ## Step 2: Use the Safe-Area CSS Pattern
 
-Read the injected `--safe-area-inset-*` variable first, fall back to `env(safe-area-inset-*)`, and end with `0px` for browsers that define neither. This works with `insetsHandling` set to `css` (default in Capacitor 8) and to `native`, and on iOS.
+Read the injected `--safe-area-inset-*` variable first, fall back to `env(safe-area-inset-*)`, and end with `0px` for browsers that define neither. This works with `insetsHandling` set to `css` (default in Capacitor 8) and to `native` (default in Capacitor 9), and on iOS. With `native` the variable is not defined, so the `env()` fallback applies.
 
 Define the insets once in the global stylesheet:
 
@@ -48,6 +57,21 @@ Define the insets once in the global stylesheet:
 ```
 
 Code that reads `--safe-area-inset-*` on its own, without the `env()` fallback, breaks with `insetsHandling: 'native'`. Always use the full pattern.
+
+`native` is the default in Capacitor 9. So such code breaks after an upgrade from Capacitor 8 to Capacitor 9, unless the project sets `insetsHandling: 'css'`. Find these places in the web code. `src` is the usual source folder. Use the folder of the project:
+
+```bash
+grep -rn -e "--safe-area-inset-" src
+```
+
+Change every hit without the `env()` fallback to the full pattern:
+
+```diff
+-padding-top: var(--safe-area-inset-top);
++padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+```
+
+JavaScript that reads a variable, for example with `getPropertyValue('--safe-area-inset-top')`, gets no value with `native`. To keep such code working without a change, set `insetsHandling: 'css'` (see `references/edge-to-edge.md`).
 
 ### Fixed Bars
 
@@ -160,7 +184,7 @@ For Tailwind v4, import it after Tailwind in the main CSS file:
 
 ## Capacitor 7: Plugins
 
-The built-in inset handling only exists in Capacitor 8. On Capacitor 7, use one of these plugins. Do not install both.
+The built-in inset handling exists since Capacitor 8. On Capacitor 7, use one of these plugins. Do not install both.
 
 ### Option A: `@capawesome/capacitor-android-edge-to-edge-support`
 
@@ -214,4 +238,4 @@ When using `@capacitor-community/safe-area`:
 - Set `resizeOnFullScreen: false` for `@capacitor/keyboard` to avoid WebView resizing conflicts.
 - Do not install `@capawesome/capacitor-android-edge-to-edge-support` alongside this plugin.
 
-The plugin also has a version for Capacitor 8 (`npm install @capacitor-community/safe-area`). There it needs `SystemBars.insetsHandling` set to `'disable'`. Prefer the built-in handling on Capacitor 8. For the API of the plugin and its full setup, use the `capacitor-plugins` skill and the plugin's README.
+The plugin also has a version 8 for Capacitor 8 (`npm install @capacitor-community/safe-area@8`). There it needs `SystemBars.insetsHandling` set to `'disable'`. Prefer the built-in handling on Capacitor 8 and 9. For the API of the plugin and its full setup, use the `capacitor-plugins` skill and the plugin's README.

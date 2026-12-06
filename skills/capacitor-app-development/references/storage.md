@@ -11,11 +11,11 @@ Choose the right storage solution for a Capacitor app based on data size, comple
 The `@capacitor/preferences` plugin provides a native key-value store that persists across app restarts and is not subject to OS eviction (unlike `localStorage`).
 
 ```bash
-npm install @capacitor/preferences@8
+npm install @capacitor/preferences@9
 npx cap sync
 ```
 
-The version after `@` is the major version of `@capacitor/core` in `package.json`. The example is for Capacitor 8.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ```typescript
 import { Preferences } from '@capacitor/preferences';
