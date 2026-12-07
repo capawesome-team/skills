@@ -1,7 +1,7 @@
 {
   "name": "capacitor-core",
   "description": "Core Capacitor skills — app creation, development, upgrades, expert reference, plugin setup, desktop platforms, and MCP server setup.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "Capawesome",
     "email": "support@capawesome.io"
