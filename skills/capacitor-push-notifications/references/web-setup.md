@@ -76,11 +76,39 @@ Replace the config values with the same Firebase config used in the main app.
 
 ## VAPID Key
 
-The VAPID key (generated in `references/firebase-setup.md`) is required when calling `getToken()` on web. Pass it as an option, together with the service worker registration:
+The VAPID key (generated in `references/firebase-setup.md`) is required when the app registers on the Web. Pass it as an option, together with the service worker registration. Which method takes the options depends on the flow that Step 1 of `SKILL.md` recorded. The Web has no native switch, so the code alone decides the flow. Never use `register()` together with `getToken()` on the Web.
+
+### Installation ID Flow (Plugin Version 9)
+
+Pass the options to `register()`. The Firebase Installation ID arrives in the `registered` event (see `references/implementation.md`):
 
 ```typescript
 import { Capacitor } from '@capacitor/core';
-import { FirebaseMessaging, GetTokenOptions } from '@capacitor-firebase/messaging';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+import type { RegisterOptions } from '@capacitor-firebase/messaging';
+
+const register = async () => {
+  const options: RegisterOptions = {};
+  if (Capacitor.getPlatform() === 'web') {
+    options.vapidKey = '<YOUR_VAPID_KEY>';
+    options.serviceWorkerRegistration = await navigator.serviceWorker.register(
+      'firebase-messaging-sw.js'
+    );
+  }
+  await FirebaseMessaging.register(options);
+};
+```
+
+On the Web, `register()` asks for the notification permission if it was not granted or denied yet. It rejects if the permission is denied. The app instance registers only when the app calls `register()`, so call it at every app start.
+
+### Token Flow
+
+Use this in a Capacitor 6, 7 or 8 project, and in a Capacitor 9 app on the token flow. `getToken()` and `GetTokenOptions` are deprecated in plugin version 9 and still work. Pass the options to `getToken()`:
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+import type { GetTokenOptions } from '@capacitor-firebase/messaging';
 
 const getToken = async () => {
   const options: GetTokenOptions = {};
@@ -95,7 +123,7 @@ const getToken = async () => {
 };
 ```
 
-Both options are only used on the Web. If `serviceWorkerRegistration` is not passed, a `firebase-messaging-sw.js` file must exist at the root location.
+In both flows the two options are only used on the Web. If `serviceWorkerRegistration` is not passed, a `firebase-messaging-sw.js` file must exist at the root location.
 
 ## Check Browser Support
 
@@ -107,7 +135,7 @@ import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 const { isSupported } = await FirebaseMessaging.isSupported();
 ```
 
-`isSupported()` always returns `true` on Android and iOS.
+On iOS, `isSupported()` always returns `true`. On Android it returns `false` on a device without Google Play services since plugin version 9. Before, it always returned `true` on Android.
 
 ## Show a Notification While the Tab Is Not Focused
 

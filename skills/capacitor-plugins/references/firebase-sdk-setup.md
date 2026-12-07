@@ -11,9 +11,39 @@ Run the steps only for the platforms of the project (`android/`, `ios/`, Web).
 
 ## Plugin version
 
-Version 8.x of the `@capacitor-firebase/*` plugins requires Capacitor 8. Read the `@capacitor/core` version in `package.json`. In a Capacitor 7 project, install version 7.x of the plugin, for example `npm install @capacitor-firebase/app@7`. Version 7.x is deprecated.
+The major version of the `@capacitor-firebase/*` plugins must match the Capacitor major version of the project. Read the version of `@capacitor/core` in `package.json`. Its first number is the Capacitor major version.
 
-The plugins limit the version of the `firebase` package, the Firebase JavaScript SDK. Version 8.x of the plugins needs `firebase@12`. Version 7.x and 6.x need `firebase@11`. Never install `firebase` without a version. A newer major version stops the install with `ERESOLVE`.
+| Capacitor | Plugin version | `firebase` package | Status |
+| --- | --- | --- | --- |
+| 9 | `@9` | `firebase@13` | Active support |
+| 8 | `@8` | `firebase@12` | Deprecated |
+| 7 | `@7` | `firebase@11` | Deprecated |
+| 6 | `@6` | `firebase@11` | Deprecated |
+
+A Capacitor 9 project runs, for example, `npm install @capacitor-firebase/app@9 firebase@13`. A Capacitor 8 project runs `npm install @capacitor-firebase/app@8 firebase@12`.
+
+- Never install a plugin or the `firebase` package without a version. npm then installs the newest version. In a project with an older Capacitor version this stops the install with `ERESOLVE`.
+- All `@capacitor-firebase/*` plugins of a project need the same major version. If `package.json` already lists one with another major version than the table names, tell the user and stop. All of them must move to the same version first. The file `BREAKING.md` of each package lists the changes, for example https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/app/BREAKING.md.
+- The `firebase` package is the Firebase JavaScript SDK. `firebase@13` needs Node.js 24.12 or newer. Check with `node --version`.
+- Version 9 needs a `minSdkVersion` of 26 or higher on Android and an iOS deployment target of 16.0 or higher. These are the minimum values of Capacitor 9 too. Version 8 needs 24 and 15.0.
+
+The reference file of each plugin marks the steps, methods and options that differ between version 9 and version 8. There, "version 9" means the plugin in a Capacitor 9 project and "version 8" the plugin in a Capacitor 8 project. The file `BREAKING.md` of each package has the full list of changes.
+
+## iOS dependency manager
+
+Version 9 of the plugins supports Swift Package Manager (SPM) only. Firebase does not publish version 13 of its Apple SDKs to CocoaPods. Check the iOS project before installing version 9:
+
+- `ios/App/CapApp-SPM/Package.swift` exists: the project uses SPM. Go on.
+- `ios/App/Podfile` exists: the project uses CocoaPods. Do not install version 9 yet. First check `package.json` for ML Kit plugins:
+
+  ```bash
+  grep -n '"@capacitor-mlkit/' package.json
+  ```
+
+  - The command prints a line: stop. The ML Kit plugins support only CocoaPods on iOS, and version 9 of the Firebase plugins supports only SPM. One iOS project uses only one of the two. Tell the user that the ML Kit plugins and version 9 of the Firebase plugins cannot be in the same iOS project today. Ask how to go on: stay on version 8 of the Firebase plugins with Capacitor 8, do without the ML Kit plugins on iOS, or do without the Firebase plugins on iOS. Never start the move to SPM before the user has decided.
+  - The command prints nothing: stop and tell the user that the iOS project must move to SPM first. The `capacitor-app-spm-migration` skill does that. Go on after the migration.
+
+Version 8 supports CocoaPods and SPM.
 
 ## Android
 
@@ -34,12 +64,12 @@ Skip steps 1 and 2 if `android/app/google-services.json` exists.
 
 ### 3. Add the Google services Gradle plugin
 
-1. Open the **root-level** Gradle file `android/build.gradle`. If it has no `com.google.gms:google-services` line, add the plugin as a buildscript dependency. Use version `4.4.4` for Capacitor 8 and `4.4.2` for Capacitor 7:
+1. Open the **root-level** Gradle file `android/build.gradle`. If it has no `com.google.gms:google-services` line, add the plugin as a buildscript dependency. Use version `4.5.0` for Capacitor 9, `4.4.4` for Capacitor 8 and `4.4.2` for Capacitor 7:
 
 ```diff
  buildscript {
      dependencies {
-+        classpath 'com.google.gms:google-services:4.4.4'
++        classpath 'com.google.gms:google-services:4.5.0'
      }
  }
 ```
@@ -92,11 +122,13 @@ grep -c "GoogleService-Info.plist" ios/App/App.xcodeproj/project.pbxproj
 
 ### 2. Initialize the Firebase JavaScript SDK
 
-Install the `firebase` package if `package.json` does not list it. Use `firebase@11` with version 7.x or 6.x of the plugins:
+Install the `firebase` package if `package.json` does not list it. This is the command for version 9 of the plugins. Use `firebase@12` with version 8 and `firebase@11` with version 7 or 6:
 
 ```bash
-npm install firebase@12
+npm install firebase@13
 ```
+
+If `package.json` lists `firebase` with another major version than the plugin version needs, tell the user before changing it. The app may use the Firebase JavaScript SDK in its own code.
 
 Initialize Firebase once at app start, with the `firebaseConfig` object from the console. Run this on the Web only. Android and iOS read their configuration files.
 
@@ -116,11 +148,63 @@ if (Capacitor.getPlatform() === 'web') {
 }
 ```
 
-## iOS with Swift Package Manager
+The plugins use the `firebase` package only on the Web. On Android and iOS they use the native Firebase SDKs. The bundler of the app still looks for the package when it builds the app, so keep it installed. An app that only runs on Android and iOS can leave it out if the bundler is told to skip it. See https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md.
 
-A project uses Swift Package Manager (SPM) if `ios/App/CapApp-SPM/Package.swift` exists. It uses CocoaPods if `ios/App/Podfile` exists.
+## Firebase Emulator on Android
 
-With SPM, every installed `@capacitor-firebase/*` plugin needs one `packageOptions` entry in `capacitor.config.json` (or `capacitor.config.ts`). The reference file of each plugin shows its entry. Merge the entries of all installed Firebase plugins into one `packageOptions` object:
+Only if the app calls `useEmulator()` of a plugin (Authentication, Firestore, Functions or Storage) in a Capacitor 9 project.
+
+On a device or an emulator device with Android 17 (API level 37) or newer, the app needs the `ACCESS_LOCAL_NETWORK` permission to reach the Firebase Emulator. This also applies to the address `10.0.2.2` of an Android emulator device. Without the permission the calls to the Firebase Emulator time out.
+
+Add the permission to the manifest of the debug builds. Create `android/app/src/debug/AndroidManifest.xml` with this content, or add the `uses-permission` line if the file exists:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+</manifest>
+```
+
+Then grant the permission on the device. Replace `<application-id>` with the `applicationId` of `android/app/build.gradle`:
+
+```bash
+adb shell pm grant <application-id> android.permission.ACCESS_LOCAL_NETWORK
+```
+
+See [Accessing Devices on the Local Network](https://capacitorjs.com/docs/android/configuration#accessing-devices-on-the-local-network) for other ways to grant it.
+
+## Swift Package Manager options
+
+Some plugins need a `symlink` entry under `experimental.ios.spm.packageOptions` in `capacitor.config.json` (or `capacitor.config.ts`). The entry avoids a SwiftPM package identity collision. Which plugins need it depends on the plugin version.
+
+### Version 9 (Capacitor 9)
+
+Only two plugins need the entry:
+
+- `@capacitor-firebase/app-check`: always.
+- `@capacitor-firebase/app`: only if `package.json` also lists `@capacitor/app`.
+
+Remove the entry of every other `@capacitor-firebase/*` plugin. These plugins do not need it, and with Capacitor CLI 9.0.0 the entry stops the iOS build.
+
+Only if the project needs one of these two entries: the `symlink` option needs Capacitor CLI 9.1.0 or newer. With CLI 9.0.0 the iOS build fails. Read `version` in `node_modules/@capacitor/cli/package.json`. If it is lower than `9.1.0`, tell the user that the Capacitor packages of the project must be updated to 9.1.0 or newer, and ask before the update. After the user's yes, run:
+
+```bash
+npm install @capacitor/core@^9.1.0 @capacitor/ios@^9.1.0 @capacitor/android@^9.1.0
+npm install -D @capacitor/cli@^9.1.0
+```
+
+Leave out `@capacitor/android` if the project has no `android/` directory. A project that needs neither of the two entries skips this update.
+
+### Version 8 (Capacitor 8)
+
+Only with SPM, so only if `ios/App/CapApp-SPM/Package.swift` exists. Every installed `@capacitor-firebase/*` plugin needs one entry. `packageOptions` requires Capacitor CLI 8.4.0 or newer. Check the `@capacitor/cli` version in `package.json`.
+
+In a Capacitor 7 or 6 project the option does not exist. Skip this section there.
+
+### The entry
+
+The entry has the same form for every plugin: the package name is the key and `"symlink": true` is the value. With version 8, add one such entry for each installed `@capacitor-firebase/*` plugin, for example with the key `@capacitor-firebase/firestore`.
+
+Merge all entries into one `packageOptions` object. Keep the entries of other plugins. This example has the two entries of version 9:
 
 ```json
 {
@@ -131,7 +215,7 @@ With SPM, every installed `@capacitor-firebase/*` plugin needs one `packageOptio
           "@capacitor-firebase/app": {
             "symlink": true
           },
-          "@capacitor-firebase/messaging": {
+          "@capacitor-firebase/app-check": {
             "symlink": true
           }
         }
@@ -141,4 +225,4 @@ With SPM, every installed `@capacitor-firebase/*` plugin needs one `packageOptio
 }
 ```
 
-`packageOptions` requires Capacitor CLI 8.4.0 or newer. Check the `@capacitor/cli` version in `package.json`. Run `npx cap sync ios` after the change.
+Run `npx cap sync ios` after the change.

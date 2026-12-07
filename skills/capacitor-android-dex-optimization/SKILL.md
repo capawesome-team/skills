@@ -2,7 +2,7 @@
 name: capacitor-android-dex-optimization
 description: "Guides the agent through enabling R8 in a Capacitor Android app so that it meets the Google Play DEX code optimization requirement (at least 25% obfuscation, optimization and shrinking from February 2027 for apps with more than 10 MB of DEX code). Covers `minifyEnabled true` with `proguard-android-optimize.txt` in `android/app/build.gradle`, the `-keep @interface com.getcapacitor.** { *; }` rule that prevents the startup crash in R8 full mode, per-plugin keep rules, resolving R8 'Missing class' build errors via `missing_rules.txt`, building a signed release APK with the debug keystore, and verifying with logcat, `mapping.txt` and the `r8.json` file inside the app bundle. Use when Play Console reports a DEX code optimization finding, when a Capacitor app crashes on startup after enabling `minifyEnabled`, or when R8 fails the release build. Do not use for iOS, resource shrinking, Capacitor plugin projects, Capacitor version upgrades, or non-Capacitor mobile frameworks."
 license: MIT
-compatibility: "Requires a Capacitor 6, 7 or 8 app with an `android/` platform, Android Gradle Plugin 8.0 or newer, a JDK matching the Capacitor version, and `adb` for on-device verification."
+compatibility: "Requires a Capacitor 6, 7, 8 or 9 app with an `android/` platform, Android Gradle Plugin 8.0 or newer, a JDK matching the Capacitor version, and `adb` for on-device verification."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-android-dex-optimization
@@ -12,7 +12,7 @@ metadata:
 
 Enable R8 in a Capacitor Android app and add the keep rules a Capacitor app needs so that the release build passes the Google Play DEX code optimization requirement without crashing at startup.
 
-The Android project that `npx cap add android` generates sets `minifyEnabled false`, so R8 never runs and Google Play measures close to 0% obfuscation, optimization and shrinking. From February 2027, Google Play requires at least 25% in each category for apps with more than 10 MB of DEX code. Play reads the numbers from the `r8.json` file inside the app bundle for apps built with AGP 8.10 or newer.
+Up to Capacitor 8, the Android project that `npx cap add android` generates sets `minifyEnabled false`, so R8 never runs and Google Play measures close to 0% obfuscation, optimization and shrinking. A new Capacitor 9 project sets `minifyEnabled true`. An app that was upgraded to Capacitor 9 by hand can still have `minifyEnabled false`. From February 2027, Google Play requires at least 25% in each category for apps with more than 10 MB of DEX code. Play reads the numbers from the `r8.json` file inside the app bundle for apps built with AGP 8.10 or newer.
 
 ## Prerequisites
 
@@ -20,10 +20,10 @@ The Android project that `npx cap add android` generates sets `minifyEnabled fal
 | ----------- | ------- |
 | Capacitor   | 6+      |
 | Android Gradle Plugin | 8.0+ (8.10+ for the `r8.json` check in Step 6) |
-| JDK         | 17 for Capacitor 6, 21 for Capacitor 7 and 8 |
+| JDK         | 17 for Capacitor 6, 21 for Capacitor 7 and 8. For Capacitor 9, the JDK that Android Studio 2026.1.4 or later installs |
 | `adb`       | installed, with a device or emulator connected for Step 5 |
 
-The project must be a Capacitor **app** (not a plugin) with an existing `android/` directory. Capacitor 9 is not covered by this skill yet.
+The project must be a Capacitor **app** (not a plugin) with an existing `android/` directory.
 
 ## Agent Behavior
 
@@ -41,10 +41,10 @@ The project must be a Capacitor **app** (not a plugin) with an existing `android
 3. Read the AGP version from `android/build.gradle`:
 
    ```groovy
-   classpath 'com.android.tools.build:gradle:8.13.0'
+   classpath 'com.android.tools.build:gradle:9.4.1'
    ```
 
-   The Capacitor templates use AGP 8.2.1 (Capacitor 6), 8.7.2 (Capacitor 7) and 8.13.0 (Capacitor 8). If the major version is below 8, abort and direct the user to the `capacitor-app-upgrades` skill first. Record whether the version is 8.10 or newer (this decides whether Step 6 applies).
+   The Capacitor templates use AGP 8.2.1 (Capacitor 6), 8.7.2 (Capacitor 7), 8.13.0 (Capacitor 8) and 9.4.1 (Capacitor 9). If the major version is below 8, abort and direct the user to the `capacitor-app-upgrades` skill first. Record whether the version is 8.10 or newer (this decides whether Step 6 applies).
 
 4. Read the `release` build type in `android/app/build.gradle`. Record the values of `minifyEnabled`, `shrinkResources` (if present) and the `proguardFiles` line.
 5. Read `android/app/proguard-rules.pro` and record every existing rule.
@@ -63,7 +63,9 @@ The project must be a Capacitor **app** (not a plugin) with an existing `android
 
 ### Step 2: Enable R8
 
-In `android/app/build.gradle`, update the `release` build type. Replace `minifyEnabled false` with `minifyEnabled true` and replace `proguard-android.txt` with `proguard-android-optimize.txt`:
+If Step 1 recorded `minifyEnabled true` and `proguard-android-optimize.txt` for the `release` build type, R8 is already on. This is the state of a new Capacitor 9 project. Change nothing in this step and continue with Step 3.
+
+Otherwise, in `android/app/build.gradle`, update the `release` build type. Replace `minifyEnabled false` with `minifyEnabled true` and replace `proguard-android.txt` with `proguard-android-optimize.txt`:
 
 ```diff
  android {
@@ -103,7 +105,30 @@ In `android/app/build.gradle`, update the `release` build type. Replace `minifyE
    +-keep class io.capawesome.capacitorjs.plugins.** { *; }
    ```
 
-3. Do not add rules for `com.getcapacitor.**` classes, `@JavascriptInterface` methods, Firebase or Play Services. `@capacitor/android` declares its own consumer rules that keep every class annotated with `@CapacitorPlugin` together with its `@PluginMethod`, `@PermissionCallback` and `@ActivityCallback` methods. AGP's default rules keep `@JavascriptInterface` methods, and the large SDKs ship consumer rules of their own.
+3. Do not add rules for `com.getcapacitor.**` classes, `@JavascriptInterface` methods, Firebase or Play Services. `@capacitor/android` declares its own consumer rules that keep every class annotated with `@CapacitorPlugin` together with its `@PluginMethod`, `@PermissionCallback` and `@ActivityCallback` methods. AGP's default rules keep `@JavascriptInterface` methods, and the large SDKs ship consumer rules of their own. The one exception is item 4.
+
+4. **Only if the AGP version recorded in Step 1 is 9 or newer:** check for libraries with old keep rules. AGP 9 no longer keeps a constructor just because its class is kept. Older versions of three libraries relied on that, so they fail at runtime in a release build. List the versions that the release build of the app uses:
+
+   ```bash
+   (cd android && ./gradlew app:dependencies --configuration releaseRuntimeClasspath) | grep -E "androidx.room:room-runtime|androidx.work:work-runtime|com.google.firebase:firebase-components"
+   ```
+
+   Where a line shows `->`, the version after the arrow is the one in the app. No output means that the app has none of the three. If the app has product flavors, the configuration is named `<flavor>ReleaseRuntimeClasspath`.
+
+   | Library | Artifact | Fixed in | Rule |
+   | ------- | -------- | -------- | ---- |
+   | Room | `androidx.room:room-runtime` | 2.7 | `-keep class * extends androidx.room.RoomDatabase { <init>(); }` |
+   | WorkManager | `androidx.work:work-runtime` | 2.10 | `-keepclassmembers class * extends androidx.work.InputMerger { <init>(); }` |
+   | firebase-components, used by Firebase and ML Kit | `com.google.firebase:firebase-components` | 18.0.1 | `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }` |
+
+   For each library with a version below "Fixed in", upgrade the dependency that brings it, or append its rule to `android/app/proguard-rules.pro`. Copy the rule exactly. It keeps only the constructor, so it stays narrow. Example for Room:
+
+   ```diff
+   +# Room below 2.7: AGP 9 no longer keeps the constructor of a kept class
+   +-keep class * extends androidx.room.RoomDatabase { <init>(); }
+   ```
+
+   The table is from https://capacitorjs.com/docs/android/troubleshooting#libraries-with-old-keep-rules. If another library fails the same way, copy its class-only keep rule into `android/app/proguard-rules.pro` and add `{ <init>(); }` to it.
 
 ### Step 4: Build a Signed Release APK
 
@@ -191,6 +216,7 @@ Summarize for the user:
 - **App crashes on startup with `NullPointerException` at `com.getcapacitor.Plugin.getPermissionStates`**: The app is on Capacitor below 8.6.0 and the `-keep @interface com.getcapacitor.** { *; }` rule is missing from `android/app/proguard-rules.pro`. Add it (Step 3) and rebuild, or upgrade to Capacitor 8.6.0, which ships the rule (ionic-team/capacitor#8646).
 - **Build fails with `Missing class <name>`**: Follow the `missing_rules.txt` decision table in Step 4.
 - **Build fails because `proguard-android.txt` is not supported (AGP 9)**: Replace it with `proguard-android-optimize.txt` as in Step 2.
+- **AGP 9: Room, WorkManager, Firebase or ML Kit fails at runtime, and only in the release build**: An old version of the library relies on keep rules that AGP 9 no longer applies. Upgrade the library or add its constructor rule (Step 3, item 4). Do not add a broad `-keep class` rule for the whole library.
 - **A plugin method is not found at runtime (`NoSuchMethodException`) or a plugin class is renamed in `mapping.txt`**: Add the plugin's documented keep rule from its README (Step 3, item 2). If the README has none, add `-keep class <plugin Android package>.** { *; }` for that plugin only and report it to the user as a candidate for an upstream fix.
 - **`adb install` fails with `INSTALL_PARSE_FAILED_NO_CERTIFICATES`**: The release APK is unsigned. Rerun `assembleRelease` with the four `-Pandroid.injected.signing.*` properties from Step 4.
 - **Permission checks return an empty result on Capacitor 8.5.2 or 8.5.3 without crashing**: Capacitor 8.5.2 added a null check in `getPermissionStates()` that hides the crash but returns an empty permission map, and `requestPermissions()` still throws. The keep rule from Step 3 is still required on those versions.

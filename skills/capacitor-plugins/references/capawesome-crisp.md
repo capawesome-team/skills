@@ -28,6 +28,8 @@ Defined in `android/variables.gradle`:
 - `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
 - `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
 
+`@capacitor-firebase/messaging` reads the same `firebaseMessagingVersion` variable. If the app also uses version 9 of that plugin, never set the variable below `26.0.2` (see [firebase-messaging.md](firebase-messaging.md)).
+
 #### Minimum SDK Version
 
 The Crisp Android SDK requires `minSdkVersion` `24` or higher in `android/variables.gradle`.

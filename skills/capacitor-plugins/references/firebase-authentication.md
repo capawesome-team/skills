@@ -14,23 +14,45 @@ Complete the [Firebase SDK Setup](firebase-sdk-setup.md) for each target platfor
 ## Installation
 
 ```bash
-npm install @capacitor-firebase/authentication firebase@12
+npm install @capacitor-firebase/authentication@9 firebase@13
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). In a Capacitor 8 project, run `npm install @capacitor-firebase/authentication@8 firebase@12`. In a Capacitor 7 or 6 project, use `@7` or `@6` with `firebase@11`.
+
 ## Configuration
+
+### Android
+
+Optional. To change the version of `com.google.firebase:firebase-auth`, set `firebaseAuthVersion` in `android/variables.gradle` (default: `25.0.0` with version 9, `24.0.1` with version 8).
 
 ### iOS
 
-The file that gets a URL open depends on the lifecycle of the app. Check it:
+Version 9 supports Swift Package Manager (SPM) only. The check is in [Firebase SDK Setup](firebase-sdk-setup.md) under "iOS dependency manager".
+
+#### URL opens
+
+**Version 9.** There is no step. The plugin handles URL opens itself. Never add `Auth.auth().canHandle` to `ios/App/App/App.swift`, `ios/App/App/AppDelegate.swift` or `ios/App/App/SceneDelegate.swift`.
+
+An app that comes from version 8 can still have this check. Search for it after the update to version 9:
+
+```bash
+grep -rn "Auth.auth().canHandle" ios/App/App
+```
+
+Delete the check in every file that the command prints. In `AppDelegate.swift` and `SceneDelegate.swift`, the check is the `if` block or the `for` block that the two diffs for version 8 below add. Remove that block and leave the other lines of the method as they are. Remove the line `import FirebaseAuth` too, unless other code of the file uses it.
+
+Never move the check into the `.onOpenURL` closure of `ios/App/App/App.swift`. The `capacitor-app-upgrades` skill moves URL code of the app into that closure. This check is the exception. If it is already there, delete it there too and keep the call of `SceneDelegateProxy.shared.handle(openURL:)`.
+
+Skip the rest of this section in a Capacitor 9 project.
+
+**Version 8 or older.** The file that gets a URL open depends on the lifecycle of the app. Check it:
 
 ```bash
 grep -c "UIApplicationSceneManifest" ios/App/App/Info.plist
 ```
 
-#### App delegate lifecycle (count `0`)
-
-Verify that `ios/App/App/AppDelegate.swift` contains this method. Add it if it is missing:
+**App delegate lifecycle (count `0`).** Verify that `ios/App/App/AppDelegate.swift` contains this method. Add it if it is missing:
 
 ```swift
 func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
@@ -51,9 +73,7 @@ If `@capacitor-firebase/messaging` is also installed, change the method in `ios/
  }
 ```
 
-#### UIScene lifecycle (count above `0`)
-
-This is the template since Capacitor 8.5. Here iOS does not call `application(_:open:options:)` on the `AppDelegate`. It delivers a URL open to `scene(_:openURLContexts:)` in `ios/App/App/SceneDelegate.swift`. See https://capacitorjs.com/docs/updating/8-5.
+**UIScene lifecycle (count above `0`).** This is the template since Capacitor 8.5. Here iOS does not call `application(_:open:options:)` on the `AppDelegate`. It delivers a URL open to `scene(_:openURLContexts:)` in `ios/App/App/SceneDelegate.swift`. See https://capacitorjs.com/docs/updating/8-5.
 
 Verify that `ios/App/App/SceneDelegate.swift` contains this method. Add it if it is missing:
 
@@ -78,27 +98,14 @@ If `@capacitor-firebase/messaging` is also installed, change the method in `ios/
 
 #### Swift Package Manager
 
-Only if `ios/App/CapApp-SPM/Package.swift` exists. Add this entry to `capacitor.config.json` (or `capacitor.config.ts`). It avoids a SwiftPM package identity collision. Keep the `packageOptions` entries of other plugins.
+- **Version 9:** the plugin needs no `packageOptions` entry. If `capacitor.config.json` (or `capacitor.config.ts`) has a `symlink` entry for `@capacitor-firebase/authentication` under `experimental.ios.spm.packageOptions`, remove it. With Capacitor CLI 9.0.0 the entry stops the iOS build.
+- **Version 8:** only if `ios/App/CapApp-SPM/Package.swift` exists. Add the `symlink` entry for `@capacitor-firebase/authentication`. "Swift Package Manager options" in [Firebase SDK Setup](firebase-sdk-setup.md) shows the entry.
 
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/authentication": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
+#### Google and Facebook SDK (package traits)
 
-`packageOptions` requires Capacitor CLI 8.4.0 or newer.
+The GoogleSignIn SDK and the Facebook SDK are linked through the package traits `Google` and `Facebook`. The default differs between the versions.
 
-The GoogleSignIn and Facebook SDKs are included by default through the `Google` and `Facebook` package traits. To leave out an SDK that the app does not use, list only the traits to keep in the same `spm` object. `["Google"]` keeps GoogleSignIn and leaves out Facebook. `["Lite"]` leaves out both.
+**Version 9.** No SDK is included by default. If the app uses `signInWithGoogle`, `linkWithGoogle`, `signInWithFacebook` or `linkWithFacebook`, enable the trait of that provider in `capacitor.config.json` (or `capacitor.config.ts`). The example includes both SDKs. List only the traits that the app needs:
 
 ```json
 {
@@ -107,7 +114,7 @@ The GoogleSignIn and Facebook SDKs are included by default through the `Google` 
       "spm": {
         "swiftToolsVersion": "6.1",
         "packageTraits": {
-          "@capacitor-firebase/authentication": ["Google"]
+          "@capacitor-firebase/authentication": ["Google", "Facebook"]
         }
       }
     }
@@ -115,7 +122,9 @@ The GoogleSignIn and Facebook SDKs are included by default through the `Google` 
 }
 ```
 
-SPM trait support requires Capacitor CLI 8.3.0+ and Xcode 16.3+ (Swift 6.1+). A sign-in method of a provider whose SDK is left out rejects with an error.
+Package traits need the `swiftToolsVersion` of the example. Without the trait, a sign-in method of that provider rejects with an error that says the SDK is not included in this build. If `ios/App/App/AppDelegate.swift` imports `FBSDKCoreKit`, the build fails until the `Facebook` trait is enabled. The `Lite` trait no longer exists. Remove `Lite` from `packageTraits`, otherwise the build fails.
+
+**Version 8 with SPM.** Both SDKs are included by default. To leave out an SDK that the app does not use, list only the traits to keep in the same way. `["Google"]` keeps GoogleSignIn and leaves out Facebook. `["Lite"]` leaves out both. Package traits need Capacitor CLI 8.3.0 or newer and Xcode 16.3 or newer in a Capacitor 8 project.
 
 ### Capacitor Config
 
@@ -132,12 +141,16 @@ In `capacitor.config.json` (or `capacitor.config.ts`):
 }
 ```
 
-- `authDomain` (string): Custom auth domain. Android/iOS only.
-- `skipNativeAuth` (boolean, default `false`): Skip the native authentication. Only needed to use the Firebase JavaScript SDK. Only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`. Android/iOS only.
+- `authDomain` (string): Custom auth domain. The value is the host name without a scheme, for example `auth.example.com`. It must be an authorized domain of the Firebase project and be set up as a custom auth domain. Android/iOS only. Version 9 applies it: the sign-in pages of the web based providers (for example GitHub, Microsoft, Twitter, Yahoo and OpenID Connect) open on that domain. Version 8 ignores the option on Android and iOS and uses the default domain of the Firebase project.
+- `skipNativeAuth` (boolean, default `false`): Skip the native authentication. Only needed to use the Firebase JavaScript SDK. Only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle`, `signInWithPhoneNumber` and `signInWithPlayGames` (Android only). The methods `createUserWithEmailAndPassword`, `signInAnonymously`, `signInWithCustomToken`, `signInWithEmailAndPassword` and `signInWithEmailLink` reject if this option is on. Android/iOS only.
 - `providers` (string[], default `[]`): The providers the plugin loads. Android/iOS only. Possible values: `"apple.com"`, `"facebook.com"`, `"gc.apple.com"`, `"github.com"`, `"google.com"`, `"microsoft.com"`, `"playgames.google.com"`, `"twitter.com"`, `"yahoo.com"`, `"phone"`.
+- `useAppCheckForGoogleSignIn` (boolean, default `false`): Send an App Check token with Google Sign-In requests. Only needed if App Check enforcement is on for **Google Identity for iOS** in the Firebase console. The setup page of Google below has the steps. iOS only. Needs version 8.7.0 or newer.
+
 ### Sign-in providers
 
 Each sign-in method has its own setup steps. Read the setup page of every method the app uses and apply it. Add the provider ID to the `providers` array where the page says so.
+
+The pages below describe version 9. In a Capacitor 8 project, read the page of version 8 instead: replace `blob/main` in the URL with `blob/@capacitor-firebase/authentication@8.7.0`.
 
 | Method | Provider ID | Setup page |
 | ------ | ----------- | ---------- |
@@ -156,6 +169,8 @@ Each sign-in method has its own setup steps. Read the setup page of every method
 | Phone number | `phone` | https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-phone.md |
 | Custom token | | https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-custom-token.md |
 
+With version 9 on iOS, the Facebook page needs the `Facebook` package trait and puts the URL handler of the Facebook SDK into the `.onOpenURL` modifier in `ios/App/App/App.swift`. The page of version 8 puts it into `ios/App/App/AppDelegate.swift`.
+
 #### Google Sign-In
 
 The most common provider. Steps from its setup page:
@@ -171,7 +186,9 @@ The most common provider. Steps from its setup page:
 ```
 
 3. Android (user): add the SHA-1 fingerprint of the app to the [Firebase console settings](https://console.firebase.google.com/project/_/settings/general/). For an app on Google Play, also add the SHA-1 of the **app signing key certificate** from the Play Console. Then download `google-services.json` again and replace `android/app/google-services.json`.
-4. iOS with CocoaPods: add this pod to `ios/App/Podfile` under `# Add your Pods here` (not in `def capacitor_pods`). Add the `post_install` script to the same file to disable code signing for bundles. A `Podfile` can have only one `post_install` block. If one exists, put the `installer.pods_project.targets.each` loop into it. Then run `npx cap update`.
+4. iOS with version 9: enable the `Google` package trait. See "Google and Facebook SDK (package traits)" above.
+5. iOS with version 8 and SPM: no extra dependency step. The `Google` trait is on by default.
+6. iOS with version 8 or older and CocoaPods (`ios/App/Podfile` exists): add this pod to `ios/App/Podfile` under `# Add your Pods here` (not in `def capacitor_pods`). Add the `post_install` script to the same file to disable code signing for bundles. A `Podfile` can have only one `post_install` block. If one exists, put the `installer.pods_project.targets.each` loop into it. Then run `npx cap update`.
 
 ```diff
  target 'App' do
@@ -195,8 +212,7 @@ post_install do |installer|
 end
 ```
 
-5. iOS with SPM: no extra dependency step. The `Google` trait is on by default.
-6. iOS: add the `REVERSED_CLIENT_ID` value from `ios/App/App/GoogleService-Info.plist` as a URL scheme to `ios/App/App/Info.plist`. If `CFBundleURLTypes` already exists, add the `dict` to its array.
+7. iOS: add the `REVERSED_CLIENT_ID` value from `ios/App/App/GoogleService-Info.plist` as a URL scheme to `ios/App/App/Info.plist`. If `CFBundleURLTypes` already exists, add the `dict` to its array.
 
 ```xml
 <key>CFBundleURLTypes</key>
@@ -210,7 +226,7 @@ end
 </array>
 ```
 
-7. User: enable **Google** on the **Sign-in method** tab of the **Auth** section in the Firebase console.
+8. User: enable **Google** on the **Sign-in method** tab of the **Auth** section in the Firebase console.
 
 ## Usage
 
@@ -234,5 +250,13 @@ await FirebaseAuthentication.signOut();
 - Native auth logs the user in only on the native layer. To also log in on the web layer (e.g., for Firestore via the Firebase JS SDK), follow https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/firebase-js-sdk.md.
 - Phone number sign-in uses a listener pattern: attach the `phoneCodeSent` listener, then call `signInWithPhoneNumber()`, then `confirmVerificationCode()`. On Android, also attach `phoneVerificationCompleted` (Android only). On Web, the `recaptchaVerifier` option is required.
 - `signInWithGameCenter()` is iOS only. `signInWithPlayGames()` and `getPendingAuthResult()` are Android only. `getRedirectResult()` and `setPersistence()` are Web only.
-- For the Firebase Emulator call `useEmulator({ host: '10.0.2.2', port: 9099 })` before any other method. `10.0.2.2` reaches the host computer from an Android emulator.
+- For the Firebase Emulator call `useEmulator({ host: '10.0.2.2', port: 9099 })` before any other method. `10.0.2.2` reaches the host computer from an Android emulator. In a Capacitor 9 project the app needs the `ACCESS_LOCAL_NETWORK` permission on Android 17 or newer. See "Firebase Emulator on Android" in [Firebase SDK Setup](firebase-sdk-setup.md).
+- Canceled flows with version 9: if the user cancels a sign-in or link flow, the call rejects with the error code `SIGN_IN_CANCELED` (`ErrorCode.SignInCanceled`) on every platform. With version 8 the code depends on the platform and the provider: `auth/web-context-canceled`, `auth/popup-closed-by-user`, `auth/user-cancelled` or no code. `auth/user-cancelled` is the code on Android and Web when the user cancels on the page of the provider. Version 9 uses the new code in two more places. On Android and iOS, the `phoneVerificationFailed` listener reports a closed reCAPTCHA page with it. On Android, `getPendingAuthResult()` rejects with it if the pending flow was canceled. Check code that compares one of the old codes.
+- Link methods with version 9: a provider link method such as `linkWithGoogle()` rejects with `No user is signed in.` before the flow opens, if no user is signed in on the native layer. `linkWithPhoneNumber()` does the same on Android and iOS and sends no code. With `skipNativeAuth` no user is signed in on the native layer. Start the phone verification with `signInWithPhoneNumber()` there.
+- With version 9, a link call that starts while a sign-in is still running rejects. Wait until the sign-in has finished.
+- With version 9 on Android and iOS, a call that sets a password rejects with the error code `auth/password-does-not-meet-requirements` if the password does not meet the password policy of the Firebase project. With version 8 only the Web returns this code.
+- With version 9 on iOS, `sendPasswordResetEmail()` rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web. With version 8 the code on iOS was `auth/internal-error`.
+- `skipNativeAuth` with version 9 on iOS: `signInWithGithub()`, `signInWithMicrosoft()`, `signInWithOpenIdConnect()`, `signInWithTwitter()`, `signInWithYahoo()` and `signInWithGameCenter()` no longer follow the option. They always sign the user in on the native layer, as the web page providers do on Android. `signInAnonymously()`, `signInWithEmailAndPassword()` and `signInWithEmailLink()` now follow the `skipNativeAuth` option of the call, as on Android.
+- `confirmVerificationCode()` with version 9 on Android and iOS does what the call that started the verification asked for. A code from `signInWithPhoneNumber()` signs in and a code from `linkWithPhoneNumber()` links. The plugin finds the verification by its `verificationId`. After an app restart the plugin does not know the verification. Then the code signs in and follows the `skipNativeAuth` configuration option.
+- With version 9 on Android, a sign-in with `signInWithPlayGames()`, or with `signInWithGoogle()` and `useCredentialManager: false`, is not finished after a restart if Android ends the app while the sign-in screen is open. The user starts it again. With version 8 the result could arrive through the `appRestoredResult` listener of `@capacitor/app`.
 - The plugin uses third-party SDKs for native sign-in. They can initialize on their own and collect data. See https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/third-party-sdks.md.
