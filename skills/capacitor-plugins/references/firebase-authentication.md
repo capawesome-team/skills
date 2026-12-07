@@ -171,17 +171,18 @@ The pages below describe version 9. In a Capacitor 8 project, read the page of v
 
 With version 9 on iOS, the Facebook page needs the `Facebook` package trait and puts the URL handler of the Facebook SDK into the `.onOpenURL` modifier in `ios/App/App/App.swift`. The page of version 8 puts it into `ios/App/App/AppDelegate.swift`.
 
+With version 9 on Android, the Play Games page needs the `rgcfaIncludePlayGames` variable in `android/variables.gradle`, the `game_services_project_id` string in `android/app/src/main/res/values/strings.xml` and a `meta-data` entry in `android/app/src/main/AndroidManifest.xml`. The page of version 8 only needs the `rgcfaIncludeGoogle` variable.
+
 #### Google Sign-In
 
 The most common provider. Steps from its setup page:
 
 1. Add `google.com` to the `providers` array.
-2. Android: add these variables to `android/variables.gradle`, then run `npx cap update`:
+2. Android: add this variable to `android/variables.gradle`, then run `npx cap update`. With version 8, also add the line `androidxCredentialsVersion = '1.3.0'` to the same block. With version 9, remove that line if the file has it:
 
 ```diff
  ext {
 +    rgcfaIncludeGoogle = true
-+    androidxCredentialsVersion = '1.3.0'
  }
 ```
 
@@ -258,5 +259,6 @@ await FirebaseAuthentication.signOut();
 - With version 9 on iOS, `sendPasswordResetEmail()` rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web. With version 8 the code on iOS was `auth/internal-error`.
 - `skipNativeAuth` with version 9 on iOS: `signInWithGithub()`, `signInWithMicrosoft()`, `signInWithOpenIdConnect()`, `signInWithTwitter()`, `signInWithYahoo()` and `signInWithGameCenter()` no longer follow the option. They always sign the user in on the native layer, as the web page providers do on Android. `signInAnonymously()`, `signInWithEmailAndPassword()` and `signInWithEmailLink()` now follow the `skipNativeAuth` option of the call, as on Android.
 - `confirmVerificationCode()` with version 9 on Android and iOS does what the call that started the verification asked for. A code from `signInWithPhoneNumber()` signs in and a code from `linkWithPhoneNumber()` links. The plugin finds the verification by its `verificationId`. After an app restart the plugin does not know the verification. Then the code signs in and follows the `skipNativeAuth` configuration option.
-- With version 9 on Android, a sign-in with `signInWithPlayGames()`, or with `signInWithGoogle()` and `useCredentialManager: false`, is not finished after a restart if Android ends the app while the sign-in screen is open. The user starts it again. With version 8 the result could arrive through the `appRestoredResult` listener of `@capacitor/app`.
+- Google sign-in with version 9 on Android: the `useCredentialManager` option of `signInWithGoogle()` and `linkWithGoogle()` is removed, and the plugin always uses Credential Manager. Remove the option from every call. A call that passed `useCredentialManager: false` in version 8 changes: the user sees the sign-in sheet of Credential Manager, the result contains `accessToken` and `serverAuthCode` only with the `scopes` option, and a missing credential rejects with the error code `CREDENTIAL_NOT_AVAILABLE`.
+- Play Games sign-in with version 9 on Android uses the Play Games Services v2 SDK. The SDK signs the player in when the app starts, before the app calls the plugin. The result has no `idToken`, the `scopes` option is ignored, and `signOut()` does not sign the player out of Play Games. If the sign-in does not complete, the call rejects with the error code `SIGN_IN_CANCELED`, also when it fails because of a wrong setup. If Android ends the app while the sign-in is open, the sign-in is not finished after the restart, and the user starts it again.
 - The plugin uses third-party SDKs for native sign-in. They can initialize on their own and collect data. See https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/third-party-sdks.md.
