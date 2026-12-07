@@ -10,7 +10,7 @@ metadata:
 
 # Capacitor App: CocoaPods → SPM Migration
 
-Migrate an existing Capacitor app project's iOS dependency management from CocoaPods to Swift Package Manager (SPM). The project is converted in place. The `ios/` folder and the app's own `ios/App/App.xcodeproj/project.pbxproj` stay. The skill removes what CocoaPods added and adds what Swift Package Manager needs. No file of the app is moved, copied or created again. Git is the way back (see "Revert the Migration").
+Migrate an existing Capacitor app project's iOS dependency management from CocoaPods to Swift Package Manager (SPM). The project is converted in place. The `ios/` folder and the app's own `ios/App/App.xcodeproj/project.pbxproj` stay. The skill removes what CocoaPods added and adds what Swift Package Manager needs. No file of the app is copied or created again. Only what the app keeps in `ios/App/App.xcworkspace` moves into the Xcode project, because the workspace is deleted. Git is the way back (see "Revert the Migration").
 
 ## Prerequisites
 
@@ -73,25 +73,36 @@ Run every check of this step before the first change. If a check fails, stop. Th
    ls node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz
    ```
 
-   If the command fails, run `npm install` and repeat check 5. In a monorepo the packages can be in the `node_modules` folder of a parent directory. Then use that folder in every command of this skill. `node -p "require.resolve('@capacitor/cli/package.json')"` prints where it is.
+   If the command fails, the packages can be in the `node_modules` folder of a parent directory, as in a monorepo. `node -p "require.resolve('@capacitor/cli/package.json')"` prints where the CLI is. Then use that folder in every command of this skill.
 
-   Then list every Capacitor plugin with iOS code that has no `Package.swift`:
+   If the `node` command fails too, the packages are not installed. Stop. NEVER run `npm install` between the checks. Ask the user first. After a yes, run `npm install` and start Step 1 again with check 1. The install can change `package-lock.json`, so check 5 must pass again.
+
+   Then list every package of `package.json` that is not installed, and every Capacitor plugin with iOS code that has no `Package.swift`. The command looks for each package in the `node_modules` folder of the project and of every parent directory:
 
    ```bash
    node -e '
    const fs = require("fs");
    const path = require("path");
    const pkg = require("./package.json");
+   const findPackageDir = (name) => {
+     for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+       const packageDir = path.join(dir, "node_modules", name);
+       if (fs.existsSync(path.join(packageDir, "package.json"))) return packageDir;
+       if (dir === path.dirname(dir)) return null;
+     }
+   };
    for (const name of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })) {
-     let dir = path.join("node_modules", name);
-     try { dir = path.dirname(require.resolve(name + "/package.json", { paths: [process.cwd()] })); } catch {}
-     let manifest;
-     try { manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")); } catch { continue; }
-     if (manifest.capacitor && manifest.capacitor.ios && !fs.existsSync(path.join(dir, "Package.swift"))) console.log(name);
+     const packageDir = findPackageDir(name);
+     if (!packageDir) { console.log(name + ": not installed"); continue; }
+     const manifest = JSON.parse(fs.readFileSync(path.join(packageDir, "package.json"), "utf8"));
+     if (manifest.capacitor && manifest.capacitor.ios && !fs.existsSync(path.join(packageDir, "Package.swift"))) console.log(name + ": no Package.swift");
    }'
    ```
 
-   The command must print nothing. If it prints a package name, stop. That plugin has no SPM support. The Capacitor CLI only warns about such a plugin and leaves it out, so the app would build without it. Tell the user each printed name. The user must update the plugin to a version with SPM support, add SPM support to it with the `capacitor-plugin-spm-support` skill, or remove it.
+   The command must print nothing. If it prints a line, stop.
+
+   - `<package>: not installed` names a package that is in no `node_modules` folder. Go on as for packages that are not installed, see above.
+   - `<package>: no Package.swift` names a plugin without SPM support. The Capacitor CLI leaves such a plugin out and at most prints a warning, so the app would build without it. Tell the user each printed name. The user must update the plugin to a version with SPM support, add SPM support to it with the `capacitor-plugin-spm-support` skill, or remove it.
 
 7. Read whether the iOS template of the installed CLI has the file `debug.xcconfig`:
 
@@ -176,15 +187,61 @@ No other line of the project file changes. Never change a build setting, a signi
 
 ### Step 5: Delete the CocoaPods Files
 
-1. Read which files of the workspace git tracks:
+1. Move what the app keeps in the workspace into the Xcode project. Item 4 deletes the workspace. List its files:
 
    ```bash
-   git ls-files ios/App/App.xcworkspace
+   find ios/App/App.xcworkspace -type f -not -path '*/xcuserdata/*'
    ```
 
-   `contents.xcworkspacedata` and `xcshareddata/IDEWorkspaceChecks.plist` are expected. Any other file belongs to the app, for example a shared scheme under `xcshareddata/xcschemes/`. Show it to the user and ask before the delete.
+   If `find` fails with `No such file or directory`, the project has no workspace. Go on with item 3. The folder `xcuserdata/` is left out. It holds the state of Xcode of one user. Two kinds of files move:
 
-2. Delete the four entries by name:
+   | File in `ios/App/App.xcworkspace/` | New path in `ios/App/App.xcodeproj/` | What it is |
+   | ---------------------------------- | ------------------------------------ | ---------- |
+   | `xcshareddata/swiftpm/Package.resolved` | `project.xcworkspace/xcshareddata/swiftpm/Package.resolved` | The lock file of the Swift packages that the app added itself. In a CocoaPods project Xcode keeps it in the workspace. Without it Xcode resolves these packages again and can take newer versions. |
+   | `xcshareddata/xcschemes/<name>.xcscheme` | `xcshareddata/xcschemes/<name>.xcscheme` | A shared scheme |
+
+   If the list has no file of these two kinds, go on with item 2. Otherwise do this for each such file:
+
+   - Run `ls` with the new path. The command must fail with `No such file or directory`. If it prints the path, the Xcode project already has such a file. Stop. Show the user both paths and ask which file to keep.
+   - Create the folder of the new path and move the file with `git mv`. For the lock file:
+
+     ```bash
+     mkdir -p ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+     git mv ios/App/App.xcworkspace/xcshareddata/swiftpm/Package.resolved ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+     ```
+
+     For a shared scheme:
+
+     ```bash
+     mkdir -p ios/App/App.xcodeproj/xcshareddata/xcschemes
+     git mv "ios/App/App.xcworkspace/xcshareddata/xcschemes/<name>.xcscheme" "ios/App/App.xcodeproj/xcshareddata/xcschemes/<name>.xcscheme"
+     ```
+
+   - If `git mv` fails with `not under version control`, git does not track the file. Run the same command with `mv` in place of `git mv`. Remember the old path and the new path of every file that `mv` moved. Git cannot bring such a file back. "Revert the Migration" needs both paths.
+
+2. List what is left in the workspace:
+
+   ```bash
+   find ios/App/App.xcworkspace -type f -not -path '*/xcuserdata/*'
+   ```
+
+   `contents.xcworkspacedata` and `xcshareddata/IDEWorkspaceChecks.plist` are expected. Any other file belongs to the app, for example `xcshareddata/WorkspaceSettings.xcsettings`. Show it to the user and ask before the delete.
+
+3. Read whether git tracks the lock file of CocoaPods:
+
+   ```bash
+   git ls-files ios/App/Podfile.lock
+   ```
+
+   If the command prints the path, git can bring the file back. Go on with item 4. If it prints nothing, copy the file into the git folder of the project. A file in that folder can never be committed, and "Revert the Migration" takes it from there:
+
+   ```bash
+   cp ios/App/Podfile.lock "$(git rev-parse --git-dir)/Podfile.lock.before-spm-migration"
+   ```
+
+   If `cp` fails with `No such file or directory`, the project has no `Podfile.lock`. Go on.
+
+4. Delete the four entries by name:
 
    ```bash
    rm -rf ios/App/Podfile ios/App/Podfile.lock ios/App/Pods ios/App/App.xcworkspace
@@ -192,13 +249,19 @@ No other line of the project file changes. Never change a build setting, a signi
 
    NEVER delete `ios/App/App.xcodeproj/project.xcworkspace`. It belongs to the Xcode project and holds the lock file of the Swift packages.
 
-3. Find the other files that still name the workspace or CocoaPods:
+5. Find the other files that still name the workspace or CocoaPods:
 
    ```bash
    git grep -n "App.xcworkspace\|pod install\|Pods/" -- . ':!ios/App/Podfile' ':!ios/App/Podfile.lock' ':!ios/App/App.xcodeproj/project.pbxproj'
    ```
 
    Tell the user every printed line, for example a line of a CI workflow, of a `Fastfile` or of an own `.xcconfig` file that includes a file from `Pods/`. The project has no workspace and no `Pods` folder any more. A build tool must open `ios/App/App.xcodeproj` instead, and a step that runs `pod install` must go. `npx cap open ios`, `npx cap run ios` and `npx cap build ios` use the project file by themselves. Change such a file only with the user's yes.
+
+   A line `#include "…/Pods/…"` in an own `.xcconfig` file must go. The file that it names is deleted now. Every build with a build configuration that reads the own file stops with `could not find included file`. Tell the user, and after a yes remove the whole line. Keep every other line of the file:
+
+   ```diff
+   -#include "../Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig"
+   ```
 
 ### Step 6: Update `.gitignore`
 
@@ -252,14 +315,18 @@ grep -n "capacitor-ios\|capacitor-swift-pm" ios/App/CapApp-SPM/Package.swift
 
 #### Paths of CocoaPods in the Project File
 
-Section 2.4 of `references/xcode-project.md` printed every line of the project file that still names CocoaPods. Such a line belongs to the app. It no longer works, because a variable such as `${PODS_ROOT}` is empty now. A Run Script phase with such a path fails and stops the build.
+Section 2.4 of `references/xcode-project.md` printed every line of the project file that still has the text `Pods` or `PODS_`. Such a line belongs to the app. Read each line and sort it:
 
-- **The dSYM upload of Firebase Crashlytics** (`"${PODS_ROOT}/FirebaseCrashlytics/run"`): `references/firebase-plugins.md` has the new path and the change.
-- **Any other line:** tell the user the name of the build phase or of the build setting, and the line. Ask for the new path. Xcode checks a remote Swift package out to `${BUILD_DIR%/Build/*}/SourcePackages/checkouts/<repository name>/`. Change the line only to what the user confirms. Never remove the build phase on your own.
+- **The text is only in a name or in a comment**, for example in the name of a build phase or in a comment of a script. In a `shellScript` line a comment starts with `#` and ends at the next `\n`. Such a line needs nothing. Do not report it as broken.
+- **The line uses a path or a variable of CocoaPods**, for example `${PODS_ROOT}` or a path with `Pods/`. It no longer works, because the variable is empty and the folder is gone. A Run Script phase with such a path fails and stops the build.
+  - The dSYM upload of Firebase Crashlytics (`"${PODS_ROOT}/FirebaseCrashlytics/run"`): `references/firebase-plugins.md` has the new path and the change.
+  - Any other such line: tell the user the name of the build phase or of the build setting, and the line. Ask for the new path. Xcode checks a remote Swift package out to `${BUILD_DIR%/Build/*}/SourcePackages/checkouts/<repository name>/`. Change the line only to what the user confirms. Never remove the build phase on your own.
 
 ### Step 8: Verify the Build
 
 The project has no workspace any more. Always pass `-project ios/App/App.xcodeproj` to `xcodebuild`, never `-workspace`.
+
+The commands of this step use the scheme `App`. `xcodebuild -list -project ios/App/App.xcodeproj` prints the schemes and the build configurations of the project. If the list has no scheme `App`, the app has a shared scheme with another name. Use that name in every command of this step.
 
 1. Check the project file once more. Step 7 can have changed it:
 
@@ -277,13 +344,14 @@ The project has no workspace any more. Always pass `-project ios/App/App.xcodepr
 
    The output must list `CapApp-SPM` and one package for each plugin under `Resolved source packages`.
 
-3. Build for a simulator:
+3. Build for a simulator, once with the `Debug` and once with the `Release` configuration:
 
    ```bash
-   xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' build
+   xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' build
+   xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' build
    ```
 
-   The output must end with `** BUILD SUCCEEDED **`. If the scheme has another name than `App`, `xcodebuild -list -project ios/App/App.xcodeproj` prints the schemes.
+   The output of each command must end with `** BUILD SUCCEEDED **`. One build does not prove the other. Each build configuration can read its own configuration file. If the project has more build configurations than these two, build with each of them.
 
 4. Run the app on a simulator or a device. List the targets first and pass one ID. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
@@ -308,13 +376,15 @@ The project has no workspace any more. Always pass `-project ios/App/App.xcodepr
    | ---- | ---- |
    | ` M ios/App/App.xcodeproj/project.pbxproj` | Step 4 |
    | ` D ios/App/Podfile`, ` D ios/App/Podfile.lock`, ` D` for a file in `ios/App/App.xcworkspace/` | Step 5 |
+   | `R ` or `RM` for a line with two paths, from `ios/App/App.xcworkspace/` to `ios/App/App.xcodeproj/` | Step 5, a file that `git mv` moved. `RM` means that Xcode wrote the lock file of the Swift packages again in Step 8 |
+   | ` M` for a file that Step 5 changed with the user's yes, for example an own `.xcconfig` file | Step 5 |
    | `??` for `.gitignore`, `Package.swift`, `README.md` and `Sources/CapApp-SPM/CapApp-SPM.swift` in `ios/App/CapApp-SPM/` | Steps 3 and 7 |
    | ` M ios/.gitignore` | Step 6 |
    | `?? ios/debug.xcconfig`, ` M ios/App/App/Info.plist` | Step 3, only with `debug.xcconfig` |
    | `??` or ` M` for a file in `ios/App/App.xcodeproj/project.xcworkspace/` | Xcode wrote it in Step 8, for example `xcshareddata/swiftpm/Package.resolved`, the lock file of the Swift packages |
    | ` M` for the Capacitor configuration file, `package.json` or `package-lock.json` | Step 7, the settings and the update of plugins |
 
-   Show the user every other line and ask before going on. A file in `ios/App/Pods/` or in `ios/App/CapApp-SPM/symlinks/` must never be in the output. If one is, repeat Step 6.
+   Show the user every other line and ask before going on, for example `??` for a shared scheme that Step 5 moved with `mv`. A file in `ios/App/Pods/` or in `ios/App/CapApp-SPM/symlinks/` must never be in the output. If one is, repeat Step 6.
 
 2. Stage the paths of the output by name. NEVER run `git add -A` or `git add .` here.
 
@@ -323,7 +393,7 @@ The project has no workspace any more. Always pass `-project ios/App/App.xcodepr
    git add ios/App/Podfile ios/App/Podfile.lock ios/App/App.xcworkspace
    ```
 
-   `git add` stops when one of its paths is not in the output of item 1, for example `ios/App/Podfile.lock` in a project that never committed it. Leave out such a path and run the command again. Then stage every other expected path of the output with `git add <path>`, for example `ios/debug.xcconfig`, `ios/App/App/Info.plist` and `ios/App/App.xcodeproj/project.xcworkspace`. Check the result:
+   `git add` stops when one of its paths is not in the output of item 1, for example `ios/App/Podfile.lock` in a project that never committed it. Leave out such a path and run the command again. Then stage every other expected path of the output with `git add <path>`, for example `ios/debug.xcconfig`, `ios/App/App/Info.plist` and `ios/App/App.xcodeproj/project.xcworkspace`. For a line with two paths, stage the second path. Check the result:
 
    ```bash
    git status --short
@@ -331,7 +401,7 @@ The project has no workspace any more. Always pass `-project ios/App/App.xcodepr
 
    Every line must now start with a letter in the first column and have a space in the second column. A line that starts with a space or with `??` names a path that is not staged yet.
 
-3. Commit:
+3. Show the user the output of the last command. It is the list of the changes that the commit will hold. Ask whether to commit them and wait for the answer. NEVER run `git commit` without the user's yes. After a yes:
 
    ```bash
    git commit -m "chore(ios): migrate from CocoaPods to Swift Package Manager"
@@ -341,17 +411,19 @@ The project has no workspace any more. Always pass `-project ios/App/App.xcodepr
 
 Git brings the project back. Use this section when the user wants the CocoaPods project again, or when a step has failed and the user does not want to go on.
 
+**In both cases**, start with the files that Step 5 moved with `mv`, if there are any. Git does not hold them. For each one, create the folder of its old path with `mkdir -p` and move the file back with `mv`.
+
 **Before the commit of Step 9:**
 
 ```bash
 git reset -q
 git checkout -- ios
 git clean -fdx ios/App/CapApp-SPM ios/debug.xcconfig
-git clean -fd ios/App/App.xcodeproj/project.xcworkspace
+git clean -fd ios/App/App.xcodeproj/project.xcworkspace ios/App/App.xcodeproj/xcshareddata
 git status --porcelain
 ```
 
-`git checkout -- ios` brings back every tracked file under `ios/`: the project file, `Podfile`, `Podfile.lock`, the workspace, `Info.plist` and `ios/.gitignore`. The two `git clean` commands remove what the migration created: the folder `CapApp-SPM` with the files that git ignores in it, `ios/debug.xcconfig` and the lock file of the Swift packages. The last command prints a line only for a file outside `ios/` that Step 7 changed, for example the Capacitor configuration file or `package.json`. Bring each one back with `git checkout -- <path>`.
+`git reset -q` takes the moves of Step 5 out of the index. `git checkout -- ios` brings back every tracked file under `ios/`: the project file, `Podfile`, `Podfile.lock`, the workspace with the files that `git mv` had moved, `Info.plist` and `ios/.gitignore`. The two `git clean` commands remove what the migration created: the folder `CapApp-SPM` with the files that git ignores in it, `ios/debug.xcconfig`, the lock file of the Swift packages and the moved files in `ios/App/App.xcodeproj/`. The last command prints a line only for a file outside `ios/` that Step 5 or Step 7 changed, for example a CI workflow, the Capacitor configuration file or `package.json`. Bring each one back with `git checkout -- <path>`.
 
 **After the commit of Step 9**, with the user's yes:
 
@@ -365,14 +437,22 @@ The second command is needed. Files that git ignores are still in `ios/App/CapAp
 **In both cases**, finish with:
 
 1. `npm install`, if the migration had changed `package.json`.
-2. `npx cap sync ios`. Git does not hold the folder `ios/App/Pods/`. For a CocoaPods project this command runs `pod install` and creates the folder again. It needs CocoaPods.
+2. Run `ls ios/App/Podfile.lock`. If it prints the path, go on. If it fails, git does not track the lock file, and item 3 of Step 5 kept a copy in the git folder. Copy it back:
+
+   ```bash
+   cp "$(git rev-parse --git-dir)/Podfile.lock.before-spm-migration" ios/App/Podfile.lock
+   ```
+
+   If `cp` fails with `No such file or directory`, the project had no `Podfile.lock`.
+
+3. `npx cap sync ios`. Git does not hold the folder `ios/App/Pods/`. For a CocoaPods project this command runs `pod install` and creates the folder again. It needs CocoaPods. `pod install` takes the version of each pod from `Podfile.lock`, so the pods are the same as before.
 
 The state of Xcode that was stored in `ios/App/App.xcworkspace/xcuserdata/` does not come back. It holds no part of the app.
 
 ## Error Handling
 
 - **A check of Step 1 fails**: Nothing has changed yet. Tell the user which check failed and stop.
-- **An anchor of `references/xcode-project.md` matches twice or not at all**: Stop and ask the user. If the project file was already changed, `git checkout -- ios/App/App.xcodeproj/project.pbxproj` brings it back.
+- **An anchor of `references/xcode-project.md` matches twice or not at all**: Stop and ask the user. If the project file was already changed, `git checkout -- ios/App/App.xcodeproj/project.pbxproj` brings it back. The one exception is the list `packageProductDependencies = (` of section 5. It is counted only inside the block of the `App` target, because every target can have such a list.
 - **`plutil -lint ios/App/App.xcodeproj/project.pbxproj` reports an error**: A change removed or added a part of a line. Run `git checkout -- ios/App/App.xcodeproj/project.pbxproj` and apply sections 2 to 6 of `references/xcode-project.md` again. Remove and add whole lines only.
 - **`npx cap sync ios` still runs `pod install`**: The folder `ios/App/CapApp-SPM` is missing. Repeat Step 3.
 - **`npx cap sync ios` reports a plugin without `Package.swift`**: That plugin cannot be used under SPM until it ships a `Package.swift`. Inform the user and pause the migration. Do not silently drop the plugin.
@@ -380,12 +460,13 @@ The state of Xcode that was stored in `ios/App/App.xcworkspace/xcuserdata/` does
 - **Build fails with "No such module" for a module of a pod**: The pod was a line of the app in the `Podfile` (Step 2). The dependency needs a Swift package.
 - **Build fails with "Module 'X' not found" for a plugin**: The plugin's Swift package was not resolved. Run `npm install` and `npx cap sync ios`, then `xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App`.
 - **Build stops in a Run Script phase with `No such file or directory`**: The script uses a path of CocoaPods. See "Paths of CocoaPods in the Project File" in Step 7.
+- **Build stops with `could not find included file` for a file in `Pods/`**: An own `.xcconfig` file still has an `#include` line for a file of CocoaPods. See item 5 of Step 5.
 - **Build fails in the target of an extension**: The target had pods in a `target` block of the `Podfile` (Step 2). The user must add the Swift packages to that target in Xcode.
 - **Web view cannot be inspected in a debug build (Capacitor 8 or older)**: The key `CAPACITOR_DEBUG` is missing in `ios/App/App/Info.plist`, or the `Debug` configurations do not read `ios/debug.xcconfig`. See Step 3 and section 4 of `references/xcode-project.md`.
-- **Capacitor 9: the iOS build stops because of a `symlink` entry in `packageOptions`**: The option needs Capacitor CLI 9.1.0 or later. Version 9 of the `@capacitor-firebase/*` plugins needs the entry only for `@capacitor-firebase/app-check`, and for `@capacitor-firebase/app` when `@capacitor/app` is installed too. Remove the entry of every other Firebase plugin (`references/firebase-plugins.md`).
+- **Capacitor 9: the iOS build stops because of a `symlink` entry in `packageOptions`**: The option needs Capacitor CLI 9.1.0 or later. Version 9 of the `@capacitor-firebase/*` plugins needs the entry only for `@capacitor-firebase/app-check`, and for `@capacitor-firebase/app` when `@capacitor/app` is installed too. Remove the entry of every other Firebase plugin. If the project needs one of the two entries and `version` in `node_modules/@capacitor/cli/package.json` is lower than `9.1.0`, update the Capacitor packages after the user's yes. The section "Version 9" of `references/firebase-plugins.md` has the commands.
 - **A Firebase feature is missing after the migration, for example Google sign-in or the IDFA setting of Analytics**: A subspec pod of the old `Podfile` was not replaced by its package trait. See `references/firebase-plugins.md`.
 - **Crash reports of the iOS app in Firebase Crashlytics are no longer readable**: The Run Script build phase that uploads the dSYM files still has the path of CocoaPods. See `references/firebase-plugins.md`.
-- **A CI build or a build tool cannot find `App.xcworkspace`**: The workspace is gone. The tool must open `ios/App/App.xcodeproj` (Step 5, item 3).
+- **A CI build or a build tool cannot find `App.xcworkspace`**: The workspace is gone. The tool must open `ios/App/App.xcodeproj` (Step 5, item 5).
 - **The user wants to revert**: See "Revert the Migration".
 
 ## Related Skills

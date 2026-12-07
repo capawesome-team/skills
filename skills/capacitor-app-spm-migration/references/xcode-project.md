@@ -6,7 +6,8 @@ Rules for every change:
 
 - A change removes whole lines or adds whole lines. Never change a part of a line.
 - The file is indented with tab characters. The diff blocks in this file have tabs too. Keep them.
-- An anchor is the line that an instruction names to find its place. An anchor must match exactly once. Section 1 counts the anchors. `grep -cF '<anchor>' ios/App/App.xcodeproj/project.pbxproj` counts a single one. If an anchor matches twice or not at all, stop. Tell the user which anchor it is and ask. Never guess a place.
+- An anchor is the line that an instruction names to find its place. An anchor must match exactly once in the whole file. Section 1 counts the anchors. `grep -cF '<anchor>' ios/App/App.xcodeproj/project.pbxproj` counts a single one. If an anchor matches twice or not at all, stop. Tell the user which anchor it is and ask. Never guess a place.
+- The one exception is the anchor `packageProductDependencies = (` of section 5. Every target can have such a list. So this anchor is counted only inside the block of the `App` target, and a second match in the block of another target is no reason to stop.
 - The ids of the added entries are the fixed ids of the Capacitor template. Never make up an id.
 - The way back for this file alone is `git checkout -- ios/App/App.xcodeproj/project.pbxproj`.
 
@@ -20,7 +21,7 @@ Count each anchor:
 for anchor in 'objectVersion = ' '/* End PBXBuildFile section */' '504EC3011FED79650016851F /* Frameworks */ = {' 'productName = App;' 'mainGroup = 504EC2FB1FED79650016851F;' '/* End XCConfigurationList section */'; do printf '%s  %s\n' "$(grep -cF -- "$anchor" ios/App/App.xcodeproj/project.pbxproj)" "$anchor"; done
 ```
 
-Every printed line must start with `1`. The ids in these anchors are in every project that `npx cap add ios` created.
+The number at the start of every printed line must be exactly `1`. Any other number, for example `0`, `2` or `11`, fails the check. The ids in these anchors are in every project that `npx cap add ios` created.
 
 Only if Step 1 of `SKILL.md` found `debug.xcconfig` in the template of the CLI, count four more anchors:
 
@@ -28,7 +29,7 @@ Only if Step 1 of `SKILL.md` found `debug.xcconfig` in the template of the CLI, 
 for anchor in '/* End PBXFileReference section */' '504EC3061FED79650016851F /* App */,' '504EC3141FED79650016851F /* Debug */ = {' '504EC3171FED79650016851F /* Debug */ = {'; do printf '%s  %s\n' "$(grep -cF -- "$anchor" ios/App/App.xcodeproj/project.pbxproj)" "$anchor"; done
 ```
 
-Every printed line must start with `1` here too.
+The number at the start of every printed line must be exactly `1` here too.
 
 Check that the file has none of the ids that this file adds:
 
@@ -141,7 +142,7 @@ grep -n "Pods\|PODS_" ios/App/App.xcodeproj/project.pbxproj
 
 The first command must print `ios/App/App.xcodeproj/project.pbxproj: OK`.
 
-Every line that the second command prints belongs to the app, for example an own Run Script phase with `${PODS_ROOT}` in its script. NEVER remove such a line here. Keep the output. Step 7 of `SKILL.md` names each of these lines to the user.
+Every line that the second command prints belongs to the app. NEVER remove such a line here. Not every printed line is broken. A line that has the text only in a name or in a comment needs nothing, for example the name of a build phase or a comment in a script. A line that uses a path or a variable of CocoaPods no longer works, for example an own Run Script phase with `${PODS_ROOT}` in its script. Keep the output. Step 7 of `SKILL.md` sorts the lines and names the broken ones to the user.
 
 ## 3. Add the Swift Package Manager Entries
 
@@ -284,7 +285,9 @@ Only if the file `ios/debug.xcconfig` exists. Step 3 of `SKILL.md` created it wh
     			buildSettings = {
    ```
 
-   If one of the two blocks already has a `baseConfigurationReference` line, the app uses an own configuration file there. A build configuration reads only one such file. Do not add the line to that block. Tell the user to add the line `CAPACITOR_DEBUG = true` to the own file.
+   If one of the two blocks already has a `baseConfigurationReference` line, the app uses an own configuration file there. A build configuration reads only one such file. Do not add the line to that block. Add it to the other block only. That is enough, and the own file needs no change. The `App` target reads `CAPACITOR_DEBUG` from its own `Debug` configuration and from the one of the project.
+
+   If both blocks already have a `baseConfigurationReference` line, add the line to neither block. Tell the user to add the line `CAPACITOR_DEBUG = true` to one of the two own files.
 
 The `Release` configurations get no such line. If the project has more build configurations than `Debug` and `Release`, tell the user. A configuration for debug builds needs the same line as `Debug`.
 
@@ -298,9 +301,12 @@ Only if the second number of section 3 was higher than `0`. The app then has own
 perl -ne 'print if /^\t\t504EC3031FED79650016851F \/\* App \*\/ = \{$/ .. /^\t\t\};$/' ios/App/App.xcodeproj/project.pbxproj
 ```
 
-If the block has no line `packageProductDependencies = (`, apply section 3.4 as it is. If it has the line, add only one line as the first line of that list. The same anchor can be in the block of another target. Change only the list of this block:
+If the printed block has no line `packageProductDependencies = (`, apply section 3.4 as it is. If it has the line, add only one line as the first line of that list.
+
+This anchor is counted inside the printed block only. The block of another target, for example an extension, can have the same line. Then the anchor matches twice in the whole file. That is expected here and no reason to stop. Change only the list of the `App` target. It is the one with the line `name = App;` directly above it:
 
 ```diff
+ 			name = App;
  			packageProductDependencies = (
 +				4D22ABE82AF431CB00220026 /* CapApp-SPM */,
 ```

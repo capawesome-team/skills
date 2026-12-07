@@ -38,6 +38,15 @@ Capacitor 9, Swift Package Manager only. The `pod` lines are the lines of the ap
 - `@capacitor-firebase/app-check` needs `symlink: true` under `packageOptions`. `@capacitor-firebase/app` needs it too when `@capacitor/app` is installed. The option needs Capacitor CLI 9.1.0 or later. Read the installed version from `version` in `node_modules/@capacitor/cli/package.json`.
 - No other Firebase plugin gets a `symlink` entry. With Capacitor CLI 9.0.0 such an entry stops the iOS build.
 
+Only if the project needs a `symlink` entry and the installed CLI version is lower than `9.1.0`: never add the entry with that CLI. Tell the user that the Capacitor packages of the project must be updated to 9.1.0 or newer, and ask before the update. After the user's yes, run:
+
+```bash
+npm install @capacitor/core@^9.1.0 @capacitor/ios@^9.1.0 @capacitor/android@^9.1.0
+npm install -D @capacitor/cli@^9.1.0
+```
+
+Leave out `@capacitor/android` if the project has no `android/` directory. Then read the installed version again. It must be `9.1.0` or higher. A project that needs no `symlink` entry skips this update.
+
 In `capacitor.config.ts`, with only the entries that the project needs. Leave out `swiftToolsVersion` and `packageTraits` when no trait is needed. If the `experimental.ios.spm` object already exists, add only the missing entries to it:
 
 ```diff
