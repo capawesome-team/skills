@@ -1,16 +1,17 @@
 # Firebase Plugins After the Move to Swift Package Manager
 
-Step 9 of `SKILL.md` sends the agent here when Step 2 recorded a `@capacitor-firebase/*` plugin. Read two major versions from `package.json`: the one of `@capacitor/core` and the one of the `@capacitor-firebase/*` plugins. Then pick the section:
+Step 7 of `SKILL.md` sends the agent here when `package.json` lists a `@capacitor-firebase/*` package. Read two major versions from `package.json`: the one of `@capacitor/core` and the one of the `@capacitor-firebase/*` plugins. Then pick the section:
 
 | `@capacitor/core` | `@capacitor-firebase/*` | Section |
 | ----------------- | ----------------------- | ------- |
 | 9 | 9 | "Version 9" |
 | 9 | 8 | "Version 8 in a Capacitor 9 Project", then "Version 9" |
 | 8 | 8 | "Version 8" |
+| 7 or 6 | 7 or 6 | No section of this file. Apply the Swift Package Manager setup in `node_modules/@capacitor-firebase/<plugin>/README.md` of each installed plugin. |
 
-The settings go into the Capacitor configuration file (`capacitor.config.ts` or `capacitor.config.json`). Run `npx cap sync ios` again after every change to it.
+The settings go into the Capacitor configuration file (`capacitor.config.ts` or `capacitor.config.json`). Step 7 of `SKILL.md` runs `npx cap sync ios` after this file. Run it again after every later change to the configuration file.
 
-If `@capacitor-firebase/crashlytics` is installed, also apply the section "Crashlytics: Add the dSYM Upload Again". It holds for every plugin version.
+If `@capacitor-firebase/crashlytics` is installed, also apply the section "Crashlytics: Change the dSYM Upload". It holds for every plugin version.
 
 ## Version 8 in a Capacitor 9 Project
 
@@ -18,7 +19,7 @@ Check this case first. It is the state of an app that was upgraded to Capacitor 
 
 Version 8 of the plugins is the version for Capacitor 8. Never apply the section "Version 8" in a Capacitor 9 project. It adds one `symlink` entry for every Firebase plugin, and with Capacitor CLI 9.0.0 such an entry stops the iOS build.
 
-Update all `@capacitor-firebase/*` plugins to version 9 now. The project uses Swift Package Manager at this point, so version 9 works. Put every Firebase plugin that Step 2 recorded into one command, because all of them need the same major version. If `package.json` lists the `firebase` package, add `firebase@13`:
+Update all `@capacitor-firebase/*` plugins to version 9 now. The project uses Swift Package Manager at this point, so version 9 works. Put every `@capacitor-firebase/*` package of `package.json` into one command, because all of them need the same major version. If `package.json` lists the `firebase` package, add `firebase@13`:
 
 ```bash
 npm install @capacitor-firebase/app@9 @capacitor-firebase/messaging@9 firebase@13
@@ -26,11 +27,11 @@ npm install @capacitor-firebase/app@9 @capacitor-firebase/messaging@9 firebase@1
 
 The rules for these versions are in the file `references/firebase-sdk-setup.md` of the `capacitor-plugins` skill, section "Plugin version".
 
-Version 9 has breaking changes. The file `BREAKING.md` of each package lists them, for example https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/messaging/BREAKING.md. Read it for every updated plugin and tell the user which changes touch the app. Then run `npx cap sync ios` and go on with "Version 9".
+Version 9 has breaking changes. The file `BREAKING.md` of each package lists them, for example https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/messaging/BREAKING.md. Read it for every updated plugin and tell the user which changes touch the app. Then go on with "Version 9".
 
 ## Version 9
 
-Capacitor 9, Swift Package Manager only.
+Capacitor 9, Swift Package Manager only. The `pod` lines are the lines of the app that Step 2 of `SKILL.md` found in the old `Podfile`.
 
 - `pod 'CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport'` becomes the package trait `AnalyticsWithoutAdIdSupport`. Package traits need `swiftToolsVersion` `'6.1'`. The pod `CapacitorFirebaseAnalytics/Analytics` needs no replacement.
 - `pod 'CapacitorFirebaseAuthentication/Google'` and `pod 'CapacitorFirebaseAuthentication/Facebook'` become the package traits `Google` and `Facebook` of `@capacitor-firebase/authentication`. In version 9 these two SDKs are not included without the trait.
@@ -63,13 +64,43 @@ In `capacitor.config.ts`, with only the entries that the project needs. Leave ou
 
 Capacitor 8 only. The plugins ask for other settings under SPM, for example one `symlink` entry per Firebase plugin. Follow the file `references/firebase-sdk-setup.md` of the `capacitor-plugins` skill and the reference file of each plugin there.
 
-## Crashlytics: Add the dSYM Upload Again
+## Crashlytics: Change the dSYM Upload
 
-The dSYM upload of Crashlytics is a Run Script build phase in the Xcode project. The old `project.pbxproj` is not restored, so the new project does not have this phase. Section 4 of `references/xcode-project.md` lists the Run Script phases of the old project. It does not carry this phase over, because its old script uses a path of CocoaPods.
+The dSYM upload of Crashlytics is a Run Script build phase of the app. The migration keeps this phase and the build settings of the app. But the script of the phase still calls the upload tool in the folder of CocoaPods. That folder is gone, so the phase fails and stops the build. With Swift Package Manager the tool is in the checkout of the Firebase package.
 
-Tell the user that the upload must be set up again in Xcode. Follow the section "dSYM upload" in the file `references/firebase-crashlytics.md` of the `capacitor-plugins` skill:
+Find the phase:
 
-- Use the script and the input files for Swift Package Manager from that section. The old script with `${PODS_ROOT}` no longer works.
-- Set the build setting **Debug Information Format** as that section says. The new project has the values of the scaffold again.
+```bash
+grep -n "FirebaseCrashlytics/run" ios/App/App.xcodeproj/project.pbxproj
+```
 
-Until this is done, new crash reports of the iOS app are not readable.
+If the command prints nothing, the project has no such phase. Then the upload was never set up. The section "dSYM upload" in the file `references/firebase-crashlytics.md` of the `capacitor-plugins` skill sets it up.
+
+Otherwise tell the user the name of the phase, the old path and the new path. Then change the phase in `ios/App/App.xcodeproj/project.pbxproj`:
+
+1. In the `shellScript` line, replace only the path of the tool. Keep the rest of the line as it is:
+
+   ```diff
+   -			shellScript = "\"${PODS_ROOT}/FirebaseCrashlytics/run\"\n";
+   +			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+   ```
+
+2. Replace the lines of the `inputPaths` list of the same phase with the input files for Swift Package Manager. The old list can have other lines than this example:
+
+   ```diff
+    			inputPaths = (
+   -				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+   -				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+   +				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+   +				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+   +				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+   +				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+   +				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+    			);
+   ```
+
+   The section "dSYM upload" of `references/firebase-crashlytics.md` names one more input file for a project with `ENABLE_USER_SCRIPT_SANDBOXING=YES` and `ENABLE_DEBUG_DYLIB=YES`.
+
+3. Run `plutil -lint ios/App/App.xcodeproj/project.pbxproj`. It must print `ios/App/App.xcodeproj/project.pbxproj: OK`.
+
+The build setting **Debug Information Format** needs no change. The migration keeps the build settings of the app.

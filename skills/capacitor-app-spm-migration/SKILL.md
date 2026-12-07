@@ -1,8 +1,8 @@
 ---
 name: capacitor-app-spm-migration
-description: "Guides the agent through migrating an existing Capacitor app project from CocoaPods to Swift Package Manager (SPM) for iOS dependency management. Covers prerequisite checks, inventorying installed Capacitor plugins, moving the existing `ios/` folder as a whole into a backup folder, re-scaffolding with `npx cap add ios --packagemanager SPM`, restoring every file of the app from the backup (Info.plist, AppDelegate.swift, Assets.xcassets, all .lproj folders, entitlements, GoogleService-Info.plist, .xcconfig files), reapplying the signing configuration and the Xcode project entries of the app, re-syncing plugins, verifying the build, and reverting the migration. Performs all migration steps manually and does not use the interactive `npx cap spm-migration-assistant` command. Do not use for Capacitor plugin projects, app projects already on SPM, app projects without an existing `ios/` folder, or non-Capacitor mobile frameworks."
+description: "Guides the agent through migrating an existing Capacitor app project from CocoaPods to Swift Package Manager (SPM) for iOS dependency management. Converts the iOS project in place: keeps the `ios/` folder and the app's own `project.pbxproj`, removes the CocoaPods entries from it, adds the Swift Package Manager entries of the Capacitor template, creates the `CapApp-SPM` package folder, removes `Podfile`, `Podfile.lock`, `Pods` and `App.xcworkspace`, syncs the plugins, verifies the build from the command line, commits the result, and reverts the migration with git. Covers prerequisite checks, plugins without SPM support, hand-written pods and the settings of the Firebase plugins. Performs all migration steps manually and does not use the interactive `npx cap spm-migration-assistant` command. Do not use for Capacitor plugin projects, app projects already on SPM, app projects without an existing `ios/` folder, or non-Capacitor mobile frameworks."
 license: MIT
-compatibility: "Requires Node.js, npm and Xcode on macOS in the versions that the installed Capacitor major version needs (Capacitor 6: Node.js 18+ and Xcode 15+, Capacitor 9: Node.js 24+ and Xcode 27+). Git is used to check and commit the result."
+compatibility: "Requires Node.js, npm and Xcode on macOS in the versions that the installed Capacitor major version needs (Capacitor 6: Node.js 18+ and Xcode 15+, Capacitor 9: Node.js 24+ and Xcode 27+). The project must be a git repository. Git is the way back."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-app-spm-migration
@@ -10,7 +10,7 @@ metadata:
 
 # Capacitor App: CocoaPods → SPM Migration
 
-Migrate an existing Capacitor app project's iOS dependency management from CocoaPods to Swift Package Manager (SPM). The existing `ios/` folder is moved into a backup folder and scaffolded again. Then the files of the app are brought back from the backup. No file of the old project is deleted before the user says so, and the way back is exact (see "Revert the Migration").
+Migrate an existing Capacitor app project's iOS dependency management from CocoaPods to Swift Package Manager (SPM). The project is converted in place. The `ios/` folder and the app's own `ios/App/App.xcodeproj/project.pbxproj` stay. The skill removes what CocoaPods added and adds what Swift Package Manager needs. No file of the app is moved, copied or created again. Git is the way back (see "Revert the Migration").
 
 ## Prerequisites
 
@@ -23,23 +23,32 @@ Capacitor 6 or later is required. Node.js and Xcode must match the installed Cap
 | 8         | 22+     | 26+   |
 | 9         | 24+     | 27+   |
 
-CocoaPods does not need to be installed. No step of this skill runs `pod`.
+- The project is a Capacitor **app** (not a plugin) and uses CocoaPods (`ios/App/Podfile` exists).
+- The project is a git repository, and git tracks the `ios/` folder. Step 1 checks this.
+- The packages of the project are installed. The skill reads the iOS template of the installed Capacitor CLI in `node_modules/@capacitor/cli`.
+- CocoaPods does not need to be installed. No step of the migration runs `pod`. Only the way back needs it.
 
-The project must be a Capacitor **app** (not a plugin) and must currently use CocoaPods (`ios/App/Podfile` exists).
-
-Since Capacitor 8, `npx cap add ios` creates a Swift Package Manager project by default. In Capacitor 6 and 7 the option `--packagemanager SPM` is required. This skill always passes the option.
-
-Some plugins support Swift Package Manager only. Version 9 of the `@capacitor-firebase/*` plugins, the version for Capacitor 9, has no CocoaPods support, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. An app on CocoaPods must finish this migration before it can use them. Step 9 and `references/firebase-plugins.md` hold the settings these plugins need under SPM.
+Some plugins support Swift Package Manager only. Version 9 of the `@capacitor-firebase/*` plugins, the version for Capacitor 9, has no CocoaPods support, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. An app on CocoaPods must finish this migration before it can use them. Step 7 and `references/firebase-plugins.md` hold the settings these plugins need under SPM.
 
 Other plugins support CocoaPods only. The ML Kit plugins (`@capacitor-mlkit/*`) are such plugins. An app that has one of them cannot move to Swift Package Manager today. Step 1 checks this before anything is changed.
 
 ## Procedures
 
-### Step 1: Verify Project State
+### Step 1: Check the Project
+
+Run every check of this step before the first change. If a check fails, stop. The project is unchanged then.
 
 1. Verify the project is a Capacitor **app**, not a plugin. Confirm `package.json` lists `@capacitor/ios` in `dependencies` and the project root contains a `capacitor.config.*` file.
-2. Verify the project currently uses CocoaPods. The file `ios/App/Podfile` must exist. If it does not exist and `ios/App/CapApp-SPM/Package.swift` exists, the project is already on SPM. Abort and inform the user.
-3. Read `@capacitor/core` version from `package.json` (`dependencies` or `devDependencies`). Confirm the major version is **6 or higher**. If lower, abort and direct the user to the `capacitor-app-upgrades` skill first.
+2. Verify the project uses CocoaPods and not SPM:
+
+   ```bash
+   ls ios/App/Podfile
+   ls -d ios/App/CapApp-SPM
+   ```
+
+   The first command must print the path. The second command must fail with `No such file or directory`. If the second command prints the path, the project is already on SPM. The Capacitor CLI takes every project with this folder as a Swift Package Manager project. Stop and inform the user. If both commands print a path, an earlier migration was not finished. Stop and ask the user.
+
+3. Read `@capacitor/core` version from `package.json` (`dependencies` or `devDependencies`). Confirm the major version is **6 or higher**. If lower, stop and direct the user to the `capacitor-app-upgrades` skill first.
 4. Check `package.json` for ML Kit plugins:
 
    ```bash
@@ -49,415 +58,340 @@ Other plugins support CocoaPods only. The ML Kit plugins (`@capacitor-mlkit/*`) 
    - The command prints a line: stop. The ML Kit plugins support only CocoaPods on iOS. One iOS project uses only one of the two, CocoaPods or SPM. Tell the user that an app with an ML Kit plugin cannot move to SPM today. Ask how to go on: stay on CocoaPods, or do without the ML Kit plugins on iOS. If `package.json` also lists a `@capacitor-firebase/*` plugin, tell the user that the ML Kit plugins and version 9 of the Firebase plugins cannot be in the same iOS project today. Then the ways to go on are: stay on version 8 of the Firebase plugins with Capacitor 8, do without the ML Kit plugins on iOS, or do without the Firebase plugins on iOS. Never start the move to SPM before the user has decided.
    - The command prints nothing: go on.
 
-5. Verify the working tree is clean. Run `git status --porcelain`. If the output is not empty, instruct the user to commit or stash the changes before proceeding. Later steps read `git status` to tell the changes of the migration from other changes.
-6. Check that the native iOS files match the installed Capacitor version. Step 6 copies old files over a new scaffold, and files from an older project shape do not fit a newer scaffold. Read the installed version with `npm ls @capacitor/ios`, then check:
-
-   - **`@capacitor/ios` 9.0.0 or later:** The file `ios/App/App/App.swift` must exist. If it is missing, the iOS project still has the entry point of Capacitor 8. The new scaffold has its own entry point in `App.swift`, and two entry points do not compile. Abort and direct the user to the `capacitor-app-upgrades` skill (reference `upgrade-v8-to-v9.md`). Return here after the upgrade.
-   - **`@capacitor/ios` 8.5.0 or later, below 9:** If `ios/App/App/Info.plist` has no key `UIApplicationSceneManifest`, the app is still on the old iOS lifecycle. The migration works, and the app stays on the old lifecycle. Tell the user that Xcode 27 needs the UIScene lifecycle, which the `capacitor-app-upgrades` skill adds (reference `upgrade-v8-to-v8-5.md`). It can be applied before or after this migration. The signal is always the key `UIApplicationSceneManifest` in `Info.plist`, never the file `SceneDelegate.swift`. The new scaffold of Step 5 can bring its own `SceneDelegate.swift`, while the `Info.plist` and the `AppDelegate.swift` that Step 6 restores are still the old ones.
-   - **Below 8.5.0:** No check.
-
-### Step 2: Inventory Installed Capacitor Plugins
-
-Read `package.json` and record every installed Capacitor plugin under `dependencies`. Match these prefixes:
-
-- `@capacitor/*` (official plugins)
-- `@capawesome/*` and `@capawesome-team/*`
-- `@capacitor-community/*`
-- `@capacitor-firebase/*`
-- `@capacitor-mlkit/*`
-- `@revenuecat/*`
-- Any other package with `"capacitor"` in its `package.json` `keywords` array
-
-Record each plugin's package name and installed version. This list is used in Step 9 to verify all plugins resolve under SPM after re-sync.
-
-### Step 3: Move the Old `ios` Folder Away
-
-The old `ios/` folder is not deleted and not copied. It is moved as a whole into the backup folder `.spm-migration-backup/`. So no file can get lost. This holds for a file that git ignores, and for a file that no list knows, for example a second `*.lproj` folder, a `PrivacyInfo.xcprivacy`, a sound, a font or an entitlements file with another name than `App.entitlements`.
-
-1. Create the backup folder. Its own `.gitignore` makes git ignore everything in it. So no tracked file changes, and the folder never ends up in a commit:
+5. Verify that git can bring the project back:
 
    ```bash
-   mkdir .spm-migration-backup
-   echo '*' > .spm-migration-backup/.gitignore
+   git status --porcelain
+   git ls-files --error-unmatch ios/App/App.xcodeproj/project.pbxproj ios/App/Podfile
    ```
 
-   If `mkdir` fails with `File exists`, the backup of an earlier run is still there. Stop and ask the user. NEVER move a second `ios` folder into an existing backup. `mv` would put it inside the old one.
+   The first command must print nothing. If it prints a line, ask the user to commit or stash the changes first. The second command must print both paths. If it fails, git does not track the iOS project and cannot bring it back. Stop and ask the user.
 
-2. Move the folder:
+6. Verify that the packages are installed and that every plugin supports SPM:
 
    ```bash
-   mv ios .spm-migration-backup/ios
+   ls node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz
    ```
 
-3. Check the result:
+   If the command fails, run `npm install` and repeat check 5. In a monorepo the packages can be in the `node_modules` folder of a parent directory. Then use that folder in every command of this skill. `node -p "require.resolve('@capacitor/cli/package.json')"` prints where it is.
+
+   Then list every Capacitor plugin with iOS code that has no `Package.swift`:
 
    ```bash
-   ls -A .spm-migration-backup/ios
-   git status --porcelain .spm-migration-backup
+   node -e '
+   const fs = require("fs");
+   const path = require("path");
+   const pkg = require("./package.json");
+   for (const name of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })) {
+     let dir = path.join("node_modules", name);
+     try { dir = path.dirname(require.resolve(name + "/package.json", { paths: [process.cwd()] })); } catch {}
+     let manifest;
+     try { manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")); } catch { continue; }
+     if (manifest.capacitor && manifest.capacitor.ios && !fs.existsSync(path.join(dir, "Package.swift"))) console.log(name);
+   }'
    ```
 
-   The first command lists the old folder, for example `.gitignore` and `App`. The second command must print nothing. Then git ignores the backup. A plain `git status` now shows every tracked file under `ios/` as deleted. That is expected.
+   The command must print nothing. If it prints a package name, stop. That plugin has no SPM support. The Capacitor CLI only warns about such a plugin and leaves it out, so the app would build without it. Tell the user each printed name. The user must update the plugin to a version with SPM support, add SPM support to it with the `capacitor-plugin-spm-support` skill, or remove it.
 
-From here on the old project is read from the backup. NEVER change a file in `.spm-migration-backup/ios/`. The way back needs the folder as it is.
+7. Read whether the iOS template of the installed CLI has the file `debug.xcconfig`:
 
-### Step 4: Extract Signing & Bundle Configuration
+   ```bash
+   tar -tzf node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz | grep -x debug.xcconfig
+   ```
 
-Read `.spm-migration-backup/ios/App/App.xcodeproj/project.pbxproj`. The `App` target has one `XCBuildConfiguration` block per build configuration, usually `Debug` and `Release`. The list with the comment `Build configuration list for PBXNativeTarget "App"` names the IDs of these blocks. The last line of a block names its configuration, for example `name = Debug;`.
+   The command prints `debug.xcconfig` with Capacitor CLI 8 and with later versions of CLI 7. It prints nothing with CLI 9 and with CLI 6. Remember the result. Steps 3 and 4 need it.
 
-Record the values of the following build settings **per configuration**: one set of values for `Debug` and one set for `Release`. The two sets can differ, for example in the bundle identifier, the provisioning profile or the entitlements file. Never merge them into one set.
+8. Verify that the Xcode project file has the form that this skill expects. Read `references/xcode-project.md` and run its section 1.
 
-- `PRODUCT_BUNDLE_IDENTIFIER`
-- `DEVELOPMENT_TEAM`
-- `CODE_SIGN_STYLE` (e.g., `Automatic` or `Manual`)
-- `PROVISIONING_PROFILE_SPECIFIER` (only if `CODE_SIGN_STYLE = Manual`)
-- `CODE_SIGN_IDENTITY` (only if `CODE_SIGN_STYLE = Manual`)
-- `CODE_SIGN_ENTITLEMENTS` (the path of the entitlements file, relative to `ios/App/`)
-- `MARKETING_VERSION`
-- `CURRENT_PROJECT_VERSION`
-- `IPHONEOS_DEPLOYMENT_TARGET`
-- `SWIFT_VERSION`
+### Step 2: Read the Podfile
 
-A setting can also stand in a form with a condition, for example `"CODE_SIGN_IDENTITY[sdk=iphoneos*]"`. Record such a line as it is written. If the old project has more build configurations than `Debug` and `Release`, tell the user. The new project has only these two.
-
-Also record the list of capabilities. Read every entitlements file that `CODE_SIGN_ENTITLEMENTS` names, inside `.spm-migration-backup/ios/App/`. Note all top-level keys (e.g., `aps-environment`, `com.apple.security.application-groups`, `com.apple.developer.associated-domains`).
-
-Save the extracted values in memory for use in Step 7.
-
-### Step 5: Re-scaffold iOS with SPM
-
-Run:
+Step 5 deletes `ios/App/Podfile`. Swift Package Manager does not read this file. But a line that the app added to it names something that needs a new home. Print the file:
 
 ```bash
-npx cap add ios --packagemanager SPM
+cat ios/App/Podfile
 ```
 
-This creates a new `ios/` directory with the SPM-based scaffold. The new structure includes `ios/App/CapApp-SPM/Package.swift` instead of `ios/App/Podfile`.
+These lines come from Capacitor. They need nothing:
 
-Keep a copy of the new project file before Steps 7 and 8 change it:
+- `require_relative '…/pods_helpers'`, `platform :ios, '…'`, `use_frameworks!`, `install! 'cocoapods', …` and the comments
+- The block `def capacitor_pods … end`. The Capacitor CLI writes it.
+- `target 'App' do`, `capacitor_pods`, `end`
+- `post_install do |installer|`, `assertDeploymentTarget(installer)`, `end`
+
+Every other line is a line of the app:
+
+| Line of the app | What it needs |
+| --------------- | ------------- |
+| A `pod` line of a Capacitor plugin with a subspec, for example `pod 'CapacitorFirebaseAuthentication/Google', :path => '…'` | SPM has no subspecs. The plugin offers another setting for it. For a Firebase plugin see `references/firebase-plugins.md`. For another plugin read the Swift Package Manager setup in `node_modules/<package>/README.md`. Step 7 applies it. |
+| Any other `pod` line in `target 'App' do` | The dependency needs a Swift package. Only the user can choose it and add it to the `App` target in Xcode. |
+| A block `target '<name>' do … end` for another target, for example a Notification Service Extension | The pods of that target are gone after the migration. The user must add a Swift package for each one to that target in Xcode. |
+| A line in `post_install` other than `assertDeploymentTarget(installer)` | The hook changed settings of the Pods project. SPM has no Pods project. Tell the user what the hook did. |
+| Anything else, for example `source`, `plugin` or `script_phase` | Tell the user the line. |
+
+Show the user this list with what each line needs. If the list has a pod without a setting of a Capacitor plugin, or a block for another target, the build of Step 8 fails as long as code of the app imports a module of that pod. Ask the user whether to go on. If there is no line of the app, go on.
+
+### Step 3: Create the `CapApp-SPM` Folder
+
+`CapApp-SPM` is a local Swift package in `ios/App/`. It lists Capacitor and every plugin. The installed CLI has it in the archive of its iOS template. Extract only this folder:
 
 ```bash
-cp ios/App/App.xcodeproj/project.pbxproj .spm-migration-backup/scaffold-project.pbxproj
+tar -xzf node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz -C ios App/CapApp-SPM
+ls -A ios/App/CapApp-SPM
 ```
 
-### Step 6: Restore the Files of the App
+The second command must list `.gitignore`, `Package.swift`, `README.md` and `Sources`. From now on the Capacitor CLI takes the project as a Swift Package Manager project. `npx cap sync ios` writes `Package.swift` again in Step 7. Never edit a file in this folder by hand.
 
-The copy goes one way only: from `.spm-migration-backup/ios/` into the new `ios/` folder. The app folder is `ios/App/App/`. Where the old app folder and the scaffold both have a file, the file of the app replaces the file of the scaffold.
+**Only if check 7 of Step 1 printed `debug.xcconfig`** (Capacitor CLI 8 and later versions of CLI 7). In these versions Capacitor reads the key `CAPACITOR_DEBUG` to make the web view inspectable in debug builds.
 
-1. Remove the asset catalog of the scaffold, if the backup has one:
-
-   ```bash
-   if [ -d .spm-migration-backup/ios/App/App/Assets.xcassets ]; then rm -rf ios/App/App/Assets.xcassets; fi
-   ```
-
-   The asset catalog belongs to the app as a whole. Without this step the images of the scaffold stay next to the images of the app, and Xcode warns about an unassigned child.
-
-2. Compare the old folder with the scaffold:
+1. Extract the file:
 
    ```bash
-   diff -rq -x public -x capacitor.config.json -x config.xml .spm-migration-backup/ios ios
+   tar -xzf node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz -C ios debug.xcconfig
    ```
 
-   `diff` ends with exit status 1 here, because the folders differ. That is expected. The three `-x` options leave out every entry with one of the names that `npx cap sync` generates in the app folder: `public`, `capacitor.config.json` and `config.xml`. In a line, the path of the app folder is followed by `:` or `/`. `ios/App/App.xcodeproj` is another folder. Every line is one of these kinds:
+   This creates `ios/debug.xcconfig` with the line `CAPACITOR_DEBUG = true`.
 
-   | The line | Meaning | What happens |
-   | -------- | ------- | ------------ |
-   | `Only in .spm-migration-backup/ios/App/App`, followed by `:` or `/` | A file or folder of the app that the scaffold does not have | Item 3 brings it back. |
-   | `Files .spm-migration-backup/ios/App/App/... differ` | Both have the file | Item 3 replaces the file of the scaffold with the file of the app. This holds for every file, for example `Info.plist`, `AppDelegate.swift` and `Base.lproj/LaunchScreen.storyboard`. |
-   | `Only in ios` | A file of the scaffold that the old folder did not have | It stays. Never delete it. The new Xcode project lists it, and the build fails without it. |
-   | `Files ... differ` for a file outside the app folder | Both have the file | The file of the scaffold stays. For `project.pbxproj`, Steps 7 and 8 bring the values of the app over. For `ios/.gitignore`, see item 6. Tell the user about any other file. |
-   | `Only in .spm-migration-backup/ios` outside the app folder, with the name `Podfile`, `Podfile.lock`, `Pods`, `App.xcworkspace`, `build`, `output`, `DerivedData` or `xcuserdata`, or a line for the folder `capacitor-cordova-ios-plugins` or an entry in it | A file of CocoaPods, build output, user state of Xcode or a folder that `npx cap sync` generates | It stays in the backup. Never bring it back. |
-   | Any other `Only in .spm-migration-backup/ios` line outside the app folder | An entry that the app added, for example `NotificationService` (the folder of a Notification Service Extension), `xcshareddata` in `App.xcodeproj` (shared schemes) or `fastlane` | Item 5 brings it back. |
+2. Run `grep -c "CAPACITOR_DEBUG" ios/App/App/Info.plist`. If it prints `0`, add the key to `ios/App/App/Info.plist`, as the first key of the top-level `<dict>`:
 
-3. Copy the old app folder over the scaffold:
+   ```diff
+    <plist version="1.0">
+    <dict>
+   +	<key>CAPACITOR_DEBUG</key>
+   +	<string>$(CAPACITOR_DEBUG)</string>
+   ```
+
+In a Capacitor 9 project, do neither. Capacitor 9 does not use `CAPACITOR_DEBUG` and has no `ios/debug.xcconfig`.
+
+### Step 4: Convert the Xcode Project File
+
+Read `references/xcode-project.md` and apply its sections 2 to 6 to `ios/App/App.xcodeproj/project.pbxproj`:
+
+- Section 2 removes the entries of CocoaPods: the `[CP]` build phases, the library `Pods_*.framework`, the files `Pods-*.xcconfig` with the lines that point to them, and the groups `Pods` and `Frameworks` if they are empty then.
+- Section 3 adds the entries of the Swift Package Manager template: the local package `CapApp-SPM` and its product in the `App` target.
+- Section 4 adds `debug.xcconfig`. Only if Step 3 created `ios/debug.xcconfig`.
+- Section 5 is for a project that already has own Swift packages.
+- Section 6 checks the result.
+
+No other line of the project file changes. Never change a build setting, a signing setting, a group, another target or an own Run Script phase of the app.
+
+### Step 5: Delete the CocoaPods Files
+
+1. Read which files of the workspace git tracks:
 
    ```bash
-   cp -R .spm-migration-backup/ios/App/App/. ios/App/App/
+   git ls-files ios/App/App.xcworkspace
    ```
 
-   Always copy a directory with `cp -R <source>/. <target>/`. The `/.` at the end of the source copies the content of the directory into the target, hidden files too. Never run `cp -R <source> <target>` for a directory. If the target already exists, macOS puts the directory inside it, for example `App/App`, and the app keeps the files of the scaffold. The three generated paths `public/`, `capacitor.config.json` and `config.xml` come along. That does no harm. `npx cap sync ios` writes them again in Step 9.
+   `contents.xcworkspacedata` and `xcshareddata/IDEWorkspaceChecks.plist` are expected. Any other file belongs to the app, for example a shared scheme under `xcshareddata/xcschemes/`. Show it to the user and ask before the delete.
 
-4. Check that every file of the app is back:
+2. Delete the four entries by name:
 
    ```bash
-   diff -rq .spm-migration-backup/ios/App/App ios/App/App
+   rm -rf ios/App/Podfile ios/App/Podfile.lock ios/App/Pods ios/App/App.xcworkspace
    ```
 
-   Every line must start with `Only in ios/App/App`. No output is fine too. A line that starts with `Files` or with `Only in .spm-migration-backup` names a file of the app that is missing or was not replaced. Repeat item 3.
+   NEVER delete `ios/App/App.xcodeproj/project.xcworkspace`. It belongs to the Xcode project and holds the lock file of the Swift packages.
 
-5. Bring back every other entry that the app added. These are the lines of the last row of the table. A line `Only in <folder>: <name>` stands for the path `<folder>/<name>`. Copy it to the same path without `.spm-migration-backup/` at the start. A directory:
+3. Find the other files that still name the workspace or CocoaPods:
 
    ```bash
-   mkdir -p ios/App/NotificationService
-   cp -R .spm-migration-backup/ios/App/NotificationService/. ios/App/NotificationService/
+   git grep -n "App.xcworkspace\|pod install\|Pods/" -- . ':!ios/App/Podfile' ':!ios/App/Podfile.lock' ':!ios/App/App.xcodeproj/project.pbxproj'
    ```
 
-   A single file is copied with `cp .spm-migration-backup/ios/App/<name> ios/App/<name>`. Put a path with a space in double quotes.
+   Tell the user every printed line, for example a line of a CI workflow, of a `Fastfile` or of an own `.xcconfig` file that includes a file from `Pods/`. The project has no workspace and no `Pods` folder any more. A build tool must open `ios/App/App.xcodeproj` instead, and a step that runs `pod install` must go. `npx cap open ios`, `npx cap run ios` and `npx cap build ios` use the project file by themselves. Change such a file only with the user's yes.
 
-6. Keep the ignore rules of the app. The scaffold has a new `ios/.gitignore`. List the lines that only the old file has:
+### Step 6: Update `.gitignore`
+
+1. Print the lines that the Swift Package Manager template ignores and `ios/.gitignore` does not have:
 
    ```bash
-   grep -vxFf ios/.gitignore .spm-migration-backup/ios/.gitignore
+   tar -xzOf node_modules/@capacitor/cli/assets/ios-spm-template.tar.gz .gitignore | grep -v '^#' | grep . | grep -vxFf ios/.gitignore
    ```
 
-   Add every printed line to the end of `ios/.gitignore`. Without these lines, a file that git ignored before the migration can end up in the commit of Step 11. If the command prints nothing, change nothing. Skip this item if the old folder has no `.gitignore`.
+   Add every printed line to the end of `ios/.gitignore`, each on its own line. If the command prints nothing, add nothing. If `ios/.gitignore` does not exist, create it as an empty file first.
 
-`ios/App/App.xcodeproj/project.pbxproj` and `ios/App/Podfile` are **not** restored. The new `project.pbxproj` is required for SPM integration. Steps 7 and 8 bring the values and the entries of the old one over.
+2. Run `grep -cxF 'App/CapApp-SPM/symlinks' ios/.gitignore`. If it prints `0`, add the line to the end of `ios/.gitignore`:
 
-A file of the scaffold that the old folder did not have stays, for example `ios/App/App/SceneDelegate.swift`. With Capacitor CLI 8.5 or later the scaffold has this file and registers it in the Xcode project. If the restored `Info.plist` has no key `UIApplicationSceneManifest`, the file is not used yet and the app stays on the old lifecycle. The reference `upgrade-v8-to-v8-5.md` of the `capacitor-app-upgrades` skill then adds the manifest and the hook in `AppDelegate.swift` and keeps this file.
+   ```diff
+   +App/CapApp-SPM/symlinks
+   ```
 
-**Capacitor 6, 7 and 8 only:** The SPM scaffold has a key `CAPACITOR_DEBUG` in `Info.plist` that the CocoaPods scaffold does not have. The restored `Info.plist` has lost it. Capacitor reads this key to make the web view inspectable in debug builds. Add it again to `ios/App/App/Info.plist`, inside the top-level `<dict>`:
+   For a plugin with the option `symlink: true`, `npx cap sync ios` creates a link in `ios/App/CapApp-SPM/symlinks/`. The link holds an absolute path of this computer. It must never be committed. The sync creates it again on every run.
 
-```diff
- <dict>
-+	<key>CAPACITOR_DEBUG</key>
-+	<string>$(CAPACITOR_DEBUG)</string>
- 	<key>CFBundleDevelopmentRegion</key>
-```
+Keep every line that `ios/.gitignore` already has. The folder `ios/App/CapApp-SPM/` has its own `.gitignore` from Step 3.
 
-Do not add this key in a Capacitor 9 project. Capacitor 9 does not use `CAPACITOR_DEBUG` and has no `ios/debug.xcconfig`.
+### Step 7: Sync the Plugins
 
-### Step 7: Reapply Signing & Bundle Configuration
+#### Settings of the Plugins
 
-Edit the new `ios/App/App.xcodeproj/project.pbxproj` and reapply the values recorded in Step 4. Change only the two `XCBuildConfiguration` blocks of the `App` target. They are the two blocks that hold the line `INFOPLIST_FILE = App/Info.plist;`. The last line of a block names its configuration, `name = Debug;` or `name = Release;`.
+Apply these settings before the sync.
 
-Put the values recorded for `Debug` into the `Debug` block and the values recorded for `Release` into the `Release` block. Never write one recorded value into both blocks.
+- **Firebase plugins.** Skip this if `package.json` lists no `@capacitor-firebase/*` package. Otherwise read `references/firebase-plugins.md` and apply it. It holds the package traits and the `symlink` entries that replace the subspec pods, for version 9 and for version 8 of the plugins. It holds the case of a Capacitor 9 project that still has version 8 of the plugins. These plugins are updated to version 9 first. And it holds the dSYM upload of `@capacitor-firebase/crashlytics`.
+- **Every other plugin pod with a subspec** from the list of Step 2. Apply the Swift Package Manager setup from `node_modules/<package>/README.md`. `git show HEAD:ios/App/Podfile` prints the old `Podfile` again.
 
-The scaffold does not have a line for every setting. This is the state of the Swift Package Manager templates of Capacitor CLI 8.6.3 and 9.1.0:
-
-| Setting | In the two blocks of the `App` target | Action |
-| ------- | ------------------------------------- | ------ |
-| `PRODUCT_BUNDLE_IDENTIFIER` | Yes | Replace the value |
-| `CODE_SIGN_STYLE` | Yes, as `Automatic` | Replace the value |
-| `MARKETING_VERSION` | Yes, as `1.0` | Replace the value |
-| `CURRENT_PROJECT_VERSION` | Yes, as `1` | Replace the value |
-| `DEVELOPMENT_TEAM` | No | Add the line |
-| `CODE_SIGN_ENTITLEMENTS` | No | Add the line. The file can have another name than `App.entitlements`, and `Debug` and `Release` can name two different files |
-| `PROVISIONING_PROFILE_SPECIFIER` | No | Add the line (only if manual signing) |
-| `CODE_SIGN_IDENTITY` | No. Only the two blocks of the project have it, as `"iPhone Developer"` | Add the line to the block of the target (only if manual signing). Leave the blocks of the project as they are |
-
-Check each block before the change. If it has a line for the setting, replace the value. If it has none, add the line. Skip a setting that the old block of the same configuration did not have. Example for the `Debug` block:
-
-```diff
- 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-+				CODE_SIGN_ENTITLEMENTS = <RECORDED_DEBUG_CODE_SIGN_ENTITLEMENTS>;
- 				CODE_SIGN_STYLE = Automatic;
--				CURRENT_PROJECT_VERSION = 1;
-+				CURRENT_PROJECT_VERSION = <RECORDED_DEBUG_CURRENT_PROJECT_VERSION>;
-+				DEVELOPMENT_TEAM = <RECORDED_DEBUG_DEVELOPMENT_TEAM>;
- 				INFOPLIST_FILE = App/Info.plist;
-```
-
-```diff
--				PRODUCT_BUNDLE_IDENTIFIER = com.example.app;
-+				PRODUCT_BUNDLE_IDENTIFIER = <RECORDED_DEBUG_BUNDLE_ID>;
-```
-
-Then check the result. Each of these commands must print the two lines of the `App` target, each with the value of its configuration. The last one prints nothing if the app has no entitlements file:
+#### Sync
 
 ```bash
-grep -n "PRODUCT_BUNDLE_IDENTIFIER" ios/App/App.xcodeproj/project.pbxproj
-grep -n "DEVELOPMENT_TEAM" ios/App/App.xcodeproj/project.pbxproj
-grep -n "CODE_SIGN_ENTITLEMENTS" ios/App/App.xcodeproj/project.pbxproj
-```
-
-If `IPHONEOS_DEPLOYMENT_TARGET` in the recorded values is **higher** than the scaffolded value, update it. If lower, keep the scaffolded value (the new scaffold targets a supported minimum).
-
-#### Capabilities
-
-No capability has to be added again in Xcode. Xcode keeps a capability in the entitlements file and in `Info.plist` (see [Adding capabilities to your app](https://developer.apple.com/documentation/xcode/adding-capabilities-to-your-app)). Step 6 brought both files back, and the `CODE_SIGN_ENTITLEMENTS` lines point to the entitlements file again. The migration changes nothing in the Apple Developer account.
-
-Check each file that a `CODE_SIGN_ENTITLEMENTS` line names. The value is relative to `ios/App/`. For the value `App/App.entitlements`:
-
-```bash
-diff .spm-migration-backup/ios/App/App/App.entitlements ios/App/App/App.entitlements
-```
-
-The command must print nothing. Then the file is back with every key recorded in Step 4, for example `aps-environment` for Push Notifications.
-
-### Step 8: Carry the Entries of the App Over to the Xcode Project
-
-The new `project.pbxproj` knows only the files of the scaffold. A file of the app that Step 6 brought back, for example `GoogleService-Info.plist`, `PrivacyInfo.xcprivacy`, a second `*.lproj` folder or an own Swift file, is on disk, but it is not part of the built app until the project file has its entries. The old project file has these entries. They are copied over as a file change. This needs no click in Xcode.
-
-Read `references/xcode-project.md` and apply it. It covers:
-
-- The files and folders that the app added to the `App` group, with their entries in the build phases.
-- Localized files in `*.lproj` folders and the list `knownRegions`.
-- The Run Script build phases of the app. The old `project.pbxproj` is not restored, so the new project has only the phases of the scaffold.
-
-One part of the old project is not carried over: additional targets. Count the targets of the old project:
-
-```bash
-grep -c "isa = PBXNativeTarget" .spm-migration-backup/ios/App/App.xcodeproj/project.pbxproj
-```
-
-`1` means that the project has only the `App` target. A higher number means additional targets, for example a Notification Service Extension. `npx cap add ios` does not create them. Their files are back on disk (Step 6, item 5). Tell the user that each of these targets must be created again in Xcode and that its files must be added to it.
-
-In Steps 1 to 11, only these parts need the user in Xcode: an additional target (this step), a Run Script phase that uses a path of CocoaPods (`references/xcode-project.md`), and a native dependency that belongs to no Capacitor plugin (Step 9). Everything else is a file change or a command.
-
-### Step 9: Re-sync Plugins
-
-Run:
-
-```bash
-npm install
 npx cap sync ios
 ```
 
-`npx cap sync ios` updates `ios/App/CapApp-SPM/Package.swift` to include every Capacitor plugin recorded in Step 2. Watch for warnings. Any plugin without SPM support is reported here.
+The command writes `ios/App/CapApp-SPM/Package.swift` with one `.package(` line for Capacitor and one for each plugin. Read its output:
 
-Do not edit `ios/App/CapApp-SPM/Package.swift` by hand. The CLI rewrites it on every sync. In Capacitor 9 this file points at `node_modules/@capacitor/ios`, so `npm install` must run before `npx cap sync ios`, also in CI.
+- `All Capacitor plugins have a Package.swift file and will be included in Package.swift` is expected.
+- `Some installed Capacitor plugins are not compatible with SPM` with a line `<plugin> does not have a Package.swift` names a plugin that the CLI left out. Stop and tell the user. See check 6 of Step 1.
+- A line `Found <n> Cordova plugins for ios` means that the CLI created a Swift package for each Cordova plugin. Tell the user to test the features of these plugins.
 
-If a plugin is reported as **incompatible with SPM**, inform the user. The user must either:
-- Wait for upstream SPM support from the plugin maintainer, or
-- Fork the plugin and add SPM support using the `capacitor-plugin-spm-support` skill, or
-- Remove the plugin from the project.
+Then read how the project gets Capacitor itself:
 
-#### Give Hand-Written Pods a New Home
-
-Read the old `.spm-migration-backup/ios/App/Podfile`. SPM does not use this file. But a `pod` line that the user added by hand names a native dependency that needs a new home under SPM. Find every `pod` line that is **not** inside the block `def capacitor_pods ... end`. The Capacitor CLI writes that block. Hand-written lines usually stand in the block `target 'App' do`, below the comment `# Add your Pods here`. Examples:
-
-```ruby
-target 'App' do
-  capacitor_pods
-  # Add your Pods here
-  pod 'CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport', :path => '../../node_modules/@capacitor-firebase/analytics'
-  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'
-end
+```bash
+grep -n "capacitor-ios\|capacitor-swift-pm" ios/App/CapApp-SPM/Package.swift
 ```
 
-SPM has no subspecs, so a pod such as `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport` has no direct counterpart. For a pod that belongs to a Capacitor plugin, read the README of the installed plugin version in `node_modules/<package>/README.md` and apply its Swift Package Manager setup. For a pod that belongs to no Capacitor plugin, tell the user. The user adds that dependency as a Swift package in Xcode.
+- **In a Capacitor 9 project** the line is `.package(name: "capacitor-ios", path: "../../../node_modules/@capacitor/ios")`. Capacitor is built from the sources in `node_modules`. So `npm install` must run before `npx cap sync ios` and before every build, also in CI.
+- **In a Capacitor 8 project or older** the line starts with `.package(url: "https://github.com/ionic-team/capacitor-swift-pm.git"`. Xcode downloads this package at the first build.
 
-A `post_install` block only changes the Pods project. SPM has no Pods project, so the block is not carried over. If the old `Podfile` has a `post_install` block that does more than call `assertDeploymentTarget(installer)`, tell the user what it did.
+#### Paths of CocoaPods in the Project File
 
-#### Firebase Plugins
+Section 2.4 of `references/xcode-project.md` printed every line of the project file that still names CocoaPods. Such a line belongs to the app. It no longer works, because a variable such as `${PODS_ROOT}` is empty now. A Run Script phase with such a path fails and stops the build.
 
-Skip this part if Step 2 recorded no `@capacitor-firebase/*` plugin. Otherwise read `references/firebase-plugins.md` and apply it. It holds:
+- **The dSYM upload of Firebase Crashlytics** (`"${PODS_ROOT}/FirebaseCrashlytics/run"`): `references/firebase-plugins.md` has the new path and the change.
+- **Any other line:** tell the user the name of the build phase or of the build setting, and the line. Ask for the new path. Xcode checks a remote Swift package out to `${BUILD_DIR%/Build/*}/SourcePackages/checkouts/<repository name>/`. Change the line only to what the user confirms. Never remove the build phase on your own.
 
-- The package traits and the `symlink` entries that replace the subspec pods, for version 9 and for version 8 of the plugins.
-- The case of a Capacitor 9 project that still has version 8 of the plugins. These plugins are updated to version 9 first.
-- The dSYM upload of `@capacitor-firebase/crashlytics`. It is a Run Script build phase of the old project and must be added again.
+### Step 8: Verify the Build
 
-### Step 10: Verify the Build
+The project has no workspace any more. Always pass `-project ios/App/App.xcodeproj` to `xcodebuild`, never `-workspace`.
 
-1. Resolve the SPM packages from the command line:
+1. Check the project file once more. Step 7 can have changed it:
+
+   ```bash
+   plutil -lint ios/App/App.xcodeproj/project.pbxproj
+   ```
+
+   The command must print `ios/App/App.xcodeproj/project.pbxproj: OK`.
+
+2. Resolve the Swift packages:
 
    ```bash
    xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
    ```
 
-2. Build for a simulator from the command line to confirm everything compiles:
+   The output must list `CapApp-SPM` and one package for each plugin under `Resolved source packages`.
+
+3. Build for a simulator:
 
    ```bash
    xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' build
    ```
 
-3. Run the app on a simulator or a device. List the targets first and pass one ID. Without `--target` the CLI asks for a device in the terminal when more than one is available.
+   The output must end with `** BUILD SUCCEEDED **`. If the scheme has another name than `App`, `xcodebuild -list -project ios/App/App.xcodeproj` prints the schemes.
+
+4. Run the app on a simulator or a device. List the targets first and pass one ID. Without `--target` the CLI asks for a device in the terminal when more than one is available.
 
    ```bash
    npx cap run ios --list
    npx cap run ios --target <ios-target-id>
    ```
 
-4. Verify the app launches and that previously working features (push notifications, deep links, Firebase, etc.) still function. Ask the user to check the features that need a person.
+5. Ask the user to check the features that need a person, for example push notifications, deep links and sign-in. Remind the user of every line of the list of Step 2 that still needs a Swift package or a manual step.
 
-### Step 11: Cleanup
+### Step 9: Commit
 
-Once the build is verified and the app runs correctly:
-
-1. Verify no CocoaPods artifacts are in the new folder:
+1. Read what changed:
 
    ```bash
-   find ios -name 'Podfile*' -o -name 'Pods' -o -name 'App.xcworkspace'
+   git status --short -uall
    ```
 
-   If any results appear, delete them. The SPM workflow uses `App.xcodeproj` directly. There is no `App.xcworkspace`. Do **not** delete `ios/App/App.xcodeproj/project.xcworkspace`. It belongs to the Xcode project and holds the lock file of the Swift packages.
+   Step 1 verified a clean working tree without untracked files. So every line names a change of this migration. These lines are expected:
 
-2. List everything that only the backup has. Do this before anything is staged:
+   | Line | From |
+   | ---- | ---- |
+   | ` M ios/App/App.xcodeproj/project.pbxproj` | Step 4 |
+   | ` D ios/App/Podfile`, ` D ios/App/Podfile.lock`, ` D` for a file in `ios/App/App.xcworkspace/` | Step 5 |
+   | `??` for `.gitignore`, `Package.swift`, `README.md` and `Sources/CapApp-SPM/CapApp-SPM.swift` in `ios/App/CapApp-SPM/` | Steps 3 and 7 |
+   | ` M ios/.gitignore` | Step 6 |
+   | `?? ios/debug.xcconfig`, ` M ios/App/App/Info.plist` | Step 3, only with `debug.xcconfig` |
+   | `??` or ` M` for a file in `ios/App/App.xcodeproj/project.xcworkspace/` | Xcode wrote it in Step 8, for example `xcshareddata/swiftpm/Package.resolved`, the lock file of the Swift packages |
+   | ` M` for the Capacitor configuration file, `package.json` or `package-lock.json` | Step 7, the settings and the update of plugins |
+
+   Show the user every other line and ask before going on. A file in `ios/App/Pods/` or in `ios/App/CapApp-SPM/symlinks/` must never be in the output. If one is, repeat Step 6.
+
+2. Stage the paths of the output by name. NEVER run `git add -A` or `git add .` here.
 
    ```bash
-   diff -rq -x public -x capacitor.config.json -x config.xml .spm-migration-backup/ios ios | grep "^Only in .spm-migration-backup"
+   git add ios/App/App.xcodeproj/project.pbxproj ios/App/CapApp-SPM ios/.gitignore
+   git add ios/App/Podfile ios/App/Podfile.lock ios/App/App.xcworkspace
    ```
 
-   | Entry | Meaning |
-   | ----- | ------- |
-   | `Podfile`, `Podfile.lock`, `Pods`, `App.xcworkspace` | Expected. These entries belong to CocoaPods. |
-   | `build`, `output`, `DerivedData`, `xcuserdata`, `capacitor-cordova-ios-plugins` or an entry in it | Expected. Build output, user state of Xcode and generated files. |
-   | Any other entry | A file of the app that the migration did not bring back. Copy it from the backup as in Step 6, item 5. |
-
-   The commit deletes the tracked files among these entries, and all of them are gone when the backup is deleted. Show the user the full list and say which entries are not expected. Wait for the user's yes. NEVER commit and NEVER delete the backup before the user has confirmed this list.
-
-3. Stage the changes by name. Never run `git add -A` or `git add .` here. They also stage files that have nothing to do with the migration. First read what is new to git:
+   `git add` stops when one of its paths is not in the output of item 1, for example `ios/App/Podfile.lock` in a project that never committed it. Leave out such a path and run the command again. Then stage every other expected path of the output with `git add <path>`, for example `ios/debug.xcconfig`, `ios/App/App/Info.plist` and `ios/App/App.xcodeproj/project.xcworkspace`. Check the result:
 
    ```bash
-   git status --short ios
-   ```
-
-   A line that starts with `??` names a file that git did not track before. Files of the scaffold are expected here, for example `ios/App/CapApp-SPM/`. A file of the app in this list was ignored or untracked before the migration. Do not stage it without the user's yes, and check Step 6, item 6. Then stage the `ios` folder, and by name every other file that a step of this skill changed, for example the Capacitor configuration file, or `package.json` and `package-lock.json` after a plugin update in Step 9:
-
-   ```bash
-   git add ios
    git status --short
    ```
 
-   Read the output. A line whose second character is a letter, or that starts with `??`, names a file that is not staged. Stage it by name only if this skill changed it.
+   Every line must now start with a letter in the first column and have a space in the second column. A line that starts with a space or with `??` names a path that is not staged yet.
 
-4. Commit the migration:
+3. Commit:
 
    ```bash
    git commit -m "chore(ios): migrate from CocoaPods to Swift Package Manager"
    ```
 
-5. Ask the user whether the backup can be deleted. The backup may go when the build of Step 10 has passed, the user has checked the features that need a person, and the user has confirmed the list of item 2. Until then it is the only exact way back, and it is the only copy of the old files that git ignores. The user can also keep it longer. Git ignores the folder. After the user's yes:
-
-   ```bash
-   rm -rf .spm-migration-backup
-   ```
-
 ## Revert the Migration
 
-Use this section when the user wants the old CocoaPods project back.
+Git brings the project back. Use this section when the user wants the CocoaPods project again, or when a step has failed and the user does not want to go on.
 
-**The backup still exists.** Check it first:
-
-```bash
-ls .spm-migration-backup/ios/App/Podfile
-```
-
-If the command fails, go on with "The backup is deleted". NEVER run `rm -rf ios` while this check fails. If Step 11 has already committed the migration, undo that commit first, with the user's yes: `git revert --no-edit <commit>`. Then run:
+**Before the commit of Step 9:**
 
 ```bash
-rm -rf ios
-mv .spm-migration-backup/ios ios
-rm -rf .spm-migration-backup
+git reset -q
+git checkout -- ios
+git clean -fdx ios/App/CapApp-SPM ios/debug.xcconfig
+git clean -fd ios/App/App.xcodeproj/project.xcworkspace
 git status --porcelain
 ```
 
-The old folder is back as it was, with the files that git ignores, for example `ios/App/Pods/`. Nothing has to be installed or synced. `git status` must print no line for a path under `ios/`. Any other line names a file outside `ios/` that a step of this skill changed, for example the Capacitor configuration file or `package.json` (Step 9). Bring each one back with `git checkout HEAD -- <path>`. Run `npm install` if `package.json` was one of them.
+`git checkout -- ios` brings back every tracked file under `ios/`: the project file, `Podfile`, `Podfile.lock`, the workspace, `Info.plist` and `ios/.gitignore`. The two `git clean` commands remove what the migration created: the folder `CapApp-SPM` with the files that git ignores in it, `ios/debug.xcconfig` and the lock file of the Swift packages. The last command prints a line only for a file outside `ios/` that Step 7 changed, for example the Capacitor configuration file or `package.json`. Bring each one back with `git checkout -- <path>`.
 
-**The backup is deleted.** Only git can bring files back, and only tracked ones. Before the commit of Step 11, run `git reset`, then `git checkout -- .` and `git clean -fd ios`. Step 1 verified a clean working tree, so these commands undo only the migration. After the commit, run `git revert --no-edit <commit>` with the user's yes. The files that git ignores are not back then, for example `ios/App/Pods/`. Run `npm install` if the migration had changed `package.json`, then `npx cap sync ios` to create these files again. For this project the command runs `pod install`, so it needs CocoaPods.
+**After the commit of Step 9**, with the user's yes:
+
+```bash
+git revert --no-edit <commit>
+git clean -fdx ios/App/CapApp-SPM
+```
+
+The second command is needed. Files that git ignores are still in `ios/App/CapApp-SPM/`, and the Capacitor CLI takes the project as a Swift Package Manager project as long as this folder exists.
+
+**In both cases**, finish with:
+
+1. `npm install`, if the migration had changed `package.json`.
+2. `npx cap sync ios`. Git does not hold the folder `ios/App/Pods/`. For a CocoaPods project this command runs `pod install` and creates the folder again. It needs CocoaPods.
+
+The state of Xcode that was stored in `ios/App/App.xcworkspace/xcuserdata/` does not come back. It holds no part of the app.
 
 ## Error Handling
 
-- **`npx cap add ios --packagemanager SPM` fails with "ios platform already exists"**: An `ios/` folder exists. Run `ls .spm-migration-backup/ios/App/Podfile`. If the command lists the file, the old folder is safe in the backup and `ios/` is a scaffold of an earlier try. Run `rm -rf ios` and repeat Step 5. If the command fails, Step 3 has not run. NEVER delete `ios/` then. Run Step 3.
-- **`npx cap sync ios` reports a plugin without SPM support**: That plugin cannot be used under SPM until it ships a `Package.swift`. Inform the user and pause the migration. Do not silently drop the plugin.
-- **Build fails with "Module 'X' not found"**: The plugin's SPM package was not resolved. Run `npm install` and `npx cap sync ios`, then `xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App`. If it still fails, run **File → Packages → Reset Package Caches** in Xcode, then **File → Packages → Resolve Package Versions**.
-- **Web view cannot be inspected in a debug build (Capacitor 6, 7 or 8)**: The key `CAPACITOR_DEBUG` is missing in `ios/App/App/Info.plist`. Add it as described in Step 6.
-- **Build fails with a duplicate entry point error (Capacitor 9)**: The restored `AppDelegate.swift` still has `@main` or `@UIApplicationMain`, and the new scaffold has `@main` in `App.swift`. The iOS project was not fully upgraded to Capacitor 9. Revert the migration (see "Revert the Migration") and finish the upgrade first (Step 1, check 6).
+- **A check of Step 1 fails**: Nothing has changed yet. Tell the user which check failed and stop.
+- **An anchor of `references/xcode-project.md` matches twice or not at all**: Stop and ask the user. If the project file was already changed, `git checkout -- ios/App/App.xcodeproj/project.pbxproj` brings it back.
+- **`plutil -lint ios/App/App.xcodeproj/project.pbxproj` reports an error**: A change removed or added a part of a line. Run `git checkout -- ios/App/App.xcodeproj/project.pbxproj` and apply sections 2 to 6 of `references/xcode-project.md` again. Remove and add whole lines only.
+- **`npx cap sync ios` still runs `pod install`**: The folder `ios/App/CapApp-SPM` is missing. Repeat Step 3.
+- **`npx cap sync ios` reports a plugin without `Package.swift`**: That plugin cannot be used under SPM until it ships a `Package.swift`. Inform the user and pause the migration. Do not silently drop the plugin.
+- **Capacitor 9: `npx cap sync ios` stops because `@capacitor/ios` has no `Package.swift`**: Run `npm install`. If the file `node_modules/@capacitor/ios/Package.swift` is still missing, tell the user that `@capacitor/ios` must be updated to the newest version 9.
+- **Build fails with "No such module" for a module of a pod**: The pod was a line of the app in the `Podfile` (Step 2). The dependency needs a Swift package.
+- **Build fails with "Module 'X' not found" for a plugin**: The plugin's Swift package was not resolved. Run `npm install` and `npx cap sync ios`, then `xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App`.
+- **Build stops in a Run Script phase with `No such file or directory`**: The script uses a path of CocoaPods. See "Paths of CocoaPods in the Project File" in Step 7.
+- **Build fails in the target of an extension**: The target had pods in a `target` block of the `Podfile` (Step 2). The user must add the Swift packages to that target in Xcode.
+- **Web view cannot be inspected in a debug build (Capacitor 8 or older)**: The key `CAPACITOR_DEBUG` is missing in `ios/App/App/Info.plist`, or the `Debug` configurations do not read `ios/debug.xcconfig`. See Step 3 and section 4 of `references/xcode-project.md`.
 - **Capacitor 9: the iOS build stops because of a `symlink` entry in `packageOptions`**: The option needs Capacitor CLI 9.1.0 or later. Version 9 of the `@capacitor-firebase/*` plugins needs the entry only for `@capacitor-firebase/app-check`, and for `@capacitor-firebase/app` when `@capacitor/app` is installed too. Remove the entry of every other Firebase plugin (`references/firebase-plugins.md`).
 - **A Firebase feature is missing after the migration, for example Google sign-in or the IDFA setting of Analytics**: A subspec pod of the old `Podfile` was not replaced by its package trait. See `references/firebase-plugins.md`.
-- **Crash reports of the iOS app in Firebase Crashlytics are no longer readable**: The Run Script build phase that uploads the dSYM files was part of the old Xcode project. Add it again, see `references/firebase-plugins.md`.
-- **Build fails with code signing errors**: The values reapplied in Step 7 are missing or incorrect. Re-read `.spm-migration-backup/ios/App/App.xcodeproj/project.pbxproj`. Confirm that the `Debug` block and the `Release` block of the `App` target each have the values of their own configuration. The scaffold has no `DEVELOPMENT_TEAM` line, so Step 7 must add it to both blocks.
-- **Push notifications stop working after migration**: The entitlements file is not linked. Check the `CODE_SIGN_ENTITLEMENTS` lines and the entitlements file as described in Step 7.
-- **A localized string, a sound, a font or the privacy manifest is missing in the built app**: The file is back on disk but not part of the Xcode project. Carry its entries over as described in Step 8.
-- **Firebase initializes but no data appears**: `GoogleService-Info.plist` is back on disk, but the Xcode project has no entries for it. Carry them over as described in Step 8.
-- **Xcode cannot open the project, or `plutil -lint ios/App/App.xcodeproj/project.pbxproj` reports an error**: A change of Step 7 or Step 8 damaged the project file. Run `cp .spm-migration-backup/scaffold-project.pbxproj ios/App/App.xcodeproj/project.pbxproj` and repeat Steps 7 and 8. Add or replace whole lines and whole blocks only.
-- **Custom Notification Service Extension target is missing**: Targets other than `App` are not created by `npx cap add ios`. The user must create the target again in Xcode and add its source files (Step 8).
+- **Crash reports of the iOS app in Firebase Crashlytics are no longer readable**: The Run Script build phase that uploads the dSYM files still has the path of CocoaPods. See `references/firebase-plugins.md`.
+- **A CI build or a build tool cannot find `App.xcworkspace`**: The workspace is gone. The tool must open `ios/App/App.xcodeproj` (Step 5, item 3).
 - **The user wants to revert**: See "Revert the Migration".
 
 ## Related Skills
 
-- **`capacitor-plugin-spm-support`**: For adding SPM support to a Capacitor **plugin** (not an app). Use this if Step 9 reports a plugin without SPM support and the user controls that plugin's source.
+- **`capacitor-plugin-spm-support`**: For adding SPM support to a Capacitor **plugin** (not an app). Use this if Step 1 finds a plugin without SPM support and the user controls that plugin's source.
 - **`capacitor-plugins`**: For installing or reconfiguring Capacitor plugins after the migration.
-- **`capacitor-app-upgrades`**: If the project is on Capacitor 5 or earlier, upgrade it to Capacitor 6+ first using this skill, then return here. Use it first too when Step 1 finds an iOS project that still has the entry point of Capacitor 8 in a Capacitor 9 app.
+- **`capacitor-app-upgrades`**: If the project is on Capacitor 5 or earlier, upgrade it to Capacitor 6+ first using this skill, then return here.
 - **`capacitor-push-notifications`**: Set up push notifications with `@capacitor-firebase/messaging`. Its version 9 needs Swift Package Manager.
 - **`capacitor-app-development`**: For general Capacitor app development topics, troubleshooting, and best practices after the migration.
