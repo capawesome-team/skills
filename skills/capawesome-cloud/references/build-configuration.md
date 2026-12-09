@@ -20,6 +20,7 @@ The file always sits in the **root of the Git repository**, also when the app li
 
 ```json
 {
+  "$schema": "https://capawesome.io/schemas/capawesome.config.schema.json",
   "cloud": {
     "apps": [
       {
@@ -35,10 +36,11 @@ The file always sits in the **root of the Git repository**, also when the app li
 
 ### Options
 
+- `$schema`: Address of the JSON Schema of the file. Always write this line. An editor then completes the options and marks an unknown key. A build ignores an unknown key without an error. VS Code loads the schema only after the user trusts the domain `capawesome.io` once. Tell the user to do that when VS Code marks the line as untrusted.
 - `cloud.apps[].appId` **(required)**: Capawesome Cloud app ID (UUID).
 - `cloud.apps[].baseDir`: Folder of the app inside the repository. All commands run from here. Default: the root of the repository.
-- `cloud.apps[].dependencyInstallCommand`: Command that installs the dependencies. Default: `npm ci` if a `package-lock.json` exists, otherwise `npm install`. Skipped for native-only projects without a JavaScript toolchain.
-- `cloud.apps[].webBuildCommand`: Command that builds the web assets. Default: `npm run build`. Skipped for native-only projects without a JavaScript toolchain.
+- `cloud.apps[].dependencyInstallCommand`: Command that installs the dependencies. Default: `npm ci` if a `package-lock.json` exists, otherwise `npm install`. The default is skipped for a project without a `package.json`. A custom command always runs.
+- `cloud.apps[].webBuildCommand`: Command that builds the web assets. Default: `npm run capawesome:build` if `package.json` has that script, otherwise `npm run build`. Skipped for native Android and iOS apps.
 - `cloud.apps[].hooks.preBuild`: Command that runs before the build. See [Build Hooks](#build-hooks).
 - `cloud.apps[].hooks.postBuild`: Command that runs after the build. See [Build Hooks](#build-hooks).
 
