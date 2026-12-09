@@ -1,18 +1,19 @@
 # Project Configuration
 
-How a build on Capawesome Cloud finds the app in the repository, installs its dependencies and builds its web assets.
+How a build on Capawesome Cloud finds the app in the repository, installs its dependencies, builds its web assets and runs build hooks.
 
 Capawesome Cloud reads this configuration when it runs a build. The Capawesome CLI does not read it. It has no effect on `apps:liveupdates:upload`, which uploads web assets that are already built.
 
 ## When a Configuration File Is Needed
 
-No file is needed when all three points are true:
+No file is needed when all four points are true:
 
 1. The app is in the root of the Git repository.
 2. The dependencies are installed with npm.
 3. The web assets are built with the `build` script or the `capawesome:build` script of `package.json`.
+4. The build needs no build hook.
 
-Create `capawesome.config.json` in every other case: a monorepo, an app in a subfolder, pnpm, Yarn, bun or a custom build command.
+Create `capawesome.config.json` in every other case: a monorepo, an app in a subfolder, pnpm, Yarn, bun, a custom build command or a build hook.
 
 ## capawesome.config.json
 
@@ -46,8 +47,37 @@ Commit and push the file. A build from a Git reference uses the file that is pus
 | `cloud.apps[].baseDir` | No | Folder of the app inside the repository, relative to the repository root. Every command runs from this folder. | Repository root |
 | `cloud.apps[].dependencyInstallCommand` | No | Command that installs the dependencies. | `npm ci` when a `package-lock.json` file exists, otherwise `npm install` |
 | `cloud.apps[].webBuildCommand` | No | Command that builds the web assets. | `npm run build` |
+| `cloud.apps[].hooks.preBuild` | No | Build hook: command that runs after the dependencies are installed and before the build. | None |
+| `cloud.apps[].hooks.postBuild` | No | Build hook: command that runs after the app is built and signed, before the artifacts are stored. | None |
 
-Both commands are skipped for a native Android or iOS project that has no JavaScript toolchain.
+`dependencyInstallCommand` and `webBuildCommand` are skipped for a native Android or iOS project that has no JavaScript toolchain. The two hooks run for every app type.
+
+Every command runs in a bash shell of its own with `errexit` and `pipefail`. Files a command writes stay for the later steps of the build. Environment variables a command exports do not reach later steps.
+
+## Build Hooks
+
+- The value of a hook is one string that runs as a bash command line. For several steps, add a script file to the repository and call it with `bash <path>`. Start that file with `set -eo pipefail`, because a script file does not get `errexit` and `pipefail` from the hook.
+- Write the names exactly as `preBuild` and `postBuild`. A hook with another name is ignored without an error.
+- A hook that fails also fails the build.
+- Never write into the web assets folder (for example `dist` or `www`) in a `preBuild` hook. Capawesome Cloud skips the web build when that folder already holds files.
+- A hook runs on every build of the app. Read `CI_PLATFORM` and `CI_BUILD_TYPE` (for example `debug` or `app-store`, empty for a web build) in the script to limit it to some builds.
+- The `postBuild` hook gets `CI_IPA_PATH` for an iOS build and `CI_APK_PATH` and `CI_AAB_PATH` for an Android build. A variable is not set when the build has no such file.
+
+```json
+{
+  "cloud": {
+    "apps": [
+      {
+        "appId": "<APP_ID>",
+        "hooks": {
+          "preBuild": "bash scripts/before-build.sh",
+          "postBuild": "bash scripts/after-build.sh"
+        }
+      }
+    ]
+  }
+}
+```
 
 ## Web Build Script
 
