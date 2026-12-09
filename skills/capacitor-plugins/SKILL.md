@@ -214,6 +214,7 @@ Some of these plugins are Premium SDKs. The reference file says which: it then c
 | Android Edge-to-Edge Support | `@capawesome/capacitor-android-edge-to-edge-support` | `references/capawesome-android-edge-to-edge-support.md` |
 | Android Foreground Service | `@capawesome-team/capacitor-android-foreground-service` | `references/capawesome-android-foreground-service.md` |
 | Android Intent Launcher | `@capawesome/capacitor-android-intent-launcher` | `references/capawesome-android-intent-launcher.md` |
+| Android Restore Credentials | `@capawesome/capacitor-android-restore-credentials` | `references/capawesome-android-restore-credentials.md` |
 | Android SMS Retriever | `@capawesome/capacitor-android-sms-retriever` | `references/capawesome-android-sms-retriever.md` |
 | App Icon | `@capawesome/capacitor-app-icon` | `references/capawesome-app-icon.md` |
 | App Integrity | `@capawesome/capacitor-app-integrity` | `references/capawesome-app-integrity.md` |
