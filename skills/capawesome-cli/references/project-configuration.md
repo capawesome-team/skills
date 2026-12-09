@@ -21,6 +21,7 @@ Create the file in the root of the Git repository. This is also true when the ap
 
 ```json
 {
+  "$schema": "https://capawesome.io/schemas/capawesome.config.schema.json",
   "cloud": {
     "apps": [
       {
@@ -42,15 +43,16 @@ Commit and push the file. A build from a Git reference uses the file that is pus
 
 | Option | Required | Description | Default |
 | --- | --- | --- | --- |
+| `$schema` | No | Address of the JSON Schema of the file. Always write this line. An editor then completes the options and marks an unknown key. A build ignores an unknown key without an error. VS Code loads the schema only after the user trusts the domain `capawesome.io` once. Tell the user to do that when VS Code marks the line as untrusted. | None |
 | `cloud.apps` | Yes | Array with one entry per app in the repository. | None |
 | `cloud.apps[].appId` | Yes | ID of the app in Capawesome Cloud (UUID). | None |
 | `cloud.apps[].baseDir` | No | Folder of the app inside the repository, relative to the repository root. Every command runs from this folder. | Repository root |
 | `cloud.apps[].dependencyInstallCommand` | No | Command that installs the dependencies. | `npm ci` when a `package-lock.json` file exists, otherwise `npm install` |
-| `cloud.apps[].webBuildCommand` | No | Command that builds the web assets. | `npm run build` |
+| `cloud.apps[].webBuildCommand` | No | Command that builds the web assets. | `npm run capawesome:build` when `package.json` has that script, otherwise `npm run build` |
 | `cloud.apps[].hooks.preBuild` | No | Build hook: command that runs after the dependencies are installed and before the build. | None |
 | `cloud.apps[].hooks.postBuild` | No | Build hook: command that runs after the app is built and signed, before the artifacts are stored. | None |
 
-`dependencyInstallCommand` and `webBuildCommand` are skipped for a native Android or iOS project that has no JavaScript toolchain. The two hooks run for every app type.
+`webBuildCommand` is skipped for a native Android or iOS app. The default install command is skipped for a project without a `package.json`. A custom `dependencyInstallCommand` always runs. The two hooks run for every app type.
 
 Every command runs in a bash shell of its own with `errexit` and `pipefail`. Files a command writes stay for the later steps of the build. Environment variables a command exports do not reach later steps.
 
