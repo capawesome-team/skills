@@ -5,6 +5,7 @@ How a native build installs dependencies, builds the web assets, and sets the ap
 ## Contents
 
 - capawesome.config.json
+- Build Hooks
 - Monorepos and Subfolders
 - pnpm, Yarn, and bun
 - Web Build Script Priority
@@ -13,7 +14,7 @@ How a native build installs dependencies, builds the web assets, and sets the ap
 
 ## capawesome.config.json
 
-A standard project needs no configuration file. Create `capawesome.config.json` only for a monorepo, an app in a subfolder, another package manager, or custom build commands.
+A standard project needs no configuration file. Create `capawesome.config.json` only for a monorepo, an app in a subfolder, another package manager, custom build commands, or a build hook.
 
 The file always sits in the **root of the Git repository**, also when the app lives in a subfolder. Commit and push it. A Git build reads it from the repository.
 
@@ -38,6 +39,60 @@ The file always sits in the **root of the Git repository**, also when the app li
 - `cloud.apps[].baseDir`: Folder of the app inside the repository. All commands run from here. Default: the root of the repository.
 - `cloud.apps[].dependencyInstallCommand`: Command that installs the dependencies. Default: `npm ci` if a `package-lock.json` exists, otherwise `npm install`. Skipped for native-only projects without a JavaScript toolchain.
 - `cloud.apps[].webBuildCommand`: Command that builds the web assets. Default: `npm run build`. Skipped for native-only projects without a JavaScript toolchain.
+- `cloud.apps[].hooks.preBuild`: Command that runs before the build. See [Build Hooks](#build-hooks).
+- `cloud.apps[].hooks.postBuild`: Command that runs after the build. See [Build Hooks](#build-hooks).
+
+Every command runs from `baseDir` in a bash shell of its own with `errexit` and `pipefail`. Files a command writes stay for the later steps of the build. Environment variables a command exports do not reach later steps. To set a variable for the whole build, use an environment (see `environments.md`).
+
+## Build Hooks
+
+A build hook is a shell command that Capawesome Cloud runs at a fixed point of a build. Hooks work for every app type. Add a `hooks` object to the entry of the app:
+
+```json
+{
+  "cloud": {
+    "apps": [
+      {
+        "appId": "<APP_ID>",
+        "hooks": {
+          "preBuild": "bash scripts/before-build.sh",
+          "postBuild": "bash scripts/after-build.sh"
+        }
+      }
+    ]
+  }
+}
+```
+
+- `preBuild` runs after the dependencies are installed and the native configuration is applied, before the web build, the platform sync and the native build.
+- `postBuild` runs after the app is built and signed, before the artifacts are stored.
+
+Rules:
+
+- The value of a hook is one string that runs as a bash command line. For several steps, add a script file to the repository and call it with `bash <path>`. Start that file with `set -eo pipefail`, because a script file does not get `errexit` and `pipefail` from the hook.
+- Write the names exactly as `preBuild` and `postBuild`. A hook with another name is ignored without an error.
+- A hook that fails also fails the build. After a failed `postBuild` hook no artifact is stored.
+- Never write into the web assets folder (for example `dist` or `www`) in a `preBuild` hook. Capawesome Cloud skips the web build when that folder already holds files.
+- In a Cordova app, change the native project in a Cordova `after_prepare` hook and not in `preBuild`. `cordova prepare` creates the native project after the `preBuild` hook.
+- A hook runs on every build of the app, also on a web build. Read `CI_PLATFORM` and `CI_BUILD_TYPE` in the script to limit it to some builds.
+- The `postBuild` hook gets `CI_IPA_PATH` for an iOS build and `CI_APK_PATH` and `CI_AAB_PATH` for an Android build. A variable is not set when the build has no such file, as for a web build or an iOS simulator build.
+- No hook runs after a failed build or during a store submission. To react to the result of a build or a submission, use a webhook with the `job_finished` event. The user creates it in the Console, see https://capawesome.io/docs/cloud/webhooks/.
+
+Example of `scripts/after-build.sh` as a `postBuild` script that uploads the app to BrowserStack. Store `BROWSERSTACK_USERNAME` as a variable and `BROWSERSTACK_ACCESS_KEY` as a secret of the environment of the build:
+
+```bash
+set -eo pipefail
+
+app_path="${CI_IPA_PATH:-${CI_APK_PATH:-}}"
+if [ -z "$app_path" ]; then
+  exit 0
+fi
+
+curl --fail-with-body --silent --show-error \
+  -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
+  -X POST "https://api-cloud.browserstack.com/app-automate/upload" \
+  -F "file=@$app_path"
+```
 
 ## Monorepos and Subfolders
 

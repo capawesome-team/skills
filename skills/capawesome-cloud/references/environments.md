@@ -26,12 +26,21 @@ Automatically set for every build. Cannot be overridden.
 | `CI_APP_ID`             | `string`  | The app ID.                                          |
 | `CI_BUILD_ID`           | `string`  | Unique build identifier.                             |
 | `CI_BUILD_NUMBER`       | `string`  | Sequential build number (auto-increments).           |
+| `CI_BUILD_TYPE`         | `string`  | Build type the build was started with (e.g., `debug` or `app-store`). Empty for web builds. |
 | `CI_GIT_COMMIT_SHA`     | `string`  | SHA hash of the Git commit.                          |
 | `CI_GIT_COMMIT_MESSAGE` | `string`  | Commit message.                                      |
 | `CI_GIT_REFERENCE`      | `string`  | Git branch or tag name.                              |
 | `CI_GIT_USERNAME`       | `string`  | Username for Git access to the linked repository. Not set when the repository needs no credentials. |
 | `CI_GIT_PASSWORD`       | `string`  | Password or token for Git access to the linked repository. Masked in build logs. Not set when the repository needs no credentials. |
 | `CI_PLATFORM`           | `string`  | Target platform (`ios`, `android`, or `web`).        |
+
+Set for the `postBuild` build hook only (see `build-configuration.md`). A variable is not set when the build has no such file.
+
+| Name          | Type     | Description                                                                 |
+| ------------- | -------- | --------------------------------------------------------------------------- |
+| `CI_IPA_PATH` | `string` | Path of the IPA file of an iOS build.                                       |
+| `CI_APK_PATH` | `string` | Path of the APK file of an Android build. With several application modules, the first one in the order mobile, watch, TV, automotive. |
+| `CI_AAB_PATH` | `string` | Path of the AAB file of an Android build. With several application modules, the first one in the order mobile, watch, TV, automotive. |
 
 ## Reserved Variables
 
