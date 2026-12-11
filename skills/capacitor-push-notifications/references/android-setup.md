@@ -88,7 +88,34 @@ Only apply this if the user explicitly requests to control when the registration
 
 ## Firebase Messaging Version
 
-The plugin uses a default version of `com.google.firebase:firebase-messaging`: `26.0.2` in plugin version 9, `25.0.1` in plugin version 8, `24.1.0` in plugin version 7, `23.4.1` in plugin version 6.
+The plugin states the version of `com.google.firebase:firebase-messaging` that it uses: `26.0.3` in plugin version 9, `25.0.1` in plugin version 8, `24.1.0` in plugin version 7, `23.4.1` in plugin version 6. Change nothing unless the project has a dependency conflict with another plugin.
+
+### Plugin Version 9
+
+The plugin no longer reads the `firebaseMessagingVersion` variable from `android/variables.gradle`. Check whether the project still sets it:
+
+```bash
+grep -n "firebaseMessagingVersion" android/variables.gradle
+```
+
+- **No output**: Change nothing.
+- **A line**: The plugin ignores the value. Another plugin can still read it, for example `@capacitor/push-notifications`. Check with `grep -rn "firebaseMessagingVersion" node_modules --include=build.gradle`. Remove the variable only if this command prints nothing.
+
+Only with a dependency conflict: set the version in `android/app/build.gradle`. Never set a version below `26.0.2`. With an older version a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
+
+```diff
+ dependencies {
++    constraints {
++        implementation('com.google.firebase:firebase-messaging') {
++            version {
++                strictly '26.0.3'
++            }
++        }
++    }
+ }
+```
+
+### Plugin Version 8 and Older
 
 Check whether the project sets its own version:
 
@@ -97,25 +124,16 @@ grep -n "firebaseMessagingVersion" android/variables.gradle
 ```
 
 - **No output**: The default of the plugin applies. Change nothing.
-- **Plugin version 9 and a value below `26.0.2`**: Raise it to `26.0.2`. With an older version a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
+- **Dependency conflict with another plugin**: Only then add the variable to `android/variables.gradle`. Use the default of the installed plugin version. The example is for plugin version 8:
 
   ```diff
    ext {
-  -    firebaseMessagingVersion = '25.0.1'
-  +    firebaseMessagingVersion = '26.0.2'
-   }
-  ```
-
-- **Dependency conflict with another plugin**: Only then add the variable to `android/variables.gradle`. Use the default of the installed plugin version. The example is for plugin version 9:
-
-  ```diff
-   ext {
-  +    firebaseMessagingVersion = '26.0.2'
+  +    firebaseMessagingVersion = '25.0.1'
    }
   ```
 
 ## API Key Restrictions (Plugin Version 9)
 
-With `firebase-messaging` 26.0.2 the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of the Android app has API restrictions, the FCM Registration API and the Firebase Installations API must be on its allowlist. Otherwise topic calls fail.
+From `firebase-messaging` 26.0.2 on, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of the Android app has API restrictions, the FCM Registration API and the Firebase Installations API must be on its allowlist. Otherwise topic calls fail.
 
 The agent cannot check this. Ask the user whether the API key has API restrictions. If yes, the user adds the two APIs to the allowlist of the key in the Google Cloud console.

@@ -132,10 +132,12 @@ Not every browser supports the APIs that push messaging needs. Check before aski
 ```typescript
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
-const { isSupported } = await FirebaseMessaging.isSupported();
+const { isAvailable } = await FirebaseMessaging.isAvailable();
 ```
 
-On iOS, `isSupported()` always returns `true`. On Android it returns `false` on a device without Google Play services since plugin version 9. Before, it always returned `true` on Android.
+`isAvailable()` exists since plugin version 9. On the Web it resolves with `false` if the browser does not have all the APIs or blocks the storage that Firebase Cloud Messaging needs. On Android it resolves with `false` if Google Play services is missing, outdated, disabled or being updated. On iOS it always resolves with `true`.
+
+With plugin version 8 and older, use `isSupported()` in the same way. It is deprecated in plugin version 9 and always returns `true` on Android and iOS.
 
 ## Show a Notification While the Tab Is Not Focused
 

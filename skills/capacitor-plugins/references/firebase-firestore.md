@@ -24,7 +24,7 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-firestore`, set `firebaseFirestoreVersion` in `android/variables.gradle` (default: `27.2.0` with version 9, `26.0.2` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-firestore`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set `firebaseFirestoreVersion` in `android/variables.gradle` (default: `26.0.2`).
 
 ### iOS
 

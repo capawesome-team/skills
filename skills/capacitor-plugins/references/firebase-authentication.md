@@ -24,7 +24,7 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-auth`, set `firebaseAuthVersion` in `android/variables.gradle` (default: `25.0.0` with version 9, `24.0.1` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-auth`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). The same holds for `com.google.android.gms:play-services-auth`, `com.google.android.gms:play-services-games-v2`, `com.google.android.libraries.identity.googleid:googleid` and `com.facebook.android:facebook-login`. With version 8, set `firebaseAuthVersion` in `android/variables.gradle` (default: `24.0.1`).
 
 ### iOS
 
@@ -170,6 +170,8 @@ The pages below describe version 9. In a Capacitor 8 project, read the page of v
 | Custom token | | https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-custom-token.md |
 
 With version 9 on iOS, the Facebook page needs the `Facebook` package trait and puts the URL handler of the Facebook SDK into the `.onOpenURL` modifier in `ios/App/App/App.swift`. The page of version 8 puts it into `ios/App/App/AppDelegate.swift`.
+
+With version 9 on iOS, the plugin limits the Facebook SDK to version 18.0.x. Versions 18.1.0 to 19.0.1 can stop an app from starting after an App Store update. If the app or another package needs a newer version of the Facebook SDK, Swift Package Manager cannot resolve the packages. Tell the user then. Do not change the version rule of the plugin. On Android, version 9 uses `facebook-login` 18.3.0.
 
 With version 9 on Android, the Play Games page needs the `rgcfaIncludePlayGames` variable in `android/variables.gradle`, the `game_services_project_id` string in `android/app/src/main/res/values/strings.xml` and a `meta-data` entry in `android/app/src/main/AndroidManifest.xml`. The page of version 8 only needs the `rgcfaIncludeGoogle` variable.
 

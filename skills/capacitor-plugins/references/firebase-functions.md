@@ -24,7 +24,7 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-functions`, set `firebaseFunctionsVersion` in `android/variables.gradle` (default: `23.0.0` with version 9, `22.1.0` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-functions`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set `firebaseFunctionsVersion` in `android/variables.gradle` (default: `22.1.0`).
 
 ### iOS
 

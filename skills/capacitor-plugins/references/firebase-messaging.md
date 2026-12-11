@@ -61,7 +61,7 @@ A count above `0` means that the file names the switch. The switch is on with `a
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-messaging`, set `firebaseMessagingVersion` in `android/variables.gradle` (default: `26.0.2` with version 9, `25.0.1` with version 8). With version 9, never use a value below `26.0.2`. With an older version a topic call can stay open for good. If `android/variables.gradle` sets a lower value in a Capacitor 9 project, raise it to `26.0.2`. Other plugins can read the same variable.
+Optional. To change the version of `com.google.firebase:firebase-messaging`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). Never set a version below `26.0.2` there. With an older version a topic call can stay open for good. With version 8, set `firebaseMessagingVersion` in `android/variables.gradle` (default: `25.0.1`). Other plugins can read the same variable.
 
 Add the notification icon inside the `<application>` tag of `android/app/src/main/AndroidManifest.xml`. Replace `push_icon_name` with the name of the icon resource. The icon should be white pixels on a transparent background. Without this entry Android uses the app icon, which often shows as a white square.
 
@@ -88,7 +88,7 @@ Optional. To prevent the automatic registration at app start (auto-init), add th
     android:value="false" />
 ```
 
-Version 9, only if the app uses topics: with `firebase-messaging` 26.0.2 the Firebase SDK sends topic requests directly to the FCM Registration API. Tell the user: if the API key of the Android app has API restrictions, the FCM Registration API and the Firebase Installations API must be on its allowlist.
+Version 9, only if the app uses topics: from `firebase-messaging` 26.0.2 on, the Firebase SDK sends topic requests directly to the FCM Registration API. Tell the user: if the API key of the Android app has API restrictions, the FCM Registration API and the Firebase Installations API must be on its allowlist.
 
 ### iOS
 
@@ -276,8 +276,10 @@ await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
 - On the Web, `register()` requests the notification permission if it is not granted or denied yet. It rejects if the permission is denied.
 - `getToken()` also turns FCM auto-init on again. `deleteToken()` stops push notifications for the device, for example after sign-out.
 - `subscribeToTopic()` / `unsubscribeFromTopic()` are Android/iOS only.
-- With version 9 on Android, `subscribeToTopic()`, `unsubscribeFromTopic()` and `deleteToken()` wait for the Firebase SDK, as on iOS. They resolve when the operation is done and reject when it fails. Without a network connection a topic call waits and the SDK tries again later, so do not let the start of the app wait for it. On a device without Google Play services a topic call rejects with `Google Play services are not available on this device.` With version 8 these calls resolved at once on Android.
-- `isSupported()` with version 9 returns `false` on an Android device without Google Play services. With version 8 it always returned `true` on Android. It always returns `true` on iOS.
+- With version 9 on Android, `subscribeToTopic()`, `unsubscribeFromTopic()` and `deleteToken()` wait for the Firebase SDK, as on iOS. They resolve when the operation is done and reject when it fails. Without a network connection a topic call waits and the SDK tries again later, so do not let the start of the app wait for it. On a device without Google Play services a topic call never returns. Call `isAvailable()` first. With version 8 these calls resolved at once on Android.
+- Version 9 has `isAvailable()`. On Android it resolves with `isAvailable: false` if Google Play services is missing, outdated, disabled or being updated. On iOS it always resolves with `true`. On the Web it resolves with `false` if the browser lacks an API or blocks the storage that FCM needs. Call it before the app registers or subscribes. `isSupported()` is deprecated in version 9 and always returns `true` on Android and iOS. With version 8 there is no `isAvailable()`, use `isSupported()` there.
+- `getDeliveredNotifications()`, `removeDeliveredNotifications()` and `removeAllDeliveredNotifications()` are Android/iOS only.
+- Version 9 with the Installation ID flow and callable functions (`@capacitor-firebase/functions`): on Android, a callable function no longer receives an FCM registration token (`instanceIdToken`). On the Web, a call of a callable function can stop the delivery of messages to the FID, because the Firebase JavaScript SDK then requests an FCM registration token on its own. See https://github.com/firebase/firebase-js-sdk/issues/10135. Tell the user if the app uses both on the Web.
 - The `tokenReceived` and `notificationActionPerformed` listeners are Android/iOS only. The `apnsTokenReceived` listener is iOS only. On Android and iOS, `registered` and `unregistered` are only emitted while the switch is on.
 - With the app in the background, `notificationReceived` is only called for data push notifications on Android and for silent push notifications on iOS.
 - Notification channels (`createChannel()`, `deleteChannel()`, `listChannels()`) are Android only. With version 8 they need Android SDK 26 or newer.

@@ -24,7 +24,7 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 ### Android
 
-Optional. To change the version of `com.google.firebase:firebase-analytics`, set `firebaseAnalyticsVersion` in `android/variables.gradle` (default: `24.0.0` with version 9, `23.0.0` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-analytics`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set `firebaseAnalyticsVersion` in `android/variables.gradle` (default: `23.0.0`).
 
 To disable Analytics data collection or Advertising ID collection, see [Configure Analytics data collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=android).
 

@@ -41,7 +41,9 @@ Apply the plugin in the app-level Gradle file `android/app/build.gradle`:
 +apply plugin: 'com.google.firebase.crashlytics'
 ```
 
-Optional. To change the version of `com.google.firebase:firebase-crashlytics`, set `firebaseCrashlyticsVersion` in `android/variables.gradle` (default: `21.0.1` with version 9, `20.0.3` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-crashlytics`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set `firebaseCrashlyticsVersion` in `android/variables.gradle` (default: `20.0.3`).
+
+Version 9 uses `firebase-crashlytics` 21.1.1. On Android 17 or newer, the Crashlytics SDK can upload a heap dump after the app ran out of memory or was ended by the memory limiter. It only does this if the settings that the SDK fetches from the Crashlytics server turn heap dump collection on. A heap dump is a copy of the memory of the app and can contain user data. The SDK does not upload it on a metered network, and not while data collection is turned off with `setEnabled()`. Tell the user about this if the app must not send such data.
 
 ### iOS
 

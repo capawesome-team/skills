@@ -26,7 +26,7 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 Google Analytics is required for conditional targeting of app instances to user properties and audiences. If the app uses conditions, also install `@capacitor-firebase/analytics` (see [firebase-analytics.md](firebase-analytics.md)).
 
-Optional. To change the version of `com.google.firebase:firebase-config`, set `firebaseConfigVersion` in `android/variables.gradle` (default: `24.0.1` with version 9, `23.0.1` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-config`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set `firebaseConfigVersion` in `android/variables.gradle` (default: `23.0.1`).
 
 ### iOS
 

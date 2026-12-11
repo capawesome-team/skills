@@ -7,7 +7,8 @@ API reference: https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messagin
 | API | Android | iOS | Web |
 | --- | ------- | --- | --- |
 | `checkPermissions()`, `requestPermissions()` | Yes | Yes | Yes |
-| `isSupported()` | `false` without Google Play services (plugin 9). Always `true` before | Always `true` | Yes |
+| `isAvailable()` (plugin 9.0.0+) | `false` if Google Play services is missing, outdated, disabled or being updated | Always `true` | `false` if the browser lacks an API or blocks the storage that FCM needs |
+| `isSupported()` (deprecated in plugin 9) | Always `true` | Always `true` | Yes |
 | `register(...)`, `unregister()` (plugin 9.0.0+) | With the switch on | With the switch on | Yes |
 | `registered` and `unregistered` listeners (plugin 9.0.0+) | With the switch on | With the switch on | Yes |
 | `getToken(...)`, `deleteToken()` (deprecated in plugin 9) | With the switch off | With the switch off | Yes |
@@ -190,9 +191,9 @@ import { Capacitor } from '@capacitor/core';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
 const initializePushNotifications = async (): Promise<void> => {
-  const { isSupported } = await FirebaseMessaging.isSupported();
-  if (!isSupported) {
-    console.warn('Push notifications are not supported on this device');
+  const { isAvailable } = await FirebaseMessaging.isAvailable();
+  if (!isAvailable) {
+    console.warn('Push notifications are not available on this device');
     return;
   }
 
@@ -314,7 +315,7 @@ Things to know for plugin version 9:
 
 - Without a network connection, or while the server cannot be reached, the call waits and the Firebase SDK tries again later. Never let the start of the app wait for a topic call. Do not `await` it in the startup path.
 - An invalid topic name rejects with the error of the Firebase SDK.
-- On an Android device without Google Play services the call rejects with `Google Play services are not available on this device.`
+- On an Android device without Google Play services the call never returns. Call `isAvailable()` first and skip the topic call if it resolves with `false`.
 - In the Installation ID flow, subscribe to the topics again when the FID changes.
 
 ### Notification Channels (Android SDK 26+ Only)

@@ -150,6 +150,40 @@ if (Capacitor.getPlatform() === 'web') {
 
 The plugins use the `firebase` package only on the Web. On Android and iOS they use the native Firebase SDKs. The bundler of the app still looks for the package when it builds the app, so keep it installed. An app that only runs on Android and iOS can leave it out if the bundler is told to skip it. See https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md.
 
+## Version of an Android library
+
+Only if the app needs another version of a native Android library than the plugin states, for example to solve a conflict with another library. The reference file of each plugin names the library.
+
+### Version 9
+
+The plugin states the version itself. It no longer reads a variable such as `firebaseMessagingVersion` from `android/variables.gradle`. Set the version in `android/app/build.gradle`. Replace the library and `<version>`:
+
+```diff
+ dependencies {
++    constraints {
++        implementation('com.google.firebase:firebase-messaging') {
++            version {
++                strictly '<version>'
++            }
++        }
++    }
+ }
+```
+
+If `android/variables.gradle` still sets such a variable, the plugin ignores it. Remove the line only if no other plugin reads the variable. Check with the name of the variable:
+
+```bash
+grep -rn "firebaseMessagingVersion" node_modules --include=build.gradle
+```
+
+If the command prints a line, keep the variable.
+
+This holds for the Firebase, Google Play services, Google Identity and Facebook libraries. The plugins still read the variables of the AndroidX libraries, for example `androidxCredentialsVersion` and `androidxCredentialsPlayServicesAuthVersion` in `@capacitor-firebase/authentication`.
+
+### Version 8
+
+Set the variable that the reference file of the plugin names in `android/variables.gradle`.
+
 ## Firebase Emulator on Android
 
 Only if the app calls `useEmulator()` of a plugin (Authentication, Firestore, Functions or Storage) in a Capacitor 9 project.

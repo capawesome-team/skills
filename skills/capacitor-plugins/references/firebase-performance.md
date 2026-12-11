@@ -26,7 +26,7 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 Add the Performance Monitoring Gradle plugin. Follow [Add the Performance Monitoring plugin to your app](https://firebase.google.com/docs/perf-mon/get-started-android#add-perfmon-plugin). It adds a `com.google.firebase:perf-plugin` classpath line to `android/build.gradle` and applies the plugin `com.google.firebase.firebase-perf` in `android/app/build.gradle`. Take the plugin version from that page.
 
-Optional. To change the version of `com.google.firebase:firebase-perf`, set `firebasePerfVersion` in `android/variables.gradle` (default: `23.0.1` with version 9, `22.0.4` with version 8).
+Optional. To change the version of `com.google.firebase:firebase-perf`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set `firebasePerfVersion` in `android/variables.gradle` (default: `22.0.4`).
 
 ### iOS
 

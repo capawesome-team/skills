@@ -26,10 +26,10 @@ This installs version 9, the version for Capacitor 9. The plugin major must matc
 
 The plugin uses the Play Integrity provider. The user must set it up in the Firebase console. See [Set up your Firebase project](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup).
 
-Optional Gradle variables in `android/variables.gradle`:
+Optional. To change the version of `com.google.firebase:firebase-appcheck-playintegrity` or `com.google.firebase:firebase-appcheck-debug`: with version 9, see "Version of an Android library" in [Firebase SDK Setup](firebase-sdk-setup.md). With version 8, set these variables in `android/variables.gradle`:
 
-- `firebaseAppCheckPlayIntegrityVersion`: version of `com.google.firebase:firebase-appcheck-playintegrity` (default: `20.1.0` with version 9, `19.0.1` with version 8)
-- `firebaseAppCheckDebugVersion`: version of `com.google.firebase:firebase-appcheck-debug` (default: `20.1.0` with version 9, `19.0.1` with version 8)
+- `firebaseAppCheckPlayIntegrityVersion`: version of `com.google.firebase:firebase-appcheck-playintegrity` (default: `19.0.1`)
+- `firebaseAppCheckDebugVersion`: version of `com.google.firebase:firebase-appcheck-debug` (default: `19.0.1`)
 
 ### iOS
 
@@ -160,7 +160,7 @@ await FirebaseAppCheck.addListener('tokenChanged', (event) => {
 - With version 9, call `initialize()` at app start, before any other Firebase call. Until then no App Check token is available on Android and iOS. On iOS, `getToken()` rejects with `App Check has not been initialized.` and the other Firebase products send their requests without a valid token.
 - The `provider` option of `initialize()` is Web only. It accepts a `ReCaptchaV3Provider`, `ReCaptchaEnterpriseProvider` or `CustomProvider` instance. Import these classes from `firebase/app-check`, not from the plugin.
 - With version 9, `provider` is required on the Web. Without it `initialize()` rejects with `provider must be provided.` With version 8 it is optional and the plugin uses reCAPTCHA v3 with the deprecated `siteKey` option. Version 9 has no `siteKey` option.
-- For emulators, simulators and other unverified devices, pass `debugToken: true` to `initialize()`. On Web, `debugToken` also accepts a predefined token string. With version 9, an iOS simulator needs `debugToken`, because App Attest does not work on a simulator.
+- For emulators, simulators and other unverified devices, pass `debugToken: true` to `initialize()`. On Web, `debugToken` also accepts a predefined token string. With version 9, an iOS simulator needs `debugToken`, because App Attest does not work on a simulator. Without it, `getToken()` rejects with the error code `UNAVAILABLE` on a simulator or a device without App Attest.
 - For Android debug: run `adb logcat | grep DebugAppCheckProvider` to get the debug secret. Register it in the Firebase console under **App Check** > **Manage debug tokens**.
 - For iOS debug with version 9: start the app from Xcode and let it request a token, for example with `getToken()`. Search the Xcode console for `App Check debug token`. Register the token in the Firebase console under **App Check** > **Manage debug tokens**.
 - Do not use `debugToken` in production. The `debug` option is deprecated in version 8 and removed in version 9. Use `debugToken: true`. With `debug: true`, version 9 does not use the debug provider.
