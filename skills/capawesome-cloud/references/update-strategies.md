@@ -127,7 +127,30 @@ App.addListener("resume", async () => {
 
 ## Advanced: Manual Fetch + Download
 
-For full control over the update flow without using `sync()`:
+Use this only when the app must decide between the download and the apply step, for example with a prompt or a check of the custom properties. Otherwise use Manual Sync. Set `autoUpdateStrategy: "none"` when using this approach.
+
+The code depends on the installed plugin version. Read it with `npm ls @capawesome/capacitor-live-update` (Cordova: `npm ls @capawesome/cordova-live-update`). Never update the Capacitor plugin to 9.x in a Capacitor 6, 7 or 8 app to get `downloadLatestBundle()`. Version 9.x needs Capacitor 9.
+
+**Capacitor plugin 9.0.0 or newer, Cordova plugin 0.3.0 or newer:** use `downloadLatestBundle()`. It checks for the latest bundle, downloads it and verifies it:
+
+```typescript
+import { LiveUpdate } from "@capawesome/capacitor-live-update";
+
+const downloadAndApply = async () => {
+  const { bundleId } = await LiveUpdate.downloadLatestBundle();
+  if (!bundleId) return;
+
+  const shouldInstall = confirm("A new update is ready. Install now?");
+  if (shouldInstall) {
+    await LiveUpdate.setNextBundle({ bundleId });
+    await LiveUpdate.reload();
+  }
+};
+```
+
+`bundleId` is `null` if there is no new bundle. Keep the `if (!bundleId) return;` line, because `setNextBundle()` with `null` resets the app to the built-in bundle. With these versions, the code for older versions does nothing for a bundle on Capawesome Cloud.
+
+**Capacitor plugin 8.x or older, Cordova plugin 0.2.x or older:** use `fetchLatestBundle()` and `downloadBundle()`:
 
 ```typescript
 import { LiveUpdate } from "@capawesome/capacitor-live-update";
@@ -154,7 +177,7 @@ const checkAndApply = async () => {
 };
 ```
 
-Set `autoUpdateStrategy: "none"` when using this approach. `downloadBundle()` fails with the error code `BUNDLE_ALREADY_EXISTS` when the bundle was downloaded before. Check `getDownloadedBundles()` first, or catch the error and continue with `setNextBundle()`.
+`downloadBundle()` fails with the error code `BUNDLE_ALREADY_EXISTS` when the bundle was downloaded before. Check `getDownloadedBundles()` first, or catch the error and continue with `setNextBundle()`.
 
 ## Cordova Variants
 
@@ -215,3 +238,24 @@ document.addEventListener("deviceready", async () => {
   });
 });
 ```
+
+### Manual Fetch + Download (Cordova)
+
+Set `AUTO_UPDATE_STRATEGY=none` in `config.xml`. This code needs version 0.3.0 or newer of the Cordova plugin:
+
+```javascript
+document.addEventListener("deviceready", async () => {
+  await cordova.plugins.LiveUpdate.ready();
+
+  const { bundleId } = await cordova.plugins.LiveUpdate.downloadLatestBundle();
+  if (!bundleId) return;
+
+  const shouldInstall = confirm("A new update is ready. Install now?");
+  if (shouldInstall) {
+    await cordova.plugins.LiveUpdate.setNextBundle({ bundleId });
+    await cordova.plugins.LiveUpdate.reload();
+  }
+});
+```
+
+With version 0.2.x or older, take the code for older versions from [Advanced: Manual Fetch + Download](#advanced-manual-fetch--download). Remove the `import` line, replace `LiveUpdate` with `cordova.plugins.LiveUpdate`, and run the body of `checkAndApply` inside the `deviceready` listener after `ready()`.
