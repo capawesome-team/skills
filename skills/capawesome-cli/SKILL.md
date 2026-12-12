@@ -145,9 +145,9 @@ The CLI reads the remote `origin` and uses the first Git connection of the organ
 
 ### Step 5: Configure the Build (Optional)
 
-Skip this step when the app is in the root of the repository, uses npm and builds its web assets with the `build` script of `package.json`.
+Skip this step when the app is in the root of the repository, uses npm, builds its web assets with the `build` script of `package.json` and needs no build hook.
 
-For a monorepo, an app in a subfolder, pnpm, Yarn, bun or a custom build command, read `references/project-configuration.md` and create `capawesome.config.json` in the root of the Git repository.
+For a monorepo, an app in a subfolder, pnpm, Yarn, bun, a custom build command or a build hook, read `references/project-configuration.md` and create `capawesome.config.json` in the root of the Git repository.
 
 ### Step 6: Run CLI Commands
 

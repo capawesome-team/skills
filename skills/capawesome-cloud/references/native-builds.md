@@ -344,6 +344,7 @@ Do these only when the project or the user needs them:
 
 - **Environment variables and secrets**: read `environments.md`.
 - **Monorepo, app in a subfolder, pnpm, Yarn, bun, custom build commands**: create `capawesome.config.json`. Read `build-configuration.md`.
+- **A command before or after the build**, for example to upload the finished app to a test service: add a build hook to `capawesome.config.json`. Read the Build Hooks part of `build-configuration.md`.
 - **Another app name or package name per build**: use a native configuration. Read `build-configuration.md`.
 - **Version numbers and other native settings**: use Trapeze. Read `build-configuration.md` and `build-guides.md`.
 - **Xcode, Node.js, or Java version**: read `build-stacks.md`.

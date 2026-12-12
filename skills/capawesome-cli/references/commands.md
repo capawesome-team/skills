@@ -1366,12 +1366,12 @@ Options for native versions. Several commands below share them:
 
 | Option | Description |
 | --- | --- |
-| `--android-min` | Minimum Android version code (`versionCode`) that the bundle supports. |
-| `--android-max` | Maximum Android version code (`versionCode`) that the bundle supports. |
-| `--android-eq` | Exact Android version code of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle. |
-| `--ios-min` | Minimum iOS bundle version (`CFBundleVersion`) that the bundle supports. |
-| `--ios-max` | Maximum iOS bundle version (`CFBundleVersion`) that the bundle supports. |
-| `--ios-eq` | Exact iOS bundle version of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle. |
+| `--android-min` | Minimum Android version that the bundle supports. A version name (`versionName`) such as `1.2.3`, or a version code (`versionCode`) if the app still uses version codes. |
+| `--android-max` | Maximum Android version that the bundle supports. A version name (`versionName`) such as `1.2.3`, or a version code (`versionCode`) if the app still uses version codes. |
+| `--android-eq` | Exact Android version of the native binary that already includes this bundle. A version name (`versionName`) such as `1.2.3`, or a version code (`versionCode`) if the app still uses version codes. Devices on that version do not download it while they run their built-in bundle. |
+| `--ios-min` | Minimum iOS version that the bundle supports. A version name (`CFBundleShortVersionString`) such as `1.2.3`, or a version code (`CFBundleVersion`) if the app still uses version codes. |
+| `--ios-max` | Maximum iOS version that the bundle supports. A version name (`CFBundleShortVersionString`) such as `1.2.3`, or a version code (`CFBundleVersion`) if the app still uses version codes. |
+| `--ios-eq` | Exact iOS version of the native binary that already includes this bundle. A version name (`CFBundleShortVersionString`) such as `1.2.3`, or a version code (`CFBundleVersion`) if the app still uses version codes. Devices on that version do not download it while they run their built-in bundle. |
 | `--electron-min` | Minimum Electron app version (`version` in `electron/package.json`) that the bundle supports. Format `major[.minor[.patch]]`. No prerelease suffix. |
 | `--electron-max` | Maximum Electron app version that the bundle supports. Same format. |
 | `--electron-eq` | Exact Electron app version of the native binary that already includes this bundle. Same format. |
@@ -1520,7 +1520,7 @@ npx @capawesome/cli apps:liveupdates:rollout --app-id <APP_ID> --channel <CHANNE
 Set the native version limits of a web build. This command never asks. It fails when `--app-id` or `--build-id` is missing.
 
 ```bash
-npx @capawesome/cli apps:liveupdates:setnativeversions --app-id <APP_ID> --build-id <BUILD_ID> --android-min 10 --ios-min 10
+npx @capawesome/cli apps:liveupdates:setnativeversions --app-id <APP_ID> --build-id <BUILD_ID> --android-min 1.2.0 --ios-min 1.2.0
 ```
 
 | Option | Type | Required | Description and terminal question |

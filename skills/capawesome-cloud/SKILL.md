@@ -186,7 +186,7 @@ Read `references/native-builds.md` for the full procedure. It covers:
 - The first unsigned build (Android `debug`, iOS `simulator`)
 - Reading the build state, the logs, and the failure summary
 - Downloading artifacts, running a build on an emulator or simulator, and share links
-- Signing certificates, environments, native configurations, and build settings
+- Signing certificates, environments, native configurations, build hooks, and build settings
 
 Facts to keep in mind:
 
