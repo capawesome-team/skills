@@ -98,12 +98,14 @@ Otherwise, in `android/app/build.gradle`, update the `release` build type. Repla
    - Read the plugin's README in `node_modules/<package>/README.md` and search for a `Proguard`, `ProGuard` or `R8` section.
    - For Capawesome, Capacitor Firebase, Capacitor MLKit and RevenueCat plugins, the `capacitor-plugins` skill ships a reference file per plugin in its `references/` directory with the same section.
 
-   Most plugins ship no rules of their own because the Capacitor consumer rules cover them. A plugin documents a rule only when it relies on reflection or serialization. Example for the Capawesome SQLite plugin:
+   Most plugins ship no rules of their own because the Capacitor consumer rules cover them. A plugin documents a rule only when it relies on reflection or serialization and does not ship the rule itself. Example for the Capawesome SQLite plugin below version 0.6.0:
 
    ```diff
    +# Capawesome plugins that rely on reflection
    +-keep class io.capawesome.capacitorjs.plugins.** { *; }
    ```
+
+   Read the plugin version from the `version` field of `node_modules/@capawesome-team/capacitor-sqlite/package.json`. Since version 0.6.0 the SQLite plugin ships its rules. Then add the rule only if another installed Capawesome plugin documents it.
 
 3. Do not add rules for `com.getcapacitor.**` classes, `@JavascriptInterface` methods, Firebase or Play Services. `@capacitor/android` declares its own consumer rules that keep every class annotated with `@CapacitorPlugin` together with its `@PluginMethod`, `@PermissionCallback` and `@ActivityCallback` methods. AGP's default rules keep `@JavascriptInterface` methods, and the large SDKs ship consumer rules of their own. The one exception is item 4.
 
@@ -152,7 +154,7 @@ If the build fails with `Missing class` errors, R8 writes a ready-to-paste file 
 | The plugin compiles against the library as `compileOnly` and probes for it at runtime with `Class.forName` (optional backend) | Add the `-dontwarn` rule to `android/app/proguard-rules.pro`. |
 | The plugin calls the class unconditionally | Do **not** add `-dontwarn`. Add the missing dependency to `android/app/build.gradle` instead, or the app throws `NoClassDefFoundError` at runtime. |
 
-Known optional backends:
+Known optional backends, for the Capawesome SQLite plugin below version 0.6.0:
 
 ```diff
 +# Optional SQLite backends that the Capawesome SQLite plugin probes for at runtime
@@ -160,7 +162,7 @@ Known optional backends:
 +-dontwarn net.zetetic.database.**
 ```
 
-The Capawesome SQLite plugin compiles against both SQLCipher (`net.zetetic.database.**`) and requery's `sqlite-android` (`io.requery.android.database.**`) and bundles only the one selected in `android/variables.gradle`, so both `-dontwarn` lines are correct for that plugin.
+Below version 0.6.0, the Capawesome SQLite plugin compiles against both SQLCipher (`net.zetetic.database.**`) and requery's `sqlite-android` (`io.requery.android.database.**`) and bundles only the one selected in `android/variables.gradle`, so both `-dontwarn` lines are correct for that plugin. Since version 0.6.0 the plugin ships the `-dontwarn` lines for its optional backends, and R8 reports no missing class for it.
 
 Rebuild after every rule change until `assembleRelease` succeeds.
 
