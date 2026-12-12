@@ -7,16 +7,16 @@ Native push notifications via FCM (Android) and APNs (iOS).
 **Platforms:** Android, iOS
 **Documentation:** https://capacitorjs.com/docs/apis/push-notifications
 
-This plugin returns the APNs token on iOS and the FCM token on Android. To get an FCM token on iOS too, or to support the Web, use `@capacitor-firebase/messaging` (see [firebase-messaging.md](firebase-messaging.md)) and the `capacitor-push-notifications` skill. Do not install both plugins.
+This plugin returns the APNs token on iOS and the FCM token on Android. To reach iOS devices through Firebase Cloud Messaging too, or to support the Web, use `@capacitor-firebase/messaging` (see [firebase-messaging.md](firebase-messaging.md)) and the `capacitor-push-notifications` skill. Its version 9 registers a device with a Firebase Installation ID. The FCM token is deprecated there and is the only way in older versions. Do not install both plugins.
 
 ## Installation
 
 ```bash
-npm install @capacitor/push-notifications@8
+npm install @capacitor/push-notifications@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
@@ -40,6 +40,8 @@ func application(_ application: UIApplication, didFailToRegisterForRemoteNotific
   NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
 }
 ```
+
+The two methods go into `AppDelegate.swift` in every Capacitor version. In a Capacitor 9 project the app starts from `ios/App/App/App.swift`, and that file attaches the `AppDelegate`. Never add the methods to `App.swift`.
 
 ### Android
 
@@ -74,7 +76,9 @@ Sets how a push notification is shown while the app is in the foreground. In `ca
 }
 ```
 
-- `presentationOptions` (string[]): `badge` (iOS only), `sound`, `banner`, `list` and `alert`. `alert` is deprecated on iOS. Use `banner` and `list` there. On Android, `banner` and `list` behave like `alert`. An empty array shows nothing.
+- `presentationOptions` (string[]): `badge` (iOS only), `sound`, `banner`, `list` and `alert`. An empty array shows nothing.
+- `alert` on iOS: plugin version 9 no longer supports it. Use `banner` and `list`. If an older configuration has `alert`, replace it with `banner` and `list` when the project moves to Capacitor 9. In plugin version 8 and older, `alert` is deprecated on iOS and still works.
+- `alert` on Android: it still works. `banner` and `list` behave like `alert` there.
 
 ## Usage
 
@@ -110,6 +114,7 @@ if (permission.receive === 'granted') {
 
 - Add the listeners before `register()` is called.
 - On iOS, the token of the `registration` event is the APNs token. On Android it is the FCM token.
+- The official guide https://capacitorjs.com/docs/guides/push-notifications-firebase adds the Firebase SDK to the iOS app by hand to get an FCM token on iOS. In a Capacitor 9 project that guide has one more step: it turns off Firebase method swizzling with the key `FirebaseAppDelegateProxyEnabled` in `ios/App/App/Info.plist`. Without it the `registration` event can stay away without an error. Follow the section "Disable Firebase method swizzling (Capacitor 9)" of the guide when the app uses that setup. This step belongs to `@capacitor/push-notifications` with that guide. For `@capacitor-firebase/messaging`, follow the README of that plugin.
 - iOS does not support silent/background push via this plugin.
 - Android won't trigger callbacks for data-only notifications if app is killed.
 - `createChannel()`, `deleteChannel()` and `listChannels()` are Android only (Android 8, SDK 26, or newer).

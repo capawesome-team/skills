@@ -46,6 +46,7 @@ TypeScript is preferred because it enables IDE autocompletion and type checking 
 | `overrideUserAgent` | `string` | User agent of the WebView. |
 | `appendUserAgent` | `string` | String to append to the original user agent. Ignored if `overrideUserAgent` is used. |
 | `includePlugins` | `string[]` | Allowlist of plugin package names for `npx cap sync`. If unset, Capacitor reads the plugins from `package.json`. |
+| `forceCordovaInclusion` | `boolean` | Include the Cordova support libraries also when no Cordova plugin is installed. Default `false`. Since Capacitor 9. |
 
 `backgroundColor`, `zoomEnabled`, `initialFocus`, `loggingBehavior`, `overrideUserAgent`, `appendUserAgent` and `includePlugins` can also be set under `android` or `ios`. The platform value overrides the global one.
 
@@ -106,11 +107,12 @@ Options of the plugins that ship with `@capacitor/core`:
 
 | Plugin | Option | Description |
 | ------ | ------ | ----------- |
-| `SystemBars` | `insetsHandling` | `'native'`, `'css'` (default in Capacitor 8) or `'disable'`. Android only. See `references/edge-to-edge.md`. |
+| `SystemBars` | `insetsHandling` | `'native'` (default in Capacitor 9), `'css'` (default in Capacitor 8) or `'disable'`. `'native'` does not inject the `--safe-area-inset-*` CSS variables. Android only. See `references/edge-to-edge.md`. |
 | `SystemBars` | `initialViewportFitValueHint` | `'auto'`, `'contain'` or `'cover'`. A hint for the initial `viewport-fit` value to prevent layout jumps. Android only. |
 | `SystemBars` | `style` | `'DARK'`, `'LIGHT'` or `'DEFAULT'`. The style of the text and icons of the system bars. |
 | `SystemBars` | `hidden` | Hide the system bars on start. Default `false`. |
 | `SystemBars` | `animation` | `'FADE'` (default) or `'NONE'`. iOS only. |
+| `SystemBars` | `disabled` | Prevent the plugin from loading on iOS and Android. Its methods then fail as unimplemented. On Android this also turns off the handling of the safe area insets. Default `false`. Since Capacitor 9.1.0. |
 | `CapacitorHttp` | `enabled` | Let `CapacitorHttp` override the global `fetch` and `XMLHttpRequest` on native. Default `false`. |
 | `CapacitorCookies` | `enabled` | Let `CapacitorCookies` override the global `document.cookie` on native. Default `false`. |
 
@@ -171,19 +173,19 @@ const config: CapacitorConfig = {
 
 ## Swift Package Manager Options
 
-For iOS projects that use Swift Package Manager, Capacitor 8 has experimental options under `experimental.ios.spm`:
+For iOS projects that use Swift Package Manager, Capacitor 8 and 9 have experimental options under `experimental.ios.spm`:
 
 ```typescript
 const config: CapacitorConfig = {
   experimental: {
     ios: {
       spm: {
-        swiftToolsVersion: '5.9',
+        swiftToolsVersion: '6.1',
         packageTraits: {
-          '@capacitor-firebase/analytics': ['.defaults'],
+          '@capacitor-firebase/analytics': ['AnalyticsWithoutAdIdSupport'],
         },
         packageOptions: {
-          '@capacitor-firebase/messaging': { symlink: true },
+          '@capacitor-firebase/app-check': { symlink: true },
         },
       },
     },
@@ -191,11 +193,19 @@ const config: CapacitorConfig = {
 };
 ```
 
-- **`swiftToolsVersion`** (since 8.3.0): The Swift tools version in the `Package.swift` header. Default `'5.9'`. Capacitor does not officially support Swift 6 yet.
+- **`swiftToolsVersion`** (since 8.3.0): The Swift tools version in the `Package.swift` header. Default `'5.9'`. Capacitor does not officially support Swift 6 yet. Set `'6.1'` only when a plugin asks for package traits.
 - **`packageTraits`** (since 8.3.0): Package traits per plugin ID. It requires `swiftToolsVersion` `'6.1'` or higher. Include `.defaults` to keep the default traits of a package.
 - **`packageOptions`** (since 8.4.0): Options per plugin ID. `symlink: true` creates a symlink to the plugin folder, which helps when plugin names conflict. `moduleAliases` avoids target name conflicts in dependencies.
 
 Only add these options when a plugin's documentation asks for them.
+
+The example shows what version 9 of the `@capacitor-firebase/*` plugins asks for:
+
+- The trait `AnalyticsWithoutAdIdSupport` of `@capacitor-firebase/analytics` turns off the IDFA collection.
+- `symlink: true` is needed for `@capacitor-firebase/app-check`, and for `@capacitor-firebase/app` when `@capacitor/app` is installed too. In a Capacitor 9 project the `symlink` option needs Capacitor CLI 9.1.0 or later. Read the installed version from `version` in `node_modules/@capacitor/cli/package.json`.
+- The other Firebase plugins of version 9 need no `symlink` entry. Remove an entry that an older setup added for them. With Capacitor CLI 9.0.0 such an entry stops the iOS build.
+
+In a Capacitor 8 project, version 8 of the Firebase plugins asks for a `symlink` entry per plugin. The reference files of the `capacitor-plugins` skill name the options of each plugin and version.
 
 ## Environment-Specific Configuration
 

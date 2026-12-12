@@ -2,7 +2,47 @@
 
 Apply the sections in this order. The Firebase project, the `GoogleService-Info.plist` file and the APNs key are covered in `references/firebase-setup.md`.
 
-## Swift Package Manager: Avoid the Package Identity Collision
+## Swift Package Manager
+
+The rules differ by plugin version. Read the major version of `@capacitor-firebase/messaging` from `package.json`. It is `9` in a Capacitor 9 project and `8` in a Capacitor 8 project. Apply only the subsection of that version.
+
+### Plugin Version 9: Swift Package Manager Only
+
+Plugin version 9 has no CocoaPods support, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13.
+
+1. If `ios/App/Podfile` exists, stop. The project uses CocoaPods. Move it to Swift Package Manager with the `capacitor-app-spm-migration` skill, then return here.
+2. Plugin version 9 needs **no** `packageOptions` entry. Never add one for `@capacitor-firebase/messaging`. With Capacitor CLI 9.0.0 the entry stops the iOS build.
+3. Check whether an older setup left an entry:
+
+   ```bash
+   grep -n "capacitor-firebase/messaging" capacitor.config.ts capacitor.config.json 2>/dev/null
+   ```
+
+   If a line under `experimental.ios.spm.packageOptions` is printed, remove the entry of this plugin. In `capacitor.config.ts`:
+
+   ```diff
+            packageOptions: {
+   -          '@capacitor-firebase/messaging': {
+   -            symlink: true,
+   -          },
+            },
+   ```
+
+   In `capacitor.config.json`, remove the same entry and keep the JSON valid:
+
+   ```diff
+            "packageOptions": {
+   -          "@capacitor-firebase/messaging": {
+   -            "symlink": true
+   -          }
+            }
+   ```
+
+   Remove only the entry of `@capacitor-firebase/messaging`. The entry `/// <reference types="@capacitor-firebase/messaging" />` and the `plugins.FirebaseMessaging` object are something else and stay. Two Firebase plugins still need a `symlink` entry in version 9: `@capacitor-firebase/app-check`, and `@capacitor-firebase/app` when `@capacitor/app` is installed too. Keep those entries. They need Capacitor CLI 9.1.0 or later.
+
+Then continue with the section "AppDelegate.swift".
+
+### Plugin Version 8 or Older: Avoid the Package Identity Collision
 
 Skip this section if `ios/App/Podfile` exists (CocoaPods project).
 
@@ -57,10 +97,12 @@ If the `experimental.ios.spm.packageOptions` object already exists, add only the
 
 ## AppDelegate.swift
 
-Add the following three methods to `ios/App/App/AppDelegate.swift` inside the `AppDelegate` class body. If a method with the same signature already exists, add only the `NotificationCenter.default.post(...)` line to it:
+Add the following three methods to `ios/App/App/AppDelegate.swift` inside the `AppDelegate` class body. If a method with the same signature already exists, add only the `NotificationCenter.default.post(...)` line to it.
+
+The diff shows the class line of a Capacitor 9 project. In a Capacitor 8 project or older, the line reads `class AppDelegate: UIResponder, UIApplicationDelegate {`. Never change the class line. Add only the methods:
 
 ```diff
- class AppDelegate: UIResponder, UIApplicationDelegate {
+ class AppDelegate: NSObject, UIApplicationDelegate {
 
 +    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
 +        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
@@ -77,13 +119,41 @@ Add the following three methods to `ios/App/App/AppDelegate.swift` inside the `A
  }
 ```
 
-These methods tell the plugin about new APNs device tokens and incoming push notifications. They stay in `AppDelegate.swift` also in a project that uses the UIScene lifecycle of Capacitor 8.5. The remote notification callbacks keep working there.
+These methods tell the plugin about new APNs device tokens and incoming push notifications. They stay in `AppDelegate.swift` in every project:
+
+- **Capacitor 9**: The app starts from the SwiftUI `App` struct in `ios/App/App/App.swift`. That file attaches the `AppDelegate` with `@UIApplicationDelegateAdaptor`, so the remote notification callbacks still reach `AppDelegate.swift`. Never add the three methods to `App.swift` or `SceneDelegate.swift`.
+- **Capacitor 8.5 with the UIScene lifecycle**: The remote notification callbacks keep working in `AppDelegate.swift`.
 
 ## Combined Usage with @capacitor-firebase/authentication
 
 Skip this section if `@capacitor-firebase/authentication` is not in `package.json`.
 
-Add the following to `ios/App/App/AppDelegate.swift`:
+**Plugin version 9:** There is nothing to add. The Authentication plugin handles URL opens itself. Never add `Auth.auth().canHandle(url)` to `App.swift`, `AppDelegate.swift` or `SceneDelegate.swift`.
+
+An app that comes from plugin version 8 can still have the check in `application(_:open:options:)` of `ios/App/App/AppDelegate.swift`. In a Capacitor 9 project iOS no longer calls this method, so the check is dead code. Look for it:
+
+```bash
+grep -n "canHandle" ios/App/App/AppDelegate.swift
+```
+
+If a line is printed, delete the check:
+
+```diff
+ func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+-    if Auth.auth().canHandle(url) {
+-        return true
+-    }
+     return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
+ }
+```
+
+Delete the line `import FirebaseAuth` too, if no other code in the file uses `Auth`. If the method now only returns the `ApplicationDelegateProxy` call, delete the whole method. The upgrade to Capacitor 9 removes such a method, see the reference `upgrade-v8-to-v9.md` of the `capacitor-app-upgrades` skill.
+
+A Capacitor 9 project must also not have a method `scene(_:openURLContexts:)` in `ios/App/App/SceneDelegate.swift`. Such a method takes URL opens away from `.onOpenURL` in `App.swift`, and then no plugin sees them. If the file still has this method with a `canHandle` check, the upgrade to Capacitor 9 is not finished. Use the `capacitor-app-upgrades` skill.
+
+Skip the rest of this section.
+
+**Plugin version 8 or older:** Add the following to `ios/App/App/AppDelegate.swift`:
 
 ```diff
 +import FirebaseAuth
@@ -196,9 +266,47 @@ This capability is the `aps-environment` key in the entitlements file of the app
 
 4. With manual signing, for example a build with an uploaded provisioning profile, the capability must also be enabled for the App ID in the Apple Developer portal, and the provisioning profile must be created again. See `references/firebase-setup.md` for the App ID.
 
+## Enable Firebase Installation IDs (Plugin Version 9)
+
+Apply this section only for the **Installation ID flow** that Step 1 of `SKILL.md` recorded. Skip it for the token flow and for plugin version 8 or older.
+
+Never add the key without the user's yes. Step 1 of `SKILL.md` asks for it when the project does not have the switch on yet.
+
+Check first:
+
+```bash
+grep -c "FirebaseMessagingInstallationIdEnabled" ios/App/App/Info.plist
+```
+
+If the count is `0`, add the key to `ios/App/App/Info.plist` inside the top-level `<dict>`:
+
+```diff
+ <dict>
++    <key>FirebaseMessagingInstallationIdEnabled</key>
++    <true/>
+ </dict>
+```
+
+If the count is above `0`, the key exists. Read the line below it. With `<true/>` the switch is on. Change nothing. With `<false/>` the switch is off. Set the value to `<true/>`. Never add the key a second time:
+
+```diff
+     <key>FirebaseMessagingInstallationIdEnabled</key>
+-    <false/>
++    <true/>
+```
+
+The key belongs in `Info.plist`, never in `GoogleService-Info.plist`.
+
+The key switches the app from FCM registration tokens to Firebase Installation IDs on iOS:
+
+- With the key set to `true`, `register()` and `unregister()` work. `getToken()` and `deleteToken()` reject, and the `tokenReceived` event is no longer emitted.
+- Without the key, or with the key set to `<false/>`, `getToken()`, `deleteToken()` and `tokenReceived` work. They are deprecated in plugin version 9. `register()` and `unregister()` reject.
+
+Set the switch on Android too, see `references/android-setup.md`. Then one code path works on both platforms.
+
 ## Prevent Auto Initialization (Optional)
 
-When a registration token is generated, the library uploads the identifier and configuration data to Firebase. To prevent FCM from automatically generating a registration token on app startup, add the following to `ios/App/App/Info.plist`:
+When the app instance is registered, the library uploads the identifier and configuration data to Firebase. To prevent FCM from registering the app instance automatically on app startup, add the following to `ios/App/App/Info.plist`:
 
 ```diff
  <dict>
@@ -207,4 +315,7 @@ When a registration token is generated, the library uploads the identifier and c
  </dict>
 ```
 
-Only apply this if the user explicitly requests to control when token registration occurs. A call to `getToken()` enables auto initialization again.
+Only apply this if the user explicitly requests to control when the registration occurs. What turns it on again depends on the flow:
+
+- **Token flow**: A call to `getToken()` enables auto initialization again.
+- **Installation ID flow**: `register()` does not change auto initialization. While it is off, the app instance registers only when the app calls `register()`. Call `register()` at every app start.

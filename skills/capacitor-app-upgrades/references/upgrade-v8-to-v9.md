@@ -464,6 +464,8 @@ If the app had custom URL handling in `AppDelegate.application(_:open:options:)`
                  }
 ```
 
+One kind of line is the exception. Never move a check with `Auth.auth().canHandle` into `.onOpenURL`. The check belongs to the `@capacitor-firebase/authentication` plugin. Version 9 of that plugin is the version for Capacitor 9, and it handles URL opens itself. Delete the check instead: the `if` block or the `for` block that holds it, and the line `import FirebaseAuth` if no other code of the file uses it. Keep the other lines of the method as they are. The rule is in the `capacitor-plugins` skill, file `references/firebase-authentication.md`, section "URL opens".
+
 ### 7b: Add CapacitorView.swift
 
 Create `ios/App/App/CapacitorView.swift`:
@@ -551,7 +553,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 Then handle the other methods of the old template:
 
-- `application(_:open:options:)` and `application(_:continue:restorationHandler:)`: iOS no longer calls them. If the body holds only comments and the line `return ApplicationDelegateProxy.shared.application(...)`, delete the method. If it holds code of the app, move that code into `App.swift` (Step 7a) first, then delete the method.
+- `application(_:open:options:)` and `application(_:continue:restorationHandler:)`: iOS no longer calls them. If the body holds only comments and the line `return ApplicationDelegateProxy.shared.application(...)`, delete the method. If it holds code of the app, move that code into `App.swift` (Step 7a) first, then delete the method. A check with `Auth.auth().canHandle` is not moved. Step 7a has the exception.
 - `applicationWillResignActive`, `applicationDidEnterBackground`, `applicationWillEnterForeground` and `applicationDidBecomeActive`: iOS no longer calls them. If the body is empty or holds only comments, delete the method. If it holds code of the app, do not delete that code. Tell the user that the method is no longer called and ask where the code should go.
 - `applicationWillTerminate`: If the body is empty or holds only comments, delete the method. If it holds code of the app, keep the method and tell the user to check that this code still runs.
 

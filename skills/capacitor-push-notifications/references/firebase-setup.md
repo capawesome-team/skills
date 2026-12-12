@@ -32,12 +32,12 @@ If the **first** command prints nothing, add the plugin as a buildscript depende
 ```diff
  buildscript {
      dependencies {
-+        classpath 'com.google.gms:google-services:4.4.4'
++        classpath 'com.google.gms:google-services:4.5.0'
      }
  }
 ```
 
-Use the version of the Capacitor release: `4.4.4` for Capacitor 8, `4.4.2` for Capacitor 7, `4.4.0` for Capacitor 6.
+Use the version of the Capacitor release: `4.5.0` for Capacitor 9, `4.4.4` for Capacitor 8, `4.4.2` for Capacitor 7, `4.4.0` for Capacitor 6. Read the Capacitor major version from `@capacitor/core` in `package.json`.
 
 If the **second** command prints nothing, apply the plugin in the **app-level** Gradle file `android/app/build.gradle`:
 
