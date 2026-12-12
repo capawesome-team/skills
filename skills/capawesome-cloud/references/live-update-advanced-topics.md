@@ -65,7 +65,7 @@ npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name <CHANNEL_NAME>
 
 ### Select the Channel in the App
 
-The recommended way is the native default channel (see "Versioned Channels"). To select a channel at runtime, pass it directly to `sync()` (or `fetchLatestBundle()` for manual update flows). This keeps the selected channel explicit at the call site:
+The recommended way is the native default channel (see "Versioned Channels"). To select a channel at runtime, pass it directly to `sync()` (or to `fetchLatestBundle()` and `downloadLatestBundle()` for manual update flows). This keeps the selected channel explicit at the call site:
 
 ```typescript
 await LiveUpdate.sync({ channel: "production" });

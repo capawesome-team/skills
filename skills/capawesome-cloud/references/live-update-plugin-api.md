@@ -13,7 +13,9 @@ The method signatures below use the Capacitor `LiveUpdate` object; for Cordova, 
 
 > All methods work on Android, iOS and Electron (Capacitor) and on Android and iOS (Cordova). They do not work on the web platform.
 
-> The Cordova plugin documents the events `downloadBundleProgress` and `nextBundleSet`. Before using the `reloaded` event, the `ErrorCode` values, or result fields marked with a version of 8.3.0 or higher in a Cordova app, check https://capawesome.io/docs/sdks/cordova/live-update/.
+> The Cordova plugin has the events `downloadBundleProgress` and `nextBundleSet`. It has no `reloaded` event. `downloadLatestBundle()`, the error codes, `customProperties` in the result of `sync()` and `channel` in the result of `fetchLatestBundle()` need version 0.3.0 or newer of the Cordova plugin. Read the installed version with `npm ls @capawesome/cordova-live-update`.
+
+> `downloadLatestBundle()` needs version 9.0.0 or newer of the Capacitor plugin, and that version needs Capacitor 9. A Capacitor 6, 7 or 8 app has version 8.x or older. Never update the Capacitor plugin to 9.x in such an app to get the method.
 
 ## Methods
 
@@ -31,7 +33,7 @@ Notify the plugin that the app is ready. Call as early as possible to prevent ro
 sync(options?: { channel?: string }) => Promise<{ nextBundleId: string | null; customProperties?: { [key: string]: string } }>
 ```
 
-Fetch the latest bundle from Capawesome Cloud, download it, and set it as the next bundle. Call `reload()` or restart the app to apply. `nextBundleId` is `null` if the app is up-to-date. `customProperties` holds the custom properties of the next bundle when it has some. Since 8.9.0.
+Fetch the latest bundle from Capawesome Cloud, download it, and set it as the next bundle. Call `reload()` or restart the app to apply. `nextBundleId` is `null` if the app is up-to-date. `customProperties` holds the custom properties of the next bundle when it has some. Since 8.9.0 (Capacitor), 0.3.0 (Cordova).
 
 The `channel` option overrides the channel for this single call. It is not persisted. A forced channel of the device in Capawesome Cloud wins over it.
 
@@ -57,7 +59,26 @@ Reset to the default (built-in) bundle. Call `reload()` or restart to apply.
 fetchLatestBundle(options?: { channel?: string }) => Promise<FetchLatestBundleResult>
 ```
 
-Fetch metadata about the latest bundle without downloading. Returns `{ bundleId, artifactType, downloadUrl, customProperties, channel, checksum, signature }`. `bundleId` is `null` if no bundle available.
+Fetch metadata about the latest bundle without downloading. Returns `{ bundleId, customProperties, channel }`. `bundleId` is `null` if no bundle available. The latest bundle can be the one that the app already runs, so compare `bundleId` with `getCurrentBundle()`.
+
+The fields `artifactType`, `downloadUrl`, `checksum` and `signature` depend on the plugin version:
+
+- **Capacitor plugin 9.0.0 or newer, Cordova plugin 0.3.0 or newer:** they are only set for a self-hosted bundle. Download the latest bundle of the channel with `downloadLatestBundle()`. It handles self-hosted bundles too.
+- **Capacitor plugin 8.x or older, Cordova plugin 0.2.x or older:** `artifactType` and `downloadUrl` are set for every bundle. Pass every field that is set to `downloadBundle()`.
+
+### downloadLatestBundle(options?)
+
+```typescript
+downloadLatestBundle(options?: { channel?: string }) => Promise<{ bundleId: string | null; customProperties?: { [key: string]: string } }>
+```
+
+Check for the latest bundle, download it and verify it. The bundle is not set as the next bundle. Call `setNextBundle()` with the returned `bundleId` to use it. A bundle that is already on the device is not downloaded again. Since 9.0.0 (Capacitor), 0.3.0 (Cordova). See "Advanced: Manual Fetch + Download" in `update-strategies.md` for the code.
+
+`bundleId` is `null` if no bundle is available, if the latest bundle is blocked or if the app already runs it. Never pass this `null` to `setNextBundle()`, because that resets the app to the built-in bundle.
+
+The call fails with the error code `SYNC_IN_PROGRESS` while a `sync()` or another `downloadLatestBundle()` runs. This includes the sync of the `background` auto update strategy.
+
+If `autoDeleteBundles` (`AUTO_DELETE_BUNDLES` in Cordova) is enabled, call `setNextBundle()` before the next `ready()` call. Otherwise the downloaded bundle is deleted as unused.
 
 ### downloadBundle(options)
 
@@ -71,7 +92,7 @@ downloadBundle(options: {
 }) => Promise<void>
 ```
 
-Download a bundle from a URL. The call fails with the error code `BUNDLE_ALREADY_EXISTS` if a bundle with the same identifier is already on the device. The value `public` is reserved and cannot be used as `bundleId`. `checksum` and `signature` are only supported for the `zip` artifact type. On Electron only `zip` is supported.
+Download a bundle from a URL. Use it when the app passes the URL itself, or with a plugin version that has no `downloadLatestBundle()`. The call fails with the error code `BUNDLE_ALREADY_EXISTS` if a bundle with the same identifier is already on the device. The value `public` is reserved and cannot be used as `bundleId`. `checksum` and `signature` are only supported for the `zip` artifact type. On Electron only `zip` is supported.
 
 ### setNextBundle(options)
 
@@ -189,7 +210,7 @@ Get the native version name (`versionName` on Android, `CFBundleShortVersionStri
 isSyncing() => Promise<{ syncing: boolean }>
 ```
 
-Check if a sync is in progress. Since 7.4.0.
+Check if a sync or a download of the latest bundle is in progress. Since 7.4.0.
 
 ### setConfig(options)
 
@@ -280,7 +301,7 @@ The Capacitor plugin exports the enum `ErrorCode`. A rejected call carries one o
 | `BundleAlreadyExists` | `BUNDLE_ALREADY_EXISTS` | A bundle with the given identifier already exists on the device. |
 | `BundleNotFound` | `BUNDLE_NOT_FOUND` | No bundle with the given identifier exists on the device. |
 | `RequestFailed` | `REQUEST_FAILED` | A request to the server failed: no connection, a timeout, a server error, or a failed download. |
-| `SyncInProgress` | `SYNC_IN_PROGRESS` | A sync is already in progress. |
+| `SyncInProgress` | `SYNC_IN_PROGRESS` | A sync or a download of the latest bundle is already in progress. |
 
 ```typescript
 import { ErrorCode, LiveUpdate } from "@capawesome/capacitor-live-update";
@@ -297,5 +318,23 @@ const sync = async () => {
   }
 };
 ```
+
+The Cordova plugin has the same four values since 0.3.0. A rejected call gives an `Error` whose `code` holds the value as a string. The plugin exports no enum, so compare with the string. In TypeScript, read it with `(error as LiveUpdateError).code` and `import type { LiveUpdateError } from "@capawesome/cordova-live-update";`.
+
+```javascript
+const sync = async () => {
+  try {
+    const result = await cordova.plugins.LiveUpdate.sync();
+    return result.nextBundleId;
+  } catch (error) {
+    if (error.code === "REQUEST_FAILED") {
+      return null;
+    }
+    throw error;
+  }
+};
+```
+
+Before 0.3.0, a rejected call of the Cordova plugin gives a plain string and no code, so `error.code` is `undefined`. After an update to 0.3.0, replace every use of the rejected value as a string with `error.message`.
 
 Full reference: https://capawesome.io/docs/sdks/capacitor/live-update/
