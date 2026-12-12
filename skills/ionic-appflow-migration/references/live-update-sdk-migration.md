@@ -188,8 +188,8 @@ Alternatively, keep limits per bundle as in Appflow. Pass them on `apps:liveupda
 
 | Option | Meaning |
 |---|---|
-| `--android-min`, `--android-max` | Lowest and highest Android version code (`versionCode`) that the bundle supports |
-| `--ios-min`, `--ios-max` | Lowest and highest iOS bundle version (`CFBundleVersion`) that the bundle supports |
+| `--android-min`, `--android-max` | Lowest and highest Android version name (`versionName`) that the bundle supports, such as `1.2.0` |
+| `--ios-min`, `--ios-max` | Lowest and highest iOS version name (`CFBundleShortVersionString`) that the bundle supports, such as `1.2.0` |
 | `--android-eq`, `--ios-eq` | The exact version of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle. |
 
 ## 5. Set Up Code Signing (If the Appflow Updates Were Signed)
