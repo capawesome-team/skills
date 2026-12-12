@@ -10,11 +10,17 @@ Event-based standalone JavaScript environment for executing code outside the web
 ## Installation
 
 ```bash
-npm install @capacitor/background-runner@3
+npm install @capacitor/background-runner@4
 npx cap sync
 ```
 
-This installs version 3, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. Use `@2` for Capacitor 7 and 6. Without a version, npm installs version 4, which fails in a Capacitor 8 project.
+This installs version 4, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/background-runner@4` |
+| 8 | `@capacitor/background-runner@3` |
+| 7 and 6 | `@capacitor/background-runner@2` |
 
 ## Configuration
 
@@ -113,7 +119,18 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 
 ### Android
 
-No additional setup is required.
+In version 4, no additional setup is required. In version 3 or 2, add one line to the `flatDir` block in `android/app/build.gradle`:
+
+```diff
+ repositories {
+     flatDir{
+         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
++        dirs '../../node_modules/@capacitor/background-runner/android/src/main/libs', 'libs'
+     }
+ }
+```
+
+Version 4 no longer uses this line. Remove it after an upgrade to version 4.
 
 Only for Geolocation. Add to `android/app/src/main/AndroidManifest.xml`:
 

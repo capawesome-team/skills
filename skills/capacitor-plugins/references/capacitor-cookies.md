@@ -26,6 +26,7 @@ The patching of `document.cookie` is disabled by default. Enable it in `capacito
 ```
 
 - `enabled` (boolean, default `false`): Patch `document.cookie` to use native libraries.
+- `disabled` (boolean, default `false`): Only with Capacitor 9.1.0 or newer. `true` stops the plugin from loading on iOS and Android. Its methods then fail as unimplemented, and `document.cookie` is not patched, even with `enabled: true`. On Android, native requests such as those of `CapacitorHttp` then no longer share the cookies of the web view.
 
 ### iOS
 

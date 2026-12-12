@@ -14,11 +14,11 @@ Develop Capacitor apps with React — project structure, hooks, state management
 
 ## Prerequisites
 
-1. **Capacitor 6, 7, or 8** app with React. Capacitor 9 is not covered by this skill yet.
-2. Node.js and npm installed, in the versions that the Capacitor version of the project needs.
+1. **Capacitor 6, 7, 8, or 9** app with React.
+2. Node.js and npm installed, in the versions that the Capacitor version of the project needs. Capacitor 9 needs Node.js 24 or later.
 3. React 18 or later. The current major version is React 19.
-4. For **iOS**: Xcode installed.
-5. For **Android**: Android Studio installed.
+4. For **iOS**: Xcode installed. Capacitor 9 needs Xcode 27 or later.
+5. For **Android**: Android Studio installed. Capacitor 9 needs Android Studio 2026.1.4 or later.
 
 ## Agent Behavior
 
@@ -83,7 +83,7 @@ Key principles:
 2. **Call plugin methods in event handlers or effects** — never at the module top level.
 3. **Use `useEffect` for listeners** — register and clean up Capacitor event listeners inside `useEffect`.
 4. **Check platform before calling** — use `Capacitor.isNativePlatform()` or `Capacitor.getPlatform()` to guard platform-specific calls.
-5. **Install plugins with a version.** Install an official `@capacitor/*` plugin in the major version of `@capacitor/core` of the project, for example `npm install @capacitor/network@8` in a Capacitor 8 project. Do not use the `latest` tag and do not leave the version out. Both can install a plugin for a newer Capacitor major version. Then run `npx cap sync`.
+5. **Install plugins with a version.** Install an official `@capacitor/*` plugin with the major version in the command, for example `npm install @capacitor/geolocation@9` in a Capacitor 9 project. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Do not use the `latest` tag and do not leave the version out. Both can install a plugin for a newer Capacitor major version than the project has. A few official plugins have their own version numbers, for example `@capacitor/barcode-scanner`. Take their version from the reference of the plugin in the `capacitor-plugins` skill. Then run `npx cap sync`.
 
 ### Step 4: Custom Hooks for Native Features
 
@@ -249,27 +249,42 @@ The Capacitor CLI does not start the dev server. Start it first and make it reac
 npm run dev -- --host
 ```
 
-Vite prints the network URL of the dev server (the default port is 5173). The device must be in the same network as the computer. Then run the app with the host and the port of this URL:
+Vite prints the network URL of the dev server (the default port is 5173). The device must be in the same network as the computer. Then run the app with the address of the dev server. The options depend on the Capacitor major version of the project (`@capacitor/core` in `package.json`).
+
+With a live reload option, `npx cap run` does not exit after the app has started. It prints `Press Ctrl+C to quit.` and waits, so it blocks the shell. Start it as a background process. Stop it with Ctrl+C (the `SIGINT` signal) after this line was printed. Only then does the CLI remove the dev server URL from the copied configuration file of the native project (`android/app/src/main/assets/capacitor.config.json` or `ios/App/App/capacitor.config.json`). If the process was ended in any other way, the URL stays in that file as `server.url`. Then run `npx cap sync <platform>` or `npx cap copy <platform>`, which write the file again.
+
+In a Capacitor 9 project, pass the URL of the dev server with `--url`:
+
+```bash
+npx cap run android --url http://<ip-address>:5173 --target <android-target-id>
+npx cap run ios --url http://<ip-address>:5173 --target <ios-target-id>
+```
+
+On a device with Android 17, the CLI then also grants the app the local network permission that live reload needs.
+
+In a Capacitor 6, 7 or 8 project, pass the host and the port:
 
 ```bash
 npx cap run android --live-reload --host <ip-address> --port 5173 --target <android-target-id>
 npx cap run ios --live-reload --host <ip-address> --port 5173 --target <ios-target-id>
 ```
 
-The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
+Capacitor 9 removed the options `--live-reload`, `--host`, `--port` and `--https`. Capacitor 8 and older do not have `--url`. The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
 
 ## Error Handling
 
 - **Plugin not found at runtime**: Ensure `npx cap sync` was run after installing a plugin. Verify the plugin is listed in `package.json` dependencies.
-- **`Capacitor is not defined`**: The `@capacitor/core` package must be installed. Install it in the major version of the other `@capacitor/*` packages in `package.json`, for example `npm install @capacitor/core@8` in a Capacitor 8 project. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers.
+- **`Capacitor is not defined`**: The `@capacitor/core` package must be installed. Install it in the major version of `@capacitor/cli` in `package.json`, for example `npm install @capacitor/core@9` in a Capacitor 9 project. Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than the project has.
 - **Native method fails on web**: Guard native-only calls with `Capacitor.isNativePlatform()`. Many plugins have web implementations, but some (e.g., `@capacitor/camera` with native UI) only work on iOS/Android.
 - **Event listener memory leak**: Always return a cleanup function from `useEffect` that calls `remove()` on the listener handle. Failing to do so causes duplicate listeners on re-renders.
 - **Stale closure in event listener**: If a Capacitor event listener references React state that changes over time, use a `useRef` to hold the latest value, or add the state variable to the `useEffect` dependency array and re-register the listener. With React 19.2 or later, the hook `useEffectEvent` is made for this case: wrap the handler in `useEffectEvent` and call it from the listener. The handler then always sees the latest state and the listener is not registered again.
-- **Live reload not connecting**: Ensure the device and development machine are on the same network. Check that the dev server was started with `--host`, and that the host passed to `npx cap run` is the network address of the dev server, not `localhost`. Verify no firewall is blocking the dev server port.
+- **Live reload not connecting**: Ensure the device and development machine are on the same network. Check that the dev server was started with `--host`, and that the address passed to `npx cap run` is the network address of the dev server, not `localhost`. Verify no firewall is blocking the dev server port.
 - **`npx cap run` fails with an unknown option `--livereload` or `--external`**: These are options of the Ionic CLI. Use the commands in the Live Reload section of Step 9.
+- **`npx cap run` fails with an unknown option `--live-reload`, `--host`, `--port` or `--url`**: The command does not fit the Capacitor version of the project. Capacitor 9 has only `--url`. Capacitor 6, 7 and 8 have `--live-reload`, `--host` and `--port`. Read the major version of `@capacitor/core` in `package.json` and use the matching commands of the Live Reload section.
+- **Live reload shows `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING` on Android 17**: A Capacitor 9 app targets Android 17 and needs the permission `ACCESS_LOCAL_NETWORK` to load the dev server from the local network. Start the app with `npx cap run android --url <dev-server-url> --target <android-target-id>`, as the Live Reload section shows for Capacitor 9. The CLI then adds the permission for this build and grants it with `adb`. It does not change `android/app/src/main/AndroidManifest.xml`. The error stays if the app is started in another way, for example from Android Studio with `server.url` in the Capacitor config file.
 - **Build works on web but fails on native**: Check for browser-only APIs (`window.localStorage`, `navigator.geolocation`) used without Capacitor alternatives. Use Capacitor plugins (`@capacitor/preferences`, `@capacitor/geolocation`) instead.
 - **React strict mode double-mounting**: In development, strict mode in React 18 and later mounts components twice. This can cause duplicate Capacitor event listeners. Ensure cleanup functions properly remove listeners — the double-mount behavior validates that cleanup works correctly.
-- **`Camera.takePhoto is not a function`**: The installed `@capacitor/camera` is older than 8.1.0. In a Capacitor 8 project, update the plugin with `npm install @capacitor/camera@8` and run `npx cap sync`. In a Capacitor 6 or 7 project, use `Camera.getPhoto()`.
+- **`Camera.takePhoto is not a function`**: The installed `@capacitor/camera` is older than 8.1.0. In a Capacitor 9 project, update the plugin with `npm install @capacitor/camera@9` and run `npx cap sync`. In a Capacitor 8 project, use `@capacitor/camera@8`. In a Capacitor 6 or 7 project, use `Camera.getPhoto()`.
 
 ## Related Skills
 

@@ -2,7 +2,7 @@
 
 > **Note:** Do not run `npx cap migrate`. Apply all steps below by hand, so that every change is visible and uses the version of this step.
 
-Capacitor 8.5 adopts the iOS UIScene lifecycle. Xcode 27 requires it. All changes are iOS only. Android and the web code stay as they are.
+Capacitor 8.5 adopts the iOS UIScene lifecycle. Xcode 27 requires it, and the upgrade to Capacitor 9 in `upgrade-v8-to-v9.md` starts from it. All changes are iOS only. Android and the web code stay as they are.
 
 Updating the packages alone does not break the app. The core library still supports the old `AppDelegate` path. To build with Xcode 27, the app project needs one new file, one `Info.plist` entry and one method in `AppDelegate.swift`.
 

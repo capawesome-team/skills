@@ -2,7 +2,7 @@
 name: capacitor-app-creation
 description: "Guides the agent through creating a new Capacitor app from scratch. Covers project scaffolding with the Capacitor CLI, configuring the app (appId, appName, webDir), adding native platforms (iOS, Android), and syncing. Includes decision points for Ionic Framework integration, live updates, and CI/CD setup. Do not use for upgrading existing Capacitor apps, migrating from other frameworks, or plugin installation."
 license: MIT
-compatibility: "Requires Node.js 22+ and npm. Xcode 26+ on macOS is required for iOS and Android Studio 2025.2.1+ with the Android SDK for Android."
+compatibility: "Requires Node.js 24+ and npm. Xcode 27+ on macOS is required for iOS and Android Studio 2026.1.4+ with the Android SDK for Android."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/capacitor-app-creation
@@ -14,15 +14,17 @@ Create a new Capacitor app from scratch, including project scaffolding, platform
 
 ## Prerequisites
 
-The commands in this skill create a Capacitor 8 app. Every command that installs a `@capacitor/*` package names the version `8`. Capacitor 9 is not covered by this skill yet.
+The commands in this skill create a Capacitor 9 app. Every command that installs a `@capacitor/*` package names the version `9`.
 
-The requirements of Capacitor 8 are:
+The requirements of Capacitor 9 are:
 
-1. **Node.js 22+** installed. Verify with `node --version`.
-2. For **iOS**: macOS with Xcode 26.0+ installed. Verify with `xcodebuild -version`. Install Xcode Command Line Tools: `xcode-select --install`.
-3. For **Android**: Android Studio 2025.2.1+ installed with Android SDK (API 24+).
+1. **Node.js 24+** installed. Verify with `node --version`.
+2. For **iOS**: macOS with Xcode 27.0+ installed. Verify with `xcodebuild -version`. Install Xcode Command Line Tools: `xcode-select --install`.
+3. For **Android**: Android Studio 2026.1.4+ installed with the Android SDK Platform for API 37. A Capacitor 9 project compiles against API 37 (`compileSdkVersion = 37` in `android/variables.gradle`). API 26 is only the lowest Android version that the app runs on (`minSdkVersion = 26`).
 
-If a tool is older, stop and tell the user which tool to update.
+If a tool is older, stop and tell the user which tool to update. Do not install an older Capacitor version unless the user asks for it.
+
+If the user asks for a Capacitor 8 app, replace `@9` with `@8` in every command of this skill. Capacitor 8 needs Node.js 22+, Xcode 26.0+ and Android Studio 2025.2.1+ with the Android SDK Platform for API 36. A Capacitor 8 project has `compileSdkVersion = 36` and `minSdkVersion = 24`.
 
 ## Agent Behavior
 
@@ -122,14 +124,14 @@ The web asset directory is `www`.
 
 ### Step 3: Install Capacitor
 
-Navigate to the project root directory and install the Capacitor core packages in version 8:
+Navigate to the project root directory and install the Capacitor core packages in version 9:
 
 ```bash
-npm install @capacitor/core@8
-npm install -D @capacitor/cli@8
+npm install @capacitor/core@9
+npm install -D @capacitor/cli@9
 ```
 
-Always name the version `8`. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers. `@8` installs the newest Capacitor 8 release.
+Always name the version. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers. `@9` installs the newest Capacitor 9 release. Use `@8` only for a Capacitor 8 app.
 
 Confirm the result:
 
@@ -137,7 +139,7 @@ Confirm the result:
 npm ls @capacitor/core @capacitor/cli
 ```
 
-Both packages must show a version that starts with `8.`.
+Both packages must show a version that starts with `9.`. For a Capacitor 8 app it is `8.`.
 
 ### Step 4: Initialize Capacitor
 
@@ -182,7 +184,7 @@ Ask the user which platforms to add:
 #### Add Android
 
 ```bash
-npm install @capacitor/android@8
+npm install @capacitor/android@9
 npx cap add android
 ```
 
@@ -191,13 +193,15 @@ This creates the `android/` directory with a native Android project.
 #### Add iOS
 
 ```bash
-npm install @capacitor/ios@8
+npm install @capacitor/ios@9
 npx cap add ios
 ```
 
-The platform packages must have the same major version as `@capacitor/core`. Always name the version `8` here too.
+The platform packages must have the same major version as `@capacitor/core` in `package.json`. Always name the version here too. Use `@8` only for a Capacitor 8 app.
 
 This creates the `ios/` directory with a native iOS project. Since Capacitor 8, the CLI uses Swift Package Manager (SPM) for iOS dependency management by default. Use SPM. Only if the user explicitly asks for CocoaPods, run `npx cap add ios --packagemanager CocoaPods` instead.
+
+In a Capacitor 9 app with SPM, Xcode builds Capacitor from the folder `node_modules/@capacitor/ios`. So `npm install` and then `npx cap sync ios` must run before Xcode resolves the packages. A CI pipeline that builds the iOS app needs both commands before `xcodebuild`.
 
 ### Step 7: Sync the Project
 
@@ -243,16 +247,16 @@ Then ask:
 
 If **yes**, refer the user to the **`capawesome-cloud`** skill for CI/CD setup.
 
-If official `@capacitor/*` plugins are installed later, install them with the version `8` too, for example `npm install @capacitor/app@8`. Do not use the `latest` tag and do not leave the version out.
+If official `@capacitor/*` plugins are installed later, name the version too, for example `npm install @capacitor/app@9`. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for a Capacitor 8 app. Some official plugins have an own version number that differs from the Capacitor major. The `capacitor-plugins` skill names the version of each plugin. Do not use the `latest` tag and do not leave the version out.
 
 ## Error Handling
 
 - **`npx cap init` fails with "Cannot run init for a project using a non-JSON configuration file"**: A `capacitor.config.ts` file already exists. The project is already a Capacitor project. Edit the existing config file, or delete it if re-initialization is intended.
 - **`npx cap add` fails with "platform already exists"**: The `android/` or `ios/` directory already exists. Remove the directory first: `rm -rf android` or `rm -rf ios`, then re-run `npx cap add`.
 - **`npx cap sync` fails with "could not find the web assets directory"**: The web app has not been built yet, or the `webDir` in the Capacitor config file points to a non-existent directory. Run the web app build command first (e.g., `npm run build`, `npx ng build`).
-- **A command fails because Node.js is too old**: Capacitor 8 requires Node.js 22 or later. Check with `node --version`.
-- **`npm ls @capacitor/core` shows a version that does not start with `8.`**: A package was installed without the version `8`. Install it again with the version, for example `npm install @capacitor/core@8`, and do the same for `@capacitor/cli`, `@capacitor/android` and `@capacitor/ios`.
-- **iOS build fails with "no such module"**: Run `npx cap sync ios` to ensure SPM dependencies are resolved.
+- **A command fails because Node.js is too old**: Capacitor 9 requires Node.js 24 or later. Capacitor 8 requires Node.js 22 or later. Check with `node --version`.
+- **`npm ls @capacitor/core` shows a version that does not start with `9.`**: A package was installed without the version `9`. Install it again with the version, for example `npm install @capacitor/core@9`, and do the same for `@capacitor/cli`, `@capacitor/android` and `@capacitor/ios`. For a Capacitor 8 app the version is `8`.
+- **iOS build fails with "no such module"**: Run `npm install`, then `npx cap sync ios` to ensure SPM dependencies are resolved. In a Capacitor 9 app the iOS project builds Capacitor from `node_modules/@capacitor/ios`, so both commands must run before the build.
 - **Android build fails with SDK errors**: Verify that Android SDK is installed and `ANDROID_HOME` or `ANDROID_SDK_ROOT` environment variable is set. Open Android Studio SDK Manager to install missing SDK versions.
 - **`index.html` missing `<head>` tag**: Capacitor plugins inject scripts into the `<head>` tag. Ensure the `index.html` in the web asset directory contains a `<head>` element.
 - **A build fails or a feature is missing after `npm install` with npm 12**: npm 12 does not run the install scripts of dependencies until they are approved. Run `npx cap doctor` (Capacitor CLI 8.6.0 or later) to list the blocked packages. Approve each one with `npm install-scripts approve <package>`, then run `npm rebuild`.

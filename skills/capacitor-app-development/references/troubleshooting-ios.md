@@ -4,11 +4,21 @@ Common iOS issues and their solutions.
 
 First detect the package manager of the project. `ios/App/Podfile` means CocoaPods. `ios/App/CapApp-SPM/Package.swift` means Swift Package Manager (SPM). The CocoaPods sections below do not apply to an SPM project.
 
+Then detect the Capacitor version and the entry point of the iOS project. Read the major version of `@capacitor/core` in `package.json` and check the files in this order:
+
+| Check | Entry point | Section |
+| ----- | ----------- | ------- |
+| `ios/App/App/App.swift` exists | SwiftUI entry point of Capacitor 9 | "Capacitor 9 Starts From `App.swift`" |
+| No `App.swift`, and `ios/App/App/Info.plist` has the key `UIApplicationSceneManifest` | UIScene lifecycle of Capacitor 8.5 | "Xcode 27 Requires the UIScene Lifecycle" |
+| No `App.swift`, and `Info.plist` has no key `UIApplicationSceneManifest` | Old `AppDelegate` lifecycle | "Xcode 27 Requires the UIScene Lifecycle" |
+
 ## Build Issues
 
 ### Xcode 27 Requires the UIScene Lifecycle (Capacitor 8.5)
 
 **Symptom**: The project has to build with Xcode 27, or the user asks about `SceneDelegate`, `UIScene` or `UIApplicationSceneManifest`.
+
+This section is for a Capacitor 8 project. A Capacitor 9 project needs the SwiftUI entry point on top of the scene lifecycle. See the next section.
 
 Xcode 27 requires the UIScene lifecycle. Capacitor adopts it in version 8.5, as a breaking minor release for iOS. Updating the Capacitor packages alone does not break an app, because the core library still supports the AppDelegate path. To build with Xcode 27, the app project must adopt the scene lifecycle.
 
@@ -26,7 +36,7 @@ If the first command prints `0` or the file is missing, the project has not adop
 3. Add the `UIApplicationSceneManifest` entry to `ios/App/App/Info.plist`.
 4. Add the `application(_:configurationForConnecting:options:)` method to `ios/App/App/AppDelegate.swift`.
 
-Apply them exactly as the official guide describes: https://capacitorjs.com/docs/updating/8-5. With the Capacitor MCP server, read it with `get_doc_page` and the path `updating/8-5`. The guide holds the full content of `SceneDelegate.swift`, the `Info.plist` entry and the `AppDelegate` method. Do not write these files from memory.
+Apply them exactly as the official guide describes: https://capacitorjs.com/docs/updating/8-5. With the Capacitor MCP server, read it with `get_doc_page` and the path `updating/8-5`. The guide holds the full content of `SceneDelegate.swift`, the `Info.plist` entry and the `AppDelegate` method. Do not write these files from memory. The `capacitor-app-upgrades` skill applies the same parts step by step. It also covers a project that has only one of the two, the key or the file.
 
 After the change, iOS no longer calls `application(_:open:options:)`, `application(_:continue:restorationHandler:)` and the foreground and background lifecycle methods on the `AppDelegate`. Custom code in those methods must move to the matching `SceneDelegate` methods. `didFinishLaunchingWithOptions`, `applicationWillTerminate` and the remote notification callbacks keep working in the `AppDelegate`.
 
@@ -36,6 +46,63 @@ If `Info.plist` contains these two lines inside the scene configuration, remove 
 -<key>UISceneStoryboardFile</key>
 -<string>Main</string>
 ```
+
+### Capacitor 9 Starts From `App.swift` (SwiftUI Entry Point)
+
+**Symptom**: A Capacitor 9 project does not compile because of two entry points or because of the attribute `@UIApplicationMain`. Or links, the orientation lock or custom native code stop working after an upgrade to Capacitor 9. Or the user asks where `AppDelegate` or `SceneDelegate` code goes in Capacitor 9.
+
+Capacitor 9 requires Xcode 27 or later. A Capacitor 9 app starts from a SwiftUI `App` struct and no longer from the `AppDelegate`. Every app needs this change, also an app that already uses the UIScene lifecycle of Capacitor 8.5.
+
+Check the state of the project:
+
+```bash
+ls ios/App/App/App.swift ios/App/App/CapacitorView.swift ios/App/App/SceneDelegate.swift
+grep -n -e "@main" -e "@UIApplicationMain" ios/App/App/AppDelegate.swift
+```
+
+If `@capacitor/core` in `package.json` has the major version 9 and `App.swift` is missing, the iOS project has not been moved to the new entry point. Finish the upgrade with the `capacitor-app-upgrades` skill. Do not write the files from memory. The official guide holds their full content: https://capacitorjs.com/docs/v9/updating/9-0#adopt-the-swiftui-entry-point
+
+A Capacitor 9 project has these files in `ios/App/App/`:
+
+| File | State in Capacitor 9 |
+| ---- | -------------------- |
+| `App.swift` | Holds `@main`. A struct that conforms to `App`. It adopts the `AppDelegate` through `@UIApplicationDelegateAdaptor` and shows `CapacitorView()` in a `WindowGroup`. |
+| `CapacitorView.swift` | Hosts the `CAPBridgeViewController` in SwiftUI. An app with its own subclass of `CAPBridgeViewController` returns it from `makeUIViewController(context:)`. |
+| `SceneDelegate.swift` | The class exists and is empty: `class SceneDelegate: UIResponder, UIWindowSceneDelegate {}`. |
+| `AppDelegate.swift` | `class AppDelegate: NSObject, UIApplicationDelegate`. No `@main`, no `@UIApplicationMain`, no `window` property. It has `application(_:didFinishLaunchingWithOptions:)`, `application(_:configurationForConnecting:options:)` and `application(_:supportedInterfaceOrientationsFor:)`. |
+| `Info.plist` | `UIApplicationSceneManifest` only holds `UIApplicationSupportsMultipleScenes`. No `UIMainStoryboardFile`. |
+| `Base.lproj/Main.storyboard` | Deleted. `Base.lproj/LaunchScreen.storyboard` stays. |
+
+Where custom native code goes in a Capacitor 9 project:
+
+| Code that was in | Goes into |
+| ---------------- | --------- |
+| `application(_:open:options:)` of the `AppDelegate`, or `scene(_:openURLContexts:)` of the `SceneDelegate` | The `.onOpenURL` closure in `App.swift`, next to the `SceneDelegateProxy.shared.handle(openURL:)` call |
+| `application(_:continue:restorationHandler:)` of the `AppDelegate`, or `scene(_:continue:)` of the `SceneDelegate` | The `.onContinueUserActivity` closure in `App.swift`, next to the `SceneDelegateProxy.shared.handle(userActivity:)` call |
+| Window setup, such as a `UIWindow` or `scene(_:willConnectTo:options:)` | `App.swift` owns the window. A change of the root view controller goes into `CapacitorView.swift`. A change of the window goes into the scene body in `App.swift`. |
+| `application(_:didFinishLaunchingWithOptions:)`, `applicationWillTerminate` and the remote notification callbacks | They stay in `AppDelegate.swift`. iOS does not call `applicationWillTerminate` for a suspended app. It can call it when it ends an app that still runs in the background. So save data when the app goes to the background, in the JavaScript `pause` event, and do not rely on this method. |
+| `applicationDidBecomeActive`, `applicationWillResignActive`, `applicationDidEnterBackground`, `applicationWillEnterForeground` | iOS does not call them under the scene lifecycle. Move the code into the matching `SceneDelegate` methods, or observe the `UIApplication` notifications. |
+
+See `references/deep-links.md` for the diff of the `.onOpenURL` closure.
+
+Common errors:
+
+- **The build fails with two entry points, or the compiler rejects `@UIApplicationMain`**: `AppDelegate.swift` still has the attribute `@main` or `@UIApplicationMain`. Swift 6 ships with Xcode 27 and rejects `@UIApplicationMain`. If `App.swift` exists, delete the attribute line above `class AppDelegate`. Do not replace `@UIApplicationMain` with `@main`. In Capacitor 9, `@main` belongs to `App.swift`, and an app with two entry points does not compile. If `App.swift` does not exist, keep the line and finish the upgrade with the `capacitor-app-upgrades` skill first.
+- **Links no longer reach the app**: `SceneDelegate.swift` implements `scene(_:openURLContexts:)` or `scene(_:continue:)`. These methods take the links away from `.onOpenURL` and `.onContinueUserActivity`. Move their code into `App.swift` and delete the two methods. Window setup in `scene(_:willConnectTo:options:)` moves to `App.swift` too. Other per-scene methods can stay in the class.
+- **An orientation lock only holds until the device rotates**: `AppDelegate.swift` does not forward the supported orientations to Capacitor. Add this method to the `AppDelegate` class and keep `import Capacitor` at the top of the file:
+
+  ```diff
+  +    func application(
+  +        _ application: UIApplication,
+  +        supportedInterfaceOrientationsFor window: UIWindow?
+  +    ) -> UIInterfaceOrientationMask {
+  +        ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
+  +    }
+  ```
+
+  If the class already has this method with its own logic, merge the forwarding call into it.
+
+After a fix, check on a simulator or device that the app starts, that the JavaScript events `pause` and `resume` fire, and that links reach the app at a cold start and at a warm start.
 
 ### `pod install` Fails / CocoaPods Incompatible Versions
 
@@ -73,19 +140,20 @@ To build without a local signing setup, use Capawesome Cloud Native Builds (see 
 - Capacitor 6: `13.0`
 - Capacitor 7: `14.0`
 - Capacitor 8: `15.0`
+- Capacitor 9: `16.0`
 
-Example for Capacitor 8:
+Example for Capacitor 9:
 
 ```diff
-- IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-+ IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+- IPHONEOS_DEPLOYMENT_TARGET = 15.0;
++ IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 ```
 
 Also update in `ios/App/Podfile` if using CocoaPods:
 
 ```diff
-- platform :ios, '14.0'
-+ platform :ios, '15.0'
+- platform :ios, '15.0'
++ platform :ios, '16.0'
 ```
 
 Then run: `cd ios/App && pod install`.
@@ -97,7 +165,7 @@ A plugin can require a higher target than Capacitor itself. In that case use the
 **Symptom**: Xcode shows "Package resolution failed" or "Cannot resolve package dependencies."
 
 **Solutions**:
-1. Run `npx cap sync ios`. It regenerates `ios/App/CapApp-SPM/Package.swift` from the installed plugins. Read its output for warnings about plugins that do not support SPM.
+1. Run `npx cap sync ios`. It regenerates `ios/App/CapApp-SPM/Package.swift` from the installed plugins. Read its output for warnings about plugins that do not support SPM. In a Capacitor 9 project, run `npm install` before it. There, `Package.swift` points at the local folder `node_modules/@capacitor/ios`, and Xcode builds Capacitor from this folder. So both commands must run before Xcode resolves the packages. The sync also warns about plugins that were built for another major version of Capacitor.
 2. Ask the user to reset the caches in Xcode: File > Packages > Reset Package Caches, then File > Packages > Resolve Package Versions.
 3. Delete the SPM cache: `rm -rf ~/Library/Caches/org.swift.swiftpm` and `rm -rf ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`.
 4. If two plugins collide by package identity or target name, add `experimental.ios.spm.packageOptions` for the plugin as its documentation describes (see `references/app-configuration.md`). This needs Capacitor CLI 8.4.0 or later.
@@ -125,7 +193,7 @@ Then run: `cd ios/App && pod install`.
 
 **Symptom**: Build fails with this error when using an outdated Xcode version.
 
-**Solution**: `isInspectable` requires Xcode 15 or later. Use the Xcode version the Capacitor version needs: 15.0+ for Capacitor 6, 16.0+ for Capacitor 7, 26.0+ for Capacitor 8. Check the installed version with `xcodebuild -version`.
+**Solution**: `isInspectable` requires Xcode 15 or later. Use the Xcode version the Capacitor version needs: 15.0+ for Capacitor 6, 16.0+ for Capacitor 7, 26.0+ for Capacitor 8, 27.0+ for Capacitor 9. Check the installed version with `xcodebuild -version`.
 
 If this occurs in GitHub Actions, the runner image is pinned to an old Xcode version. Pin a specific macOS image:
 
@@ -180,7 +248,7 @@ A blank screen can have many causes.
 4. Make sure `WKAppBoundDomains` is **not** in `ios/App/App/Info.plist` — this key restricts domain access and breaks plugin injection into the WebView.
 5. If using CocoaPods: Verify the plugin pod is in `ios/App/Podfile` and run `cd ios/App && pod install`. Ensure no warnings appear during sync.
 6. If using SPM: Verify the plugin is listed in `ios/App/CapApp-SPM/Package.swift`. If it is missing, the plugin does not support SPM or `npx cap sync ios` was not run.
-7. Make sure the Node.js version fits the Capacitor version: 18+ for Capacitor 6, 20+ for Capacitor 7, 22+ for Capacitor 8. Run `node -v` and `npm -v`.
+7. Make sure the Node.js version fits the Capacitor version: 18+ for Capacitor 6, 20+ for Capacitor 7, 22+ for Capacitor 8, 24+ for Capacitor 9. Run `node -v` and `npm -v`.
 8. Run `npx cap doctor` to verify the Capacitor versions. With npm 12 and Capacitor CLI 8.6.0 or later, it also lists packages whose install scripts npm blocked.
 9. Make sure only one version of Xcode is installed. Check with `xcode-select -p`.
 

@@ -236,7 +236,7 @@ Get the target IDs with `npx cap run android --list` and `npx cap run ios --list
 
 Capacitor 8.5 moved iOS apps to the UIScene lifecycle. The steps above do not change the iOS entry point files. If the folder `ios/` exists, continue with `upgrade-v8-to-v8-5.md`. The signal is the key `UIApplicationSceneManifest` in `ios/App/App/Info.plist`:
 
-- If `Info.plist` has no key `UIApplicationSceneManifest`, the app is on the old lifecycle. Apply the whole file. This is required to build the app with Xcode 27.
+- If `Info.plist` has no key `UIApplicationSceneManifest`, the app is on the old lifecycle. Apply the whole file. This is required to build the app with Xcode 27 and before an upgrade to Capacitor 9.
 - If the key exists, apply only the check for `UISceneStoryboardFile` in Step 4 of that file, then its Step 8.
 
 Do **not** decide by the file `ios/App/App/SceneDelegate.swift`. It can exist while the manifest is missing. Step 1 of that file lists all cases.

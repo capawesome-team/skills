@@ -14,11 +14,11 @@ Angular-specific patterns and best practices for Capacitor app development — p
 
 ## Prerequisites
 
-1. **Capacitor 6, 7, or 8** app with Angular 16+. The current major version is Angular 22. Capacitor 9 is not covered by this skill yet.
-2. Node.js and npm installed, in the versions that the Capacitor and Angular versions of the project need.
+1. **Capacitor 6, 7, 8, or 9** app with Angular 16+. The current major version is Angular 22.
+2. Node.js and npm installed, in the versions that the Capacitor and Angular versions of the project need. Capacitor 9 needs Node.js 24 or later.
 3. The Angular CLI as a dev dependency of the project (`@angular/cli` in `package.json`). Run it with `npx ng`. A global install is not needed.
-4. For iOS: Xcode installed.
-5. For Android: Android Studio installed.
+4. For iOS: Xcode installed. Capacitor 9 needs Xcode 27 or later.
+5. For Android: Android Studio installed. Capacitor 9 needs Android Studio 2026.1.4 or later.
 
 The code examples in this skill use the APIs of Angular 19 and later: standalone components without the `standalone` flag, the `@if` block, signals, and `provideAppInitializer`. For a project on Angular 16, 17 or 18, read `references/older-angular-versions.md` and adapt the examples.
 
@@ -46,14 +46,14 @@ Auto-detect the following by reading project files:
 
 Skip if `@capacitor/core` is already in `package.json`.
 
-1. Install Capacitor core and CLI in version 8:
+1. Install Capacitor core and CLI in version 9:
 
    ```bash
-   npm install @capacitor/core@8
-   npm install -D @capacitor/cli@8
+   npm install @capacitor/core@9
+   npm install -D @capacitor/cli@9
    ```
 
-   Always name the version `8`. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers.
+   This installs Capacitor 9. Capacitor 9 needs Node.js 24 or later. Check with `node --version` before the install and tell the user if Node.js is older. Always name the major version. Do not use the `latest` tag and do not leave the version out. Both can install a newer major version than this skill covers. If the user asks for an older version, use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 2. Initialize Capacitor. Pass the app name, the app ID and the web directory. Without them the CLI asks for them in the terminal. Ask the user for the app name and the app ID (reverse-domain format, e.g. `com.example.app`):
 
@@ -91,11 +91,13 @@ Skip if `@capacitor/core` is already in `package.json`.
 
    ```bash
    npx ng build
-   npm install @capacitor/android@8 @capacitor/ios@8
+   npm install @capacitor/android@9 @capacitor/ios@9
    npx cap add android
    npx cap add ios
    npx cap sync
    ```
+
+   The platform packages must have the major version of `@capacitor/core` in `package.json`. Use `@8`, `@7` or `@6` if the project has an older Capacitor version.
 
    Capacitor needs static web files with an `index.html` in the web directory. If the project uses server-side rendering (`@angular/ssr` in `package.json`), check that the file `dist/<project-name>/browser/index.html` exists after the build. If it does not exist, tell the user that the app must be built as a client-side app for Capacitor.
 
@@ -131,7 +133,7 @@ Key points:
 
 Capacitor plugins are plain TypeScript APIs. Import and call them directly in Angular components or services.
 
-Install an official `@capacitor/*` plugin in the major version of `@capacitor/core` of the project, for example `npm install @capacitor/geolocation@8` in a Capacitor 8 project. Do not use the `latest` tag and do not leave the version out. Both can install a plugin for a newer Capacitor major version. Then run `npx cap sync`.
+Install an official `@capacitor/*` plugin with the major version in the command, for example `npm install @capacitor/geolocation@9` in a Capacitor 9 project. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Do not use the `latest` tag and do not leave the version out. Both can install a plugin for a newer Capacitor major version than the project has. A few official plugins have their own version numbers, for example `@capacitor/barcode-scanner`. Take their version from the reference of the plugin in the `capacitor-plugins` skill. Then run `npx cap sync`.
 
 Store every value that a template shows in a **signal**. A plugin call is asynchronous. In a zoneless app, a plain class property that is set after an `await` does not update the template.
 
@@ -449,14 +451,27 @@ The Capacitor CLI does not start the Angular dev server. Start it first and bind
 npx ng serve --host 0.0.0.0 --port 4200
 ```
 
-Find the IP address of the computer in the local network (macOS: `ipconfig getifaddr en0`, Windows: `ipconfig`). The device must be in the same network. Then run the app with the host and the port of the dev server:
+Find the IP address of the computer in the local network (macOS: `ipconfig getifaddr en0`, Windows: `ipconfig`). The device must be in the same network. Then run the app with the address of the dev server. The options depend on the Capacitor major version of the project (`@capacitor/core` in `package.json`).
+
+With a live reload option, `npx cap run` does not exit after the app has started. It prints `Press Ctrl+C to quit.` and waits, so it blocks the shell. Start it as a background process. Stop it with Ctrl+C (the `SIGINT` signal) after this line was printed. Only then does the CLI remove the dev server URL from the copied configuration file of the native project (`android/app/src/main/assets/capacitor.config.json` or `ios/App/App/capacitor.config.json`). If the process was ended in any other way, the URL stays in that file as `server.url`. Then run `npx cap sync <platform>` or `npx cap copy <platform>`, which write the file again.
+
+In a Capacitor 9 project, pass the URL of the dev server with `--url`:
+
+```bash
+npx cap run android --url http://<ip-address>:4200 --target <android-target-id>
+npx cap run ios --url http://<ip-address>:4200 --target <ios-target-id>
+```
+
+On a device with Android 17, the CLI then also grants the app the local network permission that live reload needs.
+
+In a Capacitor 6, 7 or 8 project, pass the host and the port:
 
 ```bash
 npx cap run android --live-reload --host <ip-address> --port 4200 --target <android-target-id>
 npx cap run ios --live-reload --host <ip-address> --port 4200 --target <ios-target-id>
 ```
 
-The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
+Capacitor 9 removed the options `--live-reload`, `--host`, `--port` and `--https`. Capacitor 8 and older do not have `--url`. The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap run`). The Capacitor CLI does not have them.
 
 ## Error Handling
 
@@ -465,11 +480,13 @@ The options `--livereload` and `--external` belong to the Ionic CLI (`ionic cap 
 - **`webDir` mismatch**: If `npx cap sync` copies the wrong files, verify that `webDir` in `capacitor.config.ts` or `capacitor.config.json` matches the Angular build output path. For Angular 17+ with the application builder, the path is `dist/<project-name>/browser`. For older Angular versions, it is `dist/<project-name>`.
 - **Plugin not found at runtime**: Run `npx cap sync` after installing any new plugin. Verify the plugin appears in `package.json` dependencies.
 - **Memory leaks from listeners**: Always remove plugin listeners in `ngOnDestroy`. Store the `PluginListenerHandle` returned by `addListener` and call `handle.remove()` on destroy.
-- **Deep links not working**: Verify the app URL scheme / universal links are configured in the native projects (`android/app/src/main/AndroidManifest.xml` for Android, `ios/App/App/Info.plist` and associated domain entitlement for iOS). Verify `DeepLinkService` is initialized at app startup.
+- **Deep links not working**: Verify the app URL scheme / universal links are configured in the native projects (`android/app/src/main/AndroidManifest.xml` for Android, `ios/App/App/Info.plist` and associated domain entitlement for iOS). Verify `DeepLinkService` is initialized at app startup. In a Capacitor 9 project, links reach the app through `.onOpenURL` and `.onContinueUserActivity` in `ios/App/App/App.swift`. If `ios/App/App/SceneDelegate.swift` implements `scene(_:openURLContexts:)` or `scene(_:continue:)`, the links do not reach the listener. Move the code of these methods into `App.swift` as the `capacitor-app-upgrades` skill describes.
 - **Back button closes app unexpectedly**: Ensure the back button listener checks `canGoBack` before calling `App.exitApp()`. Only exit when there is no navigation history.
 - **Build output empty after `npx ng build`**: Verify the `outputPath` in `angular.json` is correct. For Angular 17+, the default changed to `dist/<project-name>/browser` with the application builder.
 - **`npx cap run` fails with an unknown option `--livereload` or `--external`**: These are options of the Ionic CLI. Use the commands in the Live Reload section of Step 10.
-- **`Camera.takePhoto is not a function`**: The installed `@capacitor/camera` is older than 8.1.0. In a Capacitor 8 project, update the plugin with `npm install @capacitor/camera@8` and run `npx cap sync`. In a Capacitor 6 or 7 project, use `Camera.getPhoto()`.
+- **`npx cap run` fails with an unknown option `--live-reload`, `--host`, `--port` or `--url`**: The command does not fit the Capacitor version of the project. Capacitor 9 has only `--url`. Capacitor 6, 7 and 8 have `--live-reload`, `--host` and `--port`. Read the major version of `@capacitor/core` in `package.json` and use the matching commands of the Live Reload section.
+- **Live reload shows `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING` on Android 17**: A Capacitor 9 app targets Android 17 and needs the permission `ACCESS_LOCAL_NETWORK` to load the dev server from the local network. Start the app with `npx cap run android --url <dev-server-url> --target <android-target-id>`, as the Live Reload section shows for Capacitor 9. The CLI then adds the permission for this build and grants it with `adb`. It does not change `android/app/src/main/AndroidManifest.xml`. The error stays if the app is started in another way, for example from Android Studio with `server.url` in the Capacitor config file.
+- **`Camera.takePhoto is not a function`**: The installed `@capacitor/camera` is older than 8.1.0. In a Capacitor 9 project, update the plugin with `npm install @capacitor/camera@9` and run `npx cap sync`. In a Capacitor 8 project, use `@capacitor/camera@8`. In a Capacitor 6 or 7 project, use `Camera.getPhoto()`.
 
 ## Related Skills
 

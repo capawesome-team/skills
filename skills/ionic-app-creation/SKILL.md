@@ -2,7 +2,7 @@
 name: ionic-app-creation
 description: "Guides the agent through creating a new Ionic app using the Ionic CLI. Covers project scaffolding with ionic start in a form that asks no terminal questions, framework selection (Angular, React, Vue), template selection (blank, tabs, sidemenu, list), Capacitor integration, and optional Tailwind CSS setup. After app creation with Capacitor integration, delegates to the capacitor-app-creation skill for further Capacitor setup. Do not use for existing Ionic projects, migrating Ionic apps, upgrading Capacitor versions, or non-Ionic mobile frameworks."
 license: MIT
-compatibility: "Requires Node.js and npm; the Ionic CLI is installed as part of the procedure. Xcode on macOS is required for iOS and Android Studio for Android."
+compatibility: "Requires Node.js 24+ and npm. The Ionic CLI is installed as part of the procedure. Xcode 27+ on macOS is required for iOS and Android Studio 2026.1.4+ for Android."
 metadata:
   author: capawesome-team
   source: https://github.com/capawesome-team/skills/tree/main/skills/ionic-app-creation
@@ -14,12 +14,12 @@ Create a new Ionic app using the Ionic CLI — project scaffolding, framework in
 
 ## Prerequisites
 
-1. **Node.js** (latest LTS) installed.
+1. **Node.js 24 or later** installed. Capacitor 9 needs it. Verify with `node --version`.
 2. **Ionic CLI** installed globally (`npm install -g @ionic/cli`). If not installed, install it as part of the procedure.
-3. For **iOS development**: Xcode installed.
-4. For **Android development**: Android Studio installed.
+3. For **iOS development**: Xcode 27 or later installed.
+4. For **Android development**: Android Studio 2026.1.4 or later installed.
 
-This skill creates the app with Capacitor 8. Capacitor 9 is not covered by this skill yet.
+This skill creates the app with Capacitor 9. Create a Capacitor 8 app only if the user asks for one. Step 3 says what changes then.
 
 ## Agent Behavior
 
@@ -160,20 +160,20 @@ grep '"@capacitor/' package.json
 
 If the output is empty, skip this part.
 
-`ionic start` installs the Capacitor packages with the npm tag `latest`, and it has no option for the version. The npm tag `latest` of the official Capacitor packages no longer fits a Capacitor 8 project, so always pin the version. Pin the packages now, before a native platform is added:
+`ionic start` installs the Capacitor packages with the npm tag `latest`, and it has no option for the version. The tag `latest` can point to a newer major version than this skill covers, so always pin the version. Pin the packages now, before a native platform is added:
 
 ```bash
-npm install @capacitor/core@8 @capacitor/app@8 @capacitor/haptics@8 @capacitor/keyboard@8 @capacitor/status-bar@8
-npm install -D @capacitor/cli@8
+npm install @capacitor/core@9 @capacitor/app@9 @capacitor/haptics@9 @capacitor/keyboard@9 @capacitor/status-bar@9
+npm install -D @capacitor/cli@9
 ```
 
-Leave out a plugin that the `grep` output does not list. Then check the result:
+This installs version 9 of each package, the version for Capacitor 9. For a Capacitor 8 app, replace every `@9` with `@8`. Leave out a plugin that the `grep` output does not list. Then check the result:
 
 ```bash
 npm ls @capacitor/core @capacitor/cli
 ```
 
-Both versions must start with `8.`.
+Both versions must start with `9.`. For a Capacitor 8 app they must start with `8.`.
 
 ### Step 4: Verify the Project
 
@@ -201,7 +201,7 @@ If yes, read `references/tailwind-css-setup.md` and apply the Tailwind CSS confi
 
 ### Step 6: Continue with Capacitor Setup
 
-Inform the user that the basic Ionic app with Capacitor has been created. The `ionic start --capacitor` command already installs `@capacitor/core`, `@capacitor/cli`, and creates `capacitor.config.ts`. Switch to the **`capacitor-app-creation`** skill and continue from **Step 5** (Build the Web App) onward to add native platforms, sync, run the app, and configure optional integrations (live updates, CI/CD). Install every further `@capacitor/*` package in the major version that was pinned in Step 3, for example `npm install @capacitor/android@8`.
+Inform the user that the basic Ionic app with Capacitor has been created. The `ionic start --capacitor` command already installs `@capacitor/core`, `@capacitor/cli`, and creates `capacitor.config.ts`. Switch to the **`capacitor-app-creation`** skill and continue from **Step 5** (Build the Web App) onward to add native platforms, sync, run the app, and configure optional integrations (live updates, CI/CD). Install every further `@capacitor/*` package in the major version that was pinned in Step 3, for example `npm install @capacitor/android@9`. The major version is the one of `@capacitor/core` in `package.json`.
 
 ## Error Handling
 
@@ -211,8 +211,8 @@ Inform the user that the basic Ionic app with Capacitor has been created. The `i
 - **`ionic start` fails with "directory already exists"**: A directory with the chosen project name already exists. Either choose a different name or delete the existing directory.
 - **`ionic start` stops and waits for input**: An argument or `--no-interactive` is missing. Stop the command and run it again in the form of Step 3.
 - **The new Angular app has `app.module.ts` and uses `IonicModule`**: The app was created with `--type=angular` or without `--type`. That gives an NgModules app without a question. Create the app again with `--type=angular-standalone` under a new name, or ask the user to remove the directory first.
-- **`ionic start` stops with `[fatal] The Capacitor CLI requires NodeJS`**: `ionic start` installs the Capacitor CLI with the npm tag `latest` and runs it before Step 3 can pin the version. That version needs a newer Node.js than the installed one. Tell the user which Node.js version the message asks for. After the update, run `ionic start` again with a new project name, or ask the user to remove the half-created directory first.
-- **`npm install` fails with `ERESOLVE` while pinning Capacitor**: A `@capacitor/*` package of `package.json` is missing in the command of Step 3. Add it with `@8` and run the command again.
+- **`ionic start` stops with `[fatal] The Capacitor CLI requires NodeJS`**: `ionic start` installs the Capacitor CLI with the npm tag `latest` and runs it before Step 3 can pin the version. That version needs a newer Node.js than the installed one. Capacitor 9 needs Node.js 24 or later. Tell the user which Node.js version the message asks for. After the update, run `ionic start` again with a new project name, or ask the user to remove the half-created directory first.
+- **`npm install` fails with `ERESOLVE` while pinning Capacitor**: A `@capacitor/*` package of `package.json` is missing in the command of Step 3. Add it with the same version as the other packages (`@9`, or `@8` for a Capacitor 8 app) and run the command again.
 - **`ionic serve` fails with port conflict**: Another process is using port 8100. Stop the conflicting process or run `ionic serve --no-open --port=<other-port>`.
 - **Dependency installation fails**: Run `npm install` manually in the project directory. If it still fails, check for Node.js version incompatibilities.
 - **Template not found**: Run `ionic start --list` to view all available templates for the selected framework. The user may have misspelled the template name.

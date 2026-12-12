@@ -26,8 +26,9 @@ The patching of `window.fetch` and `XMLHttpRequest` is disabled by default. Enab
 ```
 
 - `enabled` (boolean, default `false`): Patch `fetch` and `XMLHttpRequest` to use native libraries.
+- `disabled` (boolean, default `false`): Only with Capacitor 9.1.0 or newer. `true` stops the plugin from loading on iOS and Android. Its methods then fail as unimplemented, and `fetch` and `XMLHttpRequest` are not patched, even with `enabled: true`.
 
-The helper methods below work without this setting.
+The helper methods below work without `enabled`.
 
 ## Usage
 

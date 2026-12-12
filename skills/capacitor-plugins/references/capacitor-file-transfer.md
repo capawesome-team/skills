@@ -10,16 +10,24 @@ File upload and download with progress tracking.
 ## Installation
 
 ```bash
-npm install @capacitor/file-transfer@2
+npm install @capacitor/file-transfer@3
 npx cap sync
 ```
 
-This installs version 2, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. Use `@1` for Capacitor 7. Without a version, npm installs version 3, which fails in a Capacitor 8 project.
+This installs version 3, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
 
-`path` must be a full file path. Get it with `@capacitor/filesystem` (see [capacitor-filesystem.md](capacitor-filesystem.md)):
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/file-transfer@3` |
+| 8 | `@capacitor/file-transfer@2` |
+| 7 | `@capacitor/file-transfer@1` |
+
+The plugin has no version for Capacitor 6.
+
+`path` must be a full file path. Get it with `@capacitor/filesystem` (see [capacitor-filesystem.md](capacitor-filesystem.md)). Its major is the Capacitor major of the project. Use `@8` for Capacitor 8 and `@7` for Capacitor 7:
 
 ```bash
-npm install @capacitor/filesystem@8
+npm install @capacitor/filesystem@9
 npx cap sync
 ```
 

@@ -10,11 +10,13 @@ Stripe SDK bindings for Capacitor applications. Supports Payment Sheet, Payment 
 ## Installation
 
 ```bash
-npm install @capacitor-community/stripe
+npm install @capacitor-community/stripe@9
 npx cap sync
 ```
 
-Version 8 requires Capacitor 8, iOS 15.0 or later and Android `minSdkVersion` 24 or higher. Keep the Stripe secret key on the server only. The app only gets the publishable key.
+This installs version 9, the version for Capacitor 9. It needs iOS 16.0 or later and Android `minSdkVersion` 26 or higher. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6. Version 8 needs iOS 15.0 or later and Android `minSdkVersion` 24 or higher.
+
+Keep the Stripe secret key on the server only. The app only gets the publishable key.
 
 ## Configuration
 
@@ -35,10 +37,22 @@ The plugin itself needs no Gradle change and no `MainActivity` change. Google Pa
 
 ### Web
 
-Install the peer dependencies:
+Install the peer dependencies. They depend on the plugin version. In version 9:
+
+```bash
+npm install stripe-pwa-elements@^5.3.0
+```
+
+In version 8:
 
 ```bash
 npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+```
+
+In version 7 or 6:
+
+```bash
+npm install stripe-pwa-elements@^2.1.0
 ```
 
 Call `defineCustomElements()` of `stripe-pwa-elements` once when the app starts. The quick start pages show the exact code for [Vanilla JS](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/vanilla-js), [Angular](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/angular) and [React](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/react). Serve the app over HTTPS.

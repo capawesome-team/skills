@@ -10,11 +10,11 @@ Schedule device notifications locally without server-based push.
 ## Installation
 
 ```bash
-npm install @capacitor/local-notifications@8
+npm install @capacitor/local-notifications@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
@@ -86,4 +86,5 @@ LocalNotifications.addListener('localNotificationActionPerformed', (notification
 - Channel config on Android 8+ affects sound and cannot change post-install.
 - `createChannel()`, `deleteChannel()`, `listChannels()`, `changeExactNotificationSetting()` and `checkExactNotificationSetting()` are Android only.
 - `update()`, `getByIds()`, `getAll()` and `removeDeliveredNotificationsById()` exist since 8.3.0.
+- In version 9, a notification no longer has the `summaryArgument` option (iOS). Remove it from the code of an app that moves to version 9.
 - Since 8.3.0, native errors have codes from `OS-PLUG-LNOT-0001` to `OS-PLUG-LNOT-0018`, for example `OS-PLUG-LNOT-0005` when notifications are not enabled on the device.

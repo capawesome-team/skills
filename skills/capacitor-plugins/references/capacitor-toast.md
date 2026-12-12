@@ -10,11 +10,11 @@ Display a notification popup.
 ## Installation
 
 ```bash
-npm install @capacitor/toast@8
+npm install @capacitor/toast@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Usage
 

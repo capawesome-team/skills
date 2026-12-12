@@ -26,7 +26,7 @@ This is an unofficial server. It is maintained by Capawesome and is not affiliat
 2. Network access to `https://capacitor-mcp.capawesome.io`.
 3. For clients that only start local commands: Node.js 22 or later.
 
-Capacitor 9 is not covered by this skill yet.
+The server has no documentation version named `v9` yet. For a Capacitor 9 project, pass the version `next`. See [Documentation Versions](#documentation-versions).
 
 ## Agent Behavior
 
@@ -79,18 +79,25 @@ Apply these rules:
 
 ## Documentation Versions
 
-The documentation is available for **v8** (the default), **v7**, **v6**, and **next**.
+The documentation is available for **v8** (the default), **v7**, **v6**, and **next**. There is no `v9` value yet.
 
 Read the `@capacitor/core` version from `package.json` and map it:
 
 | `@capacitor/core` | `version` |
 | ----------------- | --------- |
+| `9.x` | `next` |
 | `8.x` | `v8` |
 | `7.x` | `v7` |
 | `6.x` | `v6` |
 | A pre-release of the next major | `next` |
 
-Pass it on every `search_docs` and `get_doc_page` call. Without it the server answers for v8, which documents APIs and CLI flags an older release does not have. `list_plugins` and `list_blog_posts` take no version.
+Pass it on every `search_docs` and `get_doc_page` call. Without it the server answers for v8. That answer is wrong for every other version: it documents APIs and CLI flags that an older release does not have, and it misses the changes of Capacitor 9. `list_plugins` and `list_blog_posts` take no version.
+
+Rules for a Capacitor 9 project:
+
+- Pass `next`. It serves the Capacitor 9 documentation, for example the page `updating/9-0` and the `--url` option of `npx cap run`. The version `v8` has neither.
+- `next` follows the newest state of the official documentation. If a page under `next` names a Capacitor version newer than 9, do not apply it to a Capacitor 9 project.
+- If the `version` parameter of the tools offers the value `v9`, pass `v9` and not `next`.
 
 ## Error Handling
 
@@ -100,6 +107,7 @@ Pass it on every `search_docs` and `get_doc_page` call. Without it the server an
 - **A search returns no results or only unrelated results**: The index matches whole words, so a two-word guess such as `file system` misses `filesystem`. Retry with fewer, more general keywords, or with the exact package name.
 - **A tool reports that the index is being built**: The server rebuilds its index daily. Retry after a short wait.
 - **Answers mention APIs the project does not have**: The `version` parameter was omitted or wrong. See [Documentation Versions](#documentation-versions).
+- **`get_doc_page` reports that no page was found for a Capacitor 9 topic**: The call ran without `version` or with `v8`. Pages such as `updating/9-0` exist only under `next`. Pass `version: "next"`.
 
 ## Related Skills
 

@@ -10,11 +10,19 @@ Prevents sensitive app information from appearing in app switchers/recent apps.
 ## Installation
 
 ```bash
-npm install @capacitor/privacy-screen@2
+npm install @capacitor/privacy-screen@3
 npx cap sync
 ```
 
-This installs version 2, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. Use `@1` for Capacitor 7. Without a version, npm installs version 3, which fails in a Capacitor 8 project.
+This installs version 3, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/privacy-screen@3` |
+| 8 | `@capacitor/privacy-screen@2` |
+| 7 | `@capacitor/privacy-screen@1` |
+
+The plugin has no version for Capacitor 6.
 
 ## Usage
 

@@ -38,6 +38,14 @@ Get the target IDs with `npx cap run android --list` and `npx cap run ios --list
 
 For native code changes (Swift/Java/Kotlin), no `npm run build` is needed. Just run `npx cap sync` and rebuild the native project.
 
+### The Sync Rewrites `Package.swift` of the Plugin
+
+**Warning:** In a Capacitor 9 app with Swift Package Manager, `npx cap sync` changes the file `Package.swift` in the plugin root when the app installs the plugin from the local file system. This is the case in `example-app/` and after `npm install ../path/to/plugin-root`. Commands that sync do the same, for example `npx cap add ios` and `npx cap run ios`.
+
+The sync replaces the entry for `https://github.com/ionic-team/capacitor.git` with a path into `node_modules` of the app, and it sets `package:` of the `Capacitor` product to `capacitor-ios`. Leave the file as it is while testing. The next sync writes the same change again.
+
+Read `Package.swift` before every `git commit` and before `npm publish`. If the entry for `https://github.com/ionic-team/capacitor.git` is gone, put it back with the two diffs in the section "Put the Capacitor Entry Back in `Package.swift`" of `scaffolding.md`. Do not stage all files with `git add -A` after a sync without this check.
+
 ### Unlink the Plugin
 
 To remove the local plugin link:

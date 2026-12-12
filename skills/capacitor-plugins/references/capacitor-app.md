@@ -10,11 +10,11 @@ Handles high-level app state and events including foreground/background transiti
 ## Installation
 
 ```bash
-npm install @capacitor/app@8
+npm install @capacitor/app@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
@@ -68,6 +68,7 @@ In `capacitor.config.json` (or `capacitor.config.ts`):
 ```
 
 - `disableBackButtonHandler` (boolean, default `false`, since 7.1.0): Disable the plugin's default back button handling. Android only.
+- `enableEdgeGestureHandler` (boolean, default `false`, since 9.0.0): Emit `edgeGesture` events for the edge swipes of the system. On iOS these are swipes from the left or the right screen edge. On Android it is the predictive back gesture, which needs Android 14 (API level 34) or later. On Android 14 it also needs `android:enableOnBackInvokedCallback="true"` on the `<application>` tag of `android/app/src/main/AndroidManifest.xml`. While the handler is on, the default `backButton` handling is off on Android.
 
 ## Usage
 
@@ -102,4 +103,5 @@ console.log(launchUrl?.url);
 - `appRestoredResult` delivers the result of a plugin call when Android closed the app while another activity was open, for example the camera.
 - `appUrlOpen` handles custom URL schemes and also Universal Links (iOS) and App Links (Android).
 - `pause` and `resume` events exist since 4.1.0. `getAppLanguage()` exists since 8.1.0.
+- `toggleEdgeGestureHandler({ enabled })` and the `edgeGesture` event exist since 9.0.0. An event has `phase` (`start`, `progress`, `commit` or `cancel`), `progress` (from `0` to `1`), `swipeEdge` (`left`, `right` or `none`), `touchX` and `touchY`.
 - `getLaunchUrl()` can return `undefined`.

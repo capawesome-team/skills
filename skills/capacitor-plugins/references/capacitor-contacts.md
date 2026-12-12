@@ -10,11 +10,18 @@ Access, search, pick, create, update and remove device contacts.
 ## Installation
 
 ```bash
-npm install @capacitor/contacts@1
+npm install @capacitor/contacts@2
 npx cap sync
 ```
 
-This installs version 1, the version for Capacitor 8. Read the Capacitor major of the project from `@capacitor/core` in `package.json`. The plugin has no version for Capacitor 7 or 6. Without a version, npm installs version 2, which fails in a Capacitor 8 project.
+This installs version 2, the version for Capacitor 9. The plugin has its own version numbers. Read the Capacitor major of the project from `@capacitor/core` in `package.json` and install the package of this table:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `@capacitor/contacts@2` |
+| 8 | `@capacitor/contacts@1` |
+
+The plugin has no version for Capacitor 7 or 6.
 
 ## Configuration
 

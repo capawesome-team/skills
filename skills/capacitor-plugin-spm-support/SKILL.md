@@ -1,6 +1,6 @@
 ---
 name: capacitor-plugin-spm-support
-description: "Guides the agent through adding Swift Package Manager (SPM) support to an existing Capacitor plugin. Covers creating a Package.swift manifest for Capacitor 6 through 8, replacing Objective-C bridge files with the CAPBridgedPlugin Swift protocol, updating .gitignore for SPM artifacts, cleaning up the Xcode project file, and updating package.json. Do not use for Capacitor app projects, creating new plugins from scratch, or non-Capacitor plugin frameworks."
+description: "Guides the agent through adding Swift Package Manager (SPM) support to an existing Capacitor plugin. Covers creating a Package.swift manifest for Capacitor 6 through 9, replacing Objective-C bridge files with the CAPBridgedPlugin Swift protocol, updating .gitignore for SPM artifacts, cleaning up the Xcode project file, and updating package.json. Do not use for Capacitor app projects, creating new plugins from scratch, or non-Capacitor plugin frameworks."
 license: MIT
 compatibility: "Requires Node.js, npm, and Xcode 15+ with Swift 5.9+ on macOS."
 metadata:
@@ -22,9 +22,7 @@ Add Swift Package Manager (SPM) support to an existing Capacitor plugin by repla
 
 The project must be a Capacitor **plugin** (not an app project). The plugin must have an existing iOS implementation with Swift source files in `ios/Plugin/`.
 
-The versions in the table are the minimum for Capacitor 6. A plugin for a newer Capacitor version needs the Xcode version of that Capacitor version (Capacitor 7: Xcode 16+, Capacitor 8: Xcode 26+).
-
-Capacitor 9 is not covered by this skill yet.
+The versions in the table are the minimum for Capacitor 6. A plugin for a newer Capacitor version needs the Xcode version of that Capacitor version (Capacitor 7: Xcode 16+, Capacitor 8: Xcode 26+, Capacitor 9: Xcode 27+).
 
 This skill converts the plugin by hand and keeps the sources in `ios/Plugin/`. The official tool [capacitor-plugin-converter](https://github.com/ionic-team/capacitor-plugin-converter) does a similar conversion and moves the sources to `ios/Sources/` and `ios/Tests/`. Do not install or run that tool unless the user asks for it.
 
@@ -49,7 +47,7 @@ If the file `Package.swift` already exists in the plugin root, the plugin alread
 4. Identify the **Objective-C bridge files** in `ios/Plugin/`:
    - `<PluginClassName>.h` (header file)
    - `<PluginClassName>.m` (implementation file with `CAP_PLUGIN` macro)
-5. Read the Capacitor peer dependency version from `package.json` (`peerDependencies["@capacitor/core"]`). Determine the major version (e.g., `6`). If the range allows several major versions (e.g., `>=8.0.0`), use the lowest one (e.g., `8`). This is the **Capacitor major version**. If it is lower than 6, stop and upgrade the plugin first with the `capacitor-plugin-upgrades` skill.
+5. Read the Capacitor peer dependency version from `package.json` (`peerDependencies["@capacitor/core"]`). Determine the major version (e.g., `6`). If the range allows several major versions, use the lowest one (e.g., `>=8.0.0` gives `8` and `>=9.0.0` gives `9`). This is the **Capacitor major version**. If it is lower than 6, stop and upgrade the plugin first with the `capacitor-plugin-upgrades` skill.
 
 ### Step 2: Resolve CocoaPods Dependencies for SPM
 
@@ -70,7 +68,9 @@ Record the resolved SPM package URL, version requirement, and product name(s) fo
 
 ### Step 3: Create `Package.swift`
 
-Create `Package.swift` in the plugin root directory with the following content. The template is for Capacitor 6, 7 and 8:
+Create `Package.swift` in the plugin root directory. The Capacitor dependency depends on the Capacitor major version from Step 1. Use the template that matches.
+
+**Capacitor 6, 7 or 8.** Capacitor comes from the `capacitor-swift-pm` repository:
 
 ```swift
 // swift-tools-version: 5.9
@@ -105,15 +105,49 @@ let package = Package(
 )
 ```
 
-The minimum iOS version of Capacitor is 13 for Capacitor 6, 14 for Capacitor 7 and 15 for Capacitor 8. If the deployment target in the `.podspec` is lower than the minimum of the Capacitor major version, use the minimum for `<SPM_IOS_VERSION>` and tell the user that the `.podspec` is out of date.
+**Capacitor 9.** Capacitor is a source based package in the Capacitor repository. The `Cordova` product is no longer part of every app, so the template does not list it:
+
+```swift
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "<SPM_PACKAGE_NAME>",
+    platforms: [.iOS(.v<SPM_IOS_VERSION>)],
+    products: [
+        .library(
+            name: "<SPM_PACKAGE_NAME>",
+            targets: ["<PLUGIN_CLASS_NAME>"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")
+        // <ADDITIONAL_PACKAGE_DEPENDENCIES>
+    ],
+    targets: [
+        .target(
+            name: "<PLUGIN_CLASS_NAME>",
+            dependencies: [
+                .product(name: "Capacitor", package: "capacitor")
+                // <ADDITIONAL_TARGET_DEPENDENCIES>
+            ],
+            path: "ios/Plugin"),
+        .testTarget(
+            name: "<PLUGIN_CLASS_NAME>Tests",
+            dependencies: ["<PLUGIN_CLASS_NAME>"],
+            path: "ios/PluginTests")
+    ]
+)
+```
+
+The minimum iOS version of Capacitor is 13 for Capacitor 6, 14 for Capacitor 7, 15 for Capacitor 8 and 16 for Capacitor 9. If the deployment target in the `.podspec` is lower than the minimum of the Capacitor major version, use the minimum for `<SPM_IOS_VERSION>` and tell the user that the `.podspec` is out of date.
 
 Replace all placeholders:
-- `<SPM_IOS_VERSION>` — the SPM iOS version from Step 1 (e.g., `13`).
-- `<SPM_PACKAGE_NAME>` — the pod name from Step 1 (e.g., `CapawesomeCapacitorAppReview`).
-- `<PLUGIN_CLASS_NAME>` — the plugin class name from Step 1 (e.g., `AppReviewPlugin`).
-- `<CAPACITOR_MAJOR_VERSION>` — the Capacitor major version from Step 1 (`6`, `7` or `8`). The result is `from: "6.0.0"`, `from: "7.0.0"` or `from: "8.0.0"`.
-- `<ADDITIONAL_PACKAGE_DEPENDENCIES>` — if third-party dependencies were resolved in Step 2, add a `.package(url: "<repo_url>", <version_requirement>)` entry for each. Remove the comment line if no extra dependencies exist.
-- `<ADDITIONAL_TARGET_DEPENDENCIES>` — for each package dependency added above, add a corresponding `.product(name: "<ProductName>", package: "<package-name>")` entry. Remove the comment line if no extra dependencies exist.
+- `<SPM_IOS_VERSION>`: the SPM iOS version from Step 1 (e.g., `13`).
+- `<SPM_PACKAGE_NAME>`: the pod name from Step 1 (e.g., `CapawesomeCapacitorAppReview`).
+- `<PLUGIN_CLASS_NAME>`: the plugin class name from Step 1 (e.g., `AppReviewPlugin`).
+- `<CAPACITOR_MAJOR_VERSION>`: the Capacitor major version from Step 1 (`6`, `7` or `8`). The result is `from: "6.0.0"`, `from: "7.0.0"` or `from: "8.0.0"`. The template for Capacitor 9 does not have this placeholder.
+- `<ADDITIONAL_PACKAGE_DEPENDENCIES>`: if third-party dependencies were resolved in Step 2, add a `.package(url: "<repo_url>", <version_requirement>)` entry for each. Remove the comment line if no extra dependencies exist.
+- `<ADDITIONAL_TARGET_DEPENDENCIES>`: for each package dependency added above, add a corresponding `.product(name: "<ProductName>", package: "<package-name>")` entry. Remove the comment line if no extra dependencies exist.
 
 ### Step 4: Update the Swift Plugin Class
 
@@ -205,12 +239,13 @@ If the `ios:pod:install` script does not exist, add the `ios:spm:install` script
    xcodebuild -scheme <SPM_PACKAGE_NAME> -destination generic/platform=iOS
    ```
 
-3. Verify the iOS build still succeeds by building the plugin's example or test app.
+3. Verify the iOS build still succeeds by building the plugin's example or test app. In a Capacitor 9 app, `npx cap sync` points the `Package.swift` of each SPM plugin at the local `@capacitor/ios` package. If the app installs the plugin from the plugin folder, this can change the `Package.swift` in the plugin root. After the test, read the file. If the Capacitor dependency is no longer the line from Step 3, change it back.
 
 ## Error Handling
 
 - If the `.pbxproj` file becomes corrupted after removing ObjC references, restore it from version control and carefully re-edit, ensuring only complete lines are removed.
-- If the Swift build fails with `CAPBridgedPlugin` not found, verify that `@capacitor/core` is version 6+ and that the Capacitor dependency in `Package.swift` matches the Capacitor major version (`capacitor-swift-pm` with `from: "<major>.0.0"`).
+- If the Swift build fails with `CAPBridgedPlugin` not found, verify that `@capacitor/core` is version 6+ and that the Capacitor dependency in `Package.swift` matches the Capacitor major version (`capacitor-swift-pm` with `from: "<major>.0.0"` for Capacitor 6 to 8, `capacitor` with `from: "9.0.0"` for Capacitor 9).
+- If the plugin's native code uses classes of the Cordova compatibility layer and the plugin targets Capacitor 9, the build fails because the `Cordova` product is not listed. Capacitor 9 adds this layer to an app only when the app has a Cordova plugin installed. Remove the references to the layer from the plugin code.
 - If SPM resolution fails (`swift package resolve`), verify the `Package.swift` target paths match the actual directory structure (`ios/Plugin` for sources, `ios/PluginTests` for tests).
 - If the plugin has no test target directory (`ios/PluginTests`), remove the `.testTarget` block from `Package.swift`.
 - If the plugin has additional Swift source files beyond the main plugin file, no extra changes are needed — SPM automatically includes all `.swift` files in the target path.

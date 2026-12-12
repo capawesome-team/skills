@@ -14,7 +14,14 @@ Both mechanisms require a two-way association: the app declares it handles URLs 
 - A domain with HTTPS hosting for the site association files.
 - For iOS: Enrollment in the Apple Developer Program.
 - For Android: A signing keystore with a known SHA256 fingerprint.
-- The `@capacitor/app` plugin. Install it if `package.json` does not list it, in the major version of `@capacitor/core` in `package.json`. For Capacitor 8: `npm install @capacitor/app@8`.
+- The `@capacitor/app` plugin. Install it if `package.json` does not list it:
+
+  ```bash
+  npm install @capacitor/app@9
+  npx cap sync
+  ```
+
+  This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Step 1: Listen for Deep Link Events
 
@@ -168,9 +175,50 @@ The associated domain is an entry of the `com.apple.developer.associated-domains
 
 Replace `example.com` with the domain of the app in every step.
 
-### UIScene Projects (Capacitor 8.5)
+### Where iOS Delivers the Links
 
-If `ios/App/App/Info.plist` contains `UIApplicationSceneManifest`, iOS delivers URL opens and universal links to `ios/App/App/SceneDelegate.swift` and no longer to `AppDelegate.swift`. The `SceneDelegate.swift` of the Capacitor template forwards them through `SceneDelegateProxy`, and the `appUrlOpen` listener and `App.getLaunchUrl()` keep working. Custom code in `application(_:open:options:)` or `application(_:continue:restorationHandler:)` of the `AppDelegate` no longer runs there and has to move into the matching `SceneDelegate` methods. Guide: https://capacitorjs.com/docs/updating/8-5
+With the files of the Capacitor template, the `appUrlOpen` listener and `App.getLaunchUrl()` work in every case below. No native code is needed for Step 1. This section only matters when the app has, or needs, its own native code for URL opens or universal links.
+
+The file that receives the links depends on the entry point of the iOS project. Check in this order:
+
+| Check | Entry point | iOS delivers links to | Custom native code goes into |
+| ----- | ----------- | --------------------- | ---------------------------- |
+| `ios/App/App/App.swift` exists | SwiftUI entry point of Capacitor 9 | The modifiers `.onOpenURL` and `.onContinueUserActivity` in `ios/App/App/App.swift` | The closures of these two modifiers |
+| No `App.swift`, and `ios/App/App/Info.plist` has the key `UIApplicationSceneManifest` | UIScene lifecycle of Capacitor 8.5 | `ios/App/App/SceneDelegate.swift` | `scene(_:openURLContexts:)` and `scene(_:continue:)` of the `SceneDelegate` |
+| No `App.swift`, and `Info.plist` has no key `UIApplicationSceneManifest` | Old `AppDelegate` lifecycle | `ios/App/App/AppDelegate.swift` | `application(_:open:options:)` and `application(_:continue:restorationHandler:)` of the `AppDelegate` |
+
+If `@capacitor/core` in `package.json` has the major version 9 and `ios/App/App/App.swift` does not exist, the iOS project has not been moved to the Capacitor 9 entry point. Finish the upgrade with the `capacitor-app-upgrades` skill first.
+
+#### Capacitor 9: `App.swift`
+
+In a Capacitor 9 project, `App.swift` forwards every link to Capacitor through `SceneDelegateProxy`. Put custom routing into the same closure, next to the forwarding call. `MyRouter.handle(url)` stands for the code of the app:
+
+```diff
+     var body: some Scene {
+         WindowGroup {
+             CapacitorView()
+                 .ignoresSafeArea()
+                 .onOpenURL { url in
++                    MyRouter.handle(url)
+                     SceneDelegateProxy.shared.handle(openURL: url)
+                 }
+                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                     SceneDelegateProxy.shared.handle(userActivity: activity)
+                 }
+         }
+     }
+```
+
+- Code for a custom URL scheme goes into the `.onOpenURL` closure. This is the code that was in `AppDelegate.application(_:open:options:)` or `SceneDelegate.scene(_:openURLContexts:)` before.
+- Code for universal links goes into the `.onContinueUserActivity` closure. This is the code that was in `AppDelegate.application(_:continue:restorationHandler:)` or `SceneDelegate.scene(_:continue:)` before.
+- NEVER implement `scene(_:openURLContexts:)` or `scene(_:continue:)` in `ios/App/App/SceneDelegate.swift` of a Capacitor 9 project. A scene delegate with these methods takes the links away from the two modifiers. The links then no longer reach Capacitor, and `appUrlOpen` does not fire. The `SceneDelegate` class of Capacitor 9 is empty for this reason.
+- `application(_:open:options:)` and `application(_:continue:restorationHandler:)` in `AppDelegate.swift` are never called. Move their code as described above and delete the methods.
+
+Guide: https://capacitorjs.com/docs/v9/updating/9-0#route-url-schemes-and-universal-links
+
+#### Capacitor 8.5: `SceneDelegate.swift`
+
+In a UIScene project of Capacitor 8.5, the `SceneDelegate.swift` of the Capacitor template forwards the links through `SceneDelegateProxy`. Custom code in `application(_:open:options:)` or `application(_:continue:restorationHandler:)` of the `AppDelegate` no longer runs there and has to move into the matching `SceneDelegate` methods. Guide: https://capacitorjs.com/docs/updating/8-5
 
 ## Step 4: Configure Android
 
@@ -230,7 +278,9 @@ The website must host the association files, but the app does not need to be in 
 2. Open a link to `https://<domain>/products/123` from an external app (e.g., Notes, Messages, an email).
 3. If configured correctly, the app opens and the `appUrlOpen` listener fires.
 
-Test both a cold start (app closed, then link tapped) and a warm start (app running).
+Test both a cold start (app closed, then link tapped) and a warm start (app running). Check both against the `appUrlOpen` listener and `App.getLaunchUrl()`.
+
+In a Capacitor 9 project, the cold start of a universal link on iOS is the case to watch. It arrives through `.onContinueUserActivity` in `ios/App/App/App.swift`. If it fails while the warm start works, check that `ios/App/App/SceneDelegate.swift` does not implement `scene(_:continue:)`.
 
 ### Debugging
 

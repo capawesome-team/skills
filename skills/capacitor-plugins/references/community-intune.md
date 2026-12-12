@@ -36,18 +36,20 @@ buildscript {
 
 2. In the same file, add the Duo SDK Feed maven repo to `allprojects > repositories`:
 
-```groovy
-allprojects {
-    repositories {
-        google()
-        jcenter()
-        maven {
-            url 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1'
-            name 'Duo-SDK-Feed'
-        }
-    }
-}
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        maven {
++            url 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1'
++            name 'Duo-SDK-Feed'
++        }
+     }
+ }
 ```
+
+Do not add `jcenter()`. The documentation of the plugin shows it, but Gradle 9 has no `jcenter()`. A Capacitor 9 project uses Gradle 9, and the build fails with this line.
 
 3. In `android/app/build.gradle` (module-level), apply the plugin and add the SDK dependency:
 

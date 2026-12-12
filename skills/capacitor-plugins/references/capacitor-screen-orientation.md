@@ -10,17 +10,32 @@ Screen orientation information and locking.
 ## Installation
 
 ```bash
-npm install @capacitor/screen-orientation@8
+npm install @capacitor/screen-orientation@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@7` for Capacitor 7 and `@6` for Capacitor 6. Without a version, npm installs version 9, which fails in a Capacitor 8 project.
+This installs version 9, the version for Capacitor 9. The plugin major must match the Capacitor major of the project (`@capacitor/core` in `package.json`). Use `@8` for Capacitor 8, `@7` for Capacitor 7 and `@6` for Capacitor 6.
 
 ## Configuration
 
 ### iOS
 
-Optional. The lock only applies to the Capacitor View Controller. To also lock presented View Controllers, such as the one of the Browser plugin, add this method to `ios/App/App/AppDelegate.swift`:
+This step depends on the Capacitor major of the project (`@capacitor/core` in `package.json`).
+
+In a Capacitor 9 project, there is nothing to add. `ios/App/App/AppDelegate.swift` already has the method `application(_:supportedInterfaceOrientationsFor:)`. It forwards to Capacitor, and `lock()` needs this forward. Keep it as it is:
+
+```swift
+func application(
+    _ application: UIApplication,
+    supportedInterfaceOrientationsFor window: UIWindow?
+) -> UIInterfaceOrientationMask {
+    ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
+}
+```
+
+If the method is missing in a Capacitor 9 project, for example after an upgrade by hand, add it in this form. Never add the method for Capacitor 8 below to a Capacitor 9 project. A second method with this name does not compile, and in Capacitor 9 the root view controller of the window is not the `CAPBridgeViewController`.
+
+In a Capacitor 8, 7 or 6 project, the step is optional. The lock only applies to the Capacitor View Controller. To also lock presented View Controllers, such as the one of the Browser plugin, add this method to `ios/App/App/AppDelegate.swift`:
 
 ```swift
 func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
@@ -42,7 +57,7 @@ iPad only. An iPad allows Multitasking by default, and its orientation cannot be
 
 ### Android
 
-With `targetSdk` 36, `lock()` has no effect on large screens (tablets) on Android 16 and higher. To opt out for now, add this inside `<application>` or `<activity>` in `android/app/src/main/AndroidManifest.xml`. The opt-out no longer works on Android 17.
+With `targetSdk` 36 or higher, `lock()` has no effect on large screens (tablets) on Android 16 and higher. To opt out for now, add this inside `<application>` or `<activity>` in `android/app/src/main/AndroidManifest.xml`. The opt-out no longer works on Android 17.
 
 ```xml
 <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true" />
