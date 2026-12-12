@@ -181,12 +181,13 @@ npx @capawesome/cli apps:deployments:create --app-id <APP_ID> --build-id <BUILD_
 Keep one channel and attach a range of native versions to each upload:
 
 ```bash
-npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS_DIR> --channel production --android-min 4 --android-max 6 --ios-min 4 --ios-max 6 --yes --json
+npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS_DIR> --channel production --android-min 1.2.0 --android-max 1.4.0 --ios-min 1.2.0 --ios-max 1.4.0 --yes --json
 ```
 
-- `--android-min` / `--android-max`: the minimum and maximum Android version code (`versionCode`) that the bundle supports.
-- `--ios-min` / `--ios-max`: the minimum and maximum iOS bundle version (`CFBundleVersion`) that the bundle supports.
-- `--android-eq` / `--ios-eq`: the exact version code of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle. A device on that version still gets the bundle when it runs another bundle, for example after a rollback of the channel to this bundle.
+- `--android-min` / `--android-max`: the minimum and maximum Android version name (`versionName`) that the bundle supports, such as `1.2.0`.
+- `--ios-min` / `--ios-max`: the minimum and maximum iOS version name (`CFBundleShortVersionString`) that the bundle supports, such as `1.2.0`.
+- `--android-eq` / `--ios-eq`: the exact version name of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle. A device on that version still gets the bundle when it runs another bundle, for example after a rollback of the channel to this bundle.
+- An app that still uses version codes passes version codes (`versionCode`, `CFBundleVersion`) for these options. Read the version type of the app with `npx @capawesome/cli api /v1/apps/<APP_ID>` (field `liveUpdateNativeVersionType`). See [Move from version codes to version names](https://capawesome.io/docs/cloud/live-updates/bundles/#move-from-version-codes-to-version-names).
 
 For Electron (Capacitor only), use `--electron-min`, `--electron-max`, and `--electron-eq`. The value is the `version` from `electron/package.json` in the format `major[.minor[.patch]]`. Omitted components count as `0`. Prerelease suffixes are not supported. The Electron options are independent of the Android and iOS options. A bundle without Electron constraints is delivered to every Electron version:
 
@@ -197,7 +198,7 @@ npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS
 Change the constraints of an existing web build:
 
 ```bash
-npx @capawesome/cli apps:liveupdates:setnativeversions --app-id <APP_ID> --build-id <BUILD_ID> --android-min 4 --ios-min 4
+npx @capawesome/cli apps:liveupdates:setnativeversions --app-id <APP_ID> --build-id <BUILD_ID> --android-min 1.2.0 --ios-min 1.2.0
 ```
 
 With versioned bundles a rollout percentage counts all devices of the channel, also the ones that cannot get the bundle. Versioned channels do not have this effect.

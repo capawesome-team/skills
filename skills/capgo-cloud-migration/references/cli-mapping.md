@@ -32,7 +32,7 @@ Rules that hold for every command:
 | `bundle upload --delta` / `--delta-only` (and the deprecated `--partial` / `--partial-only`) | `apps:liveupdates:upload --artifact-type manifest` | The web build must also write a manifest file: run `apps:liveupdates:generatemanifest --path <PATH>` after the web build and before `npx cap sync`. The default artifact type `zip` is the better choice for most apps |
 | `bundle upload --key-v2 <KEY_PATH>` / `--key-data-v2` | `apps:liveupdates:upload --private-key <PRIVATE_KEY_PATH>` | A new key pair is needed (Step 7 of `SKILL.md`). The path must end in `.pem` |
 | `bundle upload --rollout <PCT>` | `apps:liveupdates:upload --rollout-percentage <PCT>` | An integer from 0 to 100 |
-| `bundle upload --min-update-version <V>` | `--android-min <VERSION_CODE>` / `--ios-min <BUNDLE_VERSION>` on the upload | These are limits for the **native** version, not for a bundle version. `--android-max`, `--ios-max`, `--android-eq`, and `--ios-eq` exist too |
+| `bundle upload --min-update-version <V>` | `--android-min <VERSION_NAME>` / `--ios-min <VERSION_NAME>` on the upload | These are limits for the **native** version name (`versionName`, `CFBundleShortVersionString`) such as `1.2.0`, not for a bundle version. `--android-max`, `--ios-max`, `--android-eq`, and `--ios-eq` exist too |
 | `bundle upload -e <URL>` (external URL) | `apps:liveupdates:register --app-id <APP_ID> --url <URL> --channel <CH> --yes` | The URL must start with `https://`. Only zip bundles, no delta updates |
 | `bundle upload --self-assign` | No equivalent needed | See Step 2.3 of `SKILL.md` |
 | `bundle zip <BUNDLE_ID> --path <PATH>` | `apps:liveupdates:bundle --input-path <PATH> --output-path ./bundle.zip --overwrite` | |

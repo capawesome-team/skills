@@ -915,9 +915,9 @@ Required: `--app-id`, `--path`. Always pass `--channel` as well. Without it the 
 
 Options:
 
-- `--android-eq`: The exact Android version code (`versionCode`) of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle.
-- `--android-max`: The maximum Android version code (`versionCode`) that the bundle supports.
-- `--android-min`: The minimum Android version code (`versionCode`) that the bundle supports.
+- `--android-eq`: The exact Android version of the native binary that already includes this bundle. A version name (`versionName`) such as `1.2.3`, or a version code (`versionCode`) if the app still uses version codes. Devices on that version do not download it while they run their built-in bundle.
+- `--android-max`: The maximum Android version that the bundle supports. A version name (`versionName`) such as `1.2.3`, or a version code (`versionCode`) if the app still uses version codes.
+- `--android-min`: The minimum Android version that the bundle supports. A version name (`versionName`) such as `1.2.3`, or a version code (`versionCode`) if the app still uses version codes.
 - `--app-id`: ID of the app.
 - `--artifact-type`: `zip` or `manifest`. Defaults to `zip`.
 - `--channel`: Name of the channel to deploy the bundle to.
@@ -926,9 +926,9 @@ Options:
 - `--electron-max`: The maximum Electron app version that the bundle supports. Format `major[.minor[.patch]]`.
 - `--electron-min`: The minimum Electron app version that the bundle supports. Format `major[.minor[.patch]]`.
 - `--git-ref`: Git branch, tag or commit SHA to link with the bundle.
-- `--ios-eq`: The exact iOS bundle version (`CFBundleVersion`) of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle.
-- `--ios-max`: The maximum iOS bundle version (`CFBundleVersion`) that the bundle supports.
-- `--ios-min`: The minimum iOS bundle version (`CFBundleVersion`) that the bundle supports.
+- `--ios-eq`: The exact iOS version of the native binary that already includes this bundle. A version name (`CFBundleShortVersionString`) such as `1.2.3`, or a version code (`CFBundleVersion`) if the app still uses version codes. Devices on that version do not download it while they run their built-in bundle.
+- `--ios-max`: The maximum iOS version that the bundle supports. A version name (`CFBundleShortVersionString`) such as `1.2.3`, or a version code (`CFBundleVersion`) if the app still uses version codes.
+- `--ios-min`: The minimum iOS version that the bundle supports. A version name (`CFBundleShortVersionString`) such as `1.2.3`, or a version code (`CFBundleVersion`) if the app still uses version codes.
 - `--json`: Print `{ "appBuildId": "<BUILD_ID>", "appBuildArtifactId": "<BUNDLE_ID>" }` as the last block.
 - `--path`: Path to the bundle. A folder that holds `index.html` (for example `dist` or `www`) or a zip file.
 - `--private-key`: Private key to sign the bundle. A path to a `.pem` file or the key content.
@@ -1002,7 +1002,7 @@ Required: `--app-id`, `--channel`, `--percentage`. `--percentage` is an integer 
 ### apps:liveupdates:setnativeversions
 
 ```bash
-npx @capawesome/cli apps:liveupdates:setnativeversions --app-id <APP_ID> --build-id <BUILD_ID> --android-min 10 --ios-min 10
+npx @capawesome/cli apps:liveupdates:setnativeversions --app-id <APP_ID> --build-id <BUILD_ID> --android-min 1.2.0 --ios-min 1.2.0
 ```
 
 Sets native version constraints on an existing web build. Required: `--app-id`, `--build-id`. Options: `--android-eq`, `--android-max`, `--android-min`, `--ios-eq`, `--ios-max`, `--ios-min`.
