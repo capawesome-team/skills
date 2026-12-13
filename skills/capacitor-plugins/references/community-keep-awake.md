@@ -10,9 +10,11 @@ Prevent devices from dimming or locking the screen.
 ## Installation
 
 ```bash
-npm install @capacitor-community/keep-awake
+npm install @capacitor-community/keep-awake@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`.
 
 ## Usage
 

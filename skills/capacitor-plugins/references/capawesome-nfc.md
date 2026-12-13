@@ -12,9 +12,11 @@ Capacitor plugin for NFC tag reading, writing, and emulation. Supports NDEF, Hos
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-nfc
+npm install @capawesome-team/capacitor-nfc@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -35,7 +37,7 @@ Set `android:required` to `false` if the app can function without NFC.
 To use Host Card Emulation, add the following service **inside** the `application` tag in `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
-<service android:name=".MyHostApduService" android:exported="true"
+<service android:name="io.capawesome.capacitorjs.plugins.nfc.NfcHostApduService" android:exported="true"
          android:permission="android.permission.BIND_NFC_SERVICE">
     <intent-filter>
         <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE"/>
@@ -65,14 +67,6 @@ The file references the string resources `servicedesc` and `aiddescription`. Add
 
 This needs an intent filter in `android/app/src/main/AndroidManifest.xml`. See https://developer.android.com/guide/topics/connectivity/nfc/nfc#dispatching.
 
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ### iOS
 
 #### Entitlements
@@ -100,6 +94,23 @@ Add to `ios/App/App/Info.plist`:
 
 The tag needs a URI record with a universal link or a supported URL scheme. See https://developer.apple.com/documentation/corenfc/adding_support_for_background_tag_reading.
 
+#### Host Card Emulation (HCE, optional)
+
+Host Card Emulation on iOS is experimental and can change in a minor release. It needs iOS 17.4 or later and an entitlement that Apple must approve. The Account Holder of the Apple Developer Program membership requests it with the HCE Entitlement Request Form: https://developer.apple.com/contact/request/hce-entitlement/. Apple limits the entitlement to organizations and users in the European Economic Area.
+
+After Apple has granted the entitlement, add these keys to `ios/App/App/App.entitlements` by the rule in [ios-entitlements.md](ios-entitlements.md). Replace the value with the AIDs that are registered with Apple. Each AID must be a hexadecimal string with an even number of 10 to 32 digits:
+
+```xml
+<key>com.apple.developer.nfc.hce</key>
+<true/>
+<key>com.apple.developer.nfc.hce.iso7816.select-identifier-prefixes</key>
+<array>
+    <string>F0010203040506</string>
+</array>
+```
+
+Call `startEmulation(...)` only if the app has these entitlements. Without them the app ends. The app also ends if an AID is not valid.
+
 ## Usage
 
 ### Read an NFC tag
@@ -125,8 +136,7 @@ import { Nfc, NfcUtils } from '@capawesome-team/capacitor-nfc';
 
 const write = async () => {
   return new Promise((resolve) => {
-    const utils = new NfcUtils();
-    const { record } = utils.createNdefTextRecord({ text: 'Hello NFC' });
+    const { record } = NfcUtils.createNdefTextRecord({ text: 'Hello NFC' });
 
     Nfc.addListener('nfcTagScanned', async (event) => {
       await Nfc.write({ message: { records: [record] } });
@@ -165,9 +175,12 @@ const readSignature = async () => {
 };
 ```
 
-### Respond to APDU commands (HCE, Android only)
+### Respond to APDU commands (HCE, Android and iOS)
+
+On Android, Host Card Emulation runs through the registered service. On iOS, start an emulation session with `startEmulation(...)` and stop it with `stopEmulation()`.
 
 ```typescript
+import { Capacitor } from '@capacitor/core';
 import { Nfc } from '@capawesome-team/capacitor-nfc';
 
 await Nfc.addListener('commandReceived', async (event) => {
@@ -176,6 +189,16 @@ await Nfc.addListener('commandReceived', async (event) => {
   // 0x9000 = success, 0x6D00 = instruction not supported
   await Nfc.respond({ data: isSelect ? [0x90, 0x00] : [0x6d, 0x00] });
 });
+
+// iOS only. Call this only if the app has the HCE entitlements.
+if (Capacitor.getPlatform() === 'ios') {
+  await Nfc.startEmulation({ alertMessage: 'Keep your iPhone near the reader.' });
+}
+
+// Later, on iOS only:
+if (Capacitor.getPlatform() === 'ios') {
+  await Nfc.stopEmulation();
+}
 ```
 
 ## Notes
@@ -188,6 +211,9 @@ await Nfc.addListener('commandReceived', async (event) => {
 - On iOS, the scan session displays a system NFC Reader Session alert. Change its text with `setAlertMessage()` (iOS only).
 - `isSupported()` is deprecated. Use `isAvailable()` (since 7.2.0).
 - `isEnabled()` works on all platforms. On iOS and Web it tells whether NFC reading is available, because there is no global NFC switch.
-- `openSettings()`, `getAntennaInfo()`, `respond()` and the events `commandReceived` and `nfcLinkDeactivated` are only available on Android. The event `scanSessionCanceled` is only available on iOS. `scanSessionError` reports a failed session.
-- `checkPermissions()` and `requestPermissions()` are only needed on Web. On Android and iOS they always return `granted`.
-- The `NfcUtils` class provides helper methods for creating NDEF records (text, URI, etc.).
+- `openSettings()` and `getAntennaInfo()` are only available on Android. `respond()` and the events `commandReceived` and `nfcLinkDeactivated` are only available on Android and iOS. The event `scanSessionCanceled` is only available on iOS. `scanSessionError` reports a failed session.
+- `startEmulation()`, `stopEmulation()` and the event `emulationFailed` are only available on iOS and are experimental. On iOS, card emulation only supports ISO 7816-4 commands over ISO 14443-4. An emulation lasts up to 60 seconds. After that, call `startEmulation()` again.
+- `checkPermissions()` and `requestPermissions()` are only needed on Web. On Android and iOS they return `granted` on a device with NFC.
+- On a device without NFC, the methods that need the NFC hardware reject with the error code `UNAVAILABLE`. This includes `stopScanSession()`, `isEnabled()`, `checkPermissions()` and `requestPermissions()`. Call `isAvailable()` first. Check the `nfc` property for all methods. Check the `hce` property for `respond()` on Android and for `startEmulation()` and `stopEmulation()` on iOS.
+- On Android, `getAntennaInfo()` rejects with `UNAVAILABLE` below Android 14. `isAvailable()` does not show this case.
+- `NfcUtils` is a ready-made object with helper methods for creating NDEF records (text, URI, etc.). Call the methods on `NfcUtils` directly, for example `NfcUtils.createNdefTextRecord(...)`. Its type is the `INfcUtils` interface.

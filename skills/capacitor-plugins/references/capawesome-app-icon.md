@@ -10,9 +10,11 @@ Capacitor plugin to change the app icon at runtime by switching between alternat
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-app-icon
+npm install @capawesome/capacitor-app-icon@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 The plugin cannot add icons dynamically. Every icon you want to switch to must be declared by the app beforehand.
 
@@ -85,8 +87,8 @@ The icon name passed to `setIcon(...)` is the name of the icon set (e.g. `Christ
 import { AppIcon } from '@capawesome/capacitor-app-icon';
 
 const isAvailable = async () => {
-  const { available } = await AppIcon.isAvailable();
-  return available;
+  const { isAvailable } = await AppIcon.isAvailable();
+  return isAvailable;
 };
 
 const getCurrentIcon = async () => {
@@ -110,7 +112,8 @@ const resetIcon = async () => {
 
 ## Notes
 
-- `isAvailable()` always resolves to `true` on Android; on iOS it reflects `supportsAlternateIcons`.
+- `isAvailable()` always resolves to `true` on Android. On iOS it reflects `supportsAlternateIcons`. On Web it resolves to `false`.
+- On iOS, `setIcon(...)` and `resetIcon(...)` reject with the error code `UNAVAILABLE` if the system does not allow changing the app icon. Call `isAvailable()` first or handle `UNAVAILABLE`.
 - `getCurrentIcon()` returns `null` when the default icon is in use.
 - On iOS the system shows a user-visible alert every time the icon changes, and the icon cannot be changed while the app is in the background.
 - On Android some launchers apply the new icon only after the app's task is closed. Shortcuts pinned to a now-disabled alias may stop working.

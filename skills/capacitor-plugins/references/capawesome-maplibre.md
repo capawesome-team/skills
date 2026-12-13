@@ -9,22 +9,17 @@ Unofficial Capacitor plugin to create native [MapLibre](https://maplibre.org/) m
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-maplibre maplibre-gl@6
+npm install @capawesome/capacitor-maplibre@0.3 maplibre-gl@6
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 The `maplibre-gl` package is only used on the Web. On Android and iOS the native MapLibre SDKs render the map. Keep its version. The plugin only accepts version 6 (`^6.4.1`).
 
 ## Configuration
 
 ### Android
-
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$mapLibreVersion` version of `org.maplibre.gl:android-sdk-vulkan-opengl` (default: `13.5.0`)
-- `$mapLibreAnnotationVersion` version of `org.maplibre.gl:android-plugin-annotation` (default: `4.0.0`)
 
 #### Permissions
 
@@ -36,6 +31,10 @@ Only required to display the location of the user. Add **before or after** the `
 ```
 
 ### iOS
+
+#### Swift Package Manager
+
+This plugin supports Swift Package Manager only. It does not support CocoaPods. If `ios/App/Podfile` exists, the project must move to Swift Package Manager first. Use the skill `capacitor-app-spm-migration` for that, then install this plugin.
 
 #### Privacy Descriptions
 
@@ -240,7 +239,7 @@ const destroyMap = async () => {
 - `createMap()` resolves as soon as the style has finished loading. Map methods target a map by its `mapId`, so multiple maps can be created at the same time.
 - `setStyle()` loads a new style; all markers, polylines, sources and layers must be added again afterwards.
 - `addGeoJsonSource()` and `updateGeoJsonSourceById()` accept exactly one of `data` and `url`. Layers using a source must be removed before the source itself.
-- `LayerType` is `Circle`, `Fill`, `Heatmap` (since 0.2.1) or `Line`. `LayerPaint` properties that do not apply to the layer type are ignored. Paint properties and the `filter` option also accept MapLibre style expressions.
+- `LayerType` is `Circle`, `Fill`, `Heatmap` or `Line`. `LayerPaint` properties that do not apply to the layer type are ignored. Paint properties and the `filter` option also accept MapLibre style expressions.
 - Marker `iconUrl` must be an `https` URL or a data URI; without it a default pin icon is used. `iconAnchor` defaults to `MarkerIconAnchor.Bottom`.
 - Draggable markers and the `markerDrag`, `markerDragStart` and `markerDragEnd` events are only available on Android and Web — iOS renders markers as symbol layers, which do not support native dragging.
 - `UserTrackingMode` is `None`, `Follow`, `FollowWithCourse` or `FollowWithHeading`. On Web, `FollowWithCourse` and `FollowWithHeading` behave like `Follow`.

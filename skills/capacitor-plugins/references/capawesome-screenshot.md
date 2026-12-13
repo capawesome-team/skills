@@ -9,9 +9,11 @@ Capacitor plugin for taking screenshots. Returns a file path (Android/iOS) or da
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-screenshot html2canvas@1
+npm install @capawesome/capacitor-screenshot@9 html2canvas@1
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 The `html2canvas` package is used by the Web implementation. Keep its version. The plugin only accepts version 1 (`^1.4.1`).
 

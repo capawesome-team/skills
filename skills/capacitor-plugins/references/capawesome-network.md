@@ -9,9 +9,11 @@ Read the current network status and listen for connectivity changes.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-network
+npm install @capawesome/capacitor-network@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 The plugin already declares the `android.permission.ACCESS_NETWORK_STATE` permission in its manifest, so no additional permissions or configuration are required on any platform.
 
@@ -42,7 +44,7 @@ await handle.remove();
 // or: await Network.removeAllListeners();
 ```
 
-`ConnectionType` values: `WIFI`, `CELLULAR`, `ETHERNET`, `VPN`, `SATELLITE` (Android only, since 0.1.2), `NONE`, `UNKNOWN`.
+`ConnectionType` values: `WIFI`, `CELLULAR`, `ETHERNET`, `VPN`, `SATELLITE` (Android only), `NONE`, `UNKNOWN`.
 
 ### Satellite networks (optional, Android)
 
@@ -59,7 +61,7 @@ The plugin does not add this element itself.
 
 ## Notes
 
-- `constrained`, `expensive` and `ultraConstrained` exist since 0.1.2. They are `false` without a connection and `null` where the platform cannot tell.
+- `constrained`, `expensive` and `ultraConstrained` are `false` without a connection and `null` where the platform cannot tell.
 - On iOS a carrier satellite connection is reported as `CELLULAR` with `ultraConstrained` set to `true`. On Android satellite networks are always ultra-constrained. Other bandwidth-constrained networks need Android 16 (API level 36) or U Extensions 16 or later.
 - Detecting an ultra-constrained network on iOS needs no entitlement. Sending data over it does. The plugin adds no entitlements.
 - `internetReachable` reports verified internet access and is only available on Android. It is `null` on iOS and Web, where connectivity does not guarantee reachability.

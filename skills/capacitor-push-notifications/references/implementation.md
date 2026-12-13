@@ -170,7 +170,7 @@ When `notificationReceived` fires:
 
 - **Foreground**: for every push notification, on Android and iOS.
 - **Background on Android**: only for data push notifications.
-- **Background on iOS**: only for silent push notifications (messages with the `content-available` key).
+- **Background on iOS**: only for silent push notifications (messages with the `content-available` key). This needs the `remote-notification` background mode and the third `AppDelegate.swift` method of the installed plugin version, see `references/ios-setup.md`.
 
 Fields of `event.notification`: `id`, `title`, `body`, `data`, plus `clickAction`, `link` and `tag` on Android, `subtitle` on iOS, and `image` on the Web. `notificationActionPerformed` also carries `actionId` and, on iOS, `inputValue`.
 

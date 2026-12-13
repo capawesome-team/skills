@@ -151,7 +151,7 @@ AGP 9 removed `proguard-android.txt`. In `android/app/build.gradle`:
 
 ### 4g: Turn on R8 in release builds
 
-New Capacitor 9 apps build the release with R8. R8 shrinks, optimizes and obfuscates the code. In `android/app/build.gradle`:
+New Capacitor 9 apps build the release with R8. R8 shrinks, optimizes and obfuscates the code. Google Play will require code optimization for larger apps from February 2027. In `android/app/build.gradle`:
 
 ```diff
  buildTypes {
@@ -227,7 +227,7 @@ If `mavenCentral()` is already listed in the same block, only delete the `jcente
 
 ### 4k: Remove the fixed Cordova references
 
-Capacitor 9 adds the Cordova compatibility layer only when a Cordova plugin is installed. The files that `npx cap sync` generates (`android/capacitor.settings.gradle` and `android/app/capacitor.build.gradle`) now add the Cordova module when it is needed. Remove the fixed references from the files that the CLI does not regenerate.
+Capacitor 9 adds the Cordova compatibility layer only when a Cordova plugin is installed. The Cordova runtime moved into its own Android module, `capacitor-cordova-android`. The files that `npx cap sync` generates (`android/capacitor.settings.gradle` and `android/app/capacitor.build.gradle`) now add the Cordova module when it is needed. Remove the fixed references from the files that the CLI does not regenerate.
 
 In `android/settings.gradle`:
 
@@ -292,7 +292,7 @@ Apply this sub-step only if the file `ios/App/Podfile` exists. In `ios/App/Podfi
 +platform :ios, '16.0'
 ```
 
-CocoaPods still works with Capacitor 9. Swift Package Manager is the default for new projects. To move the project to Swift Package Manager, use the `capacitor-app-spm-migration` skill. This is not part of this upgrade.
+CocoaPods still works with Capacitor 9. CocoaPods Trunk was expected to become read-only on December 2, 2026. After that, no new pod versions can be published. Swift Package Manager is the default for new projects. To move the project to Swift Package Manager, use the `capacitor-app-spm-migration` skill. This is not part of this upgrade.
 
 ### 5c: Apply the recommended Xcode build settings (only on request)
 
@@ -410,7 +410,7 @@ Capacitor 9 starts an iOS app from a SwiftUI `App` struct. Every app needs this 
 | ---------------------- | ------ |
 | `App.swift` | New. Holds `@main`. |
 | `CapacitorView.swift` | New. Makes `CAPBridgeViewController` available to SwiftUI. |
-| `SceneDelegate.swift` | Emptied. Only the class declaration stays. |
+| `SceneDelegate.swift` | Emptied. Only the class declaration stays, plus per-scene code of the app that 7c keeps. |
 | `AppDelegate.swift` | No `@main`, no `window`, no URL methods. One new method. |
 | `Info.plist` | Scene manifest reduced, `UIMainStoryboardFile` removed. |
 | `Base.lproj/Main.storyboard` | Deleted. |
@@ -497,9 +497,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {}
 
 The class must exist even though it is empty. `AppDelegate.swift` names it as the delegate class of the scene.
 
-Do **not** keep or add `scene(_:willConnectTo:options:)`, `scene(_:openURLContexts:)` or `scene(_:continue:)` in this class. A scene delegate that implements the URL or activity methods takes the links away from `.onOpenURL` and `.onContinueUserActivity` in `App.swift`, and links stop reaching the app.
+Do **not** keep or add `scene(_:openURLContexts:)` or `scene(_:continue:)` in this class. A scene delegate that implements the URL or activity methods takes the links away from `.onOpenURL` and `.onContinueUserActivity` in `App.swift`, and links stop reaching the app.
 
-If the old file has other per-scene UIKit methods with code of the app, keep these methods in the class. Remove only the three methods above and the property `var window: UIWindow?`.
+Remove the old body of `scene(_:willConnectTo:options:)` as well: the window setup and the call of `SceneDelegateProxy`. Both moved to `App.swift`. Remove the property `var window: UIWindow?`.
+
+If the old file has other per-scene UIKit methods with code of the app, keep these methods in the class. This also holds for code in `scene(_:willConnectTo:options:)` that reads something other than a URL or a user activity, for example a shortcut item that a plugin asks for. Keep the method with only that code.
 
 ### 7d: Rework AppDelegate.swift
 
@@ -801,7 +803,7 @@ These official plugins have their own version numbers and no major version `9`. 
 
 If `npm i <package>@9` fails with `ETARGET` for a package that is not in the table, list the versions with `npm view <package> versions` and read the peer dependency of a version with `npm view <package>@<version> peerDependencies`. Install the version that the plugin documentation names for Capacitor 9. If the documentation does not name one, pick the newest version whose `@capacitor/core` peer dependency allows version 9 and name the exact version in the command, for example `npm i <package>@<version>`. If it is not clear which version is built for Capacitor 9, ask the user.
 
-For plugins from other sources, read the plugin documentation for the version that supports Capacitor 9. The `capacitor-plugins` skill has a reference file for many plugins. To see which Capacitor versions the newest release of a plugin allows, run `npm view <package> peerDependencies`. If a plugin has no release for Capacitor 9 yet, tell the user which plugin it is.
+For plugins from other sources, read the plugin documentation for the version that supports Capacitor 9. The `capacitor-plugins` skill has a reference file for many plugins. To see which Capacitor versions the newest release of a plugin allows, run `npm view <package> peerDependencies`. If a plugin has no release for Capacitor 9 yet, tell the user which plugin it is. Leave the plugins of the scopes `@capawesome`, `@capawesome-team`, `@capacitor-firebase` and `@capacitor-mlkit` as they are in this step. The `capawesome-capacitor-plugin-upgrades` skill upgrades them after this skill, with their breaking changes.
 
 ### Official Plugin Breaking Changes
 
@@ -854,6 +856,7 @@ For plugins from other sources, read the plugin documentation for the version th
 #### System Bars
 
 - The default of `insetsHandling` on Android changed from `'css'` to `'native'`. `'native'` no longer injects the CSS variables `--safe-area-inset-*` into the web view. Search the web code for `--safe-area-inset-`. If it is used, either change the CSS to the standard values `env(safe-area-inset-*)`, or set `plugins.SystemBars.insetsHandling` to `'css'` in the Capacitor config file to keep the old behavior.
+- An unknown `insetsHandling` value now also falls back to `'native'`.
 - Both `'native'` and `'css'` need edge-to-edge in `MainActivity` (Step 8a).
 
 ## Step 10: Sync and Test
@@ -863,7 +866,7 @@ npm install
 npx cap sync
 ```
 
-`npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9).
+`npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9). For a plugin of the four scopes that Step 9 leaves alone, the warning goes away when `capawesome-capacitor-plugin-upgrades` has run.
 
 If the folder `android/` exists, regenerate the Gradle wrapper JAR and the wrapper scripts for the version from Step 4c. Run the command from the project root. The parentheses run it in a subshell, so the shell stays in the project root:
 

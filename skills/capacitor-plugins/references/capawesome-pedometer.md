@@ -12,21 +12,13 @@ Capacitor plugin to retrieve motion data such as step count, distance, pace, cad
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-pedometer
+npm install @capawesome-team/capacitor-pedometer@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
-
-### Android
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -46,7 +38,7 @@ Add to `ios/App/App/Info.plist`:
 ```typescript
 import { Pedometer } from '@capawesome-team/capacitor-pedometer';
 
-const { measurement } = await Pedometer.getMeasurement();
+const measurement = await Pedometer.getMeasurement();
 console.log('Steps:', measurement.numberOfSteps);
 ```
 
@@ -101,3 +93,4 @@ if (status.activityRecognition !== 'granted') {
 - On iOS, `getMeasurement()` requires both `start` and `end` options.
 - The `measurement` event listener requires calling `startMeasurementUpdates()` first.
 - Measurement updates pause when the app is suspended and resume when the app is active again.
+- On a device that cannot count steps, all methods except `isAvailable()` reject with the error code `UNAVAILABLE`. This includes `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()`. Call `isAvailable()` first and check `stepCounting`.

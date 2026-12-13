@@ -14,9 +14,11 @@ Capacitor plugin to read, write, and select device contacts.
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-contacts
+npm install @capawesome-team/capacitor-contacts@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -34,14 +36,6 @@ Add to `android/app/src/main/AndroidManifest.xml` before or after the `applicati
 ```
 
 `pickContacts(...)` requires `READ_CONTACTS` below Android 17. With the `property` option the user selects a single phone number, email address or postal address, which never requires a permission. Apps that only need contact selection should use that option and omit `READ_CONTACTS`, as required by Google Play's Contacts Permissions policy.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -131,6 +125,8 @@ await Contacts.requestPermissions();
 
 - Supports CRUD operations for contacts and contact groups. Groups (`createGroup(...)`, `getGroups()`, `getGroupById(...)`, `deleteGroupById(...)`) are iOS only.
 - `ContactProperty` values: `EmailAddress`, `PhoneNumber`, `PostalAddress`. With `property`, the result only contains the `id`, the `displayName` and the selected property, and `multiple` is ignored.
+- `pickContacts(...)` rejects with the error code `USER_CANCELED` (`ErrorCode.UserCanceled`) when the user cancels the picker. On the Web, an empty selection counts as canceled. Wrap the call in `try`/`catch` and compare `error.code`.
+- `displayCreateContact(...)` and `displayUpdateContactById(...)` reject with the error code `USER_CANCELED` when the user cancels the modal.
 - Partial updates: missing properties are preserved, `null` values delete fields, `undefined` values are ignored.
 - `getContacts()` does not return photos to avoid performance issues. Use `getContactById()` for individual contact photos.
 - Pagination via `limit` (default: 20) and `offset` (default: 0) in `getContacts()`.

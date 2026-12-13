@@ -9,9 +9,11 @@ Embed and control inline YouTube players positioned by CSS pixel frames on Andro
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-youtube-player
+npm install @capawesome/capacitor-youtube-player@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No API key is required — the plugin builds on the official YouTube IFrame Player API via open-source wrappers.
 
@@ -22,12 +24,6 @@ No plugin configuration is required.
 ### Android
 
 Uses the [android-youtube-player](https://github.com/PierfrancescoSoffritti/android-youtube-player) library.
-
-#### Variables
-
-Optionally define in `android/variables.gradle`:
-
-- `$androidYoutubePlayerVersion` version of `com.pierfrancescosoffritti.androidyoutubeplayer:core` (default: `13.1.0`)
 
 #### Permissions
 
@@ -131,8 +127,8 @@ await YoutubePlayer.addListener('playerError', (event) => {
 - On iOS, `playbackRateChange` is only emitted for `setPlaybackRate(...)` calls. On Android, `getCurrentTime(...)` and `getDuration(...)` are answered from the most recent values pushed by the player.
 - `currentTimeChange` fires about 10 times per second on Android and about twice per second on iOS and Web.
 - Player options: `autoplay`, `ccLoadPolicy`, `controls`, `end`, `fullscreen`, `hl`, `host`, `ivLoadPolicy`, `mute`, `rel`, `start`. `rate` must be one of `0.25`, `0.5`, `0.75`, `1`, `1.25`, `1.5`, `1.75` or `2`; `volume` is `0`–`100`.
-- `host` (since 0.1.2) must be `https://www.youtube.com` (default) or `https://www.youtube-nocookie.com` for the privacy-enhanced mode of YouTube. That mode does not stop YouTube from storing cookies, because the IFrame Player API script always loads from `https://www.youtube.com`.
-- `hl` (since 0.1.4, iOS and Web only) sets the language of the player interface, such as `de` or `pt-BR`. Without it the player uses the device language.
+- `host` must be `https://www.youtube.com` (default) or `https://www.youtube-nocookie.com` for the privacy-enhanced mode of YouTube. That mode does not stop YouTube from storing cookies, because the IFrame Player API script always loads from `https://www.youtube.com`.
+- `hl` (iOS and Web only) sets the language of the player interface, such as `de` or `pt-BR`. Without it the player uses the device language.
 - On iOS, a video that may not be played in embedded players can be reported with the error code `unknown` instead of `not-embeddable`.
 - `cueVideo(...)` loads a video without starting playback.
 - Using the plugin means agreeing to the YouTube Terms of Service and the YouTube API Services Terms of Service. This project is not affiliated with, endorsed by, sponsored by, or approved by Google LLC or YouTube LLC.

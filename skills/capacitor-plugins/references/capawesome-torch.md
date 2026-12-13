@@ -9,9 +9,11 @@ Switch the device flashlight on and off.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-torch
+npm install @capawesome/capacitor-torch@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -42,12 +44,13 @@ await Torch.toggle();
 ```typescript
 import { Torch } from '@capawesome/capacitor-torch';
 
-const { available } = await Torch.isAvailable();
+const { isAvailable } = await Torch.isAvailable();
 const { enabled } = await Torch.isEnabled();
 ```
 
 ## Notes
 
 - On Web, the torch is controlled via the MediaStream API. Methods accept an optional `stream` parameter with a video track whose facing mode corresponds to the torch.
-- `enable()`, `disable()`, and `toggle()` require Android SDK 23+.
-- The `$androidxCameraCoreVersion` variable in `android/variables.gradle` can override the default `androidx.camera:camera-core` version (default: `1.5.2`).
+- Call `isAvailable()` first. On an Android or iOS device without a torch, `enable()`, `disable()`, `toggle()` and `isEnabled()` reject with the code `UNAVAILABLE`.
+- On Web, `isAvailable()` resolves with `isAvailable: false` if the browser does not provide `navigator.mediaDevices`. In such a browser, `enable()`, `disable()`, `toggle()` and `isEnabled()` reject with `UNAVAILABLE`.
+- The `$androidxCameraCoreVersion` variable in `android/variables.gradle` can override the default `androidx.camera:camera-core` version (default: `1.7.0`).

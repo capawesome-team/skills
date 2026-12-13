@@ -10,9 +10,11 @@ Capacitor plugin for date and time selection with localization, theming, and min
 ## Installation
 
 ```bash
-npm install @capawesome-team/capacitor-datetime-picker
+npm install @capawesome-team/capacitor-datetime-picker@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No platform-specific configuration required.
 
@@ -43,7 +45,7 @@ const cancel = async () => {
 
 ## Key Options
 
-- `mode`: `'date'`, `'time'`, or `'datetime'` (default: `'datetime'`).
+- `mode`: `'date'`, `'time'`, `'datetime'`, or `'month'` (default: `'datetime'`). The `month` mode lets the user pick a month and year only. The returned value is the first day of the selected month at 00:00:00 local time.
 - `format`: Format string for input/output values (default: `"yyyy-MM-dd'T'HH:mm:ss.sss'Z'"`).
 - `locale`: BCP 47 language tag for UI language.
 - `theme`: `'auto'`, `'light'`, or `'dark'`.

@@ -10,9 +10,11 @@ Capacitor plugin to manage the app's own language override, independent of the d
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-app-language
+npm install @capawesome/capacitor-app-language@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 This plugin only affects natively rendered strings (e.g. permission dialogs, notifications, plugin-presented sheets). The language of your web UI should be handled by your app's i18n library.
 
@@ -24,7 +26,7 @@ This plugin only affects natively rendered strings (e.g. permission dialogs, not
 
 This project variable can be set in `android/variables.gradle`:
 
-- `$androidxAppCompatVersion` version of `androidx.appcompat:appcompat` (default: `1.7.1`)
+- `$androidxAppCompatVersion` version of `androidx.appcompat:appcompat` (default: `1.8.0`)
 
 #### Locale Configuration
 

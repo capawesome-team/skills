@@ -4,21 +4,21 @@ Unofficial Capacitor plugin for ML Kit Subject Segmentation. Segments any foregr
 
 **Package:** `@capacitor-mlkit/subject-segmentation`
 
-**Platforms:** Android (API 24+)
+**Platforms:** Android
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/subject-segmentation/
 
 ## Installation
 
 ```bash
-npm install @capacitor-mlkit/subject-segmentation
+npm install @capacitor-mlkit/subject-segmentation@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7, use `@7`. This plugin has no version for Capacitor 6 or older.
 
 ## Configuration
 
 ### Android
-
-Minimum API level: 24.
 
 Add inside `<application>` in `android/app/src/main/AndroidManifest.xml`:
 
@@ -30,7 +30,7 @@ If the entry already exists for another ML Kit model, add `subject_segment` to i
 
 ### iOS
 
-Not supported. All methods reject as unimplemented on iOS and on the Web.
+Not supported. The plugin ships no iOS code. On iOS every method rejects with the error code `UNIMPLEMENTED`, also `addListener()` and `removeAllListeners()`. Call the plugin only on Android. On the Web the methods reject as unimplemented.
 
 ## Usage
 

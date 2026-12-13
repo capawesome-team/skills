@@ -98,14 +98,22 @@ Otherwise, in `android/app/build.gradle`, update the `release` build type. Repla
    - Read the plugin's README in `node_modules/<package>/README.md` and search for a `Proguard`, `ProGuard` or `R8` section.
    - For Capawesome, Capacitor Firebase, Capacitor MLKit and RevenueCat plugins, the `capacitor-plugins` skill ships a reference file per plugin in its `references/` directory with the same section.
 
-   Most plugins ship no rules of their own because the Capacitor consumer rules cover them. A plugin documents a rule only when it relies on reflection or serialization and does not ship the rule itself. Example for the Capawesome SQLite plugin below version 0.6.0:
+   Most plugins ship no rules of their own because the Capacitor consumer rules cover them. A plugin documents a rule only when it relies on reflection or serialization and does not ship the rule itself.
+
+   The versions for Capacitor 9 of these plugins ship their rules with the plugin. Add no rule for them:
+
+   - The Premium SDKs (`@capawesome-team/capacitor-*`) in their version for Capacitor 9, for example the SQLite plugin since version 0.6.0.
+   - The Capawesome plugins `@capawesome/capacitor-gyroscope`, `@capawesome/capacitor-light-sensor` and `@capawesome/capacitor-proximity-sensor` since version 9.
+   - The Capacitor ML Kit plugins (`@capacitor-mlkit/*`) since version 9.
+
+   The versions of these plugins for Capacitor 8 or older do not ship the rules. Example for a Premium SDK in such a version, such as the SQLite plugin below version 0.6.0:
 
    ```diff
    +# Capawesome plugins that rely on reflection
    +-keep class io.capawesome.capacitorjs.plugins.** { *; }
    ```
 
-   Read the plugin version from the `version` field of `node_modules/@capawesome-team/capacitor-sqlite/package.json`. Since version 0.6.0 the SQLite plugin ships its rules. Then add the rule only if another installed Capawesome plugin documents it.
+   Read the installed version of a plugin from the `version` field of `node_modules/<package>/package.json`. Add the rule only if the README of an installed plugin (`node_modules/<package>/README.md`) documents it. That README belongs to the installed version.
 
 3. Do not add rules for `com.getcapacitor.**` classes, `@JavascriptInterface` methods, Firebase or Play Services. `@capacitor/android` declares its own consumer rules that keep every class annotated with `@CapacitorPlugin` together with its `@PluginMethod`, `@PermissionCallback` and `@ActivityCallback` methods. AGP's default rules keep `@JavascriptInterface` methods, and the large SDKs ship consumer rules of their own. The one exception is item 4.
 
@@ -123,7 +131,7 @@ Otherwise, in `android/app/build.gradle`, update the `release` build type. Repla
    | WorkManager | `androidx.work:work-runtime` | 2.10 | `-keepclassmembers class * extends androidx.work.InputMerger { <init>(); }` |
    | firebase-components, used by Firebase and ML Kit | `com.google.firebase:firebase-components` | 18.0.1 | `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }` |
 
-   For each library with a version below "Fixed in", upgrade the dependency that brings it, or append its rule to `android/app/proguard-rules.pro`. Copy the rule exactly. It keeps only the constructor, so it stays narrow. Example for Room:
+   For each library with a version below "Fixed in", upgrade the dependency that brings it, or append its rule to `android/app/proguard-rules.pro`. Version 9 of the Capacitor ML Kit plugins ships the `firebase-components` rule with the plugin, so an app that has the library only through these plugins needs no rule of its own. Copy the rule exactly. It keeps only the constructor, so it stays narrow. Example for Room:
 
    ```diff
    +# Room below 2.7: AGP 9 no longer keeps the constructor of a kept class

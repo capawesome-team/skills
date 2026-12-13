@@ -9,9 +9,11 @@ Hide and show the iOS home indicator at runtime.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-home-indicator
+npm install @capawesome/capacitor-home-indicator@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 This plugin is iOS-only. On Android and Web, all methods reject as unimplemented. To control the Android navigation bar, use the Navigation Bar plugin instead.
 

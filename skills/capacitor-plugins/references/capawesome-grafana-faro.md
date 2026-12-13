@@ -11,22 +11,19 @@ Unofficial Capacitor plugin for [Grafana Faro](https://grafana.com/oss/faro/) fr
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-grafana-faro @grafana/faro-web-sdk
+npm install @capawesome/capacitor-grafana-faro@0.2 @grafana/faro-web-sdk
 npx cap sync
 ```
 
-`@grafana/faro-web-sdk` is a required peer dependency.
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
+`@grafana/faro-web-sdk` is the peer dependency for the web implementation. The plugin accepts version `2.0.0` or later.
 
 ## Configuration
 
 ### iOS
 
-Native crash reporting depends on PLCrashReporter, which requires iOS 15.0+. Set the deployment target to `15.0`:
-
-- In `ios/App/Podfile`, set `platform :ios, '15.0'`.
-- In `ios/App/App.xcodeproj/project.pbxproj`, replace all `IPHONEOS_DEPLOYMENT_TARGET = <older>;` with `IPHONEOS_DEPLOYMENT_TARGET = 15.0;`.
-
-> PLCrashReporter installs global crash handlers. Running this plugin alongside another crash reporter that also installs handlers (e.g. Firebase Crashlytics, Sentry) can cause one or both to lose crash reports.
+Native crash reporting uses PLCrashReporter. PLCrashReporter installs global crash handlers. Running this plugin alongside another crash reporter that also installs handlers (e.g. Firebase Crashlytics, Sentry) can cause one or both to lose crash reports. Enable `instrumentations.nativeCrashReporting` only when no other crash reporter is active.
 
 ### capacitor.config (optional)
 
@@ -122,11 +119,11 @@ await GrafanaFaro.setUser({ id: 'user-123', username: 'jane', email: 'jane@examp
 await GrafanaFaro.resetUser();
 
 await GrafanaFaro.setSession({ attributes: { plan: 'premium' } });
-const { session } = await GrafanaFaro.getSession();
+const { id, attributes } = await GrafanaFaro.getSession();
 await GrafanaFaro.resetSession();
 
 await GrafanaFaro.setView({ name: 'SignInView' });
-const { view } = await GrafanaFaro.getView();
+const { name } = await GrafanaFaro.getView();
 ```
 
 ### Pause and resume telemetry

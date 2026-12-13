@@ -29,11 +29,11 @@ npx @capawesome/cli apps:create --name "My App" --organization-id <ORGANIZATION_
 Deploy over-the-air (OTA) web updates to Capacitor apps without going through the app stores.
 
 ```bash
-npm install @capawesome/capacitor-live-update
+npm install @capawesome/capacitor-live-update@9
 npx cap sync
 ```
 
-The plugin major version must match the Capacitor major version. For Capacitor 7 use `@capawesome/capacitor-live-update@v7-lts`, for Capacitor 6 `@capawesome/capacitor-live-update@v6-lts`.
+This installs version 9, the version for Capacitor 9. The plugin major version must match the Capacitor major version. For Capacitor 8 use `@capawesome/capacitor-live-update@8`, for Capacitor 7 `@capawesome/capacitor-live-update@v7-lts`, for Capacitor 6 `@capawesome/capacitor-live-update@v6-lts`. Never use the npm tag `latest` and never leave the version out.
 
 Configure in `capacitor.config.ts`:
 

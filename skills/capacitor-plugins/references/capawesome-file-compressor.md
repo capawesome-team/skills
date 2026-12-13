@@ -14,19 +14,13 @@ Capacitor plugin for image compression supporting PNG, JPEG, and WebP formats.
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-file-compressor
+npm install @capawesome-team/capacitor-file-compressor@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ### Android
-
-#### Proguard
-
-Add the following to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 #### Variables
 

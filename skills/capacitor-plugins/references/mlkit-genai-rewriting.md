@@ -10,26 +10,21 @@ Unofficial Capacitor plugin for ML Kit GenAI Rewriting. Rewrites text in a diffe
 ## Installation
 
 ```bash
-npm install @capacitor-mlkit/genai-rewriting
+npm install @capacitor-mlkit/genai-rewriting@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. This plugin has no version for Capacitor 7 or older.
 
 ## Configuration
 
 ### Android
 
-Requires API level 26 or higher. If `minSdkVersion` in `android/variables.gradle` is lower than `26`, raise it:
-
-```diff
--    minSdkVersion = 24
-+    minSdkVersion = 26
-```
-
-Optional `android/variables.gradle` variable: `mlkitGenaiRewritingVersion` (default: `1.0.0-beta1`).
+No configuration required.
 
 ### iOS
 
-Not supported. All methods reject as unavailable on iOS (and unimplemented on the Web).
+Not supported. The plugin ships no iOS code. On iOS every method rejects with the error code `UNIMPLEMENTED`, also `addListener()` and `removeAllListeners()`. Call the plugin only on Android. On the Web the methods reject as unimplemented.
 
 ## Usage
 

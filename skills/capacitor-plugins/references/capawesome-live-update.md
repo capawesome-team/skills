@@ -3,15 +3,17 @@
 Capacitor plugin for Over-the-Air (OTA) updates. Download and apply web asset bundles without app store submissions.
 
 **Package:** `@capawesome/capacitor-live-update`
-**Platforms:** Android, iOS, Electron (Capacitor 8 only; `@capawesome/capacitor-electron` >= 0.2.0, plugin >= 8.5.0)
+**Platforms:** Android, iOS, Electron (`@capawesome/capacitor-electron` >= 0.2.0)
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/live-update/
 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-live-update
+npm install @capawesome/capacitor-live-update@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -29,12 +31,9 @@ android {
 
 #### Variables
 
-Optional variables in `android/variables.gradle`:
+Optional variable in `android/variables.gradle`:
 
-- `$ionicLiveUpdateProviderVersion` version of `io.ionic:liveupdateprovider` (default: `1.0.0`)
 - `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
-- `$okhttp3Version` version of `com.squareup.okhttp3:okhttp` and `com.squareup.okhttp3:okhttp-brotli` (default: `5.3.2`)
-- `$zip4jVersion` version of `net.lingala.zip4j:zip4j` (default: `2.11.5`)
 
 ### iOS
 
@@ -49,31 +48,7 @@ For versioned channels, add to `ios/App/App/Info.plist`:
 
 #### Privacy Manifest
 
-Add `NSPrivacyAccessedAPICategoryUserDefaults` with the reason `CA92.1` to the privacy manifest (usually `ios/App/PrivacyInfo.xcprivacy`).
-
-- If the file exists, add only the inner `<dict>` entry to its `NSPrivacyAccessedAPITypes` array.
-- If the file does not exist, create `ios/App/PrivacyInfo.xcprivacy` with the content below. The file must also be part of the Xcode project. See https://capacitorjs.com/docs/ios/privacy-manifest and ask the user to add it in Xcode. The Live Update setup of the `capawesome-cloud` skill holds the full step.
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-  <dict>
-    <key>NSPrivacyAccessedAPITypes</key>
-    <array>
-      <!-- Add this dict entry to the array if the file already exists. -->
-      <dict>
-        <key>NSPrivacyAccessedAPIType</key>
-        <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-        <key>NSPrivacyAccessedAPITypeReasons</key>
-        <array>
-          <string>CA92.1</string>
-        </array>
-      </dict>
-    </array>
-  </dict>
-</plist>
-```
+The plugin ships its own privacy manifest. Do not add an entry for the plugin to the privacy manifest of the app.
 
 #### Ionic Live Update Provider SDK (optional)
 
@@ -89,7 +64,7 @@ If `ios/App/Podfile` exists (CocoaPods), add the `IonicProvider` subspec outside
  end
 ```
 
-With Swift Package Manager, enable the `IonicProvider` package trait in `capacitor.config.json` (or the same keys in `capacitor.config.ts`). This needs Capacitor CLI 8.3.0 or later and Xcode 16.3 or later:
+With Swift Package Manager, enable the `IonicProvider` package trait in `capacitor.config.json` (or the same keys in `capacitor.config.ts`):
 
 ```json
 {
@@ -110,7 +85,7 @@ Full guide, including native Ionic Portals hosts: https://github.com/capawesome-
 
 ### Electron
 
-Requires Capacitor 8, `@capawesome/capacitor-electron` >= 0.2.0, and plugin version >= 8.5.0. No additional configuration is required; sync with the full package name (`npx cap sync @capawesome/capacitor-electron`). The app version is `version` in `electron/package.json`, only `zip` bundles are delivered, and the rollback is kill-safe (performed on the next start if the app quits before `ready()`). Bundles and state are stored in the `capawesome-live-update` directory inside the app's `userData` directory.
+Requires `@capawesome/capacitor-electron` >= 0.2.0. No additional configuration is required; sync with the full package name (`npx cap sync @capawesome/capacitor-electron`). The app version is `version` in `electron/package.json`, only `zip` bundles are delivered, and the rollback is kill-safe (performed on the next start if the app quits before `ready()`). Bundles and state are stored in the `capawesome-live-update` directory inside the app's `userData` directory.
 
 #### Channel (optional)
 
@@ -180,6 +155,23 @@ const sync = async () => {
 };
 ```
 
+### Download the latest bundle without applying it
+
+`downloadLatestBundle()` downloads and verifies the latest bundle from Capawesome Cloud without setting it as the next bundle. Use it instead of `sync()` if the app decides on its own when a bundle is used, for example after the user has confirmed the update.
+
+```typescript
+import { LiveUpdate } from '@capawesome/capacitor-live-update';
+
+const downloadLatestBundle = async () => {
+  const result = await LiveUpdate.downloadLatestBundle({ channel: 'production-5' });
+  if (result.bundleId) {
+    await LiveUpdate.setNextBundle({ bundleId: result.bundleId });
+  }
+};
+```
+
+`bundleId` is `null` if no bundle is available, the latest bundle is blocked or the app already runs it. A bundle that is already on the device is not downloaded again. The call rejects with `SYNC_IN_PROGRESS` while a sync or another download of the latest bundle runs. If `autoDeleteBundles` is enabled, call `setNextBundle(...)` before the next `ready()` call. Otherwise the downloaded bundle is deleted as unused.
+
 ### Manual Bundle Management
 
 ```typescript
@@ -212,7 +204,7 @@ const ready = async () => {
 
 ### Other methods
 
-- `fetchLatestBundle()` returns the latest bundle of the channel without downloading it. Compare its `bundleId` with `getCurrentBundle()`.
+- `fetchLatestBundle()` returns the latest bundle of the channel without downloading it. Compare its `bundleId` with the `bundleId` of `getCurrentBundle()` and of `getNextBundle()`. Its `artifactType`, `checksum`, `downloadUrl` and `signature` are only set for a self-hosted bundle. Pass them to `downloadBundle()`. For a bundle hosted on Capawesome Cloud they are not set. Use `downloadLatestBundle()` to download such a bundle.
 - `getChannel()`, `setChannel()`, `fetchChannels()`: read, persist and list channels. `fetchChannels()` only works for apps with public channels enabled.
 - `getConfig()`, `setConfig()`, `resetConfig()`: runtime configuration. It persists across app restarts and is reset when the native app is updated.
 - `getBlockedBundles()`, `clearBlockedBundles()`: bundles blocked by `autoBlockRolledBackBundles`.

@@ -12,9 +12,11 @@ Capacitor plugin for communicating with native Apple Watch and Wear OS apps. Pro
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-watch
+npm install @capawesome-team/capacitor-watch@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -89,20 +91,6 @@ scope.launch {
 #### Capability
 
 Optionally set `plugins.Watch.capability` (string) in `capacitor.config.ts` to change the capability used to discover the watch app. Android only, default: `capawesome_watch`.
-
-#### Variables
-
-Optionally set in `android/variables.gradle`:
-
-- `$playServicesWearableVersion` version of `com.google.android.gms:play-services-wearable` (default: `20.0.1`)
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 

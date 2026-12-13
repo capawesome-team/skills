@@ -12,39 +12,21 @@ Capacitor plugin for running on-device large language models using the system-pr
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-llm
+npm install @capawesome-team/capacitor-llm@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Minimum SDK Version
-
-The ML Kit GenAI Prompt SDK requires a minimum SDK version of `26`. In `android/variables.gradle`, set `minSdkVersion` to at least `26`:
-
-```groovy
-ext {
-    minSdkVersion = 26
-}
-```
-
 #### Variables
 
-Optionally override the dependency versions in `android/variables.gradle` to resolve conflicts with other plugins:
+Optionally override the dependency version in `android/variables.gradle` to resolve conflicts with other plugins:
 
-- `mlkitGenaiPromptVersion` — version of `com.google.mlkit:genai-prompt` (default: `1.0.0-beta2`)
-- `kotlinVersion` — version of `org.jetbrains.kotlin:kotlin-gradle-plugin` (default: `2.1.20`)
-- `kotlinxCoroutinesVersion` — version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.10.2`)
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
 
 ### iOS
 
@@ -130,7 +112,8 @@ await Llm.cancelGeneration({ chatId: 'CHAT_ID' });
 
 ## Notes
 
-- iOS requires **iOS 26 or later** on an Apple Intelligence-enabled device (iPhone 15 Pro or later) with Apple Intelligence turned on. Building the plugin requires **Xcode 26 or later**. On older iOS versions all methods except `getAvailability()` reject as unavailable.
+- iOS requires **iOS 26 or later** on an Apple Intelligence-enabled device (iPhone 15 Pro or later) with Apple Intelligence turned on. Building the plugin requires **Xcode 26 or later**. On older iOS versions and on devices that are not eligible, every method except `getAvailability()` and `downloadModel()` rejects with the error code `UNAVAILABLE`. On iOS, `downloadModel()` always rejects with `UNIMPLEMENTED`.
+- On iOS, the error code `MODEL_NOT_AVAILABLE` means that the model is not ready yet. A device that cannot run the model gets `UNAVAILABLE`, and `getAvailability()` resolves with `device-not-eligible`.
 - Android requires a Gemini Nano-capable device with AICore (for example Google Pixel 9 series or Samsung Galaxy S25 series). The device list is short, so always check `getAvailability()` at runtime and provide a fallback. The underlying ML Kit GenAI Prompt SDK is still in beta.
 - On the web only `getAvailability()` is implemented and resolves with `unavailable`; all other methods reject with an unimplemented error.
 - `getAvailability()` never rejects. `AvailabilityStatus` values: `available`, `device-not-eligible`, `downloadable`, `downloading`, `not-enabled`, `not-ready`, `unavailable`. Android reports only `available`, `downloadable`, `downloading`, `unavailable`; iOS reports only `available`, `device-not-eligible`, `not-enabled`, `not-ready`, `unavailable`.

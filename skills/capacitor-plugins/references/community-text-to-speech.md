@@ -10,9 +10,11 @@ Capacitor community plugin for synthesizing speech from text.
 ## Installation
 
 ```bash
-npm install @capacitor-community/text-to-speech
+npm install @capacitor-community/text-to-speech@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`.
 
 ## Usage
 

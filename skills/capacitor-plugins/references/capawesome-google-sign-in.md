@@ -10,9 +10,11 @@ Unofficial Capacitor plugin to sign in with Google. Supports authentication (ID 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-google-sign-in
+npm install @capawesome/capacitor-google-sign-in@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 On all platforms, the brand must be [verified](https://support.google.com/cloud/answer/13463073) for the app name to be shown on the Sign in with Google consent screen.
 
@@ -36,11 +38,9 @@ One OAuth client is needed for every fingerprint. A missing fingerprint is the m
 
 #### Variables
 
-These project variables can be set in `android/variables.gradle`:
+This project variable can be set in `android/variables.gradle`:
 
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.5.0`)
-- `$googleIdVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.1`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.5.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
 
 ### iOS
 
@@ -107,6 +107,27 @@ const handleRedirectCallback = async () => {
 };
 ```
 
+### Get an access token (Android and iOS only)
+
+`authorize(...)` gets an access token for the given scopes, for example to call a Google API after the previous access token has expired. No UI is shown if the user has already granted the scopes. Otherwise, the consent screen is shown, so only call this method while the app is in the foreground:
+
+```typescript
+import { ErrorCode, GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
+
+const authorize = async () => {
+  try {
+    const result = await GoogleSignIn.authorize({
+      scopes: ['https://www.googleapis.com/auth/drive.appdata'],
+    });
+    console.log(result.accessToken);
+  } catch (error) {
+    if (error.code === ErrorCode.AuthorizationCanceled) {
+      console.log('The user canceled the authorization flow.');
+    }
+  }
+};
+```
+
 ## Key Options
 
 ### Initialize Options
@@ -126,3 +147,6 @@ const handleRedirectCallback = async () => {
 - Exchange `serverAuthCode` on your backend for access and refresh tokens; never exchange it client-side.
 - Uses Credential Manager on Android and Google Sign-In SDK on iOS.
 - `signOut()` clears credential state on Android, signs out from SDK on iOS, and is a no-op on Web.
+- `email`, `displayName`, `givenName`, `familyName` and `imageUrl` in the result of `signIn(...)` can be `null`.
+- On Android and iOS, a `signIn(...)` call that is made while another `signIn(...)` or `authorize(...)` call is still running rejects.
+- Error codes: `SIGN_IN_CANCELED`, `AUTHORIZATION_CANCELED`, `NO_CREDENTIAL_AVAILABLE`, `PROVIDER_CONFIGURATION_ERROR`. `signIn(...)` rejects with `SIGN_IN_CANCELED` only if the user canceled the sign-in flow. On Android, other failures such as `[16] Account reauth failed.` (for example caused by a wrong SHA-1 fingerprint) reject without an error code and keep the original error message.

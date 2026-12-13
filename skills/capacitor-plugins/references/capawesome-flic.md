@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for Flic smart buttons: pair, connect, and receive b
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-flic
+npm install @capawesome/capacitor-flic@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -23,21 +25,27 @@ No configuration is required. The plugin declares all required Bluetooth permiss
 
 #### Repositories
 
-The `flic2lib-android` library is resolved from [JitPack](https://jitpack.io/), which the plugin declares in its own `build.gradle`. If your project restricts repository declarations to the settings file (e.g. `dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`), add JitPack to `android/settings.gradle`:
+The `flic2lib-android` library is not published on Maven Central. Add the [JitPack](https://jitpack.io/) repository to the `allprojects` block in `android/build.gradle`:
+
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        maven { url = 'https://jitpack.io' }
+     }
+ }
+```
+
+If the project declares its repositories in `android/settings.gradle` instead (via `dependencyResolutionManagement`), add the repository there:
 
 ```groovy
 dependencyResolutionManagement {
     repositories {
-        maven { url 'https://jitpack.io' }
+        maven { url = 'https://jitpack.io' }
     }
 }
 ```
-
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$flic2libVersion` version of `com.github.50ButtonsEach:flic2lib-android` (default: `2.0.1`)
 
 ### iOS
 

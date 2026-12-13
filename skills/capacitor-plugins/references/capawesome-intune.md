@@ -9,9 +9,11 @@ Integrate the Microsoft Intune App SDK for Mobile Application Management (MAM): 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-intune
+npm install @capawesome/capacitor-intune@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 **Requires third-party setup:** a Microsoft Intune tenant with Intune licenses and an app registration in [Microsoft Entra ID](https://entra.microsoft.com/). Note the **Application (client) ID** and register the platform-specific redirect URIs (see below). The scopes passed to `acquireToken(...)` must be exposed or granted on that app registration. The Intune App SDKs are proprietary Microsoft software; the plugin does not bundle them but downloads them from Microsoft's repositories at build/install time.
 
@@ -19,14 +21,25 @@ npx cap sync
 
 ### Android
 
-#### Variables
+#### Repositories
 
-Optionally define in `android/variables.gradle`:
+**Required.** The Intune App SDK and one dependency of MSAL are not available on Maven Central. Add both repositories to the `allprojects` block of `android/build.gradle`:
 
-- `$intuneMamSdkVersion` version of the Microsoft Intune App SDK for Android (default: `12.4.0`)
-- `$msalVersion` version of `com.microsoft.identity.client:msal` (default: `8.4.0`)
-
-When overriding `$intuneMamSdkVersion`, update the `com.microsoft.intune.mam.build` classpath in `android/build.gradle` to the same version — the build plugin and the SDK must match.
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        ivy {
++            url = 'https://raw.githubusercontent.com/microsoftconnect/ms-intune-app-sdk-android'
++            patternLayout { artifact '[revision]/[artifact].[ext]' }
++            metadataSources { artifact() }
++            content { includeGroup 'com.microsoft.intune.mam' }
++        }
++        maven { url = 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
+     }
+ }
+```
 
 #### MAM Build Plugin
 
@@ -110,7 +123,38 @@ App protection policies are only applied when the Company Portal app is installe
 
 ### iOS
 
-**Requires iOS 17+** as deployment target: replace every `IPHONEOS_DEPLOYMENT_TARGET` entry in `ios/App/App.xcodeproj/project.pbxproj` with `IPHONEOS_DEPLOYMENT_TARGET = 17.0;` and, for SPM, raise the platform in `ios/App/CapApp-SPM/Package.swift`. Both CocoaPods and Swift Package Manager are supported.
+The Microsoft Intune App SDK for iOS requires **iOS 18.0+** as deployment target and **Xcode 27**. Both CocoaPods and Swift Package Manager are supported.
+
+#### Deployment Target
+
+In `ios/App/App.xcodeproj/project.pbxproj`, replace **all** `IPHONEOS_DEPLOYMENT_TARGET` values lower than `18.0` with `18.0`. Leave a value of `18.0` or higher as it is:
+
+```diff
+-IPHONEOS_DEPLOYMENT_TARGET = 16.0;
++IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+```
+
+If `ios/App/Podfile` exists, the project uses CocoaPods. Also set the platform in `ios/App/Podfile`:
+
+```ruby
+platform :ios, '18.0'
+```
+
+If the project uses Swift Package Manager, also set the Swift tools version to `6.0` or higher in the Capacitor configuration file (`capacitor.config.json` or `capacitor.config.ts`). Each iOS version needs a minimum Swift tools version: iOS 18 needs `6.0`, iOS 26 needs `6.2` and iOS 27 needs `6.4`. This option is experimental in Capacitor:
+
+```json
+{
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.0"
+      }
+    }
+  }
+}
+```
+
+Then run `npx cap sync`. The Capacitor CLI writes the deployment target and the Swift tools version into `ios/App/CapApp-SPM/Package.swift`. Never edit that file by hand.
 
 #### Info.plist
 
@@ -208,12 +252,12 @@ await Intune.addListener('wipeRequested', async () => {
 
 ## Notes
 
-- Most host app changes can be automated with [Trapeze](https://trapeze.dev/); the README ships a ready-made `trapeze.yaml`. Trapeze cannot edit `gradle.properties`, and the Gradle insertions are not idempotent — run them only once.
+- Most host app changes can be automated with [Trapeze](https://trapeze.dev/). The README ships a ready-made `trapeze.yaml`. Trapeze cannot edit `gradle.properties`. The `Podfile` platform and the Swift tools version must also be set manually. The Gradle insertions are not idempotent, so run them only once.
 - Policy **enforcement** (PIN, encryption, copy/paste, screenshots) happens automatically inside the SDK once the native integration is in place. The JS API only covers enrollment, introspection, and web storage cleanup.
 - `loginAndEnrollAccount()` and the `wipe` option of `unenrollAccount(...)` are iOS-only. On Android, use `acquireToken(...)` + `registerAndEnrollAccount(...)` instead.
 - More methods: `acquireTokenSilent(...)`, `remediateCompliance(...)` (App Protection Conditional Access), `protectFile(...)`, `decryptFile(...)`, `isFileEncrypted(...)`, `getSdkVersion()` and `showDiagnosticConsole()`. See the documentation page for their options.
 - The `wipeRequested` event is persisted and replayed on the next launch if no listener was registered, and may be delivered more than once — keep the handler idempotent.
-- Microsoft blocks apps that ship outdated Intune App SDK versions, which is why the plugin tracks the current SDK line and requires iOS 17.
+- Microsoft blocks apps that ship outdated Intune App SDK versions, which is why the plugin tracks the current SDK line and requires iOS 18.
 - This plugin covers the **MAM channel** (no device enrollment). For the MDM channel use the [Managed Configurations](https://capawesome.io/docs/sdks/capacitor/managed-configurations/) plugin.
 - Microsoft's `IntuneMAMConfigurator` tool (shipped with the iOS SDK repo) applies the minimum required `Info.plist`/entitlements changes and is idempotent — recommended before shipping.
 - No web implementation; all methods reject with `unimplemented` on the web. This project is not affiliated with or endorsed by Microsoft Corporation.

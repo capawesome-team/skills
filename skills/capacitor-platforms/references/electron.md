@@ -323,7 +323,7 @@ Native Node addons are **not** rebuilt automatically — the vendor step detects
 Two independent layers:
 
 - **Binary updates** (Electron, runtime, native modules): use [`electron-updater`](https://www.electron.build/auto-update), wired in the user-owned `main.ts`.
-- **Web-bundle updates (Live Updates)**: supported via Capawesome Cloud and `@capawesome/capacitor-live-update` **>= 8.5.0** on **Capacitor 8** with platform version **>= 0.2.0**. The Capacitor 6 and 7 LTS releases of the Live Update plugin do not include the Electron implementation.
+- **Web-bundle updates (Live Updates)**: supported via Capawesome Cloud and `@capawesome/capacitor-live-update` **>= 8.5.0** on **Capacitor 8 or later** with platform version **>= 0.2.0**. Install version 9 of the plugin in a Capacitor 9 project and version 8 in a Capacitor 8 project. The Capacitor 6 and 7 LTS releases of the Live Update plugin do not include the Electron implementation.
 - **Bundle-serving primitive**: plugin implementations can access `services.bundles` (`getActiveBundlePath()`, `setActiveBundle(dir | null)`), an in-memory switch of the served directory that reloads the app windows. The platform persists nothing and never rolls back; download, persistence, rollback, channels, and verification are provided by the Live Update plugin.
 
 ### Live Updates on Electron

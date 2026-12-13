@@ -12,13 +12,13 @@ Access SQLite databases with support for encryption, transactions, schema migrat
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-sqlite @sqlite.org/sqlite-wasm@3.51.2-build2
+npm install @capawesome-team/capacitor-sqlite@0.6 @sqlite.org/sqlite-wasm@3.51.2-build2
 npx cap sync
 ```
 
 Keep the exact version of `@sqlite.org/sqlite-wasm`. Version 0.5 and older of the plugin declare `>=3.51.2-build2`. npm treats every build of this package as a prerelease, so a newer build such as `3.54.1-build1` does not match this range and the install stops with `ERESOLVE`. Version 0.6 accepts every version, so the exact version fits it as well. The package is only used on the Web.
 
-The command installs the newest version of the plugin. Version 0.6 and newer need Capacitor 9. In a Capacitor 8 project, install version 0.5 instead:
+This installs version 0.6, the version for Capacitor 9. In a Capacitor 8 project, install version 0.5 instead:
 
 ```bash
 npm install @capawesome-team/capacitor-sqlite@0.5 @sqlite.org/sqlite-wasm@3.51.2-build2
@@ -33,7 +33,7 @@ The native setup depends on the version of the plugin. After the install, read t
 | 0.6 and newer  | 9                 | AndroidX SQLite           | Swift Package Manager only | Ships with the plugin |
 | 0.5            | 8                 | requery/sqlite-android    | CocoaPods or Swift Package Manager | Added by the app |
 
-A section below that names a version applies only to that version. A section without a version applies to both. Version 0.6 is built for Capacitor 9, so the warning of Step 5 in `SKILL.md` about plugins without a release for Capacitor 9 does not apply to it. If the project moves from version 0.5 to 0.6, read "Upgrade from 0.5 to 0.6" at the end of this file.
+A section below that names a version applies only to that version. A section without a version applies to both. If the project moves from version 0.5 to 0.6, read "Upgrade from 0.5 to 0.6" at the end of this file.
 
 ## Configuration
 

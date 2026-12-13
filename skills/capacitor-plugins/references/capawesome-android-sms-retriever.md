@@ -10,20 +10,17 @@ Capacitor plugin for OTP autofill on Android via the SMS User Consent and Phone 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-android-sms-retriever
+npm install @capawesome/capacitor-android-sms-retriever@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Variables
-
-These project variables can be set in `android/variables.gradle`:
-
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.5.0`)
-- `$playServicesAuthApiPhoneVersion` version of `com.google.android.gms:play-services-auth-api-phone` (default: `18.3.0`)
+No additional configuration is required.
 
 ### iOS
 

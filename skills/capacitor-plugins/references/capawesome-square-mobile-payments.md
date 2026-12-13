@@ -9,13 +9,41 @@ Unofficial Capacitor plugin for the Square Mobile Payments SDK for in-person pay
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-square-mobile-payments
+npm install @capawesome/capacitor-square-mobile-payments@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
+
+#### Repositories
+
+The Square Mobile Payments SDK is not published on Maven Central. Add Square's Maven repository to the `allprojects` block in `android/build.gradle`:
+
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        maven { url = 'https://sdk.squareup.com/public/android/' }
+     }
+ }
+```
+
+If the app declares its repositories in `android/settings.gradle` instead (via `dependencyResolutionManagement`), add the repository there.
+
+#### Minimum SDK Version
+
+The Square Mobile Payments SDK requires a minimum SDK version of `28`. In `android/variables.gradle`, set `minSdkVersion` to `28`. Keep the value if it is already higher:
+
+```groovy
+ext {
+    minSdkVersion = 28
+}
+```
 
 #### SDK Initialization
 
@@ -43,12 +71,6 @@ Register in `android/app/src/main/AndroidManifest.xml`:
     android:name=".MainApplication"
     ...>
 ```
-
-#### Variables
-
-Optional variable in `android/variables.gradle`:
-
-- `$squareMobilePaymentsSdkVersion` version of `com.squareup.sdk:mobile-payments-sdk` (default: `2.3.4`)
 
 ### iOS
 
@@ -152,6 +174,7 @@ SquareMobilePayments.addListener('paymentDidCancel', (event) => {
 
 ## Notes
 
+- Generate a new `paymentAttemptId` for every payment attempt and never reuse one. To retry a declined payment, keep the same `referenceId` and pass a new `paymentAttemptId`.
 - Payment methods: TAP (NFC), DIP (chip), SWIPE (magstripe), KEYED (manual entry).
 - Processing modes: `AUTO_DETECT`, `ONLINE_ONLY`, `OFFLINE_ONLY`.
 - Reader management: `startPairing()`, `stopPairing()`, `isPairingInProgress()`, `getReaders()`, `forgetReader()`, `retryConnection()`.

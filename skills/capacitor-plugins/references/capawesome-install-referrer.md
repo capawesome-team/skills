@@ -9,19 +9,15 @@ Read install attribution data from the Play Install Referrer (Android) and Apple
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-install-referrer
+npm install @capawesome/capacitor-install-referrer@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
 
-### Android
-
-#### Variables
-
-Optionally define in `android/variables.gradle`:
-
-- `$installReferrerVersion` version of `com.android.installreferrer:installreferrer` (default: `2.2`)
+No configuration required for this plugin.
 
 ## Usage
 

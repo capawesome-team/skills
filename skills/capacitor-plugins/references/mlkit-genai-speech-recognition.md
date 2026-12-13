@@ -10,31 +10,23 @@ Unofficial Capacitor plugin for ML Kit GenAI Speech Recognition. Transcribes spe
 ## Installation
 
 ```bash
-npm install @capacitor-mlkit/genai-speech-recognition
+npm install @capacitor-mlkit/genai-speech-recognition@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. This plugin has no version for Capacitor 7 or older.
 
 ## Configuration
 
 ### Android
 
-Requires API level 26 or higher. The basic recognition mode requires API level 31 or higher. If `minSdkVersion` in `android/variables.gradle` is lower than `26`, raise it:
-
-```diff
--    minSdkVersion = 24
-+    minSdkVersion = 26
-```
+The basic recognition mode requires API level 31 or higher.
 
 The `android.permission.RECORD_AUDIO` permission is declared automatically by the plugin — no manual `AndroidManifest.xml` entry is needed.
 
-Optional `android/variables.gradle` variables:
-
-- `mlkitGenaiSpeechRecognitionVersion` (default: `1.0.0-alpha1`)
-- `kotlinVersion` (default: `2.2.20`)
-
 ### iOS
 
-Not supported. All methods reject as unavailable on iOS (and unimplemented on the Web).
+Not supported. The plugin ships no iOS code. On iOS every method rejects with the error code `UNIMPLEMENTED`, also `addListener()` and `removeAllListeners()`. Call the plugin only on Android. On the Web the methods reject as unimplemented.
 
 ## Usage
 

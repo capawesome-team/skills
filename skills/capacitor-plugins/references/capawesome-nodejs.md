@@ -9,9 +9,11 @@ Run a full Node.js runtime inside a Capacitor app and exchange messages with it 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-nodejs
+npm install @capawesome/capacitor-nodejs@0.4
 npx cap sync
 ```
+
+This installs version 0.4, the version for Capacitor 9. In a Capacitor 8 project, use `@0.3`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 The plugin embeds the [Node.js for Mobile Apps](https://github.com/nodejs-mobile/nodejs-mobile) runtime binaries. They are **not** part of the npm package: the Android binaries are downloaded by the Gradle build, the iOS binaries during `npm install` (macOS only). Set `CAPACITOR_NODEJS_SKIP_DOWNLOAD=1` to skip the iOS download.
 
@@ -28,7 +30,7 @@ Optionally define in `android/variables.gradle` to use different runtime binarie
 
 ### iOS
 
-Only **Swift Package Manager** is supported. CocoaPods is not supported. If `ios/App/Podfile` exists, the project uses CocoaPods and the plugin does not work on iOS.
+This plugin supports Swift Package Manager only. It does not support CocoaPods. If `ios/App/Podfile` exists, the project must move to Swift Package Manager first. Use the skill `capacitor-app-spm-migration` for that, then install this plugin.
 
 If dependencies were installed with lifecycle scripts disabled (`npm install --ignore-scripts`, or `npm config get ignore-scripts` prints `true`), the iOS runtime binaries are missing. Download them manually before building:
 

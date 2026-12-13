@@ -10,9 +10,11 @@ Capacitor plugin for Apple's [App Tracking Transparency](https://developer.apple
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-app-tracking-transparency
+npm install @capawesome/capacitor-app-tracking-transparency@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 All methods reject as unimplemented on Android and Web.
 

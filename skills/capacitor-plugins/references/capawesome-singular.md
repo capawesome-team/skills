@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for the Singular Mobile SDK to attribute installs, t
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-singular
+npm install @capawesome/capacitor-singular@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 Requires a [Singular](https://www.singular.net/) account. The **SDK Key** and the **SDK Secret** are listed in the Singular dashboard under **Developer Tools → SDK Integration → SDK Keys**. Do not use the Singular Reporting API key, otherwise no SDK data is received.
 
@@ -37,12 +39,6 @@ allprojects {
 
 If the app declares its repositories in `android/settings.gradle` instead (via `dependencyResolutionManagement`), add the repository there.
 
-#### Variables
-
-Defined in your app's `android/variables.gradle`:
-
-- `$singularSdkVersion` version of `com.singular.sdk:singular_sdk` (default: `12.16.0`)
-
 #### Permissions
 
 The plugin already declares the `INTERNET`, `ACCESS_NETWORK_STATE` and `com.google.android.gms.permission.AD_ID` permissions in its `AndroidManifest.xml`, so no manual configuration is required.
@@ -55,15 +51,6 @@ Apps that participate in the [Google Play Families program](https://support.goog
 ```
 
 Make sure the `tools` namespace is declared on the `manifest` element (`xmlns:tools="http://schemas.android.com/tools"`).
-
-#### Proguard
-
-If Proguard is used, add the following rules to `android/app/proguard-rules.pro`:
-
-```
--keep class com.singular.sdk.** { *; }
--keep public class com.android.installreferrer.** { *; }
-```
 
 #### Singular Links
 
@@ -85,7 +72,11 @@ Replace `YOUR_SUBDOMAIN` with the subdomain of the Singular Links domain. Singul
 
 ### iOS
 
-The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) is resolved via Swift Package Manager or CocoaPods, so no manual dependency setup is required. The plugin requires iOS 15 or later.
+#### Swift Package Manager
+
+This plugin supports Swift Package Manager only. It does not support CocoaPods. If `ios/App/Podfile` exists, the project must move to Swift Package Manager first. Use the skill `capacitor-app-spm-migration` for that, then install this plugin.
+
+The [Singular SDK for iOS](https://github.com/singular-labs/Singular-iOS-SDK) is resolved via Swift Package Manager, so no manual dependency setup is required.
 
 #### App Tracking Transparency
 
@@ -277,7 +268,7 @@ await Singular.addListener('sdidSet', (event) => {
 ## Notes
 
 - Only available on Android and iOS; all methods reject with `unimplemented` on the Web.
-- Requires Capacitor 8 or later.
+- The Singular SDK collects the IPv6 address of the device by default. Take this into account in the data disclosure of the app.
 - `initialize(...)` must be called before every other method; otherwise the call rejects with the `NOT_INITIALIZED` error code.
 - Always add the listeners before calling `initialize(...)`. Deferred deep links and the device attribution info are reported during the first session, so listeners attached afterwards miss those events.
 - Limits: event names 32 characters, attribute keys and values 500 characters, at most 5 global properties. Currencies must be upper case ISO 4217 codes (e.g. `USD`).

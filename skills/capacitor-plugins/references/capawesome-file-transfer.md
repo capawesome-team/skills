@@ -13,31 +13,17 @@ Capacitor plugin for reliable background file uploads and downloads that survive
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-file-transfer
+npm install @capawesome-team/capacitor-file-transfer@0.3
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
 No changes to `android/app/src/main/AndroidManifest.xml` are required. The plugin declares the `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS` permissions and the `dataSync` foreground service in its own manifest.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
--keep class okhttp3.** { *; }
--keep class okio.** { *; }
-```
-
-#### Variables
-
-Optionally define in `android/variables.gradle` to change the dependency version:
-
-- `$okhttpVersion` version of `com.squareup.okhttp3:okhttp` (default: `4.12.0`)
 
 ### iOS
 
@@ -162,5 +148,6 @@ for (const transfer of transfers) {
 - Upload options: `url`, `path`, `title`, `hidden`, `method` (`'POST' | 'PUT'`, default `'POST'`), `uploadType` (`'binary' | 'multipart'`, default `'multipart'`), `fileField` (default `'file'`), `mimeType`, `formFields`, `headers`, `network`, `maxRetries`.
 - Android shows one notification while transfers run, because Android requires a foreground service to have one. It lists every running transfer by its `title` and shows their combined progress. `setConfig({ androidNotification: { title, channelName } })` sets its title and channel name (both default to `'File Transfer'`); the configuration replaces the previous one, omitted properties fall back to their defaults, and it is kept only until the app restarts. `hidden: true` hides a transfer from the notification. On Android 12+, a transfer that starts while the app is in the background (e.g. after waiting for an unmetered network) runs without the foreground service and its notification.
 - On Android 13+, the notification is only shown if `requestPermissions()` returns `notifications: 'granted'`. Transfers run either way. On Android 12 and older, on iOS and on the web, permissions resolve as `granted` without prompting.
-- On the web, `startDownload()`, `startUpload()`, `pauseTransferById()` and `resumeTransferById()` reject as unavailable; the remaining methods report that no transfer exists.
-- Breaking changes in 0.2.0: the per-transfer `androidNotification` option of `startDownload()` and `startUpload()` was removed in favor of `setConfig()` plus `title` and `hidden`, and transfers stopped by the system are restored as `interrupted` instead of `failed`. A force-quit on iOS is no longer retried automatically via `maxRetries`; the transfer is restored as `interrupted` on relaunch and resumed from the task's resume data.
+- On the Web, `startDownload()`, `startUpload()`, `pauseTransferById()`, `resumeTransferById()` and `setConfig()` reject with the error code `UNIMPLEMENTED`. Call them on Android and iOS only. The remaining methods report that no transfer exists.
+- Read the error code of a rejected call from `error.code` on every platform.
+- On Android, the plugin uses OkHttp `5.5.1`. Gradle picks this version for every other library of the app that uses OkHttp.

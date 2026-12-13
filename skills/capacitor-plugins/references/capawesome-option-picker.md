@@ -9,9 +9,11 @@ Let the user pick an option from a list using a native picker: a wheel picker on
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-option-picker
+npm install @capawesome/capacitor-option-picker@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -21,7 +23,7 @@ npx cap sync
 
 This plugin uses the following project variable (defined in your app's `android/variables.gradle` file):
 
-- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.12.0`)
+- `$androidxMaterialVersion` version of `com.google.android.material:material` (default: `1.14.0`)
 
 ### iOS
 

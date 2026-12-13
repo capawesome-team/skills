@@ -211,7 +211,9 @@ The command prints a `publicKey` snippet without line breaks. Add it to the `Liv
 
 Never open, print, or commit the private key file. If it lies inside the repository, add its name to `.gitignore`. Sign every upload with `--private-key <PRIVATE_KEY_PATH>` (see `ci-cd-migration.md`). The path must end in `.pem`. From then on the app only applies bundles that are signed with this key. See [Code Signing](https://capawesome.io/docs/cloud/live-updates/code-signing/).
 
-## 6. Configure the iOS Privacy Manifest
+## 6. Configure the iOS Privacy Manifest (Only With Version 8 or Older of the Plugin)
+
+Skip this section if the installed plugin has version 9 or newer. That version ships its own privacy manifest with this entry. Read the version with `npm ls @capawesome/capacitor-live-update`.
 
 The plugin uses the `UserDefaults` API. Find the privacy manifest of the app: search `ios/App` for a file named `PrivacyInfo.xcprivacy`. It is usually `ios/App/PrivacyInfo.xcprivacy`.
 

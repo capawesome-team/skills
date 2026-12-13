@@ -12,9 +12,11 @@ Capacitor plugin for communicating with OAuth 2.0 and OpenID Connect providers. 
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-oauth
+npm install @capawesome-team/capacitor-oauth@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -32,11 +34,11 @@ android {
 }
 ```
 
-Replace `com.example.app` with the scheme of your redirect URI.
+Replace `com.example.app` with the scheme of your redirect URI. A `redirectUrl` or `postLogoutRedirectUrl` with a custom scheme must use this scheme.
 
 #### App Links (optional)
 
-Only for an `https` redirect URI such as `https://example.com/oauth/callback`. Add this activity inside the `application` tag in `android/app/src/main/AndroidManifest.xml`. Replace `example.com` and `/oauth/callback` with the host and path of the redirect URI:
+Only for an `https` redirect URI such as `https://example.com/oauth/callback`. Add this activity inside the `application` tag in `android/app/src/main/AndroidManifest.xml`. Replace `example.com` and `/oauth/callback` with the host and path of the redirect URI. An `https` `postLogoutRedirectUrl` needs an intent filter for its path as well:
 
 ```xml
 <activity
@@ -56,23 +58,13 @@ Only for an `https` redirect URI such as `https://example.com/oauth/callback`. A
 
 The manifest merger adds the intent filter to the activity that AppAuth declares. Android verifies the link against the `assetlinks.json` file hosted on the domain. The same URL must not also be claimed by `MainActivity`. Keep the `appAuthRedirectScheme` placeholder from the Redirect Scheme section. It still registers the custom scheme fallback.
 
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$appAuthVersion` version of `net.openid:appauth` (default: `0.11.1`)
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ### iOS
 
 A custom scheme redirect URI such as `com.example.app://oauth/callback` needs no configuration.
+
+#### Swift Package Manager
+
+This plugin supports Swift Package Manager only. It does not support CocoaPods. If `ios/App/Podfile` exists, the project must move to Swift Package Manager first. Use the skill `capacitor-app-spm-migration` for that, then install this plugin.
 
 #### Universal Links (optional)
 
@@ -80,9 +72,11 @@ Only for an `https` redirect URI such as `https://example.com/oauth/callback`:
 
 1. Add the **Associated Domains** capability with the entry `applinks:example.com`. Its entitlement is the key `com.apple.developer.associated-domains` with an array that holds the string `applinks:example.com`. Add it by the rule in [ios-entitlements.md](ios-entitlements.md).
 2. Host an `apple-app-site-association` file on the domain that lists the path of the redirect URI. See https://developer.apple.com/documentation/xcode/supporting-associated-domains.
-3. Call `login(...)` with `browserMode: BrowserMode.External`. The in-app browser cannot receive universal links.
+3. Call `login(...)` and `logout(...)` with `browserMode: BrowserMode.External`.
 
 The plugin picks the callback up itself. No app code is needed.
+
+In the in-app browser (`BrowserMode.InApp`, the default), an `https` `redirectUrl` or `postLogoutRedirectUrl` needs iOS 17.4 or later and the `webcredentials` associated domain for its host. Without the associated domain, `login(...)` and `logout(...)` reject at once with the error code `USER_CANCELED`. On iOS below 17.4, they always reject at once.
 
 ## Usage
 
@@ -169,7 +163,10 @@ console.log('Claims:', payload);
 - Works with any OAuth 2.0 / OpenID Connect provider (Auth0, Azure AD, Amazon Cognito, Okta, OneLogin, etc.).
 - Supports auto-discovery via `issuerUrl` (fetches `.well-known/openid-configuration`). Alternatively, provide `authorizationEndpoint` and `tokenEndpoint` directly.
 - `handleRedirectCallback()` is only available on Web. Call it on page load when the URL contains authorization response parameters.
-- On iOS the redirect URI that the provider returns must match `redirectUrl` exactly, including a trailing slash. If it does not, `login(...)` never resolves.
+- `logout(...)` requires `postLogoutRedirectUrl` on all platforms. A call without it rejects. Register the URL at the provider. On Android and iOS it can be a URL with the custom scheme of the app. On the Web it is a URL of the web app.
+- On iOS the redirect URI that the provider returns must match `redirectUrl` exactly, including a trailing slash. If it does not, `login(...)` rejects in the in-app browser with the message `URL does not match the expected redirect URI.` and never resolves with `BrowserMode.External`.
+- On iOS, a `logout(...)` call that rejects at once because of an `https` `postLogoutRedirectUrl` in the in-app browser does not end the session at the provider.
+- On iOS the plugin uses AppAuth 3. If the app also uses another package that depends on AppAuth 2, Swift Package Manager cannot resolve the dependencies of the app.
 - `browserMode` (`BrowserMode.InApp` by default, `BrowserMode.External`) and `additionalRedirectUrls` are iOS only, since 0.1.13. Android always uses a Custom Tab. `additionalRedirectUrls` only works with `BrowserMode.External`. `prefersEphemeralWebBrowserSession` (iOS only) cannot be combined with `BrowserMode.External`.
 - With `BrowserMode.External` the system cannot tell the app when the user leaves the browser. The pending call stays pending until the next `login(...)` or `logout(...)` call rejects it with `USER_CANCELED`.
 - On Android the in-app browser closes when the user reopens the app from the launcher icon. The plugin opens it again by itself. To keep it alive, see the Troubleshooting section of the documentation.

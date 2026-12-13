@@ -9,17 +9,17 @@ Capacitor plugin for libSQL databases. Supports local, remote, and embedded repl
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-libsql
+npm install @capawesome/capacitor-libsql@0.3
 npx cap sync
 ```
 
-### Android
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
-#### Variables
+### iOS
 
-Optional variable in `android/variables.gradle`:
+#### Swift Package Manager
 
-- `$libsqlVersion` version of `tech.turso.libsql:libsql` (default: `0.1.2`)
+This plugin supports Swift Package Manager only. It does not support CocoaPods. If `ios/App/Podfile` exists, the project must move to Swift Package Manager first. Use the skill `capacitor-app-spm-migration` for that, then install this plugin.
 
 ## Usage
 
@@ -58,7 +58,7 @@ await Libsql.execute({
 });
 ```
 
-### Transactions (Android only)
+### Transactions
 
 ```typescript
 const { transactionId } = await Libsql.beginTransaction({
@@ -97,11 +97,11 @@ await Libsql.sync({
 - `query()`: Execute a SELECT statement and return rows.
 - `execute()`: Execute INSERT/UPDATE/DELETE/CREATE statements.
 - `executeBatch()`: Execute multiple SQL statements in a single call.
-- `beginTransaction()` / `commitTransaction()` / `rollbackTransaction()`: Transaction support (Android only).
+- `beginTransaction()` / `commitTransaction()` / `rollbackTransaction()`: Transaction support (Android and iOS).
 - `sync()`: Synchronize the database with the remote server (Android and iOS).
 
 ## Notes
 
 - If no `path` or `url` is provided to `connect()`, an in-memory database is created.
 - Values bound to statements can be `string`, `number`, or `null`.
-- Transaction IDs (`transactionId`) are only available on Android.
+- The `transactionId` option of `execute()` and `query()` is only available on Android.

@@ -9,18 +9,13 @@ Retrieve app update information and perform in-app updates on Android. Check for
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-app-update
+npm install @capawesome/capacitor-app-update@9
 npx cap sync
 ```
 
-### Android
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
-#### Variables
-
-Optionally define in `android/variables.gradle`:
-
-- `$androidPlayAppUpdateVersion` version of `com.google.android.play:app-update` (default: `2.1.0`)
-- `$androidPlayServicesBaseVersion` version of `com.google.android.gms:play-services-base` (default: `18.9.0`)
+No additional configuration is required.
 
 ## Usage
 
@@ -88,6 +83,9 @@ if (info.updateAvailability === AppUpdateAvailability.UPDATE_AVAILABLE && info.f
 
 - On iOS, `getAppUpdateInfo()` accepts a `country` option (ISO 3166-1 alpha-2 code) to search a specific App Store region.
 - `AppUpdateAvailability` values: `UNKNOWN` (0), `UPDATE_NOT_AVAILABLE` (1), `UPDATE_AVAILABLE` (2), `UPDATE_IN_PROGRESS` (3).
-- In-app updates (immediate and flexible) are Android-only features using Google Play's in-app update API.
+- In-app updates (immediate and flexible) are Android-only features using Google Play's in-app update API. On iOS, `performImmediateUpdate()`, `startFlexibleUpdate()` and `completeFlexibleUpdate()` reject with the error code `UNIMPLEMENTED`.
+- On Android, `getAppUpdateInfo()` rejects with the error code `UNAVAILABLE` if Google Play Services is missing, disabled or too old.
+- On iOS, `openAppStore()` rejects without a code if the App Store page could not be opened.
+- On Web, all methods reject with the error code `UNIMPLEMENTED`.
 - `availableVersionName` is iOS-only. `availableVersionCode` is Android-only.
 - For testing on Android, use internal app sharing: https://developer.android.com/guide/playcore/in-app-updates/test

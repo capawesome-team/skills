@@ -9,15 +9,17 @@ Headless image transforms like crop, resize, rotate, flip and format conversion,
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-photo-manipulator
+npm install @capawesome/capacitor-photo-manipulator@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
 Optional variable in `android/variables.gradle`:
 
-- `$androidxExifInterfaceVersion` version of `androidx.exifinterface:exifinterface` (default: `1.4.1`)
+- `$androidxExifInterfaceVersion` version of `androidx.exifinterface:exifinterface` (default: `1.4.2`)
 
 ## Usage
 
@@ -64,7 +66,7 @@ const { width, height, format } = await PhotoManipulator.getInfo({
 - Output is written to a **new file** in the cache directory and **deleted on the next app launch**. Move it to a permanent location to keep it (e.g. via the Filesystem plugin's `rename(...)`).
 - The `crop → resize → rotate → flip` order is fixed. Chain multiple `transform(...)` calls if you need a different order.
 - **Format enum:** `ImageFormat.Jpeg` (`'JPEG'`), `ImageFormat.Png` (`'PNG'`), `ImageFormat.Webp` (`'WEBP'`). Default is `ImageFormat.Jpeg`. `quality` (0–1, default `0.9`) only applies to JPEG and WebP.
-- **Decode support by platform:** JPEG/PNG/WebP/GIF/BMP work everywhere. HEIC/HEIF: Android 9+ and iOS (not web). AVIF: Android 12+ and iOS 16+ (browser-dependent on web).
+- **Decode support by platform:** JPEG/PNG/WebP/GIF/BMP work everywhere. HEIC/HEIF: Android 9+ and iOS (not web). AVIF: Android 12+ and iOS (browser-dependent on web).
 - **Encode support:** JPEG/PNG work everywhere. **WebP output is not supported on iOS** and rejects with the `UNSUPPORTED_FORMAT` error code (browser-dependent on web).
 - Any unsupported decode/encode is rejected with `UNSUPPORTED_FORMAT`; other error codes are `FILE_NOT_FOUND` and `TRANSFORM_FAILED`. Branch on these to fall back gracefully.
 - **Memory:** Providing a `resize` target enables downsampled decoding (`inSampleSize` on Android, `kCGImageSourceThumbnailMaxPixelSize` on iOS), so the full-resolution bitmap is never loaded. Always pass `resize` when you don't need full resolution. Transforms run one at a time on a background queue.

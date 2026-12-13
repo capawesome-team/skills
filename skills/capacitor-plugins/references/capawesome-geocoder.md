@@ -14,9 +14,11 @@ Capacitor plugin for geocoding (address to coordinates) and reverse geocoding (c
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-geocoder universal-geocoder@0.14
+npm install @capawesome-team/capacitor-geocoder@9 universal-geocoder@0.14
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 Keep the version of `universal-geocoder`. The plugin only accepts version 0.14 (`^0.14.2`).
 
@@ -67,6 +69,7 @@ const geodecode = async () => {
 ## Notes
 
 - On Android and iOS, native geocoding services are used.
+- On an Android device without a geocoder service, `geocode(...)` and `geodecode(...)` reject with the error code `UNAVAILABLE`. The plugin has no `isAvailable()` method. Handle the error code where these methods are called.
 - On Web, Google Maps or OpenStreetMap (Nominatim) can be used as providers.
 - When using OpenStreetMap on Web, set `webUserAgent` to identify your application per Nominatim usage policy.
 - Returned address fields include `adminArea`, `countryCode`, `countryName`, `postalCode`, `subAdminArea`, `addressLines`, and more.

@@ -9,9 +9,11 @@ Build augmented reality experiences with the PixLive SDK by Vidinoti: synchroniz
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-pixlive
+npm install @capawesome/capacitor-pixlive@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. This plugin has no version for Capacitor 7 or older.
 
 **Requires third-party setup:** the PixLive SDK is proprietary software by [Vidinoti](https://www.vidinoti.com/) and is **not bundled with the plugin**. A PixLive Maker account and a PixLive Maker license key are required, and the native SDK binaries must be added to the app project manually (see below). The plugin itself is free. It needs no Capawesome license key.
 
@@ -29,7 +31,7 @@ No configuration is required. The plugin declares `CAMERA`, `ACCESS_FINE_LOCATIO
 
 ### iOS
 
-CocoaPods and Swift Package Manager are both supported. Swift Package Manager needs plugin version 0.1.8 or later.
+CocoaPods and Swift Package Manager are both supported.
 
 #### SDK Setup
 

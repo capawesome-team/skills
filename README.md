@@ -16,7 +16,7 @@ See the [documentation](https://capawesome.io/docs/ai/skills/) for installation 
 
 - 🤖 **Agent-optimized**: Every instruction is unambiguous and machine-actionable for AI agents.
 - 📱 **Cross-platform**: Covers both Android and iOS platform specifics.
-- 🔄 **Capacitor Upgrades**: Upgrade Capacitor apps and plugins across major versions (4 → 8).
+- 🔄 **Capacitor Upgrades**: Upgrade Capacitor apps and plugins across major versions (4 → 9). For the step to Capacitor 9, the Capawesome, Firebase, and ML Kit plugins of an app are upgraded with it.
 - 📦 **Plugin Setup**: Install and configure 240+ Capacitor plugins from official and community sources.
 - ☁️ **Cloud Integration**: Set up native builds, live updates, and app store publishing with Capawesome Cloud.
 - 🚀 **Automated First**: Tries automated upgrade before falling back to manual steps.
@@ -196,6 +196,7 @@ Migrate my app from Capgo to Capawesome Cloud.
 
 | Skill | Description |
 | ----- | ----------- |
+| [`capawesome-capacitor-plugin-upgrades`](./skills/capawesome-capacitor-plugin-upgrades/) | Upgrade the Capawesome plugins, Premium SDKs, Capacitor Firebase plugins, and Capacitor ML Kit plugins of an app to their version for a newer Capacitor major version. |
 | [`capawesome-cli`](./skills/capawesome-cli/) | Run, authenticate, and use the Capawesome CLI: every command in a form without terminal questions, Git linking, and CI/CD integration. |
 | [`capawesome-cloud`](./skills/capawesome-cloud/) | Set up and manage live updates, native builds, automations, and app store publishing for Capacitor and Cordova apps using Capawesome Cloud. |
 | [`capawesome-mcp`](./skills/capawesome-mcp/) | Connect an MCP client to the hosted Capawesome MCP Server for always-current documentation and Capawesome Cloud management. |

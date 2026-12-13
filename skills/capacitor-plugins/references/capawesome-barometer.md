@@ -14,21 +14,13 @@ Capacitor plugin to obtain static air pressure in hectopascals (hPa).
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-barometer
+npm install @capawesome-team/capacitor-barometer@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
-
-### Android
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -84,3 +76,5 @@ const { barometer } = await Barometer.requestPermissions();
 - Pressure is measured in hectopascals (hPa).
 - `relativeAltitude` (in meters) is only available on iOS.
 - Each measurement includes a `timestamp` in milliseconds since epoch.
+- On a device without a barometer, `getMeasurement()`, `startMeasurementUpdates()`, `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()` reject with the error code `UNAVAILABLE`. Call `isAvailable()` first.
+- On iOS, `isAvailable()` works without the `NSMotionUsageDescription` key. The other methods need the key.

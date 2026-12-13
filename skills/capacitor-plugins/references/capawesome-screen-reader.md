@@ -9,9 +9,11 @@ Post accessibility announcements to the active screen reader and detect whether 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-screen-reader
+npm install @capawesome/capacitor-screen-reader@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No additional permissions or configuration are required on any platform.
 

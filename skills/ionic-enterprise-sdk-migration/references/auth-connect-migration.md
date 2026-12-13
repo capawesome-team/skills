@@ -42,7 +42,9 @@ The public guide is [Alternative to the Ionic Auth Connect Plugin](https://capaw
 - **Individual token parameters**: Auth Connect operates on a combined `AuthResult` object. The Capawesome plugin takes individual values (e.g., `refreshToken`, `accessToken`).
 - **Result object**: `Oauth.login()`, `Oauth.refreshToken()`, and `Oauth.handleRedirectCallback()` return `{ accessToken, accessTokenExpirationDate, idToken, refreshToken, scope, tokenType }`. `accessTokenExpirationDate` is in epoch milliseconds. `scope` is a space-delimited string.
 - **Token storage is up to the app**: The plugin returns the tokens and does not store them. Keep the storage the app already uses. If the app has none, store the result with `@capawesome-team/capacitor-secure-preferences`. That plugin is a Premium SDK of its own and must be selected too (Step 2 of `SKILL.md`).
-- **Capacitor version**: The plugin needs Capacitor 8 or later.
+- **Capacitor version**: Version 0.2 of the plugin is for Capacitor 9. Version 0.1 is for Capacitor 8.
+- **Swift Package Manager only on iOS**: Version 0.2 of the plugin does not support CocoaPods. If `ios/App/Podfile` exists, the iOS project must move to Swift Package Manager first with the `capacitor-app-spm-migration` skill.
+- **Logout needs a redirect URL**: With version 0.2 of the plugin, `Oauth.logout()` requires `postLogoutRedirectUrl` on all platforms. A call without it rejects. See step 8.
 
 ## Step-by-Step Migration
 
@@ -118,7 +120,8 @@ const result = await Oauth.login({
 Rules for the values:
 
 - **Keep the redirect URL of the old code** (`redirectUri` → `redirectUrl`). It is registered with the identity provider. A new value fails until the user registers it there.
-- On iOS, the redirect URL that the provider returns must match `redirectUrl` exactly, including a trailing slash. Otherwise `login()` never resolves.
+- On iOS, the redirect URL that the provider returns must match `redirectUrl` exactly, including a trailing slash. Otherwise `login()` never resolves with `BrowserMode.External`. In the in-app browser, version 0.2 of the plugin rejects the call with the message `URL does not match the expected redirect URI.`
+- On iOS with version 0.2 of the plugin, an `https` `redirectUrl` or `postLogoutRedirectUrl` in the in-app browser needs the `webcredentials` associated domain for its host and iOS 17.4 or later. Without the associated domain, and always on iOS below 17.4, `login()` and `logout()` reject at once with `USER_CANCELED`. A rejected `logout()` does not end the session at the provider. If the old code uses an `https` redirect URL, pass `browserMode: BrowserMode.External`. Import `BrowserMode` from `@capawesome-team/capacitor-oauth`.
 - `audience` and other provider-specific values go into `additionalParameters`.
 - `logoutUrl` is not a login option. Pass it as `postLogoutRedirectUrl` to `Oauth.logout()` (step 8).
 
@@ -234,7 +237,7 @@ await Oauth.logout({
 });
 ```
 
-Use the old `logoutUrl` value as `postLogoutRedirectUrl`. Delete the stored tokens after the logout. Some providers do not redirect back to the app after a logout. The user then closes the browser by hand, and the call rejects with `USER_CANCELED` although the logout worked.
+Use the old `logoutUrl` value as `postLogoutRedirectUrl`. With version 0.2 of the plugin, `postLogoutRedirectUrl` is required on all platforms, and a call without it rejects. If the old code has no `logoutUrl`, ask the user to register a post-logout redirect URL at the provider, for example `com.example.app://oauth/logout`, and pass it. On Android, a custom scheme must be the one that is set as `appAuthRedirectScheme` (step 1), and an `https` URL needs an App Links intent filter for its path. Delete the stored tokens after the logout. Some providers do not redirect back to the app after a logout. The user then closes the browser by hand, and the call rejects with `USER_CANCELED` although the logout worked.
 
 ### 9. Handle sessions that exist
 
@@ -247,7 +250,10 @@ If the `AuthResult` is stored in Identity Vault or Secure Storage, migrate that 
 
 ## Troubleshooting
 
-- **`login()` never resolves on iOS**: The redirect URL that the provider returns does not match `redirectUrl` exactly. The usual cause is a trailing slash.
+- **`login()` never resolves on iOS, or rejects with `URL does not match the expected redirect URI.`**: The redirect URL that the provider returns does not match `redirectUrl` exactly. The usual cause is a trailing slash.
+- **`login()` or `logout()` rejects at once with `USER_CANCELED` on iOS and no browser opens (version 0.2)**: The `redirectUrl` or `postLogoutRedirectUrl` is an `https` URL in the in-app browser. Pass `browserMode: BrowserMode.External`, or use a URL with the custom scheme of the app.
+- **`logout()` rejects because `postLogoutRedirectUrl` is missing (version 0.2)**: Pass a post-logout redirect URL that is registered at the provider (step 8).
+- **Swift Package Manager cannot resolve the packages of the iOS project (version 0.2)**: Another package of the app depends on AppAuth 2. Version 0.2 of the plugin uses AppAuth 3. Update that package to a version that supports AppAuth 3. For example, Google Sign-In supports AppAuth 3 from version 10.0.0.
 - **The Android build complains about `appAuthRedirectScheme`, or the redirect does not come back to the app on Android**: The `appAuthRedirectScheme` placeholder is missing or does not match the scheme of `redirectUrl` (step 1).
 - **`handleRedirectCallback()` fails on Android or iOS**: The method is only available on the web (step 4).
 - More cases are in the Troubleshooting section of the [OAuth plugin documentation](https://capawesome.io/docs/sdks/capacitor/oauth/#troubleshooting).

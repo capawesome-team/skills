@@ -10,9 +10,11 @@ Capacitor plugin to configure and observe the iOS [audio session](https://develo
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-audio-session
+npm install @capawesome/capacitor-audio-session@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 All methods reject as unimplemented on Android and Web. No additional configuration is required.
 

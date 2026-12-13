@@ -23,9 +23,10 @@ Set up and use push notifications in Capacitor apps using Firebase Cloud Messagi
    | 7 | 7.x | `firebase@11` | Deprecated |
    | 6 | 6.x | `firebase@11` | Deprecated |
 
-   Plugin version 9 differs from version 8 in three points that this skill handles:
+   Plugin version 9 differs from version 8 in four points that this skill handles:
 
    - On iOS it supports **Swift Package Manager only**. It has no CocoaPods support.
+   - On iOS the app delegate passes a received remote notification to the plugin with `FirebaseMessagingPlugin.handleRemoteNotificationReceived(...)`. Version 8 uses a `NotificationCenter` post for this. See `references/ios-setup.md`.
    - It registers a device with a **Firebase Installation ID** (`register()`). The FCM token API (`getToken()`) is deprecated and still works.
    - On the Web it needs version 13 of the `firebase` package.
 
@@ -274,6 +275,7 @@ For each selected feature, read `references/implementation.md` and apply the rel
 - **Plugin version 8 on iOS with Swift Package Manager: package identity collision while resolving packages**: Add the `packageOptions` entry with `symlink: true` from `references/ios-setup.md`. It needs Capacitor CLI 8.4.0 or later.
 - **Plugin version 9 on iOS: the build stops because of a `symlink` entry**: Plugin version 9 needs no `symlink` entry for `@capacitor-firebase/messaging`, and with Capacitor CLI 9.0.0 the entry stops the iOS build. Remove it as described in `references/ios-setup.md`.
 - **iOS: No push notifications received**: Verify the APNs key is uploaded to the Firebase console. Verify `aps-environment` is in the entitlements file of the app and `remote-notification` is in `ios/App/App/Info.plist`, with the checks in `references/ios-setup.md`. Verify `ios/App/App/AppDelegate.swift` contains the three methods from `references/ios-setup.md`.
+- **Plugin version 9 on iOS: `notificationReceived` is not called for silent push notifications**: `ios/App/App/AppDelegate.swift` still has the line of plugin version 8 that posts the `didReceiveRemoteNotification` notification. Plugin version 9 does not listen for it. Replace the line with the `FirebaseMessagingPlugin.handleRemoteNotificationReceived(...)` call and add `import FirebaseMessagingPlugin`, as described in `references/ios-setup.md`, section "AppDelegate.swift". Silent push notifications in the background also need `remote-notification` in `ios/App/App/Info.plist`.
 - **iOS: `didRegisterForRemoteNotificationsWithDeviceToken` not called**: Ensure the Push Notifications capability is enabled. Check that the app's bundle ID matches the one registered in Firebase and in the Apple Developer portal.
 - **iOS: Firebase is not configured at startup**: `GoogleService-Info.plist` exists on disk but is not part of the Xcode project. Run the `grep` check from Step 2.
 - **Android: No push notifications received**: Verify `google-services.json` is at `android/app/google-services.json`. Verify the Google services Gradle plugin is applied, see `references/firebase-setup.md`.

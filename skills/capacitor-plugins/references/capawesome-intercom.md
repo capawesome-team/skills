@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for the Intercom live chat and customer support plat
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-intercom @intercom/messenger-js-sdk@0.0.20
+npm install @capawesome/capacitor-intercom@0.2 @intercom/messenger-js-sdk@0.0.20
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 Keep the version of `@intercom/messenger-js-sdk`. The plugin only accepts version 0.0.20 (`^0.0.20`).
 
@@ -21,17 +23,9 @@ Requires an active [Intercom](https://www.intercom.com/) account. The **App ID**
 
 ### Android
 
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$intercomSdkVersion` version of `io.intercom.android:intercom-sdk-base` (default: `18.4.0`)
-
-The plugin depends on `intercom-sdk-base` on purpose: the full `intercom-sdk` artifact registers its own `FirebaseMessagingService` and conflicts with apps that manage push notifications themselves.
-
 #### Push Notifications
 
-Delivered through Firebase Cloud Messaging. Forward the FCM token and incoming messages from JavaScript. Forward the FCM token on Android only. On iOS, Intercom needs the APNs device token (see below):
+Delivered through Firebase Cloud Messaging. The plugin uses the base SDK of Intercom (`io.intercom.android:intercom-sdk-base`), so the app forwards the push token and incoming messages itself. Forward the FCM token and incoming messages from JavaScript. Forward the FCM token on Android only. On iOS, Intercom needs the APNs device token (see below):
 
 ```typescript
 import { Capacitor } from '@capacitor/core';
@@ -65,6 +59,10 @@ On Android, `sendPushTokenToIntercom()` takes the FCM registration token. Versio
 If the switch is already on, stop. The commands under "Registration: Installation ID or FCM token" in [firebase-messaging.md](firebase-messaging.md) show whether it is on. The app then uses the Installation ID flow, and its server sends to Firebase Installation IDs. Never turn the switch off on your own. Tell the user that the push notifications of Intercom on Android need the FCM token, and that the app cannot read this token while the switch is on. Ask how to go on: leave out the push notifications of Intercom on Android, or move the app and its server back to the token flow. On iOS the switch does not matter for Intercom, because Intercom takes the APNs device token there.
 
 ### iOS
+
+#### Swift Package Manager
+
+This plugin supports Swift Package Manager only. If `ios/App/Podfile` exists, the project uses CocoaPods and must move to Swift Package Manager first with the skill `capacitor-app-spm-migration`.
 
 #### Info.plist
 

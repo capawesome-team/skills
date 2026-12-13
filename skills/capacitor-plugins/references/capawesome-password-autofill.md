@@ -11,9 +11,11 @@ This plugin saves credentials into the platform autofill system. It does not fil
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-password-autofill
+npm install @capawesome/capacitor-password-autofill@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 On Web, all methods reject as unimplemented.
 
@@ -25,7 +27,7 @@ On Web, all methods reject as unimplemented.
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth` (default: `1.5.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
 
 No further setup is required. Saving a credential presents the system "Save password?" prompt from the active credential provider (e.g. Google Password Manager).
 

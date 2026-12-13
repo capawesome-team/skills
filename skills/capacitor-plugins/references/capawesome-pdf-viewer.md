@@ -9,21 +9,17 @@ Open a local PDF file in a fullscreen native viewer.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-pdf-viewer
+npm install @capawesome/capacitor-pdf-viewer@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 On Web, all methods reject as unimplemented. Browsers ship a built-in PDF viewer, so render a PDF with an `<iframe>` or `<object>` element instead.
 
 ## Configuration
 
 ### Android
-
-#### Variables
-
-This plugin uses the following project variable (defined in your app's `android/variables.gradle` file):
-
-- `$androidPdfViewerVersion` version of `io.github.oothp:android-pdf-viewer` (default: `3.2.0-beta06`)
 
 #### Share Button (optional)
 
@@ -51,7 +47,7 @@ await PdfViewer.open({
   path: 'file:///data/user/0/.../cache/document.pdf',
   title: 'Invoice',
   page: 3, // 1-based. Default: 1
-  showShareButton: true, // Default: false. Since 0.1.2
+  showShareButton: true, // Default: false
 });
 
 await PdfViewer.close();

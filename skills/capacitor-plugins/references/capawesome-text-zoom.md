@@ -9,9 +9,11 @@ Get and set the text zoom of the WebView to respect the user's font size prefere
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-text-zoom
+npm install @capawesome/capacitor-text-zoom@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 On Web, all methods reject as unimplemented.
 

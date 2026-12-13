@@ -20,7 +20,7 @@ The official guide for this migration is [Migrating from Ionic Appflow](https://
 
 ## Prerequisites
 
-1. A **Capacitor 6, 7, or 8** app that uses Ionic Appflow. Capacitor 9 is not covered by this skill yet. A **pure Cordova app** (without Capacitor) works too. It moves its live updates to the Cordova Live Update SDK (`@capawesome/cordova-live-update`). The import and all Capawesome Cloud steps are the same for both.
+1. A **Capacitor 6, 7, 8, or 9** app that uses Ionic Appflow. A **pure Cordova app** (without Capacitor) works too. It moves its live updates to the Cordova Live Update SDK (`@capawesome/cordova-live-update`). The import and all Capawesome Cloud steps are the same for both.
 2. Node.js 20 or later and npm 10 or later.
 3. Access to the source code repository of the project.
 4. A [Capawesome Cloud](https://console.cloud.capawesome.io) account and an organization. The plans are listed on the [pricing page](https://capawesome.io/pricing/).
@@ -298,9 +298,12 @@ npm uninstall cordova-plugin-ionic
 
 Install the Capawesome plugin version that matches the Capacitor version of the project:
 
-- **Capacitor 8**: `npm install @capawesome/capacitor-live-update@latest`
+- **Capacitor 9**: `npm install @capawesome/capacitor-live-update@9`
+- **Capacitor 8**: `npm install @capawesome/capacitor-live-update@8`
 - **Capacitor 7**: `npm install @capawesome/capacitor-live-update@v7-lts`
 - **Capacitor 6**: `npm install @capawesome/capacitor-live-update@v6-lts`
+
+Do not use the `latest` tag and do not leave the version out. Version 9 of the plugin needs Capacitor 9.
 
 #### 9.2 Update the Capacitor Configuration
 
@@ -344,7 +347,7 @@ If the import reported Live Update plugin settings inside a native configuration
 
 #### 9.3 Update the Source Code
 
-Read `references/live-update-sdk-migration.md` **before editing any source file**. It covers the import and API changes, the `sync()` return value, the code for each update strategy, rollback protection, native version compatibility, code signing, and the iOS privacy manifest.
+Read `references/live-update-sdk-migration.md` **before editing any source file**. It covers the import and API changes, the `sync()` return value, the code for each update strategy, rollback protection, native version compatibility, code signing, and the iOS privacy manifest (only with version 8 or older of the plugin).
 
 For a Capacitor project on the legacy Cordova SDK, also read `references/cordova-sdk-migration.md` for the `Deploy` → `LiveUpdate` method mapping and the native configuration cleanup.
 

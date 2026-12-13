@@ -13,9 +13,11 @@ Capacitor plugin to manage files and directories with a URI-based API. Persists 
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-file-manager
+npm install @capawesome-team/capacitor-file-manager@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -24,14 +26,6 @@ No plugin configuration in `capacitor.config.ts` is required.
 ### Android
 
 No storage permissions are required. App sandbox directories are accessible without any permission, and user-visible folders are accessed through persisted directories granted by the user in the system file picker.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### Web
 
@@ -122,7 +116,9 @@ if (cacheBytes > 100_000_000) {
 - Every file and directory method takes a `uri`. Build it with `getUri({ path, directory })` for sandbox directories or `getUri({ path, parentUri })` for a path relative to any directory URI. The entry does not need to exist.
 - `Directory` members: `Cache`, `Data`, `Documents`, `External`, `ExternalCache`, `Library`, `LibraryNoCloud`, `Temporary`. Same names and values as in `@capacitor/filesystem`.
 - Persisted directory URIs may change between app launches. Never store them yourself — call `getPersistedDirectories()` on app start; it also refreshes or prunes stale entries. Release access with `releaseDirectoryAccess({ uri })`.
-- `persistDirectoryAccess()`, `getPersistedDirectories()`, `releaseDirectoryAccess()` and `getFileChecksum()` are only available on Android and iOS.
+- `persistDirectoryAccess()`, `getPersistedDirectories()`, `releaseDirectoryAccess()` and `getFileChecksum()` are only available on Android and iOS. On the Web they reject with the error code `UNIMPLEMENTED`.
+- On the Web, the file and directory methods reject with the error code `UNAVAILABLE` if the browser does not support the Origin Private File System. `getAppStorageInfo()` and `getDeviceStorageInfo()` reject with `UNAVAILABLE` if the browser cannot estimate the storage.
+- Read the error code from `error.code` on every platform.
 - `bookmark` in `persistDirectoryAccess()` is iOS-only; on Android only `uri` is used.
 - `copyDirectory()`, `moveDirectory()` and `deleteDirectory()` emit `operationProgress` events and can be canceled via `cancelOperationById({ id })`. The canceled promise rejects with the `OPERATION_CANCELED` error code; already processed files remain in place.
 - `deleteDirectory()` defaults to `recursive: false` and rejects with the `NOT_EMPTY` error code if the directory is not empty. `clearDirectory()` empties a directory while preserving persisted access to it.

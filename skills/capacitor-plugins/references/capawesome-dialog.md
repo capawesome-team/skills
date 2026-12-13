@@ -9,9 +9,11 @@ Display native alert, confirm, and prompt dialogs.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-dialog
+npm install @capawesome/capacitor-dialog@0.3
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No additional permissions or configuration are required on any platform.
 
@@ -38,17 +40,26 @@ const { value } = await Dialog.confirm({
 ```
 
 ```typescript
+import { Dialog, ErrorCode } from '@capawesome/capacitor-dialog';
+
 // Prompt: text input with confirm and cancel.
-const { value, canceled } = await Dialog.prompt({
-  title: 'Name',
-  message: 'What is your name?',
-  inputPlaceholder: 'Enter your name',
-  inputText: 'John Doe', // Initial value.
-});
-// value: the entered text; canceled: true if dismissed via the cancel button
+try {
+  const { value } = await Dialog.prompt({
+    title: 'Name',
+    message: 'What is your name?',
+    inputPlaceholder: 'Enter your name',
+    inputText: 'John Doe', // Initial value.
+  });
+  // value: the entered text
+} catch (error) {
+  if (error.code === ErrorCode.Canceled) {
+    // The user canceled the dialog.
+  }
+}
 ```
 
 ## Notes
 
+- If the user cancels the `prompt(...)` dialog, the promise is rejected with the `CANCELED` error code.
 - On Web, dialogs use the browser's built-in `alert`/`confirm`/`prompt`; titles, button titles, and the input placeholder cannot be customized and are ignored.
 - `message` is required for all three methods.

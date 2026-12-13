@@ -16,7 +16,7 @@ The public guide for this migration is [Migrating from Capgo to Capawesome Cloud
 
 ## Prerequisites
 
-1. A **Capacitor 6, 7, or 8** app that uses Capgo for live updates. Capacitor 9 is not covered by this skill yet.
+1. A **Capacitor 6, 7, 8, or 9** app that uses Capgo for live updates.
 2. Node.js 20 or later and npm 10 or later.
 3. Access to the source code repository of the project.
 4. A [Capawesome Cloud](https://console.cloud.capawesome.io) account and an organization. The plans are listed on the [pricing page](https://capawesome.io/pricing/).
@@ -173,13 +173,16 @@ npm uninstall @capgo/capacitor-updater
 
 Install the Capawesome plugin version that matches the Capacitor version of the project:
 
-- **Capacitor 8**: `npm install @capawesome/capacitor-live-update@latest`
+- **Capacitor 9**: `npm install @capawesome/capacitor-live-update@9`
+- **Capacitor 8**: `npm install @capawesome/capacitor-live-update@8`
 - **Capacitor 7**: `npm install @capawesome/capacitor-live-update@v7-lts`
 - **Capacitor 6**: `npm install @capawesome/capacitor-live-update@v6-lts`
 
+Do not use the `latest` tag and do not leave the version out. Version 9 of the plugin needs Capacitor 9.
+
 The plugin has two native settings that this skill does not repeat. Apply them with the `capawesome-cloud` skill (Live Updates) or the `capacitor-plugins` skill (`references/capawesome-live-update.md`):
 
-1. **iOS privacy manifest.** The plugin uses the `UserDefaults` API, which needs an entry in `PrivacyInfo.xcprivacy`.
+1. **iOS privacy manifest (only with version 8 or older of the plugin).** The plugin uses the `UserDefaults` API, which needs an entry in `PrivacyInfo.xcprivacy`. Version 9 of the plugin ships its own privacy manifest with this entry.
 2. **Versioned channels.** A bundle must only reach native versions that can run it. Set this up before the first production release. It replaces Capgo's `--min-update-version` and `--disable-auto-update`. See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes/).
 
 ### Step 4: Update the Capacitor Configuration
@@ -251,7 +254,25 @@ Replace **all** references to the `CapacitorUpdater` class with `LiveUpdate`. Re
 +void LiveUpdate.ready();
 ```
 
-**Check for updates.** `getLatest()` becomes `fetchLatestBundle()`. The result fields change (`version` → `bundleId`, `url` → `downloadUrl`). `bundleId` is `null` when no bundle is available:
+**Check for updates and download, with version 9 or newer of the Live Update plugin.** Use one call, `downloadLatestBundle()`. It checks for the latest bundle, downloads it and verifies it. With these versions, `fetchLatestBundle()` returns `downloadUrl` only for a self-hosted bundle. For a bundle on Capawesome Cloud, the code of the next two changes would skip every update without an error. `bundleId` is `null` if there is no new bundle:
+
+```diff
+-const latest = await CapacitorUpdater.getLatest();
+-if (latest.url) {
+-  const bundle = await CapacitorUpdater.download({
+-    url: latest.url,
+-    version: latest.version
+-  });
+-}
++const { bundleId } = await LiveUpdate.downloadLatestBundle();
++if (bundleId) {
++  console.log('Update downloaded:', bundleId);
++}
+```
+
+The next two changes are only for version 8 or older of the plugin. Read the installed version with `npm ls @capawesome/capacitor-live-update`.
+
+**Check for updates (version 8 or older).** `getLatest()` becomes `fetchLatestBundle()`. The result fields change (`version` → `bundleId`, `url` → `downloadUrl`). `bundleId` is `null` when no bundle is available:
 
 ```diff
 -const latest = await CapacitorUpdater.getLatest();
@@ -263,7 +284,7 @@ Replace **all** references to the `CapacitorUpdater` class with `LiveUpdate`. Re
  }
 ```
 
-**Download a bundle.** `download()` becomes `downloadBundle()`. Pass the values that `fetchLatestBundle()` returned:
+**Download a bundle (version 8 or older).** `download()` becomes `downloadBundle()`. Pass the values that `fetchLatestBundle()` returned:
 
 ```diff
 -const bundle = await CapacitorUpdater.download({
@@ -427,7 +448,7 @@ After all features are verified:
 
 ## Error Handling
 
-- `npx cap sync` fails after the plugin swap → Check that the installed `@capawesome/capacitor-live-update` version matches the Capacitor version in `package.json` (`@latest` for 8, `@v7-lts` for 7, `@v6-lts` for 6).
+- `npx cap sync` fails after the plugin swap → Check that the installed `@capawesome/capacitor-live-update` version matches the Capacitor version in `package.json` (`@9` for 9, `@8` for 8, `@v7-lts` for 7, `@v6-lts` for 6).
 - `CapacitorUpdater is not defined` or a similar runtime error → An import still points to `@capgo/capacitor-updater`, or the class name was not changed from `CapacitorUpdater` to `LiveUpdate`.
 - The app goes back to the built-in bundle after an update → `LiveUpdate.ready()` is not called in time (the equivalent of Capgo's `notifyAppReady()`). Call it as the first step of the app start, or raise `readyTimeout`.
 - No update is applied although a bundle was uploaded → Check that `appId` in the config is the Capawesome Cloud UUID (not the Capgo bundle ID) and that the upload went to the channel of the device (check with `getChannel()`). The **Analytics** page of the app in the Console shows why devices got no update.
@@ -435,7 +456,7 @@ After all features are verified:
 - `downloadBundle()` rejects with `BUNDLE_ALREADY_EXISTS` → The bundle is already on the device. Check with `getBundles()` first.
 - Signature verification fails → The bundle was signed with a key that does not belong to the `publicKey` of the app, or the Capgo key pair was reused. Generate a new key pair (Step 7), update `publicKey`, ship a new native build, and upload with `--private-key`.
 - An upload to a protected channel fails → The bundle is not signed. Add `--private-key`.
-- `setConfig is not a function` → The installed plugin release is outdated. Update to the latest release of the matching dist-tag (`@latest` for Capacitor 8, `@v7-lts` for 7, `@v6-lts` for 6) — all current tag releases include `setConfig()`.
+- `setConfig is not a function` → The installed plugin release is outdated. Update to the latest release of the matching version (`@9` for Capacitor 9, `@8` for 8, `@v7-lts` for 7, `@v6-lts` for 6). All current releases of these versions include `setConfig()`.
 - `fetchChannels()` returns no channels or an error → Channel discovery is off for the app. Turn it on with `npx @capawesome/cli apps:update --app-id <APP_ID> --channel-discovery true`.
 - `You must provide ... when running in non-interactive environment` → A required option is missing. Add the option that the message names.
 - A CI/CD pipeline fails after the migration → Check that the `CAPAWESOME_TOKEN` secret is set as an environment variable of the job and that every command passes `--app-id` with the Capawesome Cloud UUID.

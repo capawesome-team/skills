@@ -9,9 +9,11 @@ Create system alarms and timers via the platform clock apps and Apple's AlarmKit
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-alarm
+npm install @capawesome/capacitor-alarm@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -36,7 +38,7 @@ Add the `NSAlarmKitUsageDescription` key to `ios/App/App/Info.plist`:
 import { Alarm, Weekday } from '@capawesome/capacitor-alarm';
 
 // Check availability (Android: a clock app is installed; iOS: device runs iOS 26+).
-const { available } = await Alarm.isAvailable();
+const { isAvailable } = await Alarm.isAvailable();
 
 // Permissions (Android always returns 'granted').
 const { alarms } = await Alarm.requestPermissions();

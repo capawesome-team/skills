@@ -10,9 +10,11 @@ Capacitor plugin to open a file with the default application.
 ## Installation
 
 ```bash
-npm install @capawesome-team/capacitor-file-opener
+npm install @capawesome-team/capacitor-file-opener@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -57,3 +59,5 @@ const open = async () => {
 
 - The `file_paths.xml` file is required on Android for the FileProvider to grant access to files.
 - On Web, use the `blob` property instead of `path`.
+- On Web, `openFile(...)` rejects with the error code `OPEN_FAILED` if the browser does not open the new window, for example because of a popup blocker. Call the method from a user gesture, such as a click.
+- Error codes: `FILE_NOT_FOUND` (Android and iOS), `OPEN_FAILED`, `FILE_ALREADY_OPEN` (iOS only).

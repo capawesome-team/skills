@@ -9,7 +9,7 @@ All `LiveUpdate` methods are available on Android, iOS, and Electron. They are n
 | Capgo (`CapacitorUpdater`) | Capawesome (`LiveUpdate`) | Notes |
 |---|---|---|
 | `notifyAppReady()` | `ready()` | Call it as early as possible at app start, and always before `sync()` or any other method that changes the bundle. Returns `{ currentBundleId, previousBundleId, rollback }` instead of `{ bundle }`. The automatic rollback only works if `readyTimeout` is above `0` |
-| `getLatest(options?)` | `fetchLatestBundle(options?)` | Both accept `{ channel }`. Result fields: `version` → `bundleId` (`null` if there is no bundle), `url` → `downloadUrl`. Also returns `artifactType`, `channel`, `checksum`, `signature`, `customProperties` |
+| `getLatest(options?)` | `fetchLatestBundle(options?)` | Both accept `{ channel }`. Result fields: `version` → `bundleId` (`null` if there is no bundle), `url` → `downloadUrl`. Also returns `artifactType`, `channel`, `checksum`, `signature`, `customProperties`. With version 9 or newer of the plugin, `artifactType`, `checksum`, `downloadUrl` and `signature` are only set for a self-hosted bundle. For a bundle on Capawesome Cloud, use `downloadLatestBundle()` in place of `getLatest()` and `download()` |
 | `download({ url, version, checksum?, sessionKey? })` | `downloadBundle({ url, bundleId, artifactType?, checksum?, signature? })` | Pass the values returned by `fetchLatestBundle()`, including `artifactType`. Rejects with `BUNDLE_ALREADY_EXISTS` if the bundle is already on the device |
 | `next({ id })` | `setNextBundle({ bundleId })` | Applied on the next reload or app start. `bundleId: null` selects the built-in bundle |
 | `set({ id })` | `setNextBundle({ bundleId })` + `reload()` | Capgo's `set()` reloads at once. Use two calls |

@@ -9,23 +9,19 @@ Unofficial Capacitor plugin for Formbricks to run in-app surveys, identify users
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-formbricks @formbricks/js@4
+npm install @capawesome/capacitor-formbricks@0.2 @formbricks/js@5
 npx cap sync
 ```
 
-`@formbricks/js` is required for the web implementation. Keep its version. The plugin only accepts version 4 (`^4.4.0`), and a newer major version stops the install with `ERESOLVE`.
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
-Requires a [Formbricks](https://formbricks.com/) project (cloud or self-hosted). You need the **app URL** of the instance and the **environment ID** of the project.
+`@formbricks/js` is required for the web implementation. Keep its version. The plugin only accepts version 5 (`^5.0.0`).
+
+Requires a [Formbricks](https://formbricks.com/) workspace (cloud or self-hosted). You need the **app URL** of the instance and the **workspace ID**. A self-hosted instance must run Formbricks 5.0.0 or later.
 
 ## Configuration
 
 ### Android
-
-#### Variables
-
-Optionally defined in `android/variables.gradle` to resolve dependency conflicts:
-
-- `$formbricksAndroidVersion` version of `com.formbricks:android` (default: `1.2.0`)
 
 #### Data Binding
 
@@ -43,22 +39,23 @@ Android builds fail without this.
 
 ### iOS
 
-#### Minimum Deployment Target
+#### Swift Package Manager
 
-**Required.** The Formbricks iOS SDK requires iOS `16.6` or higher.
+This plugin supports Swift Package Manager only. If `ios/App/Podfile` exists, the project uses CocoaPods and must move to Swift Package Manager first with the skill `capacitor-app-spm-migration`.
 
-With Swift Package Manager, replace every `IPHONEOS_DEPLOYMENT_TARGET` entry in `ios/App/App.xcodeproj/project.pbxproj`:
+**Required.** The Capacitor CLI (`@capacitor/cli`) must be version `9.1.1` or later. Older versions cannot resolve the Formbricks iOS SDK. Check the installed version:
 
-```diff
--IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-+IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+```bash
+npm ls @capacitor/cli
 ```
 
-With CocoaPods, update `ios/App/Podfile`:
+If the version is lower than `9.1.1`, update it with `npm install -D @capacitor/cli@^9.1.1`. Never use `@latest` for this, because the major version of the CLI must stay the same as that of `@capacitor/core`. Then run:
 
-```ruby
-platform :ios, '16.6'
+```bash
+npx cap sync ios
 ```
+
+Formbricks names iOS 16.4 as the minimum version for its iOS SDK.
 
 ## Usage
 
@@ -69,7 +66,7 @@ import { Formbricks } from '@capawesome/capacitor-formbricks';
 
 await Formbricks.setup({
   appUrl: 'https://app.formbricks.com',
-  environmentId: 'YOUR_ENVIRONMENT_ID',
+  workspaceId: 'YOUR_WORKSPACE_ID',
 });
 ```
 

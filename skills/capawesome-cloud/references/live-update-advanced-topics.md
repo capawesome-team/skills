@@ -336,7 +336,7 @@ npx @capawesome/cli apps:liveupdates:register --app-id <APP_ID> --url https://ex
 
 Create the zip file with `npx @capawesome/cli apps:liveupdates:bundle --input-path <WEB_ASSETS_DIR> --output-path ./bundle.zip --overwrite`.
 
-Rules: the URL must start with `https://`. Only the `zip` artifact type works, so delta updates are not available. Signing of self-hosted bundles needs the Live Update plugin 6.9.0 or higher (Capacitor 6), 7.5.0 or higher (Capacitor 7), 8.0.0 or higher (Capacitor 8), or 0.1.0 or higher (Cordova). Monthly active users still count, because devices check for updates through Capawesome Cloud.
+Rules: the URL must start with `https://`. Only the `zip` artifact type works, so delta updates are not available. Signing of self-hosted bundles needs the Live Update plugin 6.9.0 or higher (Capacitor 6), 7.5.0 or higher (Capacitor 7), 8.0.0 or higher (Capacitor 8), 9.0.0 or higher (Capacitor 9), or 0.1.0 or higher (Cordova). Monthly active users still count, because devices check for updates through Capawesome Cloud.
 
 ## Delta Updates
 

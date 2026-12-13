@@ -470,7 +470,7 @@ For the full setup guide, see [capacitor-push-notifications](https://github.com/
 
 Set up in-app purchases and subscriptions with either:
 
-- **Capawesome Purchases** (`@capawesome-team/capacitor-purchases`): Uses StoreKit 2 and the Google Play Billing Library directly, with no third-party backend. It is a Premium SDK and requires Capacitor 8.
+- **Capawesome Purchases** (`@capawesome-team/capacitor-purchases`): Uses StoreKit 2 and the Google Play Billing Library directly, with no third-party backend. It is a Premium SDK. Version 0.5 of the plugin is for Capacitor 9, version 0.4 is for Capacitor 8.
 - **RevenueCat** (`@revenuecat/purchases-capacitor`) -- full managed backend with receipt validation, analytics, and integrations.
 
 Both require App Store Connect (iOS) and/or Google Play Console (Android) product configuration. For the full setup guide, see [capacitor-in-app-purchases](https://github.com/capawesome-team/skills/blob/main/skills/capacitor-in-app-purchases/SKILL.md).

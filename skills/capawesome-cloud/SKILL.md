@@ -15,8 +15,8 @@ Set up and manage live updates, native builds, automations, and app store publis
 ## Prerequisites
 
 1. A [Capawesome Cloud](https://console.cloud.capawesome.io) account with an organization. The organization needs an active plan or trial. The plans are Standard, Advanced, and Enterprise. Every plan includes Live Updates, Native Builds, and App Store Publishing. Never state prices or included amounts from memory. Point the user to https://capawesome.io/pricing/.
-2. A **Capacitor 6/7/8** or **Cordova** app. Capacitor 9 is not covered by this skill yet. Notes:
-   - **Live Updates**: supported on Capacitor (Android, iOS, and on Capacitor 8 the Electron desktop platform `@capawesome/capacitor-electron`) and on Cordova.
+2. A **Capacitor 6/7/8/9** or **Cordova** app. Notes:
+   - **Live Updates**: supported on Capacitor (Android, iOS, and on Capacitor 8 or later the Electron desktop platform `@capawesome/capacitor-electron`) and on Cordova.
    - **Native Builds**: supported for Capacitor, Cordova, and native iOS/Android projects.
    - **App Store Publishing**: works with every native build of Capawesome Cloud.
 3. Node.js and npm.
@@ -163,7 +163,7 @@ Read `references/live-updates.md` first. It detects the framework and routes to 
 - Installing and configuring the Live Update plugin
 - Rollback protection with `ready()`
 - Update logic (Always Latest, Manual Sync, Force Update)
-- The iOS privacy manifest
+- The iOS privacy manifest (only with version 8 or older of the plugin)
 - Version handling with versioned channels or versioned bundles
 - An optional test on a device, only when no released app holds the plugin yet
 - Publishing the first bundle with `apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS_DIR> --channel <CHANNEL_NAME> --yes --json`

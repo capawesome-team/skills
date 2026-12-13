@@ -478,7 +478,7 @@ If `package.json` has a `verify` script, run it. In a plugin from the official g
 npm run verify
 ```
 
-If the plugin has a test or example app (for example the folder `example-app/`), that app must be on Capacitor 9 too. Upgrade it with the `capacitor-app-upgrades` skill, file `references/upgrade-v8-to-v9.md`. Then run `npx cap sync` in the folder of that app and build it on both platforms. Also build a release of the app with `minifyEnabled true` (see Step 8).
+If the plugin has a test or example app (for example the folder `example-app/`), that app must be on Capacitor 9 too. Upgrade it with the `capacitor-app-upgrades` skill. Follow that skill from its Step 1, so that it also upgrades the other plugins of that app. Then run `npx cap sync` in the folder of that app and build it on both platforms. Also build a release of the app with `minifyEnabled true` (see Step 8).
 
 In a Capacitor 9 app, `npx cap sync` points the `Package.swift` of each SPM plugin at the local `@capacitor/ios` package. If the example app installs the plugin from the plugin folder, this can change the `Package.swift` in the plugin root. The sync replaces the Capacitor dependency with a local path and sets `package:` of the `Capacitor` product to `capacitor-ios`. After the tests, and before a commit or a publish, read the file. If these two lines are no longer the lines from Step 9b, change both back.
 

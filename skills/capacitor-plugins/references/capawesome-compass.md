@@ -10,11 +10,13 @@ Capacitor plugin for reading the device compass heading, on demand or as continu
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-compass
+npm install @capawesome/capacitor-compass@0.2
 npx cap sync
 ```
 
-All methods reject as unimplemented on Web.
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
+On Web, `isAvailable()` resolves with `isAvailable: false` and all other methods reject as unimplemented.
 
 ## Configuration
 
@@ -35,8 +37,8 @@ If the key is missing or location permission is not granted, the `trueHeading` v
 import { Compass } from '@capawesome/capacitor-compass';
 
 const isAvailable = async () => {
-  const { available } = await Compass.isAvailable();
-  return available;
+  const { isAvailable } = await Compass.isAvailable();
+  return isAvailable;
 };
 
 const getHeading = async () => {

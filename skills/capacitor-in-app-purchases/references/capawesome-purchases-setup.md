@@ -6,9 +6,9 @@ Package: `@capawesome-team/capacitor-purchases`. Documentation: https://capaweso
 
 | Requirement | Value |
 | ----------- | ----- |
-| Capacitor | 8 or later (plugin 0.4.x) |
-| Android | `minSdkVersion` 24 or later |
-| iOS | Deployment target 15.0 or later, Xcode 26.5 or later to build |
+| Capacitor | 9 (plugin 0.5) or 8 (plugin 0.4) |
+| Android | `minSdkVersion` 26 or later (plugin 0.4: 24 or later) |
+| iOS | Deployment target 16.0 or later (plugin 0.4: 15.0 or later), Xcode 26.5 or later to build |
 | Access | A [Capawesome Cloud](https://capawesome.io/pricing/) plan with **Purchases** selected as a Premium SDK, and a license key |
 
 The plugin has no configuration in `capacitor.config.ts`.
@@ -31,13 +31,15 @@ If the `capacitor-plugins` skill is not available, tell the user to add it with 
 Run the install yourself once the Premium SDK setup reports that npm is configured. If `package.json` already lists `@capawesome-team/capacitor-purchases` under `dependencies`, skip the command.
 
 ```bash
-npm install @capawesome-team/capacitor-purchases
+npm install @capawesome-team/capacitor-purchases@0.5
 ```
+
+This installs version 0.5, the version for Capacitor 9. In a Capacitor 8 project, use `@0.4`. Read the major version of `@capacitor/core` in `package.json` first. Do not use the `latest` tag and do not leave the version out.
 
 If the command fails:
 
 - **`401 Unauthorized`, `403 Forbidden`, or the package is not found**: Use the table "Install errors" in `references/premium-sdk-setup.md` of the `capacitor-plugins` skill.
-- **`ERESOLVE` peer dependency conflict with `@capacitor/core`**: The plugin needs `@capacitor/core` 8.0.0 or later and the app is on an older major version. Upgrade the app with the `capacitor-app-upgrades` skill first.
+- **`ERESOLVE` peer dependency conflict with `@capacitor/core`**: The plugin version does not fit the Capacitor version of the app. Version 0.5 needs `@capacitor/core` 9.0.0 or later. In a Capacitor 8 project, install `@0.4`. If the app is on Capacitor 7 or older, upgrade the app with the `capacitor-app-upgrades` skill first.
 
 Do not run `npx cap sync` yet. Step 5 runs it once.
 
@@ -47,9 +49,23 @@ Skip if `android/` does not exist.
 
 ### Google Play Billing Library Version
 
-The plugin uses version `8.2.0` of `com.android.billingclient:billing` by default. No change is needed for most projects.
+Version 0.5 of the plugin uses version `9.1.0` of `com.android.billingclient:billing`. If another library of the app uses an older version of the Google Play Billing Library, Gradle picks version `9.1.0` for it as well. No change is needed for most projects.
 
-Only if another dependency forces a different version, set the `googlePlayBillingVersion` variable in `android/variables.gradle`:
+Version 0.5 does not read the `googlePlayBillingVersion` variable. Only if the app needs a different version of the library, add a constraint to `android/app/build.gradle`:
+
+```diff
+ dependencies {
++    constraints {
++        implementation('com.android.billingclient:billing') {
++            version {
++                strictly '<version>'
++            }
++        }
++    }
+ }
+```
+
+**Only with version 0.4 of the plugin:** the plugin uses version `8.2.0` by default. Only if another dependency forces a different version, set the `googlePlayBillingVersion` variable in `android/variables.gradle`:
 
 ```diff
  ext {
@@ -68,25 +84,27 @@ Skip if `ios/` does not exist.
 
 ### Check the Deployment Target
 
-The plugin requires iOS 15.0 or later. Capacitor 8 projects already use 15.0. Verify it:
+Version 0.5 of the plugin requires iOS 16.0 or later. Capacitor 9 projects already use 16.0. Verify it:
 
 ```bash
 grep -n "IPHONEOS_DEPLOYMENT_TARGET" ios/App/App.xcodeproj/project.pbxproj
 ```
 
-If any line shows a value below `15.0`, replace **all** occurrences in `ios/App/App.xcodeproj/project.pbxproj`:
+If any line shows a value below `16.0`, replace **all** occurrences in `ios/App/App.xcodeproj/project.pbxproj`:
 
 ```diff
--IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-+IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+-IPHONEOS_DEPLOYMENT_TARGET = 15.0;
++IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 ```
 
 If `ios/App/Podfile` exists, also update it:
 
 ```diff
--platform :ios, '14.0'
-+platform :ios, '15.0'
+-platform :ios, '15.0'
++platform :ios, '16.0'
 ```
+
+**Only with version 0.4 of the plugin:** the plugin requires iOS 15.0 or later. Capacitor 8 projects already use 15.0. Apply the same check with `15.0` as the lowest allowed value.
 
 ### Enable the In-App Purchase Capability
 

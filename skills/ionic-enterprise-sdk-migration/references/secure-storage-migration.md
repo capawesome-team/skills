@@ -8,7 +8,8 @@ The public guide is [Alternative to the Ionic Secure Storage Plugin](https://cap
 
 Requirements of the Capawesome plugins:
 
-- Capacitor 8 or later.
+- Capacitor 9 with version 0.5 of Secure Preferences and version 0.6 of SQLite, or Capacitor 8 with version 0.4 of Secure Preferences and version 0.5 of SQLite.
+- Version 0.6 of SQLite supports Swift Package Manager only on iOS. If `ios/App/Podfile` exists, the iOS project must move to Swift Package Manager first with the `capacitor-app-spm-migration` skill.
 - Secure Preferences and SQLite are two Premium SDKs. Each one that is used must be selected (Step 2 of `SKILL.md`).
 
 ## Feature Mapping
@@ -40,6 +41,7 @@ Requirements of the Capawesome plugins:
 - **No store creation for key-value**: Ionic Secure Storage requires `KeyValueStorage.create('encryption-key')`. Capawesome Secure Preferences is ready to use immediately. The encryption key is managed by the plugin (Android Keystore and iOS Keychain).
 - **Object-based API**: Ionic Secure Storage uses positional arguments (`set(key, value)`). Capawesome uses objects (`set({ key, value })`).
 - **String values only**: `SecurePreferences.set` stores strings. Serialize other values with `JSON.stringify` on write and `JSON.parse` on read.
+- **Values stay on the device on iOS**: Version 0.5 of Secure Preferences stores values in the iOS Keychain for this device only. They are not restored on another device from a backup. The app must handle a missing value after the user moves to a new device.
 - **Built-in schema migrations**: Capawesome SQLite supports `upgradeStatements` with version numbers, replacing manual `CREATE TABLE IF NOT EXISTS` patterns.
 - **Promise-based queries**: Ionic Secure Storage uses callback-based transactions. Capawesome SQLite uses `async/await` throughout.
 - **Rows are arrays**: `Sqlite.query()` returns `columns` (the column names) and `rows` (one array of values per row, in the order of `columns`). It does not return objects.
@@ -268,7 +270,7 @@ Do **not** uninstall `@ionic-enterprise/secure-storage` in this step, with eithe
 Ionic Secure Storage encrypts its database. To keep the data encrypted, SQLCipher must be included in the native projects. The exact changes are in `references/capawesome-sqlite.md` of the `capacitor-plugins` skill and in the [Encryption](https://capawesome.io/docs/sdks/capacitor/sqlite/#encryption) section of the plugin documentation. In short:
 
 - **Android**: set `capawesomeCapacitorSqliteIncludeSqlcipher = true` in the `ext` block of `android/variables.gradle`.
-- **iOS with CocoaPods** (`ios/App/Podfile` exists): add the `CapawesomeTeamCapacitorSqlite/SQLCipher` pod under the comment `# Add your Pods here`.
+- **iOS with CocoaPods** (`ios/App/Podfile` exists), only with version 0.5 of the plugin: add the `CapawesomeTeamCapacitorSqlite/SQLCipher` pod under the comment `# Add your Pods here`. Version 0.6 has no pods. With version 0.6, move the iOS project to Swift Package Manager first with the `capacitor-app-spm-migration` skill, then use the next point.
 - **iOS with Swift Package Manager**: enable the `SQLCipher` package trait for `@capawesome-team/capacitor-sqlite` and set `experimental.ios.spm.swiftToolsVersion` to `'6.1'` in the Capacitor config. Package traits need that setting. This needs Capacitor CLI 8.3.0 or later and Xcode 16.3 or later. The Capacitor documentation warns that a Swift tools version of 6.0 or higher is not officially supported yet, so ask the user to test the iOS app after this change. Merge these keys into the existing config:
 
   ```json

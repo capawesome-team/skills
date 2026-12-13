@@ -9,9 +9,11 @@ Open the native SMS composer prefilled with recipients and a message body.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-sms-composer
+npm install @capawesome/capacitor-sms-composer@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Usage
 

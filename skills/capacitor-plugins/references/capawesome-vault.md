@@ -12,28 +12,22 @@ Store secrets behind biometric, device-passcode, or app-passcode authentication 
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-vault
+npm install @capawesome-team/capacitor-vault@0.3
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 #### Variables
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.1.0`)
-- `$androidxLifecycleProcessVersion` version of `androidx.lifecycle:lifecycle-process` (default: `2.9.4`)
+- `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.4.0`)
+- `$androidxLifecycleProcessVersion` version of `androidx.lifecycle:lifecycle-process` (default: `2.11.1`)
 
 > The `DEVICE_PASSCODE` and `BIOMETRIC_OR_DEVICE_PASSCODE` vault types require Android API 30+. On lower versions, `initialize()` rejects with `AUTHENTICATOR_UNAVAILABLE`. `BIOMETRIC` and `CUSTOM_PASSCODE` work on all supported versions, and `CUSTOM_PASSCODE` does not need a screen lock.
 
@@ -81,9 +75,9 @@ const initialize = async () => {
 };
 ```
 
-`InitializeOptions` fields: `type` (required `VaultType`), `title`, `subtitle`, `cancelButtonText`, `iosFallbackButtonText` (iOS only, ignored for `BIOMETRIC` vaults, which show no fallback button), `lockAfterBackgrounded` (milliseconds), `invalidateOnBiometricEnrollment` (default `false`), `vaultId` (default `'default'`).
+`InitializeOptions` fields: `type` (required `VaultType`), `title`, `subtitle`, `cancelButtonText`, `iosFallbackButtonText` (iOS only, ignored for `BIOMETRIC` vaults, which show no fallback button), `lockAfterBackgrounded` (milliseconds), `invalidateOnBiometricEnrollment` (default `false`), `androidUseStrongBox` (Android only, default `false`), `vaultId` (default `'default'`).
 
-`type` and `invalidateOnBiometricEnrollment` are fixed when the vault is created and cannot be changed later. See the `CUSTOM_PASSCODE` rules below for how a different `type` is handled.
+`type`, `invalidateOnBiometricEnrollment` and `androidUseStrongBox` are fixed when the vault is created and cannot be changed later. With `androidUseStrongBox: true`, `initialize()` rejects with the error code `UNAVAILABLE` on a device without StrongBox. See the `CUSTOM_PASSCODE` rules below for how a different `type` is handled.
 
 ### Unlock and store/retrieve values
 
@@ -179,7 +173,7 @@ Rules for `CUSTOM_PASSCODE` vaults:
 
 ### Fall back to a custom passcode
 
-Use this when the app prefers biometrics but must also work on devices without them. Requires version 0.2.5 or later. Call it on every app start instead of storing the type, because the user can add or remove biometrics or the device passcode at any time.
+Use this when the app prefers biometrics but must also work on devices without them. Call it on every app start instead of storing the type, because the user can add or remove biometrics or the device passcode at any time.
 
 ```typescript
 import { ErrorCode, Vault, VaultType } from '@capawesome-team/capacitor-vault';
@@ -272,9 +266,8 @@ await Vault.removeAllListeners();
 - The vault must be unlocked before calling `setValue`, `getValue`, `removeValue`, `getKeys`, `clear`, `exportData`, or `importData`.
 - Multiple independent vaults are supported via the `vaultId` option.
 - `lockAfterBackgrounded` auto-locks the vault a configurable number of milliseconds after the app is backgrounded.
-- `invalidateOnBiometricEnrollment` invalidates the encryption key when the device's enrolled biometrics change.
+- With `invalidateOnBiometricEnrollment: true`, `unlock()` rejects with `KEY_INVALIDATED` after the device's enrolled biometrics change. The app must then call `destroy()` and initialize the vault again. The option applies only to `BIOMETRIC` and `BIOMETRIC_OR_DEVICE_PASSCODE` vaults. A `BIOMETRIC_OR_DEVICE_PASSCODE` vault with this option can only be created while a biometric is enrolled, which must be a Strong biometric on Android. Otherwise `initialize()` rejects with `AUTHENTICATOR_UNAVAILABLE`.
 - On Android, encryption keys live in the Android Keystore and encrypted values in SharedPreferences. On iOS, both are stored in the Keychain with `*ThisDeviceOnly` accessibility, so they are never synced to iCloud Keychain.
 - On Android, uninstalling the app deletes all vaults. On iOS, Keychain items survive an uninstall and are available again after a reinstall with the same bundle identifier. To start with empty vaults after a reinstall, keep a marker in `@capacitor/preferences` and call `Vault.destroy({ vaultId })` for every vault on the first launch when the marker is missing.
 - On Web, values are stored unencrypted in `localStorage`, and the passcode of a `CUSTOM_PASSCODE` vault is stored as plain text. This is for development purposes only and should not be used in production.
-- `CustomPasscode`, `setPasscode()`, `PasscodeInvalid` and `PasscodeLimitReached` need version 0.2.2 or later. `AuthenticatorLockedOut` needs 0.2.4 or later. `VaultTypeMismatch` needs 0.2.5 or later. Before 0.2.5, Web set the error code only on `error.data.code`, so `error.code` checks fail on Web with older versions.
-- A near drop-in replacement for the discontinued Ionic Identity Vault. Version 0.2.2 or later can be installed next to Identity Vault, which a runtime data migration needs. Pair with the Biometrics plugin for standalone biometric availability/enrollment checks.
+- A near drop-in replacement for the discontinued Ionic Identity Vault. The plugin can be installed next to Identity Vault, which a runtime data migration needs. Pair with the Biometrics plugin for standalone biometric availability/enrollment checks.

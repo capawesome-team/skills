@@ -9,9 +9,11 @@ Generate paginated PDF files from an HTML string or a URL.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-pdf-generator
+npm install @capawesome/capacitor-pdf-generator@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No additional permissions or configuration are required. On Web, all methods reject as unimplemented. Use `window.print()` with print CSS there.
 

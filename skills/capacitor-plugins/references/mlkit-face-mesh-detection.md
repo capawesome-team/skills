@@ -10,15 +10,17 @@ Unofficial Capacitor plugin for ML Kit Face Mesh Detection. Generates 468 3D fac
 ## Installation
 
 ```bash
-npm install @capacitor-mlkit/face-mesh-detection
+npm install @capacitor-mlkit/face-mesh-detection@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, use `@7` or `@6`.
 
 ## Configuration
 
 ### Android
 
-Optional `android/variables.gradle` variable: `mlkitFaceMeshDetectionVersion` (default: `16.0.0-beta1`).
+No configuration required.
 
 ## Usage
 
@@ -33,6 +35,6 @@ const { faceMeshs } = await FaceMeshDetection.processImage({
 
 ## Notes
 
-- Android only — no iOS or Web support.
+- Android only. The plugin ships no iOS code. On iOS and on the Web `processImage()` rejects with the error code `UNIMPLEMENTED`.
 - `FaceMesh` use case detects at most 2 faces; `BoundingBoxOnly` has no limit.
 - SDK version is still beta.

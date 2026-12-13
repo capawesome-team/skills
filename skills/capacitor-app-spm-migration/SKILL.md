@@ -30,7 +30,7 @@ Capacitor 6 or later is required. Node.js and Xcode must match the installed Cap
 
 Some plugins support Swift Package Manager only. Version 9 of the `@capacitor-firebase/*` plugins, the version for Capacitor 9, has no CocoaPods support, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. An app on CocoaPods must finish this migration before it can use them. Step 7 and `references/firebase-plugins.md` hold the settings these plugins need under SPM.
 
-Other plugins support CocoaPods only. The ML Kit plugins (`@capacitor-mlkit/*`) are such plugins. An app that has one of them cannot move to Swift Package Manager today. Step 1 checks this before anything is changed.
+Other plugins support CocoaPods only. Version 8 and older of the ML Kit plugins (`@capacitor-mlkit/*`) are such plugins. An app that has one of them in such a version cannot move to Swift Package Manager. Step 1 checks this before anything is changed. Version 9 of the ML Kit plugins, the version for Capacitor 9, supports Swift Package Manager as experimental. Google ships no Swift packages for ML Kit. With Swift Package Manager these plugins load ML Kit from [google-mlkit-swiftpm](https://github.com/d-date/google-mlkit-swiftpm), an unofficial community package. It is not from Google and not from the authors of the plugins, and it may stop working at any time. CocoaPods stays the supported way to use these plugins on iOS. An app that also uses version 9 of a `@capacitor-firebase/*` plugin has no other way than Swift Package Manager, because those plugins have no CocoaPods support. For an app with version 9 of the ML Kit plugins, the skill goes on with the migration and prints a warning in the final summary (Step 10).
 
 ## Procedures
 
@@ -55,8 +55,17 @@ Run every check of this step before the first change. If a check fails, stop. Th
    grep -n '"@capacitor-mlkit/' package.json
    ```
 
-   - The command prints a line: stop. The ML Kit plugins support only CocoaPods on iOS. One iOS project uses only one of the two, CocoaPods or SPM. Tell the user that an app with an ML Kit plugin cannot move to SPM today. Ask how to go on: stay on CocoaPods, or do without the ML Kit plugins on iOS. If `package.json` also lists a `@capacitor-firebase/*` plugin, tell the user that the ML Kit plugins and version 9 of the Firebase plugins cannot be in the same iOS project today. Then the ways to go on are: stay on version 8 of the Firebase plugins with Capacitor 8, do without the ML Kit plugins on iOS, or do without the Firebase plugins on iOS. Never start the move to SPM before the user has decided.
-   - The command prints nothing: go on.
+   - The command prints nothing: go on with check 5.
+   - The command prints a line: read the installed version of every ML Kit plugin:
+
+     ```bash
+     grep -H -m1 '"version"' node_modules/@capacitor-mlkit/*/package.json
+     ```
+
+     If the command fails, the packages are not installed, or they are in the `node_modules` folder of a parent directory. Do the first part of check 6 first. Then run the command again with the folder that holds the packages.
+
+     - **Every printed version is `9.0.0` or higher**: go on with check 5. Do not stop and do not ask the user. Version 9 of the ML Kit plugins supports Swift Package Manager as experimental. Remember that the app has ML Kit plugins. Step 10 prints a warning for them.
+     - **A printed version is lower than `9.0.0`**: stop. Version 8 and older of the ML Kit plugins support only CocoaPods on iOS. One iOS project uses only one of the two, CocoaPods or SPM. Tell the user that the app cannot move to SPM with this version of the ML Kit plugins. Ask how to go on: stay on CocoaPods, update the ML Kit plugins to version 9 first, or do without the ML Kit plugins on iOS. Version 9 needs Capacitor 9. The `capacitor-app-upgrades` skill upgrades the app. If `package.json` also lists a `@capacitor-firebase/*` plugin, tell the user that version 8 or older of the ML Kit plugins and version 9 of the Firebase plugins cannot be in the same iOS project. Then the ways to go on are: stay on version 8 of the Firebase plugins with Capacitor 8, update the ML Kit plugins to version 9 first, do without the ML Kit plugins on iOS, or do without the Firebase plugins on iOS. Never start the move to SPM before the user has decided.
 
 5. Verify that git can bring the project back:
 
@@ -360,7 +369,7 @@ The commands of this step use the scheme `App`. `xcodebuild -list -project ios/A
    npx cap run ios --target <ios-target-id>
    ```
 
-5. Ask the user to check the features that need a person, for example push notifications, deep links and sign-in. Remind the user of every line of the list of Step 2 that still needs a Swift package or a manual step.
+5. Ask the user to check the features that need a person, for example push notifications, deep links and sign-in. If check 4 of Step 1 found ML Kit plugins, ask the user to test every ML Kit feature of the app on a real device. Remind the user of every line of the list of Step 2 that still needs a Swift package or a manual step.
 
 ### Step 9: Commit
 
@@ -406,6 +415,18 @@ The commands of this step use the scheme `App`. `xcodebuild -list -project ios/A
    ```bash
    git commit -m "chore(ios): migrate from CocoaPods to Swift Package Manager"
    ```
+
+### Step 10: Final Summary
+
+Tell the user the result in a short summary:
+
+1. The iOS project now uses Swift Package Manager. Name the commit of Step 9, or say that the changes are not committed yet.
+2. Every line of the list of Step 2 that still needs a Swift package or a manual step.
+3. **Only if check 4 of Step 1 found ML Kit plugins.** Print this warning in the summary and name the ML Kit plugins of the app that have iOS code. A plugin has iOS code if `node_modules/<package>/package.json` has the key `ios` under `capacitor`. If no ML Kit plugin of the app has iOS code, leave the warning out:
+
+   > **Warning:** Support for Swift Package Manager in the ML Kit plugins is experimental. Google ships no Swift packages for ML Kit. With Swift Package Manager these plugins load ML Kit from google-mlkit-swiftpm (https://github.com/d-date/google-mlkit-swiftpm), an unofficial community package. It is not from Google and not from the authors of the plugins. Its binaries are rebuilt and changed by a third party and may stop working at any time. CocoaPods is the supported way to use these plugins on iOS.
+
+   If `package.json` lists a `@capacitor-firebase/*` plugin in version 9, add: "This app has no other way, because version 9 of the Capacitor Firebase plugins has no CocoaPods support." Otherwise add: "To go back to CocoaPods, revert the migration." The section "Revert the Migration" has the steps. Some ML Kit plugins also need resource bundles in the app. CocoaPods added them by itself, and Swift Package Manager does not. For each ML Kit plugin with iOS code, read the section "Swift Package Manager" of `node_modules/<package>/README.md`. For each bundle that it lists, run `grep -c "<bundle name>" ios/App/App.xcodeproj/project.pbxproj`. List every bundle with the result `0` in the summary as a step that the user must do, with the instructions of that README. Without the bundle, the feature of the plugin has no model on iOS.
 
 ## Revert the Migration
 

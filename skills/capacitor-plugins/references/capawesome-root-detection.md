@@ -9,19 +9,17 @@ Detect rooted and jailbroken devices, emulators/simulators, and developer mode.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-root-detection
+npm install @capawesome/capacitor-root-detection@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Variables
-
-This plugin uses the following project variable (defined in your app's `android/variables.gradle` file):
-
-- `$rootbeerVersion` version of `com.scottyab:rootbeer-lib` (default: `0.1.2`)
+No configuration is required.
 
 ### iOS
 
@@ -54,4 +52,3 @@ const { enabled } = await RootDetection.isDeveloperModeEnabled(); // Android onl
 - For **server-verifiable** device and app integrity, use the App Integrity plugin (Play Integrity API on Android, App Attest on iOS).
 - `isDeveloperModeEnabled()` is only available on Android.
 - `isRooted()` maps to root detection on Android and jailbreak detection on iOS; `isEmulator()` maps to emulator detection on Android and simulator detection on iOS.
-- The `$rootbeerVersion` variable in `android/variables.gradle` can override the default `com.scottyab:rootbeer-lib` version.

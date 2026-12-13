@@ -53,10 +53,10 @@ Users must run the latest bundle before they can use the app. Keep the splash sc
 The code needs the `@capacitor/splash-screen` plugin. If `package.json` does not list it, install it in the major version of `@capacitor/core`, then run `npx cap sync`:
 
 ```bash
-npm install @capacitor/splash-screen@8
+npm install @capacitor/splash-screen@9
 ```
 
-For a Capacitor 6 or 7 project, use `@capacitor/splash-screen@6` or `@capacitor/splash-screen@7`. Do not use the `latest` tag and do not leave the version out.
+For a Capacitor 6, 7 or 8 project, use `@capacitor/splash-screen@6`, `@capacitor/splash-screen@7` or `@capacitor/splash-screen@8`. Do not use the `latest` tag and do not leave the version out.
 
 ```typescript
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -103,10 +103,10 @@ For full control over when updates are checked (e.g. sync on app resume), set `a
 The code needs the `@capacitor/app` plugin. If `package.json` does not list it, install it in the major version of `@capacitor/core`, then run `npx cap sync`:
 
 ```bash
-npm install @capacitor/app@8
+npm install @capacitor/app@9
 ```
 
-For a Capacitor 6 or 7 project, use `@capacitor/app@6` or `@capacitor/app@7`. Do not use the `latest` tag and do not leave the version out.
+For a Capacitor 6, 7 or 8 project, use `@capacitor/app@6`, `@capacitor/app@7` or `@capacitor/app@8`. Do not use the `latest` tag and do not leave the version out.
 
 ```typescript
 import { App } from "@capacitor/app";

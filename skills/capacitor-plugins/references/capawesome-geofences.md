@@ -13,9 +13,11 @@ Capacitor plugin for monitoring OS-managed geofences (region monitoring). Detect
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-geofences
+npm install @capawesome-team/capacitor-geofences@0.4
 npx cap sync
 ```
+
+This installs version 0.4, the version for Capacitor 9. In a Capacitor 8 project, use `@0.3`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -33,16 +35,7 @@ The plugin already declares `ACCESS_FINE_LOCATION`, `POST_NOTIFICATIONS`, and `R
 
 If needed, define these variables in `android/variables.gradle` to change the default dependency versions:
 
-- `$androidxWorkVersion` version of `androidx.work:work-runtime` (default: `2.11.2`)
-- `$playServicesLocationVersion` version of `com.google.android.gms:play-services-location` (default: `21.4.0`)
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+- `$androidxWorkVersion` version of `androidx.work:work-runtime` (default: `2.12.0`)
 
 ### iOS
 
@@ -98,9 +91,15 @@ const addGeofences = async () => {
         latitude: 37.33182,
         longitude: -122.03118,
         radius: 200,
-        notification: {
-          title: 'Welcome',
-          text: 'You have entered the area.',
+        notifications: {
+          enter: {
+            title: 'Welcome',
+            text: 'You have entered the area.',
+          },
+          exit: {
+            title: 'Goodbye',
+            text: 'You have left the area.',
+          },
         },
       },
     ],
@@ -111,16 +110,30 @@ const addGeofences = async () => {
 
 ### Listen for geofence transitions
 
-The `geofenceTransition` event is a **live feed**: it is only delivered while the app is running with a listener registered. Transitions detected while the app was in the background or terminated are **not** replayed — read them from the queue (see below), otherwise they are lost.
+The `transitionDetected` event is a **live feed**: it is only delivered while the app is running with a listener registered. Transitions detected while the app was in the background or terminated are **not** replayed. Read them from the queue (see below), otherwise they are lost.
 
 ```typescript
 import { Geofences, TransitionType } from '@capawesome-team/capacitor-geofences';
 
 const addListener = async () => {
-  await Geofences.addListener('geofenceTransition', (event) => {
+  await Geofences.addListener('transitionDetected', (event) => {
     if (event.transition.type === TransitionType.Enter) {
       console.log(`Entered the geofence ${event.transition.geofenceId}.`);
     }
+  });
+};
+```
+
+### Handle notification taps
+
+The `notificationActionPerformed` event fires when the user taps a notification that was displayed for a transition. The tap opens the app. If the tap launched the app, the event is kept and delivered to the first listener that registers.
+
+```typescript
+import { Geofences } from '@capawesome-team/capacitor-geofences';
+
+const addListener = async () => {
+  await Geofences.addListener('notificationActionPerformed', (event) => {
+    console.log(`Tapped the notification for ${event.transition.geofenceId}.`);
   });
 };
 ```
@@ -205,16 +218,20 @@ const disableUpload = async () => {
 - Limits: Android allows 100 geofences per app, iOS 20 regions. Exceeding them rejects `addGeofences(...)` with `GEOFENCE_LIMIT_EXCEEDED`.
 - `ErrorCode` values: `ADD_FAILED`, `GEOFENCE_LIMIT_EXCEEDED`, `PERMISSION_DENIED`, `REMOVE_FAILED`.
 - Radius: at least 200 meters recommended on iOS (Apple), at least 100 meters on Android. iOS clamps the radius to `maximumRegionMonitoringDistance`.
-- `Geofence` options: `id` (generated UUID if omitted), `latitude`, `longitude`, `radius`, `notifyOnEnter` (default `true`), `notifyOnExit` (default `true`), `notification`, plus Android-only `androidNotifyOnDwell` (default `false`), `androidLoiteringDelay`, and `androidExpirationDuration`.
+- `Geofence` options: `id` (generated UUID if omitted), `latitude`, `longitude`, `radius`, `notifyOnEnter` (default `true`), `notifyOnExit` (default `true`), `notifications`, plus Android-only `androidNotifyOnDwell` (default `false`) and `androidLoiteringDelay`.
+- `notifications` holds one notification per transition type: `enter`, `exit` and Android-only `androidDwell`. Each one has `title`, `text` and an optional `id`. A transition type without an entry displays no notification.
+- A notification replaces a displayed notification with the same `id`. Without an `id`, a repeated transition of the same type replaces its previous notification of the same geofence. Set `id` to control which notifications replace each other.
+- Geofences never expire. Remove them with `removeGeofences(...)` or `removeAllGeofences()` when they are not needed anymore.
 - `TransitionType` values: `ENTER`, `EXIT`, `DWELL`. Dwell is Android only; `androidNotifyOnDwell` and `androidLoiteringDelay` are ignored on iOS.
-- On Android an enter transition fires immediately if the device is already inside a newly added geofence; iOS only reports a transition once the boundary is crossed.
-- `GeofenceTransitionEvent` nests everything under a single `transition` property with `geofenceId`, `type`, `timestamp`, `latitude`, `longitude`. On iOS `latitude` and `longitude` are always `null`. A `QueuedTransition` carries the same properties plus a numeric `id`.
-- **Terminated-app delivery: the `geofenceTransition` event is a live feed and replays nothing.** An app that only registers a listener silently receives nothing after a cold start. Enable the queue via `setConfig(...)` and drain it with `getQueuedTransitions(...)` + `deleteQueuedTransitions(...)`, or the transitions are lost. A geofence `notification` is displayed natively regardless of app state.
+- On Android and iOS an enter transition fires immediately if the device is already inside a newly added geofence. There is no option to skip only this first transition. `notifyOnEnter: false` turns off every enter transition of the geofence.
+- `TransitionDetectedEvent` nests everything under a single `transition` property with `geofenceId`, `type`, `timestamp`, `latitude`, `longitude`. On iOS `latitude` and `longitude` are always `null`. A `QueuedTransition` carries the same properties plus a numeric `id`.
+- **Terminated-app delivery: the `transitionDetected` event is a live feed and replays nothing.** An app that only registers a listener silently receives nothing after a cold start. Enable the queue via `setConfig(...)` and drain it with `getQueuedTransitions(...)` + `deleteQueuedTransitions(...)`, or the transitions are lost. The notification of `notifications` for the transition type is displayed natively regardless of app state, on Android and iOS also while the app is in the foreground.
 - Queue: opt-in (transitions are stored as soon as `maxSize` or `url` is set), persisted across restarts and reboots, holds `maxSize` (default `1000`) transitions with the oldest dropped first. `getQueuedTransitions(...)` returns them oldest first (`limit` default `100`, `afterId` for keyset pagination), `deleteQueuedTransitions({ upToId })` deletes up to and including that id, `clearQueue()` deletes all of them. `resetConfig()` stops storing and uploading but keeps the already queued transitions.
 - `setConfig(...)` **replaces** the whole configuration — every omitted property falls back to its default, so `setConfig({ maxSize: 5000 })` also disables the upload. Read the stored configuration with `getConfig()` and spread it to change a single property.
 - The upload drains the same queue that `getQueuedTransitions(...)` reads. Use either the upload or an own drain loop, not both.
 - HTTP upload: transitions are `POST`ed as `{ "transitions": [...], "extras": {...} }` with `Content-Type: application/json; charset=utf-8`. Each entry carries `id` (queue identifier, deduplication key) and `geofenceId` (geofence identifier). Delivery is at-least-once — deduplicate on the server by `id` together with a device or user identifier from `extras`.
 - Upload response handling: the response body is always ignored. `2xx` acknowledges and deletes; `401`, `408`, `429`, `5xx`, network errors, and timeouts retry with exponential backoff and emit `uploadFailed`; **any other status code drops the transitions permanently** and emits `uploadFailed` (also counted in `droppedCount`). `401` is retried so an expired token can be replaced via `setConfig(...)`. Request timeout is 30 seconds.
+- On Android 11 and older, every upload displays a system notification for its duration, because the operating system runs the upload as a foreground service.
 - Transitions that were buffered by an earlier version are **not** migrated and can no longer be read.
 - On Android, geofences are automatically re-registered after a device reboot or an app update. On iOS the monitored regions are persisted by the operating system.
-- Events: `geofenceTransition`, `uploadFailed`. Use `removeAllListeners()` to detach all of them.
+- Events: `notificationActionPerformed`, `transitionDetected`, `uploadFailed`. Use `removeAllListeners()` to detach all of them.

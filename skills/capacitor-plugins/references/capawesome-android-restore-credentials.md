@@ -10,9 +10,11 @@ Capacitor plugin for zero-tap sign-in restoration on Android via the Restore Cre
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-android-restore-credentials
+npm install @capawesome/capacitor-android-restore-credentials@0.1
 npx cap sync
 ```
+
+This installs version 0.1, the version for Capacitor 9. This plugin has no version for Capacitor 8 or older.
 
 ## Configuration
 

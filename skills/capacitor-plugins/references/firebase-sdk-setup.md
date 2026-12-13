@@ -34,14 +34,16 @@ The reference file of each plugin marks the steps, methods and options that diff
 Version 9 of the plugins supports Swift Package Manager (SPM) only. Firebase does not publish version 13 of its Apple SDKs to CocoaPods. Check the iOS project before installing version 9:
 
 - `ios/App/CapApp-SPM/Package.swift` exists: the project uses SPM. Go on.
-- `ios/App/Podfile` exists: the project uses CocoaPods. Do not install version 9 yet. First check `package.json` for ML Kit plugins:
+- `ios/App/Podfile` exists: the project uses CocoaPods. Do not install version 9 yet. The iOS project must move to SPM first. First check `package.json` for ML Kit plugins:
 
   ```bash
   grep -n '"@capacitor-mlkit/' package.json
   ```
 
-  - The command prints a line: stop. The ML Kit plugins support only CocoaPods on iOS, and version 9 of the Firebase plugins supports only SPM. One iOS project uses only one of the two. Tell the user that the ML Kit plugins and version 9 of the Firebase plugins cannot be in the same iOS project today. Ask how to go on: stay on version 8 of the Firebase plugins with Capacitor 8, do without the ML Kit plugins on iOS, or do without the Firebase plugins on iOS. Never start the move to SPM before the user has decided.
-  - The command prints nothing: stop and tell the user that the iOS project must move to SPM first. The `capacitor-app-spm-migration` skill does that. Go on after the migration.
+  - The command prints a line: the project uses a Capacitor ML Kit plugin. Tell the user what the move to SPM means for it. CocoaPods is the supported way to use the ML Kit plugins on iOS. Their support for SPM is experimental. With SPM they load ML Kit from [google-mlkit-swiftpm](https://github.com/d-date/google-mlkit-swiftpm), an unofficial community package. It is not from Google and not from the authors of the plugins. Its binaries are rebuilt and changed by a third party and may stop working at any time. Version 9 of the Firebase plugins and version 9 of the ML Kit plugins build and run together on SPM without an extra step for the combination. This was tested only with `@capacitor-mlkit/barcode-scanning` and Firebase iOS SDK 13.3.0. All of this holds for version 9 of the ML Kit plugins that have iOS code. Version 8 or older of the ML Kit plugins does not support SPM, and the `capacitor-app-spm-migration` skill stops for it. The reference file of each ML Kit plugin has its SPM steps, for example [mlkit-translation.md](mlkit-translation.md).
+  - The command prints nothing: there is nothing more to check.
+
+  Then stop and tell the user that the iOS project must move to SPM first. The `capacitor-app-spm-migration` skill does that. Go on after the migration.
 
 Version 8 supports CocoaPods and SPM.
 

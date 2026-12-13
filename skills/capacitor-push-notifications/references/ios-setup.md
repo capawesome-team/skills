@@ -97,12 +97,67 @@ If the `experimental.ios.spm.packageOptions` object already exists, add only the
 
 ## AppDelegate.swift
 
-Add the following three methods to `ios/App/App/AppDelegate.swift` inside the `AppDelegate` class body. If a method with the same signature already exists, add only the `NotificationCenter.default.post(...)` line to it.
+The app delegate needs three methods in `ios/App/App/AppDelegate.swift` inside the `AppDelegate` class body. The third method differs by plugin version. Read the major version of `@capacitor-firebase/messaging` from `package.json` and apply only the subsection of that version.
 
-The diff shows the class line of a Capacitor 9 project. In a Capacitor 8 project or older, the line reads `class AppDelegate: UIResponder, UIApplicationDelegate {`. Never change the class line. Add only the methods:
+### Plugin Version 9
+
+1. Add the import to `ios/App/App/AppDelegate.swift`, below the `import` lines that the file already has. Skip this if the file already has the line:
+
+   ```diff
+   +import FirebaseMessagingPlugin
+   ```
+
+2. An app that comes from plugin version 8 has the old line in the third method. Look for it:
+
+   ```bash
+   grep -n '"didReceiveRemoteNotification"' ios/App/App/AppDelegate.swift
+   ```
+
+   If a line is printed, replace it:
+
+   ```diff
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+   -    NotificationCenter.default.post(name: Notification.Name.init("didReceiveRemoteNotification"), object: completionHandler, userInfo: userInfo)
+   +    FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: completionHandler)
+    }
+   ```
+
+   Plugin version 9 does not listen for the `didReceiveRemoteNotification` notification. With the old line, the `notificationReceived` listener is not called for silent push notifications on iOS.
+
+3. Add every one of the three methods that the file does not have yet. Never change the class line. Add only the methods:
+
+   ```diff
+    class AppDelegate: NSObject, UIApplicationDelegate {
+
+   +    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+   +        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+   +    }
+   +
+   +    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+   +        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+   +    }
+   +
+   +    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+   +        FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: completionHandler)
+   +    }
+
+    }
+   ```
+
+   If one of the first two methods already exists with the same signature, add only the `NotificationCenter.default.post(...)` line to it. If the third method already exists without a `FirebaseMessagingPlugin.handleRemoteNotificationReceived(...)` line, add only that line to it.
+
+The plugin calls `completionHandler` itself, 25 seconds after the notification was received. If code of the app in this method calls `completionHandler` itself, pass `nil` instead: `FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: nil)`.
+
+Silent push notifications that arrive while the app is in the background also need the `remote-notification` background mode. The section "Background Modes" below adds it.
+
+### Plugin Version 8 or Older
+
+Add the following three methods. If a method with the same signature already exists, add only the `NotificationCenter.default.post(...)` line to it.
+
+The diff shows the class line of a Capacitor 8 project or older. Never change the class line. Add only the methods:
 
 ```diff
- class AppDelegate: NSObject, UIApplicationDelegate {
+ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 +    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
 +        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
@@ -118,6 +173,8 @@ The diff shows the class line of a Capacitor 9 project. In a Capacitor 8 project
 
  }
 ```
+
+### Where the Methods Live
 
 These methods tell the plugin about new APNs device tokens and incoming push notifications. They stay in `AppDelegate.swift` in every project:
 

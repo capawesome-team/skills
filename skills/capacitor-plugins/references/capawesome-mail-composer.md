@@ -9,9 +9,11 @@ Open the native email composer prefilled with recipients, subject, body, and att
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-mail-composer
+npm install @capawesome/capacitor-mail-composer@0.3
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 

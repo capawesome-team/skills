@@ -9,9 +9,11 @@ Capacitor plugin to lock/unlock the screen orientation. Supports orientation det
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-screen-orientation
+npm install @capawesome/capacitor-screen-orientation@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -19,18 +21,20 @@ npx cap sync
 
 #### AppDelegate Setup
 
-Add the following to `ios/App/App/AppDelegate.swift`:
+In `ios/App/App/AppDelegate.swift`, import the plugin and return `ScreenOrientation.getSupportedInterfaceOrientations()` from the `application(_:supportedInterfaceOrientationsFor:)` method of the `AppDelegate` class:
 
 ```diff
 + import ScreenOrientationPlugin
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate {
 
-+ func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-+   return ScreenOrientation.getSupportedInterfaceOrientations()
-+ }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+-       ApplicationDelegateProxy.shared.application(application, supportedInterfaceOrientationsFor: window)
++       ScreenOrientation.getSupportedInterfaceOrientations()
+    }
 ```
+
+If the class has no `application(_:supportedInterfaceOrientationsFor:)` method, add the whole method with the `+` line as its body.
 
 If `ios/App/Podfile` exists, the project still uses CocoaPods instead of Swift Package Manager (SPM). Then import `CapawesomeCapacitorScreenOrientation` rather than `ScreenOrientationPlugin`:
 
@@ -103,3 +107,5 @@ await ScreenOrientation.removeAllListeners();
 - On iOS, the `AppDelegate.swift` modification is required for orientation locking to work.
 - On iPad, `UIRequiresFullScreen` must be set to `true` in `Info.plist` for orientation locking.
 - No additional Android configuration is needed.
+- On iOS, the system can refuse the new orientation. `lock()` resolves anyway.
+- On Web, `lock()` and `unlock()` reject with the code `UNAVAILABLE` if the browser does not have these methods.

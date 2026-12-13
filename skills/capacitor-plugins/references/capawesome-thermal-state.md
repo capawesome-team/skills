@@ -9,9 +9,11 @@ Read the device thermal state and react before the OS throttles your app.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-thermal-state
+npm install @capawesome/capacitor-thermal-state@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Usage
 

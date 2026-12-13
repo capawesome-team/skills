@@ -16,15 +16,15 @@ Bring a Capacitor app to macOS, Windows, and Linux with the Capawesome desktop p
 
 | Requirement | Electron | Tauri |
 | --- | --- | --- |
-| Capacitor | 6+ | 8+ |
-| Node.js | The version the Capacitor version needs: 18+ for Capacitor 6, 20+ for Capacitor 7, 22+ for Capacitor 8 | 22+ (Capacitor 8) |
+| Capacitor | 6+ | 8 |
+| Node.js | The version the Capacitor version needs: 18+ for Capacitor 6, 20+ for Capacitor 7, 22+ for Capacitor 8, 24+ for Capacitor 9 | 22+ (Capacitor 8) |
 | Electron | >= 28 (installed by the scaffold) | — |
 | Tauri | — | >= 2 |
 | Rust toolchain + system dependencies | — | Required — see the [Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/) |
 
 On Capacitor 6 and 7, the Capacitor CLI ignores the exit code of platform hooks — a failing `npx cap sync` still reports success. Check the log output for `[capacitor-electron]` errors. Capacitor 8 fails the command properly.
 
-Capacitor 9 is not covered by this skill yet.
+Capacitor 9 is covered for the Electron platform. The package `@capawesome/capacitor-electron` supports Capacitor 6 and later. The Tauri part of this skill is written for Capacitor 8. It does not cover Capacitor 9 yet, because the package `@capawesome/capacitor-tauri` does not declare which Capacitor versions it supports. Before adding the Tauri platform to a Capacitor 9 app, read the [Tauri platform documentation](https://capawesome.io/docs/sdks/capacitor/tauri/) and tell the user that this skill has not confirmed this combination.
 
 ## Agent Behavior
 
@@ -62,7 +62,7 @@ If the task is a migration from `@capacitor-community/electron`, the platform is
 | The app needs… | Choose |
 | --- | --- |
 | Reuse of Capacitor plugins with native (Node) desktop implementations | **Electron** |
-| Web-bundle over-the-air updates | **Electron** (Capawesome Cloud Live Updates via `@capawesome/capacitor-live-update` >= 8.5.0, requires Capacitor 8 — see `references/electron.md`; Tauri compiles web assets into the binary — only full signed binary updates) |
+| Web-bundle over-the-air updates | **Electron**. Capawesome Cloud Live Updates work via `@capawesome/capacitor-live-update` >= 8.5.0 and require Capacitor 8 or later, see `references/electron.md`. Tauri compiles web assets into the binary and offers only full signed binary updates. |
 | A single, predictable bundled Chromium across all OSes | **Electron** |
 | Smallest binaries (about 3 to 10 MB vs about 80 to 150 MB) and lowest memory use | **Tauri** |
 | A deny-by-default security model with a Rust core | **Tauri** |
@@ -154,7 +154,7 @@ For live reload on either platform, set `server.url` in the Capacitor config to 
 
 - **`capacitor-app-creation`** — Create a new Capacitor app before adding a desktop platform.
 - **`capacitor-app-development`** — General Capacitor development topics, configuration, and troubleshooting.
-- **`capacitor-app-upgrades`**: Upgrade the app to Capacitor 8, which the Tauri platform and Live Updates on Electron need.
+- **`capacitor-app-upgrades`**: Upgrade an app on Capacitor 6 or 7. The Tauri platform needs Capacitor 8, and Live Updates on Electron need Capacitor 8 or later.
 - **`capacitor-plugins`** — Install and configure Capacitor plugins, including checking desktop platform support.
 - **`capacitor-plugin-development`**: Create a Capacitor plugin. The Electron implementation contract is in `references/electron.md`.
 - **`capawesome-cloud`** — Set up Capawesome Cloud Live Updates for the Electron platform (same app and config as Android/iOS).

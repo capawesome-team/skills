@@ -13,9 +13,11 @@ Capacitor plugin to manage calendars and events on the device. Create, read, upd
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-calendar
+npm install @capawesome-team/capacitor-calendar@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -33,14 +35,6 @@ Add to `android/app/src/main/AndroidManifest.xml` before or after the `applicati
 ```
 
 `createEvent(...)`, `updateEventById(...)` and `deleteEventById(...)` require `READ_CALENDAR` in addition to `WRITE_CALENDAR`, because they look up the calendar or event first. Only `createCalendar(...)` and `deleteCalendarById(...)` work with `WRITE_CALENDAR` alone.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 

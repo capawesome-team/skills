@@ -1,6 +1,6 @@
 # Purchases
 
-Capacitor plugin for in-app purchases. Supports subscriptions, consumables, and non-consumable products using StoreKit 2 (iOS) and Google Play Billing Library 8.0 (Android).
+Capacitor plugin for in-app purchases. Supports subscriptions, consumables, and non-consumable products using StoreKit 2 (iOS) and Google Play Billing Library 9 (Android).
 
 **Package:** `@capawesome-team/capacitor-purchases`
 **Platforms:** Android, iOS
@@ -12,23 +12,15 @@ Capacitor plugin for in-app purchases. Supports subscriptions, consumables, and 
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-purchases
+npm install @capawesome-team/capacitor-purchases@0.5
 npx cap sync
 ```
 
+This installs version 0.5, the version for Capacitor 9. In a Capacitor 8 project, use `@0.4`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
 
-### Android
-
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$googlePlayBillingVersion` version of `com.android.billingclient:billing` (default: `8.2.0`)
-
 ### iOS
-
-Xcode 26.5 or later is required to build the plugin. Most methods need iOS 15.0 or later, because the plugin uses StoreKit 2.
 
 #### Capabilities
 

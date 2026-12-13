@@ -1,6 +1,6 @@
 ---
 name: capacitor-app-upgrades
-description: "Guides the agent through upgrading a Capacitor app project to a newer major version. Supports upgrades from Capacitor 4 through 9, including multi-version jumps. Also covers the Capacitor 8.5 update that moves an iOS app to the UIScene lifecycle, which Xcode 27 and Capacitor 9 require. Performs all upgrade steps by hand and does not use the `npx cap migrate` command. Do not use for plugin library upgrade or non-Capacitor mobile frameworks."
+description: "Guides the agent through upgrading a Capacitor app project to a newer major version: Capacitor itself and the official plugins. For the Capawesome, Capacitor Firebase and Capacitor ML Kit plugins of the app it then runs capawesome-capacitor-plugin-upgrades. Supports upgrades from Capacitor 4 through 9, including multi-version jumps. Also covers the Capacitor 8.5 update that moves an iOS app to the UIScene lifecycle, which Xcode 27 and Capacitor 9 require. Performs all upgrade steps by hand and does not use the `npx cap migrate` command. Do not use for plugin library upgrade or non-Capacitor mobile frameworks."
 license: MIT
 compatibility: "Requires Node.js and npm. Xcode on macOS is required for iOS and Android Studio with a matching JDK for Android; the minimum versions depend on the target Capacitor version."
 metadata:
@@ -11,6 +11,8 @@ metadata:
 # Capacitor App Upgrade
 
 Upgrade a Capacitor app project to a newer major version (4→5, 5→6, 6→7, 7→8, or 8→9).
+
+This skill upgrades Capacitor itself and the official plugins (`@capacitor/*`). Step 3 then hands the other plugins of the app over to the skills that upgrade them.
 
 ## Prerequisites
 
@@ -86,7 +88,33 @@ Do **not** skip intermediate versions.
 
 Each version step needs its own tool versions (see the Prerequisites table). A step can need an older or newer Node.js, Xcode or Android Studio than the next step. If the installed tools cannot build an intermediate version, apply the file changes of that step, run `npx cap sync`, and do the build check after the last step that the installed tools support. Tell the user which build checks were left out.
 
-### Step 3: Final Verification
+### Step 3: Upgrade the Other Plugins of the App
+
+Do this step after the last version step of Step 2.
+
+**Capawesome plugins, Premium SDKs, Capacitor Firebase plugins and Capacitor ML Kit plugins.** Run:
+
+```bash
+grep -nE '"@(capawesome|capawesome-team|capacitor-firebase|capacitor-mlkit)/' package.json
+```
+
+- The command prints nothing: go on.
+- The command prints a line and the target version is 9: apply the `capawesome-capacitor-plugin-upgrades` skill now. It installs the version of each of these plugins for Capacitor 9 and applies their breaking changes. If that skill is not available, stop and tell the user to install the skill set with `npx skills add capawesome-team/skills`. Never guess its steps.
+- The command prints a line and the target version is lower than 9: that skill does not cover the target version. Tell the user that the breaking changes of these plugins are in the `BREAKING.md` file of each plugin.
+
+Three rules hold for the plugins of these four scopes:
+
+1. **Do not raise them inside Step 2.** `capawesome-capacitor-plugin-upgrades` names the exact version of each plugin. The one exception: if an `npm install` of Step 2 stops with `ERESOLVE` because one of these plugins does not allow the new `@capacitor/core` version, add that plugin to the same command with its version from `references/plugin-versions.md` of `capawesome-capacitor-plugin-upgrades`. That skill still runs afterwards.
+2. **A failed build can wait.** The build at the end of the step 8 → 9 can fail inside one of these plugins, because the installed plugin version is made for Capacitor 8. If the error names a file under `node_modules/@capawesome/`, `node_modules/@capawesome-team/`, `node_modules/@capacitor-firebase/` or `node_modules/@capacitor-mlkit/`, do not fix it there. Go on with this step and build again after it. Fix every other build error first.
+3. **A clean hand over.** Tell the user which skill runs next before it starts.
+
+**Ionic Framework.** If `package.json` names `@ionic/angular`, `@ionic/react`, `@ionic/vue` or `@ionic/core`, tell the user that the `ionic-app-upgrades` skill upgrades the Ionic Framework. A Capacitor upgrade does not need a new Ionic version. Run that skill only if the user wants it.
+
+**Plugins of other vendors.** They have no upgrade skill. The reference file of each version step says how to find the plugin version for the new Capacitor version.
+
+### Step 4: Final Verification
+
+If `capawesome-capacitor-plugin-upgrades` ran in Step 3 and its own sync and builds passed, do not build again. Go to the run on a device at the end of this step.
 
 After completing all upgrade steps, sync the project:
 
@@ -136,8 +164,9 @@ npx cap run ios --target <ios-target-id>
 
 ## Related Skills
 
+- **`capawesome-capacitor-plugin-upgrades`**: If the app uses a Capawesome plugin, a Premium SDK, a Capacitor Firebase plugin or a Capacitor ML Kit plugin, Step 3 runs this skill after the Capacitor upgrade. It installs the plugin versions for the new Capacitor version and applies their breaking changes.
 - **`capacitor-app-development`** — For general Capacitor development topics, troubleshooting, and best practices after completing the upgrade.
-- **`capacitor-plugin-upgrades`** — If the project contains Capacitor plugins that also need upgrading, use this skill after the app upgrade.
+- **`capacitor-plugin-upgrades`** — If the project is a Capacitor plugin, and not an app, use this skill instead.
 - **`capacitor-plugins`** — For installing or reconfiguring plugins after the app upgrade.
 - **`capacitor-app-spm-migration`**: If the iOS project still uses CocoaPods, use this skill to move it to Swift Package Manager. New projects use Swift Package Manager by default since Capacitor 8.
 - **`ionic-app-upgrades`** — If the project uses the Ionic Framework UI library, the Ionic version may also need upgrading alongside Capacitor.
