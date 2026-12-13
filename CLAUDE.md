@@ -31,6 +31,7 @@ Key conventions:
 - **Always quote the `description` field** in YAML front matter with double quotes to prevent YAML parsing errors (colons and other special characters in unquoted values break parsers).
 - App upgrade skills apply every step by hand and never run `npx cap migrate`. Plugin upgrade skills run the official migration tool of the step first, then provide manual fallback steps.
 - Upgrade skills cover both Android and iOS platform specifics.
+- The file `upgrade-vX-to-vY.md` of `capacitor-app-upgrades` holds the official guide. The files `upgrade-vX-to-vY-plugins*.md` next to it hold the upgrade of the Capawesome, Firebase and ML Kit plugins.
 - Reference files are cross-referenced from `SKILL.md` via relative paths.
 - Skill names use kebab-case.
 
