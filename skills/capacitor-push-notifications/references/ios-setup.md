@@ -146,7 +146,7 @@ The app delegate needs three methods in `ios/App/App/AppDelegate.swift` inside t
 
    If one of the first two methods already exists with the same signature, add only the `NotificationCenter.default.post(...)` line to it. If the third method already exists without a `FirebaseMessagingPlugin.handleRemoteNotificationReceived(...)` line, add only that line to it.
 
-The plugin calls `completionHandler` itself, 25 seconds after the notification was received. If code of the app in this method calls `completionHandler` itself, pass `nil` instead: `FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: nil)`.
+The plugin calls `completionHandler` itself. It does so when the app calls `completeNotification()` for the notification, and at the latest 25 seconds after the notification was received. The call is in `references/implementation.md`, section "Complete a Silent Push Notification (iOS Only)". If code of the app in this method calls `completionHandler` itself, pass `nil` instead: `FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: nil)`.
 
 Silent push notifications that arrive while the app is in the background also need the `remote-notification` background mode. The section "Background Modes" below adds it.
 

@@ -252,6 +252,7 @@ Ask the user which optional features to enable:
 3. **Token refresh listener**: Listen for FCM token changes (Android/iOS only, token flow only). The Installation ID flow needs no extra listener. A new ID arrives in the `registered` event.
 4. **APNs token listener**: Receive the native APNs token (iOS only, plugin 8.2.0 or later).
 5. **Delivered notifications**: List and remove the notifications on the notifications screen (Android/iOS only).
+6. **Silent push completion**: Tell iOS when the app has finished handling a silent push notification (iOS only, plugin 9.0.0 or later).
 
 For each selected feature, read `references/implementation.md` and apply the relevant code.
 
@@ -284,6 +285,7 @@ For each selected feature, read `references/implementation.md` and apply the rel
 - **Android, plugin version 9: a topic call fails and the API key of the app has API restrictions**: The FCM Registration API and the Firebase Installations API must be on the allowlist of the key. The user sets this for the API key in the Google Cloud console.
 - **Web: `register()` or `getToken()` fails**: Ensure the VAPID key is correct. Ensure `firebase-messaging-sw.js` exists at the root of the domain or pass a `serviceWorkerRegistration`. Call `isAvailable()` (plugin version 9) or `isSupported()` (plugin version 8 and older) to check that the browser supports the required APIs. `register()` also rejects when the user has denied the notification permission.
 - **Web: a method rejects with `UNIMPLEMENTED`**: Topic subscriptions, notification channels and the delivered notification methods do not exist on the Web. Guard the calls with `Capacitor.isNativePlatform()`.
+- **Android or Web: `completeNotification()` rejects with `UNIMPLEMENTED`**: The method exists on iOS only. Guard the call with `Capacitor.getPlatform() === 'ios'`, as in `references/implementation.md`, section "Complete a Silent Push Notification (iOS Only)".
 - **FCM token is `null`** (token flow): Ensure `requestPermissions()` was called and returned `granted` before calling `getToken()`. On iOS, verify the device is not a simulator (simulators cannot receive push notifications).
 - **`notificationReceived` does not fire in the background**: This is the expected behavior. In the background the listener is only called for data push notifications on Android and for silent push notifications (messages with the `content-available` key) on iOS.
 - **`checkPermissions()` returns `denied`**: The user has denied notification permissions. Guide them to re-enable via device settings (Settings > App > Notifications).

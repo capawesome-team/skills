@@ -133,7 +133,7 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 }
 ```
 
-- The plugin calls `completionHandler` itself, 25 seconds after the notification was received. If the app calls `completionHandler` in its own code, pass `nil` instead: `FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: nil)`.
+- The plugin calls `completionHandler` itself. It does so when the app calls `completeNotification()` for the notification (see "Usage"), and at the latest 25 seconds after the notification was received. If the app calls `completionHandler` in its own code, pass `nil` instead: `FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: nil)`.
 - Version 9 does not listen for the `didReceiveRemoteNotification` notification of version 8. An app that comes from version 8 still has the old line. Search for it after the update to version 9:
 
   ```bash
@@ -314,6 +314,21 @@ await FirebaseMessaging.subscribeToTopic({ topic: 'news' });
 await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
 ```
 
+Version 9, iOS only. Tell iOS when the app has finished handling a silent push notification, so that iOS can suspend the app again. The call is optional. If the app never calls it, the plugin tells iOS itself, 25 seconds after the notification was received. Add the lines to the `notificationReceived` listener that the app already has:
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+await FirebaseMessaging.addListener('notificationReceived', async (event) => {
+  // Await the work of the app for this notification first.
+  const id = event.notification.id;
+  if (Capacitor.getPlatform() === 'ios' && id) {
+    await FirebaseMessaging.completeNotification({ id });
+  }
+});
+```
+
 ## Notes
 
 - `register()` does not return the FID. The FID comes with the `registered` event. The event is emitted after every successful `register()` call, also if the FID has not changed. Send the FID to the server of the app and remove an FCM token that the server stored for this app instance.
@@ -329,6 +344,7 @@ await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
 - Version 9 with the Installation ID flow and callable functions (`@capacitor-firebase/functions`): on Android, a callable function no longer receives an FCM registration token (`instanceIdToken`). On the Web, a call of a callable function can stop the delivery of messages to the FID, because the Firebase JavaScript SDK then requests an FCM registration token on its own. See https://github.com/firebase/firebase-js-sdk/issues/10135. Tell the user if the app uses both on the Web.
 - The `tokenReceived` and `notificationActionPerformed` listeners are Android/iOS only. The `apnsTokenReceived` listener is iOS only. On Android and iOS, `registered` and `unregistered` are only emitted while the switch is on.
 - With the app in the background, `notificationReceived` is only called for data push notifications on Android and for silent push notifications on iOS.
+- `completeNotification()` exists since version 9 and is iOS only. On Android and the Web it rejects with `UNIMPLEMENTED`, so keep the platform check. It takes the `id` of the notification from the `notificationReceived` listener. It resolves without effect if no notification with this `id` waits to be completed.
 - Notification channels (`createChannel()`, `deleteChannel()`, `listChannels()`) are Android only. With version 8 they need Android SDK 26 or newer.
 - On Android, `checkPermissions()` / `requestPermissions()` only needed on Android 13+.
 - For a full push notification setup, use the `capacitor-push-notifications` skill.

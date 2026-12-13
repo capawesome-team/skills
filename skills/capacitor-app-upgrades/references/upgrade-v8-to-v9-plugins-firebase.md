@@ -985,6 +985,53 @@ On Android, a value under 2 GiB was ignored and the default cache size of 100 MB
 
 On all platforms, a value under `1048576` (1 MB) is now rejected with the message `cacheSizeBytes must be -1 or at least 1048576.`, unless it is `-1` (no limit). The Firebase SDKs do not accept such a value. Before, Android ignored it, the app crashed on iOS and Web accepted it.
 
+### Query limits above `2147483647`
+
+This affects apps that pass a `limit` above `2147483647` to a query, for example `Number.MAX_SAFE_INTEGER` to get all documents.
+
+```bash
+grep -rnE "['\"](limit|limitToLast)['\"]" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
+```
+
+Firestore accepts no limit above `2147483647`. On Android and Web, the plugin now treats a larger value as `2147483647`, as on iOS. Before, the result differed:
+
+- On Android, the value was cut to its lower 32 bits. So `4294967297` returned one document, and `Number.MAX_SAFE_INTEGER` was rejected.
+- On Web, the server refused the query. `getCollection` then waited for 10 seconds and returned only the documents from the cache.
+
+```typescript
+await FirebaseFirestore.getCollection({
+  reference: 'users',
+  queryConstraints: [{ type: 'limit', limit: Number.MAX_SAFE_INTEGER }],
+});
+// Before on Android: rejects with "Invalid Query. Query limit (-1) is invalid. Limit must be positive."
+// Now on all platforms: returns all documents
+```
+
+On Android, a `limit` below `-2147483648` was cut in the same way and could return documents. It is now rejected like every other negative limit.
+
+The search finds the query constraints with a limit. It also finds other `'limit'` strings, such as a URL parameter. Skip a hit that is no query constraint. The `limit` value can be on a line below the hit, so read the whole object. Tell the user about each hit whose value is, or can be, above `2147483647` or below `-2147483648`. Do not change such a value without the user.
+
+### Query limits with a fraction
+
+This affects apps that pass a `limit` with a fraction to a query, for example `2.5`.
+
+Firestore accepts only a whole number as a limit. A value with a fraction is now rejected on all platforms with the message `limit is invalid.`. Before, the result differed:
+
+- On Android, the fraction was cut off. So `2.5` returned two documents.
+- On iOS, the query was rejected with the message `limit must be provided.`.
+- On Web, the server refused a query with `2.5`. `getCollection` then waited for 10 seconds and returned only the documents from the cache.
+
+On iOS, a `limit` that is no number at all, for example a string, is now rejected with `limit is invalid.` as well. Before, the message was `limit must be provided.`.
+
+Use the hits of the search in [Query limits above `2147483647`](#query-limits-above-2147483647). A `limit` that is a whole number in the code needs no change. If the `limit` value of a hit is computed and can have a fraction, for example the result of a division, wrap it in `Math.floor(...)`. This gives the result that Android gave before:
+
+```diff
+- { type: 'limit', limit: pageSize / 2 }
++ { type: 'limit', limit: Math.floor(pageSize / 2) }
+```
+
+A `limit` of `Infinity` is no whole number and is rejected on all platforms as well. Tell the user about such a hit.
+
 ### Android Gradle variables
 
 The plugin no longer reads `firebaseFirestoreVersion` (`com.google.firebase:firebase-firestore`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
@@ -1151,7 +1198,7 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 
 The search also finds the line with `func application` of the function. Only the line with `NotificationCenter.default.post` is the old code. Add the import only if the file does not have it yet. No hit means that the app delegate does not pass silent push notifications to the plugin, and there is nothing to replace.
 
-The plugin now calls `completionHandler` for you, 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
+The plugin now calls `completionHandler` for you. It does so when your app calls `completeNotification(...)`, and at the latest 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
 
 Without this change, the `notificationReceived` listener is no longer called for silent push notifications on iOS.
 
@@ -1252,6 +1299,28 @@ The search finds the calls. Check code that treats a missing value and a `null` 
 ```bash
 grep -rnE "FirebasePerformance\.getAttribute\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
 ```
+
+### Large `incrementBy` values on Android
+
+This affects apps that call `incrementMetric` on Android with a whole number above `2147483647` or below `-2147483648` as `incrementBy`.
+
+```bash
+grep -rnE "FirebasePerformance\.incrementMetric\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
+```
+
+On Android, the metric now changes by that number, as on iOS and Web. Before, such a number was ignored and the metric grew by `1`.
+
+```typescript
+await FirebasePerformance.incrementMetric({
+  traceName: 'my_trace',
+  metricName: 'bytes',
+  incrementBy: 3000000000,
+});
+// Before on Android: the metric grows by 1
+// Now on all platforms: the metric grows by 3000000000
+```
+
+The search finds the calls. Read the options of each call, because `incrementBy` can be on a line below the hit. The code needs no change. Tell the user about each call whose `incrementBy` can be above `2147483647` or below `-2147483648`, for example a number of bytes. On Android, the values of that metric change with this version.
 
 ### Android Gradle variables
 
