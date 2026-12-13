@@ -89,7 +89,7 @@ npm install
 npx cap sync
 ```
 
-Build the plugin's test/example app on both platforms to verify.
+Build the plugin's test/example app on both platforms to verify. If the reference file of the step already upgraded that app with the `capacitor-app-upgrades` skill, its sync and builds count. Then do not sync or build the app again here.
 
 ## Error Handling
 

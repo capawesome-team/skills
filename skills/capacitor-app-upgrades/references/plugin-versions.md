@@ -4,7 +4,7 @@ The npm version of each plugin for a Capacitor 9 project and for a Capacitor 8 p
 
 Use the value as it is after the `@` of the package, for example `npm install @capawesome/capacitor-badge@9`. A value such as `0.6` installs the newest `0.6.x` release.
 
-A plugin that is not in this file has no version that this skill covers. Tell the user and leave that plugin as it is.
+A package that is not in this file is no plugin that this skill upgrades. Leave it as it is.
 
 ## Capawesome plugins
 

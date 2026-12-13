@@ -170,7 +170,7 @@ If `package.json` does not list `@capacitor/app`, skip this entry. Otherwise the
  }
 ```
 
-If the Capacitor CLI is older than 9.1.0, run `npm install -D @capacitor/cli@^9.1.0`.
+If the Capacitor CLI is older than 9.1.0, tell the user that the Capacitor packages of the project must be 9.1.0 or newer, and ask before the update. After the user's yes, raise `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` and `@capacitor/ios` together to `@^9.1.0`.
 
 ### Peer Dependencies
 
@@ -259,7 +259,7 @@ The Capacitor configuration (`capacitor.config.json` or `capacitor.config.ts`) m
  }
 ```
 
-If the Capacitor CLI is older than 9.1.0, run `npm install -D @capacitor/cli@^9.1.0`.
+If the Capacitor CLI is older than 9.1.0, tell the user that the Capacitor packages of the project must be 9.1.0 or newer, and ask before the update. After the user's yes, raise `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` and `@capacitor/ios` together to `@^9.1.0`.
 
 ### Peer Dependencies
 

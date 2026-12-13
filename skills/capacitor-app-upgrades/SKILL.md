@@ -51,7 +51,7 @@ Step 4 applies if the command prints a line and the target version is 9. Remembe
 
 Two special cases:
 
-- **The app is already on the target version.** Skip Step 3. If Step 4 applies, go on with Step 2 and Step 4. Otherwise the app is up to date. Tell the user and stop.
+- **The app is already on the target version.** Skip Step 3. If Step 4 applies, go on with Steps 2, 4 and 5. Otherwise the app is up to date. Tell the user and stop.
 - **The user asked only for newer versions of plugins of the four scopes**, and the app is on Capacitor 8 or lower. The plugin versions of Step 4 need Capacitor 9. Tell the user that this means an upgrade of the whole app to Capacitor 9, and ask before going on.
 
 ### Step 2: Check Before the First Change
@@ -65,7 +65,7 @@ Two special cases:
 
 1. **Target version 9: do not raise these plugins in this step.** Step 4 installs the exact version of each one and applies its breaking changes. The one exception: if an `npm install` of this step stops with `ERESOLVE` because one of these plugins does not allow the new `@capacitor/core` version, add that plugin to the same command. For the step to Capacitor 8, use the column "Capacitor 8" of `references/plugin-versions.md`, for the step to Capacitor 9 the column "Capacitor 9". Note the plugin. Step 4 still applies its breaking changes.
 2. **Target version 8 or lower: raise them in this step.** Step 4 does not apply. For a target of 8, install the version of the column "Capacitor 8" of `references/plugin-versions.md`. For a lower target, use the Compatibility table in the README of the plugin. Then apply the sections of the `BREAKING.md` file of each plugin for the versions that the upgrade passes. `references/upgrade-v8-to-v9-plugins.md`, Part 1, has the address of that file.
-3. **A failed build can wait if Step 4 applies.** The build at the end of a version step can fail inside one of these plugins, because the installed plugin version is made for an older Capacitor version. If the error names a file under `node_modules/@capawesome/`, `node_modules/@capawesome-team/`, `node_modules/@capacitor-firebase/` or `node_modules/@capacitor-mlkit/`, do not fix it there and do not update the plugin. Go on with the next version step and with Step 4. Fix every other build error first.
+3. **A failed build can wait if Step 4 applies.** The build at the end of a version step can fail inside one of these plugins, because the installed plugin version is made for an older Capacitor version. If the error names a file under `node_modules/@capawesome/`, `node_modules/@capawesome-team/`, `node_modules/@capacitor-firebase/` or `node_modules/@capacitor-mlkit/`, or a Swift package of one of these plugins, do not fix it there and do not update the plugin. Go on with the next version step and with Step 4. Fix every other build error first.
 4. **Test once, at the end.** If Step 4 applies, end the step 8 → 9 with `npx cap sync` and the compile of both platforms. Leave its runs on a device, its release build and its checks for the user to Step 5. The app is not complete before Step 4.
 
 **Do not run `npx cap migrate`.** Apply each upgrade by hand with the steps in the corresponding reference file, so that every change is visible and uses the version of its step.
@@ -119,13 +119,15 @@ Skip this step if Step 1 found that it does not apply.
 
 Follow the section "Procedure" of `references/upgrade-v8-to-v9-plugins.md`, Part 1 to Part 4. It installs the version of each plugin for Capacitor 9, applies the changes that hit many plugins, and then the breaking changes of each installed plugin from the file of its scope. Read only the blocks of the plugins that the app has.
 
-The official plugins (`@capacitor/*`) are part of Step 3. A plugin of another vendor has no file here. The reference file of each version step says how to find its version for the new Capacitor version.
+The official plugins (`@capacitor/*`) are part of Step 3. A plugin of another vendor has no file here. Find its version for the new Capacitor version in its documentation. The `capacitor-plugins` skill has a reference file for many plugins.
 
 If `package.json` names `@ionic/angular`, `@ionic/react`, `@ionic/vue` or `@ionic/core`, tell the user that the `ionic-app-upgrades` skill upgrades the Ionic Framework. A Capacitor upgrade does not need a new Ionic version. Run that skill only if the user wants it.
 
 ### Step 5: Final Verification
 
-After completing all upgrade steps, sync the project:
+After completing all upgrade steps, build the web code of the app first, for example with `npm run build`. The sync copies the result into the native projects, so a sync before this build would test the old code. A renamed option or a removed method of a plugin shows up in this build as a type error. Fix it before going on.
+
+Then sync the project:
 
 ```bash
 npx cap sync
@@ -160,15 +162,13 @@ npx cap run ios --list
 npx cap run ios --target <ios-target-id>
 ```
 
-If Step 4 ran, also do what Step 3 left for the end: the release build and the checks for the user of Step 10 in `references/upgrade-v8-to-v9.md`. The Android release build matters here, because the plugins now ship their own R8 rules:
+If Step 3 ran the step 8 → 9 and left its tests for the end, do them now: the release build and the checks for the user of Step 10 in `references/upgrade-v8-to-v9.md`. If Step 4 ran, build one Android release build in every case, because the plugins now ship their own R8 rules:
 
 ```bash
 (cd android && ./gradlew assembleRelease)
 ```
 
 If the release build is not set up for signing, tell the user to test a release build in their normal release process.
-
-Run the type check or the web build of the app, for example `npm run build`. A renamed option or a removed method of a plugin shows up there as a type error.
 
 Then give the user a summary:
 

@@ -25,15 +25,15 @@ This file upgrades the plugins of four npm scopes in an app from their version f
 
 ## Checks before the first change
 
-Do these checks before any file of the project changes. Each one can end the upgrade, and a stop in the middle would leave the app on Capacitor 9 with plugins that do not fit it.
+Do these checks before any file of the project changes. Do all four and tell the user every blocker at once. Each one can end the upgrade, and a stop in the middle would leave the app on Capacitor 9 with plugins that do not fit it.
 
 **1. Node.js.** If `package.json` names the `firebase` package and a `@capacitor-firebase/*` plugin, the upgrade installs version 13 of `firebase`, which needs Node.js 24.12 or later. Run `node --version`. If Node.js is older, stop and tell the user.
 
 **2. The iOS package manager.** Skip this check if the folder `ios/` does not exist. Read the section "CocoaPods" of this file. If the file `ios/App/Podfile` exists and `package.json` names a plugin of the table in that section, the app cannot be upgraded as it is. The version of such a plugin for Capacitor 9 supports Swift Package Manager only. Stop here and tell the user:
 
-- The iOS project must move from CocoaPods to Swift Package Manager first, as a step of its own. The `capacitor-app-spm-migration` skill does that. After the move and its commit, run this skill again.
+- The iOS project must move from CocoaPods to Swift Package Manager first, as a step of its own. The `capacitor-app-spm-migration` skill does that. After the move and its commit, run this skill again. If the app is on Capacitor 8 and `ios/App/App/Info.plist` has no key `UIApplicationSceneManifest`, apply `upgrade-v8-to-v8-5.md` before the move. Xcode 27 does not build an app without that change, so the move could not check its result.
 - If `package.json` also names a `@capacitor-mlkit/*` plugin, what the section "CocoaPods" says about Capacitor ML Kit plugins.
-- If the user does not want to leave CocoaPods, these plugins have no version for Capacitor 9. The app then stays on Capacitor 8, or the user removes these plugins.
+- If the user does not want to leave CocoaPods, these plugins have no version for Capacitor 9. The app then cannot move to Capacitor 9 with them. It keeps its current versions, or the user removes these plugins.
 
 Never start the upgrade to Capacitor 9 in a CocoaPods project that has one of these plugins.
 
@@ -51,13 +51,13 @@ Run every command from the project root.
 grep -nE '"@(capawesome|capawesome-team|capacitor-firebase|capacitor-mlkit)/' package.json
 ```
 
-Each line is one package with its installed version range. Read `plugin-versions.md`. Sort each package into one of these groups. Read a range without its leading `^` or `~`, so `^8.1.0` starts with `8`:
+Each line is one package with its installed version range. Read `plugin-versions.md`. Sort each package into one of these groups. Read a range without its leading `^` or `~`, so `^8.1.0` starts with `8`. For another kind of range, for example `*` or `latest`, read the installed version with `npm ls <package>` and sort by it:
 
 | The package | What to do |
 | --- | --- |
 | Is not in `plugin-versions.md`, for example `@capawesome/cli` | Not a plugin of this file. Leave it as it is. |
 | Has a version that starts with `file:`, `link:` or `workspace:` | A local package, for example the plugin of an example app. Leave it as it is. |
-| Has a range that starts with the value of the column "Capacitor 9" | Up to date. Leave it out of Part 2. Apply Parts 3 and 4 to it only if the user is not sure that its breaking changes were applied, or if the official upgrade raised it (see `SKILL.md`, Step 3). |
+| Has a range that starts with the value of the column "Capacitor 9" | Up to date. Leave it out of Part 2. Apply Parts 3 and 4 to it only if the user is not sure that its breaking changes were applied, or if it was raised without them: by rule 1 of Step 3 in `SKILL.md`, or by the `capacitor-app-spm-migration` skill. |
 | Has a range that starts with the value of the column "Capacitor 8" | Upgrade it. This is the case that this file covers. |
 | Has an older range | This file has the breaking changes from the version for Capacitor 8 on. Tell the user. Then open the `BREAKING.md` file of the plugin (see below). Apply its sections for the versions after the installed one, up to the version of the column "Capacitor 8". For example, for an installed `^7.0.0` and the column value `8`, apply only the section `## Version 8.x.x`. Then upgrade the plugin like one of the row above. If the file cannot be read, ask the user whether to go on without it. |
 
@@ -71,7 +71,7 @@ The `BREAKING.md` file of a plugin. `<name>` is the package name after the scope
 
 **If the user asked for certain plugins only**, upgrade only those. If one of them is a `@capacitor-firebase/*` plugin, upgrade all `@capacitor-firebase/*` plugins, because they must be on the same major version. Name the other plugins with an old version to the user.
 
-If no package is left to upgrade, tell the user and end the procedure.
+If no package is left for Part 2 and no package needs Parts 3 and 4, tell the user and end the procedure.
 
 Then open the file of each scope that the app uses (see the table at the top). In each file, read the intro and the Contents list, then only the blocks of the plugins to upgrade. A plugin in the list "Plugins without a breaking change of their own" at the end of a file has no block. It only needs the new version.
 
@@ -95,7 +95,7 @@ Example for an app with four plugins:
 npm install @capawesome/capacitor-live-update@9 @capawesome-team/capacitor-sqlite@0.6 @capacitor-firebase/app@9 @capacitor-firebase/messaging@9 firebase@13
 ```
 
-Never use `--force` or `--legacy-peer-deps`. Do not run `npx cap sync` yet. Step 5 of `SKILL.md` runs it once.
+Do not use `--force` or `--legacy-peer-deps` without the user's consent. Do not run `npx cap sync` yet. Step 5 of `SKILL.md` runs it after all changes.
 
 After the install, check that `package.json` holds the new ranges:
 
@@ -127,7 +127,7 @@ For each entry of a block:
 Three rules hold for every entry:
 
 - **Merge changes of the Capacitor configuration.** Some entries add a key under `experimental.ios.spm` in `capacitor.config.json` or `capacitor.config.ts`, for example `packageTraits`, `packageOptions` or `swiftToolsVersion`. If the key already exists, add only the line of the plugin to it. Never add a second key with the same name, because only one of them would count. Skip a line that is already there. If `swiftToolsVersion` already has a higher value than the entry asks for, keep it.
-- **The old `Podfile`.** Some entries ask which pods of the plugin the `Podfile` of the app named. A project that moved to Swift Package Manager no longer has that file. Read its last version from git. The first command prints the commit that removed the file. Put it into the second command:
+- **The old `Podfile`.** Some entries ask which pods of the plugin the `Podfile` of the app named. A project that moved to Swift Package Manager no longer has that file. Read its last version from git. If `git ls-files --error-unmatch ios/App/Podfile` succeeds, git still tracks the file, because the move is not committed yet. Then read it with `git show HEAD:ios/App/Podfile`. Otherwise the first command below prints the commit that removed the file. Put it into the second command:
 
   ```bash
   git log -1 --format=%H -- ios/App/Podfile
@@ -159,7 +159,7 @@ All other plugins still support both CocoaPods and Swift Package Manager.
 
 **Check.** The project uses CocoaPods if the file `ios/App/Podfile` exists. It uses Swift Package Manager if the file `ios/App/CapApp-SPM/Package.swift` exists.
 
-**The move is a step of its own.** This upgrade never changes the package manager of the iOS project. A CocoaPods project with one of the plugins of the table moves to Swift Package Manager first, with the `capacitor-app-spm-migration` skill, while the app is still on Capacitor 8. "Checks before the first change" stops the upgrade for such a project.
+**The move is a step of its own.** This upgrade never changes the package manager of the iOS project. A CocoaPods project with one of the plugins of the table moves to Swift Package Manager first, with the `capacitor-app-spm-migration` skill, before this upgrade starts. "Checks before the first change" stops the upgrade for such a project.
 
 **Capacitor ML Kit plugins in the same app.** The Capacitor ML Kit plugins keep their CocoaPods support, and CocoaPods stays the supported way to use them on iOS. Their version 9 also works in a project with Swift Package Manager, as an experimental feature: the plugin then loads ML Kit from an unofficial community package, which is not from Google and not from the authors of the plugin. An app that has both a Capacitor Firebase plugin in version 9 and a Capacitor ML Kit plugin must use Swift Package Manager, so it uses this experimental way. Tell the user this before the move.
 
@@ -283,7 +283,7 @@ The search is wide on purpose, so that it also finds a destructured result such 
 
 ## Error handling
 
-- **`npm install` stops with `ERESOLVE`:** read the package that the message names. If it is `@capacitor/core`, the app is not on Capacitor 9. If it is a package that a plugin needs next to it, for example `firebase`, Part 2 names its version. Add it to the command. Never use `--force` or `--legacy-peer-deps`.
+- **`npm install` stops with `ERESOLVE`:** read the package that the message names. If it is `@capacitor/core`, the app is not on Capacitor 9. If it is a package that a plugin needs next to it, for example `firebase`, Part 2 names its version. Add it to the command. Do not use `--force` or `--legacy-peer-deps` without the user's consent.
 - **`npm install` of a Premium SDK fails with `401`, `403` or "not found":** the registry or the license key is not set up. Use the table under "Install errors" in `references/premium-sdk-setup.md` of the `capacitor-plugins` skill. Never retry with another registry.
 - **npm answers that a version does not exist:** the plugin has no release for Capacitor 9 yet. Tell the user and leave that plugin on its version. Go on with the other plugins.
 - **The Android build fails in the `build.gradle` file of a plugin:** the app may still set a variable that the plugin replaced. See "Removed Gradle variables" and the block of the plugin that the error names.
