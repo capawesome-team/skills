@@ -1,6 +1,6 @@
 # Upgrade 8 → 9: Capacitor ML Kit plugins
 
-This file lists the breaking changes of the Capacitor ML Kit plugins between their version for Capacitor 8 and their version for Capacitor 9. Apply `upgrade-v8-to-v9.md` first. Then read only the blocks of the plugins that are in the app's `package.json`, and run every `grep` command from the project root.
+This file lists the breaking changes of the Capacitor ML Kit plugins between their version for Capacitor 8 and their version for Capacitor 9. Part 4 of the procedure in `upgrade-v8-to-v9-plugins.md` uses this file. Read only the blocks of the plugins that are in the app's `package.json`, and run every `grep` command from the project root.
 
 ## Contents
 
@@ -43,7 +43,7 @@ If `android/variables.gradle` sets one of these variables, the app keeps its own
 
 ### Android Gradle variables
 
-The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 - `listenableFutureVersion` (`com.google.guava:listenablefuture`)
 - `mlkitBarcodeScanningVersion` (`com.google.mlkit:barcode-scanning`)
@@ -78,7 +78,7 @@ More methods now reject with the error code `UNAVAILABLE` if the device cannot d
 - On Android and iOS, `enableTorch()`, `disableTorch()`, `toggleTorch()` and `isTorchEnabled()` reject during a scan if the camera has no torch. Before, the first three resolved without doing anything. `isTorchEnabled()` resolved with `enabled: false` on iOS and with a value that did not match the torch on Android.
 - On Web, `startScan(...)` rejects if the browser has no `getUserMedia()`.
 
-See "Error codes" in `upgrade-v8-to-v9.md`.
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 On Android, `isTorchAvailable()` now checks the camera of the active scan, as on iOS. Without an active scan, it resolves with `available: false`. Before, it told whether the device has a flash at all. The app must call it after `startScan(...)` has resolved.
 
@@ -96,7 +96,7 @@ Check each hit. Another plugin can export an object with the same name, so chang
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitDigitalInkRecognitionVersion` (`com.google.mlkit:digital-ink-recognition`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitDigitalInkRecognitionVersion` (`com.google.mlkit:digital-ink-recognition`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -110,7 +110,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `scanDocument(...)`, `isGoogleDocumentScannerModuleAvailable()` and `installGoogleDocumentScannerModule()` already rejected with `UNIMPLEMENTED`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -120,11 +120,11 @@ grep -rnE "DocumentScanner\.(addListener|removeAllListeners)\(" --include="*.ts"
 
 Check each hit. Another plugin can export an object with the same name, so change only the files that import `DocumentScanner` from `@capacitor-mlkit/document-scanner`. If the folder `ios` exists, make sure that each hit runs only on Android.
 
-The CocoaPods pod `CapacitorMlkitDocumentScanner` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitDocumentScanner` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitDocumentScannerVersion` (`com.google.android.gms:play-services-mlkit-document-scanner`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitDocumentScannerVersion` (`com.google.android.gms:play-services-mlkit-document-scanner`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/entity-extraction`
 
@@ -132,7 +132,7 @@ The plugin no longer reads `mlkitDocumentScannerVersion` (`com.google.android.gm
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitEntityExtractionVersion` (`com.google.mlkit:entity-extraction`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitEntityExtractionVersion` (`com.google.mlkit:entity-extraction`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -146,7 +146,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitFaceDetectionVersion` (`com.google.mlkit:face-detection`) and `playServicesMlkitFaceDetectionVersion` (`com.google.android.gms:play-services-mlkit-face-detection`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitFaceDetectionVersion` (`com.google.mlkit:face-detection`) and `playServicesMlkitFaceDetectionVersion` (`com.google.android.gms:play-services-mlkit-face-detection`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -160,15 +160,15 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `processImage(...)` already rejected with `UNIMPLEMENTED`. The app code needs no change.
 
-The CocoaPods pod `CapacitorMlkitFaceMeshDetection` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitFaceMeshDetection` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitFaceMeshDetectionVersion` (`com.google.mlkit:face-mesh-detection`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitFaceMeshDetectionVersion` (`com.google.mlkit:face-mesh-detection`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/genai-image-description`
 
@@ -176,7 +176,7 @@ The plugin no longer reads `mlkitFaceMeshDetectionVersion` (`com.google.mlkit:fa
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `checkFeatureStatus()`, `describeImage(...)` and `downloadFeature()` rejected with `UNAVAILABLE`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -193,11 +193,11 @@ If the folder `ios` exists, make sure that each hit runs only on Android. If the
 
 Do not change a check of `FeatureStatus.Unavailable`. It is a result of `checkFeatureStatus()`, not an error code.
 
-The CocoaPods pod `CapacitorMlkitGenaiImageDescription` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitGenaiImageDescription` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitGenaiImageDescriptionVersion` (`com.google.mlkit:genai-image-description`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitGenaiImageDescriptionVersion` (`com.google.mlkit:genai-image-description`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/genai-prompt`
 
@@ -205,7 +205,7 @@ The plugin no longer reads `mlkitGenaiImageDescriptionVersion` (`com.google.mlki
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `checkFeatureStatus()`, `downloadFeature()` and `generateContent(...)` rejected with `UNAVAILABLE`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -222,11 +222,11 @@ If the folder `ios` exists, make sure that each hit runs only on Android. If the
 
 Do not change a check of `FeatureStatus.Unavailable`. It is a result of `checkFeatureStatus()`, not an error code.
 
-The CocoaPods pod `CapacitorMlkitGenaiPrompt` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitGenaiPrompt` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitGenaiPromptVersion` (`com.google.mlkit:genai-prompt`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitGenaiPromptVersion` (`com.google.mlkit:genai-prompt`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/genai-proofreading`
 
@@ -234,7 +234,7 @@ The plugin no longer reads `mlkitGenaiPromptVersion` (`com.google.mlkit:genai-pr
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `checkFeatureStatus(...)`, `downloadFeature(...)` and `proofread(...)` rejected with `UNAVAILABLE`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -251,11 +251,11 @@ If the folder `ios` exists, make sure that each hit runs only on Android. If the
 
 Do not change a check of `FeatureStatus.Unavailable`. It is a result of `checkFeatureStatus(...)`, not an error code.
 
-The CocoaPods pod `CapacitorMlkitGenaiProofreading` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitGenaiProofreading` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitGenaiProofreadingVersion` (`com.google.mlkit:genai-proofreading`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitGenaiProofreadingVersion` (`com.google.mlkit:genai-proofreading`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/genai-rewriting`
 
@@ -263,7 +263,7 @@ The plugin no longer reads `mlkitGenaiProofreadingVersion` (`com.google.mlkit:ge
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `checkFeatureStatus(...)`, `downloadFeature(...)` and `rewrite(...)` rejected with `UNAVAILABLE`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -280,11 +280,11 @@ If the folder `ios` exists, make sure that each hit runs only on Android. If the
 
 Do not change a check of `FeatureStatus.Unavailable`. It is a result of `checkFeatureStatus(...)`, not an error code.
 
-The CocoaPods pod `CapacitorMlkitGenaiRewriting` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitGenaiRewriting` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitGenaiRewritingVersion` (`com.google.mlkit:genai-rewriting`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitGenaiRewritingVersion` (`com.google.mlkit:genai-rewriting`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/genai-speech-recognition`
 
@@ -292,7 +292,7 @@ The plugin no longer reads `mlkitGenaiRewritingVersion` (`com.google.mlkit:genai
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `checkFeatureStatus(...)`, `checkPermissions()`, `downloadFeature(...)`, `requestPermissions()`, `startRecognition(...)` and `stopRecognition()` rejected with `UNAVAILABLE`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -309,11 +309,11 @@ If the folder `ios` exists, make sure that each hit runs only on Android. If the
 
 Do not change a check of `FeatureStatus.Unavailable`. It is a result of `checkFeatureStatus(...)`, not an error code.
 
-The CocoaPods pod `CapacitorMlkitGenaiSpeechRecognition` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitGenaiSpeechRecognition` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android variables
 
-The plugin no longer reads `mlkitGenaiSpeechRecognitionVersion` (`com.google.mlkit:genai-speech-recognition`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitGenaiSpeechRecognitionVersion` (`com.google.mlkit:genai-speech-recognition`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 The `kotlinVersion` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it in `android/variables.gradle`.
 
@@ -323,7 +323,7 @@ The `kotlinVersion` variable is no longer used either, because the Android Gradl
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `checkFeatureStatus(...)`, `downloadFeature(...)` and `summarize(...)` rejected with `UNAVAILABLE`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -340,11 +340,11 @@ If the folder `ios` exists, make sure that each hit runs only on Android. If the
 
 Do not change a check of `FeatureStatus.Unavailable`. It is a result of `checkFeatureStatus(...)`, not an error code.
 
-The CocoaPods pod `CapacitorMlkitGenaiSummarization` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitGenaiSummarization` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitGenaiSummarizationVersion` (`com.google.mlkit:genai-summarization`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitGenaiSummarizationVersion` (`com.google.mlkit:genai-summarization`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/image-labeling`
 
@@ -352,7 +352,7 @@ The plugin no longer reads `mlkitGenaiSummarizationVersion` (`com.google.mlkit:g
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitImageLabelingVersion` (`com.google.mlkit:image-labeling`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitImageLabelingVersion` (`com.google.mlkit:image-labeling`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -366,7 +366,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitLanguageIdVersion` (`com.google.mlkit:language-id`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitLanguageIdVersion` (`com.google.mlkit:language-id`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -380,7 +380,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitObjectDetectionVersion` (`com.google.mlkit:object-detection`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitObjectDetectionVersion` (`com.google.mlkit:object-detection`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -394,7 +394,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitPoseDetectionVersion` (`com.google.mlkit:pose-detection`) and `mlkitPoseDetectionAccurateVersion` (`com.google.mlkit:pose-detection-accurate`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitPoseDetectionVersion` (`com.google.mlkit:pose-detection`) and `mlkitPoseDetectionAccurateVersion` (`com.google.mlkit:pose-detection-accurate`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -408,7 +408,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitSelfieSegmentationVersion` (`com.google.mlkit:segmentation-selfie`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitSelfieSegmentationVersion` (`com.google.mlkit:segmentation-selfie`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -422,7 +422,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitSmartReplyVersion` (`com.google.mlkit:smart-reply`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitSmartReplyVersion` (`com.google.mlkit:smart-reply`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 
@@ -436,7 +436,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### iOS support
 
-This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+This plugin is only available on Android and no longer ships any iOS code. On iOS, every method now rejects with the error code `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 Before, `processImage(...)`, `isGoogleSubjectSegmentationModuleAvailable()` and `installGoogleSubjectSegmentationModule()` already rejected with `UNIMPLEMENTED`. `addListener(...)` and `removeAllListeners()` resolved without doing anything. They now reject too.
 
@@ -446,11 +446,11 @@ grep -rnE "SubjectSegmentation\.(addListener|removeAllListeners)\(" --include="*
 
 If the folder `ios` exists, make sure that each hit runs only on Android.
 
-The CocoaPods pod `CapacitorMlkitSubjectSegmentation` is gone. Step 7 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
+The CocoaPods pod `CapacitorMlkitSubjectSegmentation` is gone. Step 5 of `SKILL.md` runs `npx cap sync`, which removes it from the iOS project.
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitSubjectSegmentationVersion` (`com.google.android.gms:play-services-mlkit-subject-segmentation`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitSubjectSegmentationVersion` (`com.google.android.gms:play-services-mlkit-subject-segmentation`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-mlkit/text-recognition`
 
@@ -458,7 +458,7 @@ The plugin no longer reads `mlkitSubjectSegmentationVersion` (`com.google.androi
 
 ### Android Gradle variables
 
-The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 - `mlkitTextRecognitionVersion` (`com.google.mlkit:text-recognition`)
 - `mlkitTextRecognitionChineseVersion` (`com.google.mlkit:text-recognition-chinese`)
@@ -478,7 +478,7 @@ This entry applies only if the folder `ios` exists and the file `ios/App/Podfile
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitTranslateVersion` (`com.google.mlkit:translate`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitTranslateVersion` (`com.google.mlkit:translate`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Swift Package Manager
 

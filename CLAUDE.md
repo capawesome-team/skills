@@ -48,7 +48,6 @@ Skills are executed by AI agents, not humans. Every instruction must be unambigu
 
 - `capacitor-app-upgrades` — upgrading a Capacitor **app** (covers all versions, routes to per-version reference files)
 - `capacitor-plugin-upgrades` — upgrading a Capacitor **plugin** (covers all versions, routes to per-version reference files)
-- `capawesome-<framework>-plugin-upgrades` — upgrading the Capawesome plugins that an app uses, one skill per framework (for example `capawesome-capacitor-plugin-upgrades`). The version in a reference file name is the major version of the framework. These skills work on an app, have no migration tool and apply every step by hand. `capacitor-app-upgrades` runs the skill of its framework after the Capacitor upgrade.
 - Other skills are named after the product/feature they cover
 
 ## Planning New Skills

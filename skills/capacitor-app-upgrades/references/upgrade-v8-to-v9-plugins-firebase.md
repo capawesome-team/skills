@@ -1,10 +1,10 @@
 # Upgrade 8 → 9: Capacitor Firebase plugins
 
-This file lists the breaking changes of the Capacitor Firebase plugins (`@capacitor-firebase/*`) between their version for Capacitor 8 and their version for Capacitor 9. Apply `upgrade-v8-to-v9.md` first. Then read only the blocks of the plugins that the `package.json` of the app lists. Run every search command from the project root.
+This file lists the breaking changes of the Capacitor Firebase plugins (`@capacitor-firebase/*`) between their version for Capacitor 8 and their version for Capacitor 9. Part 4 of the procedure in `upgrade-v8-to-v9-plugins.md` uses this file. Read only the blocks of the plugins that the `package.json` of the app lists. Run every search command from the project root.
 
 All eleven plugins move to version 9 together. On the Web they need `firebase@13`. On iOS they support Swift Package Manager only.
 
-**Firebase together with ML Kit on iOS:** An app that uses a Capacitor Firebase plugin in version 9 together with a Capacitor ML Kit plugin (`@capacitor-mlkit/*`) must use Swift Package Manager on iOS. ML Kit then loads from an experimental, unofficial community package. The app builds and runs without an extra step.
+**Firebase together with ML Kit on iOS:** An app that uses a Capacitor Firebase plugin in version 9 together with a Capacitor ML Kit plugin (`@capacitor-mlkit/*`) must use Swift Package Manager on iOS. ML Kit then loads from an experimental, unofficial community package. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ## Contents
 
@@ -26,15 +26,11 @@ All eleven plugins move to version 9 together. On the Web they need `firebase@13
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 If your `Podfile` has the `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport` pod, enable the `AnalyticsWithoutAdIdSupport` package trait instead, see [Disable IDFA collection](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/analytics#disable-idfa-collection). The `CapacitorFirebaseAnalytics/Analytics` pod needs no replacement.
 
-```bash
-grep -n "CapacitorFirebaseAnalytics/" ios/App/Podfile
-```
-
-If the file `ios/App/Podfile` no longer exists because the project already moved to Swift Package Manager, ask the user which of the two pods the app used.
+The project uses Swift Package Manager at this point, so the `Podfile` is gone. Read its last version from git with the two commands under "The old `Podfile`" in Part 4 of `upgrade-v8-to-v9-plugins.md`. If git never had the file, ask the user which of the two pods the app used. If the Capacitor configuration already has the `AnalyticsWithoutAdIdSupport` trait for this plugin, there is nothing to do.
 
 To enable the trait, add the following to `capacitor.config.json` (or `capacitor.config.ts`):
 
@@ -136,7 +132,7 @@ On Web, set all consent types with one call at the start of the page. Until the 
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseAnalyticsVersion` (`com.google.firebase:firebase-analytics`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseAnalyticsVersion` (`com.google.firebase:firebase-analytics`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/app`
 
@@ -144,7 +140,7 @@ The plugin no longer reads `firebaseAnalyticsVersion` (`com.google.firebase:fire
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -226,7 +222,7 @@ grep -rnE "FirebaseApp\.getOptions\(" --include="*.ts" --include="*.tsx" --inclu
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseCommonVersion` (`com.google.firebase:firebase-common`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseCommonVersion` (`com.google.firebase:firebase-common`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/app-check`
 
@@ -234,7 +230,7 @@ The plugin no longer reads `firebaseCommonVersion` (`com.google.firebase:firebas
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -351,7 +347,7 @@ An `initialize(...)` call that runs on the Web and has neither `siteKey` nor `pr
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseAppCheckPlayIntegrityVersion` (`com.google.firebase:firebase-appcheck-playintegrity`) and `firebaseAppCheckDebugVersion` (`com.google.firebase:firebase-appcheck-debug`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseAppCheckPlayIntegrityVersion` (`com.google.firebase:firebase-appcheck-playintegrity`) and `firebaseAppCheckDebugVersion` (`com.google.firebase:firebase-appcheck-debug`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/authentication`
 
@@ -359,7 +355,7 @@ The plugin no longer reads `firebaseAppCheckPlayIntegrityVersion` (`com.google.f
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 For each of the pods `CapacitorFirebaseAuthentication/Google` and `CapacitorFirebaseAuthentication/Facebook` in your `Podfile`, enable the package trait with the same name (`Google`, `Facebook`), see [Google and Facebook SDK with Swift Package Manager](#google-and-facebook-sdk-with-swift-package-manager). That entry finds the needed traits from the web code, so it also works when `ios/App/Podfile` no longer exists.
 
@@ -398,7 +394,7 @@ grep -nE "androidxCredentialsVersion|androidxCredentialsPlayServicesAuthVersion"
 
 For a hit with another value, tell the user which version the app sets.
 
-Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` in `android/app/build.gradle` with a constraint, as "Removed Gradle variables" in `upgrade-v8-to-v9.md` shows.
+Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` in `android/app/build.gradle` with a constraint, as "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md` shows.
 
 Version `1.6.0` of the `androidx.credentials:credentials` library adds the `USE_BIOMETRIC` and `USE_FINGERPRINT` permissions to the manifest of your app. This affects apps that set the `rgcfaIncludeGoogle` variable. Android grants both permissions without a prompt.
 
@@ -737,7 +733,7 @@ Then add the import and the call to `ios/App/App/App.swift`:
 
 ### Android Gradle variables
 
-The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 - `firebaseAuthVersion` (`com.google.firebase:firebase-auth`)
 - `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`)
@@ -751,7 +747,7 @@ The plugin no longer reads these variables. See "Removed Gradle variables" in `u
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 The run script for the dSYM upload is different with Swift Package Manager. Replace the script and its input files in your Xcode project, see [dSYM Upload](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/crashlytics#dsym-upload).
 
@@ -823,7 +819,7 @@ This affects apps that run on Android 17 or newer and have not turned automatic 
 
 The plugin now uses version `21.1.1` of the `firebase-crashlytics` library. From version `21.1.0` on, the Crashlytics SDK can upload a heap dump after your app ran out of memory or was ended by the memory limiter. It only does this if the settings that the SDK fetches from the Crashlytics server turn heap dump collection on. A heap dump is a copy of the memory of your app and can contain user data. The SDK does not upload it on a metered network, and not while data collection is turned off with `setEnabled(...)`.
 
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK. To stay on a version without heap dump uploads, set version `21.0.1` of `com.google.firebase:firebase-crashlytics` in `android/app/build.gradle` with a constraint, as "Removed Gradle variables" in `upgrade-v8-to-v9.md` shows. That version does not have the crash fixes of version `21.1.1`.
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK. To stay on a version without heap dump uploads, set version `21.0.1` of `com.google.firebase:firebase-crashlytics` in `android/app/build.gradle` with a constraint, as "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md` shows. That version does not have the crash fixes of version `21.1.1`.
 
 Nothing to change by default. Tell the user about this entry and ask whether the app must stay on version `21.0.1`.
 
@@ -884,7 +880,7 @@ const log = async (message: string) => {
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseCrashlyticsVersion` (`com.google.firebase:firebase-crashlytics`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseCrashlyticsVersion` (`com.google.firebase:firebase-crashlytics`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/firestore`
 
@@ -892,7 +888,7 @@ The plugin no longer reads `firebaseCrashlyticsVersion` (`com.google.firebase:fi
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -991,7 +987,7 @@ On all platforms, a value under `1048576` (1 MB) is now rejected with the messag
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseFirestoreVersion` (`com.google.firebase:firebase-firestore`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseFirestoreVersion` (`com.google.firebase:firebase-firestore`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/functions`
 
@@ -999,7 +995,7 @@ The plugin no longer reads `firebaseFirestoreVersion` (`com.google.firebase:fire
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -1061,7 +1057,7 @@ grep -rnE "FirebaseFunctions\.(callByName|callByUrl)[<(]" --include="*.ts" --inc
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseFunctionsVersion` (`com.google.firebase:firebase-functions`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseFunctionsVersion` (`com.google.firebase:firebase-functions`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/messaging`
 
@@ -1069,7 +1065,7 @@ The plugin no longer reads `firebaseFunctionsVersion` (`com.google.firebase:fire
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -1161,7 +1157,7 @@ Without this change, the `notificationReceived` listener is no longer called for
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseMessagingVersion` (`com.google.firebase:firebase-messaging`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseMessagingVersion` (`com.google.firebase:firebase-messaging`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/performance`
 
@@ -1169,7 +1165,7 @@ The plugin no longer reads `firebaseMessagingVersion` (`com.google.firebase:fire
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -1259,7 +1255,7 @@ grep -rnE "FirebasePerformance\.getAttribute\(" --include="*.ts" --include="*.ts
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebasePerfVersion` (`com.google.firebase:firebase-perf`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebasePerfVersion` (`com.google.firebase:firebase-perf`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/remote-config`
 
@@ -1267,7 +1263,7 @@ The plugin no longer reads `firebasePerfVersion` (`com.google.firebase:firebase-
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -1355,7 +1351,7 @@ grep -rnE "FirebaseRemoteConfig\.(fetchConfig|setSettings)\(" --include="*.ts" -
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseConfigVersion` (`com.google.firebase:firebase-config`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseConfigVersion` (`com.google.firebase:firebase-config`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capacitor-firebase/storage`
 
@@ -1363,7 +1359,7 @@ The plugin no longer reads `firebaseConfigVersion` (`com.google.firebase:firebas
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `symlink` package option
 
@@ -1440,7 +1436,7 @@ grep -rnE "FirebaseStorage\.getMetadata\(|metadataGeneration|\.generation" --inc
 
 ### Android Gradle variables
 
-The plugin no longer reads `firebaseStorageVersion` (`com.google.firebase:firebase-storage`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `firebaseStorageVersion` (`com.google.firebase:firebase-storage`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## Plugins without a breaking change of their own
 

@@ -1,8 +1,8 @@
 # Upgrade 8 → 9: Premium SDKs
 
-This file lists the breaking changes of the Premium SDKs (`@capawesome-team/*`) between their version for Capacitor 8 and their version for Capacitor 9. Apply `upgrade-v8-to-v9.md` first. Then read only the blocks of the plugins that the `package.json` of the app lists. Run every search command from the project root.
+This file lists the breaking changes of the Premium SDKs (`@capawesome-team/*`) between their version for Capacitor 8 and their version for Capacitor 9. Part 4 of the procedure in `upgrade-v8-to-v9-plugins.md` uses this file. Read only the blocks of the plugins that the `package.json` of the app lists. Run every search command from the project root.
 
-A `@capawesome-team/*` package that has no block here and is not in the list at the end of this file is in `upgrade-v8-to-v9-capawesome.md`.
+A `@capawesome-team/*` package that has no block here and is not in the list at the end of this file is in `upgrade-v8-to-v9-plugins-capawesome.md`.
 
 ## Contents
 
@@ -46,7 +46,7 @@ A `@capawesome-team/*` package that has no block here and is not in the list at 
 
 `getMeasurement()`, `startMeasurementUpdates()`, `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()` now reject with the error code `UNAVAILABLE` if the device has no accelerometer, or on the Web if the browser does not support it. Before, on Android and iOS, the first three rejected with an error message and no error code, `stopMeasurementUpdates()` resolved on Android, and `checkPermissions()` and `requestPermissions()` returned `granted`. On the Web, the first three already rejected with `UNAVAILABLE`, and `checkPermissions()` and `requestPermissions()` asked the browser for the permission state, which fails with a browser error in most of these browsers. Use `isAvailable()` to check for the accelerometer before you call them.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Accelerometer\.(getMeasurement|startMeasurementUpdates|stopMeasurementUpdates|checkPermissions|requestPermissions)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -68,7 +68,7 @@ grep -n "ACCESS_COARSE_LOCATION" android/app/src/main/AndroidManifest.xml
 
 ### Android Gradle variables
 
-The plugin no longer reads `adsMobileSdkVersion` (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) and `userMessagingPlatformVersion` (`com.google.android.ump:user-messaging-platform`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `adsMobileSdkVersion` (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) and `userMessagingPlatformVersion` (`com.google.android.ump:user-messaging-platform`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome-team/capacitor-audio-player`
 
@@ -151,7 +151,7 @@ On iOS, the `recordingStopped` event is no longer emitted when the recording is 
 
 On Web, `cancelRecording()`, `checkPermissions()`, `getRecordingStatus()`, `pauseRecording()`, `requestPermissions()`, `resumeRecording()`, `startRecording(...)` and `stopRecording()` now reject with `UNAVAILABLE` when the browser cannot record audio. Before, `checkPermissions()` resolved with the state of the permission query or with `denied`, `requestPermissions()` resolved with `denied`, `startRecording(...)` rejected with a browser error and the other methods resolved or rejected without a code. If your app handles these cases, check for `UNAVAILABLE` instead.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "AudioRecorder\.(cancelRecording|checkPermissions|getRecordingStatus|pauseRecording|requestPermissions|resumeRecording|startRecording|stopRecording)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -163,7 +163,7 @@ grep -rnE "AudioRecorder\.(cancelRecording|checkPermissions|getRecordingStatus|p
 
 ### Android Gradle variables
 
-The plugin no longer reads `playServicesLocationVersion` (`com.google.android.gms:play-services-location`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `playServicesLocationVersion` (`com.google.android.gms:play-services-location`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome-team/capacitor-barcode-scanner`
 
@@ -198,7 +198,7 @@ grep -rnE "data\??\.code" --include="*.ts" --include="*.tsx" --include="*.js" --
 
 ### Android Gradle variables
 
-The plugin no longer reads `mlkitBarcodeScanningVersion` (`com.google.mlkit:barcode-scanning`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mlkitBarcodeScanningVersion` (`com.google.mlkit:barcode-scanning`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Camera not available
 
@@ -211,7 +211,7 @@ These methods now reject with the error code `UNAVAILABLE` if they cannot work o
 
 Use `isAvailable()` and `getAvailableCameras()` to check before you call them.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls and the checks for the old error codes:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls and the checks for the old error codes:
 
 ```bash
 grep -rnE "BarcodeScanner\.(scan|startScan|setTorchEnabled|checkPermissions|requestPermissions|getZoomRatioRange|pauseScan|resumeScan|setScanFrame|setZoomRatio|stopScan)\(|SCAN_FAILED|NOT_SCANNING|ErrorCode\.(ScanFailed|NotScanning)" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -227,7 +227,7 @@ grep -rnE "BarcodeScanner\.(scan|startScan|setTorchEnabled|checkPermissions|requ
 
 `getMeasurement()`, `startMeasurementUpdates()`, `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()` now reject with the error code `UNAVAILABLE` if the device has no barometer. Before, `stopMeasurementUpdates()` resolved, `checkPermissions()` resolved on iOS, and the other methods rejected with an error message and no error code. Use `isAvailable()` to check for the barometer before you call them.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Barometer\.(getMeasurement|startMeasurementUpdates|stopMeasurementUpdates|checkPermissions|requestPermissions)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -287,7 +287,7 @@ On Android, all methods except `isAvailable()` and `isExtendedAdvertisingAvailab
 
 On Android, `startScan(...)` now rejects with an error message and no error code if Bluetooth is turned off. Before, it resolved without starting a scan.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "BluetoothLowEnergy\.[a-zA-Z]+\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -347,7 +347,7 @@ try {
 
 ### Android Gradle variables
 
-The plugin no longer reads `playServicesMlkitDocumentScannerVersion` (`com.google.android.gms:play-services-mlkit-document-scanner`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `playServicesMlkitDocumentScannerVersion` (`com.google.android.gms:play-services-mlkit-document-scanner`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `isAvailable()`
 
@@ -361,7 +361,7 @@ grep -rnE "DocumentScanner\.isAvailable\(" --include="*.ts" --include="*.tsx" --
 
 On iOS, `scanDocument(...)` now rejects with the error code `UNAVAILABLE` if the device cannot scan documents. Before, it rejected with an error message and no error code. Handle `UNAVAILABLE` where you handle the other errors of `scanDocument(...)`.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "DocumentScanner\.scanDocument\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -401,7 +401,7 @@ grep -rnE "FileManager\.(getFileChecksum|getPersistedDirectories|persistDirector
 
 On Web, the following methods now reject with `UNAVAILABLE` when the browser does not support the origin private file system: `appendFile(...)`, `clearCache()`, `clearDirectory(...)`, `copyDirectory(...)`, `copyFile(...)`, `createDirectory(...)`, `deleteDirectory(...)`, `deleteFile(...)`, `exists(...)`, `getAppStorageInfo()`, `getDirectorySize(...)`, `getMetadata(...)`, `moveDirectory(...)`, `moveFile(...)`, `readDirectory(...)`, `readFile(...)`, `readFileAsBlob(...)`, `truncateFile(...)` and `writeFile(...)`. `getAppStorageInfo()` and `getDeviceStorageInfo()` also reject with `UNAVAILABLE` when the browser cannot estimate the storage. Before, these methods rejected with a browser error. If your app handles this case, check for `UNAVAILABLE` instead.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "FileManager\.(appendFile|clearCache|clearDirectory|copyDirectory|copyFile|createDirectory|deleteDirectory|deleteFile|exists|getAppStorageInfo|getDeviceStorageInfo|getDirectorySize|getMetadata|moveDirectory|moveFile|readDirectory|readFile|readFileAsBlob|truncateFile|writeFile)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -432,7 +432,7 @@ grep -rnE "data\??\.code" --include="*.ts" --include="*.tsx" --include="*.js" --
 
 ### Android Gradle variables
 
-The plugin no longer reads `okhttpVersion` (`com.squareup.okhttp3:okhttp`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `okhttpVersion` (`com.squareup.okhttp3:okhttp`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Error code
 
@@ -440,7 +440,7 @@ On Web, the following methods now reject with `UNIMPLEMENTED` instead of `UNAVAI
 
 On Web, `setConfig(...)` now rejects with `UNIMPLEMENTED`. Before, it resolved without doing anything. Call it on Android and iOS only.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "FileTransfer\.(pauseTransferById|resumeTransferById|startDownload|startUpload|setConfig)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -459,7 +459,7 @@ grep -rnE "FileTransfer\.(pauseTransferById|resumeTransferById|startDownload|sta
 
 On Android, `geocode(...)` and `geodecode(...)` now reject with the error code `UNAVAILABLE` if the device has no geocoder service. Before, they rejected with an error message and no error code. This plugin has no `isAvailable()` method, so handle `UNAVAILABLE` where you call these methods.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Geocoder\.(geocode|geodecode)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -483,7 +483,7 @@ No hit means that the app uses the new default. For a hit, tell the user which v
 
 ### Android Gradle variables
 
-The plugin no longer reads `playServicesLocationVersion` (`com.google.android.gms:play-services-location`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `playServicesLocationVersion` (`com.google.android.gms:play-services-location`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `notifications` option
 
@@ -551,7 +551,7 @@ On Android 11 and older, every upload now displays a system notification for its
 
 ### Android variables
 
-The plugin no longer reads the `kotlinVersion` variable, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it in `android/variables.gradle`. See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads the `kotlinVersion` variable, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it in `android/variables.gradle`. See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `isAvailable()`
 
@@ -565,7 +565,7 @@ grep -rnE "Health\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="
 
 On Android, `installHealthConnect()` now rejects with `UNAVAILABLE` on Android 8, which Health Connect does not support. Before, it opened the Play Store and resolved. Check `isAvailable()` before you call this method.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Health\.installHealthConnect\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -579,13 +579,13 @@ grep -rnE "Health\.installHealthConnect\(" --include="*.ts" --include="*.tsx" --
 
 The plugin no longer reads the `kotlinVersion` variable, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it in `android/variables.gradle`.
 
-The plugin no longer reads `mlkitGenaiPromptVersion` (`com.google.mlkit:genai-prompt`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md` for both variables.
+The plugin no longer reads `mlkitGenaiPromptVersion` (`com.google.mlkit:genai-prompt`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md` for both variables.
 
 ### Error code
 
 On iOS, on a device that cannot run the model, `generateText(...)` and `streamText(...)` now reject with `UNAVAILABLE` instead of `MODEL_NOT_AVAILABLE`. `cancelGeneration(...)`, `createChat(...)` and `deleteChat(...)` also reject with `UNAVAILABLE` on such a device, where they resolved before. On iOS, `MODEL_NOT_AVAILABLE` now only means that the model is not ready yet. If your app checks for `MODEL_NOT_AVAILABLE` to detect an unsupported iOS device, check for `UNAVAILABLE` instead. `getAvailability()` still resolves with the `device-not-eligible` status.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls and the checks for the old error code:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls and the checks for the old error code:
 
 ```bash
 grep -rnE "Llm\.(generateText|streamText|cancelGeneration|createChat|deleteChat)\(|MODEL_NOT_AVAILABLE|ErrorCode\.ModelNotAvailable" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -622,7 +622,7 @@ On Android, the `setCameraActive(...)` and `setMicrophoneActive(...)` methods no
 
 On Web, the `setCameraActive(...)` and `setMicrophoneActive(...)` methods now reject with `UNAVAILABLE` when the browser does not support them. Before, they rejected with a browser error. If your app handles this case, check for `UNAVAILABLE` instead.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "MediaSession\.(setSeekOffset|setCameraActive|setMicrophoneActive)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -654,7 +654,7 @@ Methods that need the NFC hardware now reject with the error code `UNAVAILABLE` 
 
 On Android, `getAntennaInfo()` also rejects with `UNAVAILABLE` below Android 14. `isAvailable()` does not show this case. Your app can check the Android version itself. Before, it rejected with an error message and no error code.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls and the listeners for `scanSessionError`:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls and the listeners for `scanSessionError`:
 
 ```bash
 grep -rnE "Nfc\.[a-zA-Z]+\(|scanSessionError" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -681,11 +681,11 @@ grep -rnE "data\??\.code" --include="*.ts" --include="*.tsx" --include="*.js" --
 
 ### Android Gradle variables
 
-The plugin no longer reads `appAuthVersion` (`net.openid:appauth`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `appAuthVersion` (`net.openid:appauth`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `postLogoutRedirectUrl` is required
 
@@ -737,7 +737,7 @@ On iOS, `isAvailable()` no longer rejects if the `NSMotionUsageDescription` key 
 
 On the Web, `checkPermissions()` and `requestPermissions()` now reject with the error code `UNIMPLEMENTED`. Before, they returned `denied`.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Pedometer\.[a-zA-Z]+\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -753,7 +753,7 @@ On Android, the Google Play Billing Library has been updated to version `9.1.0`.
 
 ### Android Gradle variables
 
-The plugin no longer reads `googlePlayBillingVersion` (`com.android.billingclient:billing`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `googlePlayBillingVersion` (`com.android.billingclient:billing`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome-team/capacitor-secure-preferences`
 
@@ -857,7 +857,7 @@ If your app handles these cases, check for `UNAVAILABLE`. Call `isAvailable()` f
 
 On iOS, `isAvailable()` no longer rejects when the `NSSpeechRecognitionUsageDescription` or `NSMicrophoneUsageDescription` key is missing in the `Info.plist` file. Add both keys before you call the other methods.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "SpeechRecognition\.(checkPermissions|getLanguages|isListening|requestPermissions|startListening|stopListening|getOnDeviceLanguages|downloadOnDeviceLanguage)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -871,7 +871,7 @@ grep -rnE "SpeechRecognition\.(checkPermissions|getLanguages|isListening|request
 
 On Web, `pause()` and `resume()` now reject with `UNAVAILABLE` when the browser does not support speech synthesis. Before, they rejected with a browser error. If your app handles this case, check for `UNAVAILABLE` instead.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "SpeechSynthesis\.(pause|resume)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -883,21 +883,17 @@ grep -rnE "SpeechSynthesis\.(pause|resume)\(" --include="*.ts" --include="*.tsx"
 
 ### Android Gradle variables
 
-The plugin no longer reads `netZeteticSqlcipherVersion` (`net.zetetic:sqlcipher-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `netZeteticSqlcipherVersion` (`net.zetetic:sqlcipher-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 The `CapawesomeTeamCapacitorSqlite/Plain` and `CapawesomeTeamCapacitorSqlite/SQLCipher` pods no longer exist. With Swift Package Manager, the plugin uses the system SQLite by default. So the `Plain` pod needs no replacement. If you used the `SQLCipher` pod, enable the `SQLCipher` package trait instead.
 
-Find out which pod the app used:
+Find out which pod the app used. The project uses Swift Package Manager at this point, so the `Podfile` is gone. Read its last version from git with the two commands under "The old `Podfile`" in Part 4 of `upgrade-v8-to-v9-plugins.md`. If the Capacitor configuration already has the `SQLCipher` trait for this plugin, there is nothing to do.
 
-```bash
-grep -n "CapawesomeTeamCapacitorSqlite/" ios/App/Podfile
-```
-
-If the file `ios/App/Podfile` no longer exists, search the web code instead. An app that passes an `encryptionKey` to `open(...)` uses encryption and needs the trait:
+If git never had the file, search the web code instead. An app that passes an `encryptionKey` to `open(...)` uses encryption and needs the trait:
 
 ```bash
 grep -rnE "encryptionKey|changeEncryptionKey" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -962,7 +958,7 @@ grep -n "jitpack.io" android/build.gradle
 
 The version of the library is set by the `androidxSqliteVersion` variable.
 
-Existing database files can still be opened, and the `androidExtensions` option of `open(...)` still loads your extension libraries. The following has changed for an app that had the old variable set. Add this list to the list "test by hand" of `SKILL.md`, also when the rename above was the only code change:
+Existing database files can still be opened, and the `androidExtensions` option of `open(...)` still loads your extension libraries. The following has changed for an app that had the old variable set. Add this list to the list "test by hand" of the procedure, also when the rename above was the only code change:
 
 - The SQLite version goes from `3.49.0` to `3.50.1`.
 - The `LOCALIZED` collation is no longer available, and new databases no longer get an `android_metadata` table.
@@ -1070,7 +1066,7 @@ This applies to vaults created with version 0.3.0 or later. To apply it to an ol
 
 ### Android Gradle variables
 
-The plugin no longer reads `playServicesWearableVersion` (`com.google.android.gms:play-services-wearable`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `playServicesWearableVersion` (`com.google.android.gms:play-services-wearable`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome-team/capacitor-wifi`
 
@@ -1080,7 +1076,7 @@ The plugin no longer reads `playServicesWearableVersion` (`com.google.android.gm
 
 On Android, all methods now reject with the error code `UNAVAILABLE` if the device has no Wi-Fi. Before, `checkPermissions()` and `requestPermissions()` resolved, and the other methods rejected with an error message and no error code. This plugin has no `isAvailable()` method, so handle `UNAVAILABLE` where you call these methods.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Wifi\.[a-zA-Z]+\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1092,13 +1088,13 @@ grep -rnE "Wifi\.[a-zA-Z]+\(" --include="*.ts" --include="*.tsx" --include="*.js
 
 ### Android Gradle variables
 
-The plugin no longer reads `zip4jVersion` (`net.lingala.zip4j:zip4j`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `zip4jVersion` (`net.lingala.zip4j:zip4j`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Error code
 
 On Web, `zip(...)` and `unzip(...)` now reject with `UNIMPLEMENTED`. Before, they rejected without a code. If your app catches this error on Web, you can check for `UNIMPLEMENTED`.
 
-See "Error codes" in `upgrade-v8-to-v9.md`. The search finds the calls:
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
 ```bash
 grep -rnE "Zip\.(zip|unzip)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .

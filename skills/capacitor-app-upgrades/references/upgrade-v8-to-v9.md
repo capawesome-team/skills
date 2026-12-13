@@ -40,7 +40,7 @@ Both packages must show a version that starts with `9.`.
 
 Update the Capacitor plugins as well (see Step 9).
 
-If an `npm i` command fails with `ERESOLVE`, an installed plugin does not allow `@capacitor/core` 9 in its peer dependencies. Find the version of that plugin for Capacitor 9 (Step 9) and add it to the same command, for example `npm i @capacitor/core@9 @capacitor/android@9 @capacitor/ios@9 <plugin>@<version>`. If no such version exists, stop and tell the user which plugin blocks the upgrade. Do not use `--force` or `--legacy-peer-deps` without the user's consent.
+If an `npm i` command fails with `ERESOLVE`, an installed plugin does not allow `@capacitor/core` 9 in its peer dependencies. Find the version of that plugin for Capacitor 9 (Step 9, or `plugin-versions.md` for a plugin of the scopes `@capawesome`, `@capawesome-team`, `@capacitor-firebase` and `@capacitor-mlkit`) and add it to the same command, for example `npm i @capacitor/core@9 @capacitor/android@9 @capacitor/ios@9 <plugin>@<version>`. If no such version exists, stop and tell the user which plugin blocks the upgrade. Do not use `--force` or `--legacy-peer-deps` without the user's consent.
 
 ## Step 3: Update Android Project Variables
 
@@ -803,7 +803,7 @@ These official plugins have their own version numbers and no major version `9`. 
 
 If `npm i <package>@9` fails with `ETARGET` for a package that is not in the table, list the versions with `npm view <package> versions` and read the peer dependency of a version with `npm view <package>@<version> peerDependencies`. Install the version that the plugin documentation names for Capacitor 9. If the documentation does not name one, pick the newest version whose `@capacitor/core` peer dependency allows version 9 and name the exact version in the command, for example `npm i <package>@<version>`. If it is not clear which version is built for Capacitor 9, ask the user.
 
-For plugins from other sources, read the plugin documentation for the version that supports Capacitor 9. The `capacitor-plugins` skill has a reference file for many plugins. To see which Capacitor versions the newest release of a plugin allows, run `npm view <package> peerDependencies`. If a plugin has no release for Capacitor 9 yet, tell the user which plugin it is. Leave the plugins of the scopes `@capawesome`, `@capawesome-team`, `@capacitor-firebase` and `@capacitor-mlkit` as they are in this step. The `capawesome-capacitor-plugin-upgrades` skill upgrades them after this skill, with their breaking changes.
+For plugins from other sources, read the plugin documentation for the version that supports Capacitor 9. The `capacitor-plugins` skill has a reference file for many plugins. To see which Capacitor versions the newest release of a plugin allows, run `npm view <package> peerDependencies`. If a plugin has no release for Capacitor 9 yet, tell the user which plugin it is. Leave the plugins of the scopes `@capawesome`, `@capawesome-team`, `@capacitor-firebase` and `@capacitor-mlkit` as they are in this step. Step 4 of `SKILL.md` upgrades them with `upgrade-v8-to-v9-plugins.md`, which has their breaking changes.
 
 ### Official Plugin Breaking Changes
 
@@ -866,7 +866,7 @@ npm install
 npx cap sync
 ```
 
-`npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9). For a plugin of the four scopes that Step 9 leaves alone, the warning goes away when `capawesome-capacitor-plugin-upgrades` has run.
+`npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9). For a plugin of the four scopes that Step 9 leaves alone, the warning goes away after Step 4 of `SKILL.md`.
 
 If the folder `android/` exists, regenerate the Gradle wrapper JAR and the wrapper scripts for the version from Step 4c. Run the command from the project root. The parentheses run it in a subshell, so the shell stays in the project root:
 
@@ -906,8 +906,8 @@ Confirm these points on iOS. Ask the user to check the ones that need a person:
 * If Xcode fails to resolve the Swift packages, run `npm install` and `npx cap sync ios` first. If it still fails, reset the package caches as described in the [SPM troubleshooting section](https://capacitorjs.com/docs/v9/ios/spm#troubleshooting).
 * If links no longer reach the app on iOS, `SceneDelegate.swift` still implements `scene(_:openURLContexts:)` or `scene(_:continue:)`. Remove both methods (Step 7c).
 * If the Gradle build fails with `Could not get unknown property 'cdvPluginPostBuildExtras'`, the fixed Cordova references are still in place (Step 4k).
-* If the Gradle build fails with a duplicate plugin or duplicate class error, a `build.gradle` file still applies `kotlin-android` or depends on an old `core-ktx` (Steps 4i and 4j). The file can belong to an old plugin in `node_modules`. In that case update the plugin.
-* If the Gradle build fails at configuration time with an error about `proguard-android.txt` or `jcenter()`, apply Steps 4f and 4j. The file can belong to an old plugin in `node_modules`. In that case update the plugin.
+* If the Gradle build fails with a duplicate plugin or duplicate class error, a `build.gradle` file still applies `kotlin-android` or depends on an old `core-ktx` (Steps 4i and 4j). The file can belong to an old plugin in `node_modules`. In that case update the plugin. A plugin of the four scopes that Step 9 leaves alone is updated in Step 4 of `SKILL.md`.
+* If the Gradle build fails at configuration time with an error about `proguard-android.txt` or `jcenter()`, apply Steps 4f and 4j. The file can belong to an old plugin in `node_modules`. In that case update the plugin. A plugin of the four scopes that Step 9 leaves alone is updated in Step 4 of `SKILL.md`.
 * If the user ran the AGP Upgrade Assistant of Android Studio and the Gradle build fails after it, the assistant wrote flags into `android/gradle.properties`. Remove them (Step 4d).
 * If a feature works in the debug build and fails in the Android release build, R8 removed code that is still in use. See [Using R8](https://capacitorjs.com/docs/v9/android/troubleshooting#using-r8), or set `minifyEnabled false` (Step 4g).
 * If the web view on Android 17 shows `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING` during live reload, start the app with `npx cap run android --url <dev-server-url> --target <android-target-id>`. The CLI then grants the local network permission with `adb`. See [Live Reload on Android 17](https://capacitorjs.com/docs/v9/guides/live-reload#live-reload-on-android-17).

@@ -1,6 +1,6 @@
 ---
 name: capacitor-plugin-upgrades
-description: "Guides the agent through upgrading a Capacitor plugin to a newer major version. Supports upgrades from Capacitor 4 through 9, including multi-version jumps. Covers automated upgrade via official migration tools, Android SDK targets, Gradle configuration, Java/Kotlin versions, iOS deployment targets, the Swift Package Manager dependency, removed native APIs, the iOS UIScene lifecycle audit for Capacitor 8.5, and manual step-by-step fallback for each version. Do not use for app project upgrade, for the plugins that an app depends on (use capawesome-capacitor-plugin-upgrades), or non-Capacitor plugin frameworks."
+description: "Guides the agent through upgrading a Capacitor plugin to a newer major version. Supports upgrades from Capacitor 4 through 9, including multi-version jumps. Covers automated upgrade via official migration tools, Android SDK targets, Gradle configuration, Java/Kotlin versions, iOS deployment targets, the Swift Package Manager dependency, removed native APIs, the iOS UIScene lifecycle audit for Capacitor 8.5, and manual step-by-step fallback for each version. Do not use for app project upgrade, for the plugins that an app depends on (use capacitor-app-upgrades), or non-Capacitor plugin frameworks."
 license: MIT
 compatibility: "Requires Node.js and npm; the minimum Node.js version depends on the target Capacitor version."
 metadata:

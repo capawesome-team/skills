@@ -179,7 +179,7 @@ Migrate my app from Capgo to Capawesome Cloud.
 | [`capacitor-app-creation`](./skills/capacitor-app-creation/) | Create a new Capacitor app from scratch with platform setup and optional integrations. |
 | [`capacitor-app-development`](./skills/capacitor-app-development/) | General Capacitor app development — core concepts, CLI usage, app configuration, troubleshooting, and best practices. |
 | [`capacitor-app-spm-migration`](./skills/capacitor-app-spm-migration/) | Migrate a Capacitor app's iOS dependency management from CocoaPods to Swift Package Manager (SPM). |
-| [`capacitor-app-upgrades`](./skills/capacitor-app-upgrades/) | Upgrade a Capacitor app to a newer major version. |
+| [`capacitor-app-upgrades`](./skills/capacitor-app-upgrades/) | Upgrade a Capacitor app to a newer major version, together with its Capawesome, Firebase, and ML Kit plugins. |
 | [`capacitor-expert`](./skills/capacitor-expert/) | Comprehensive Capacitor expert reference — core concepts, CLI, plugins, framework integration, best practices, and Capawesome Cloud. |
 | [`capacitor-in-app-purchases`](./skills/capacitor-in-app-purchases/) | Set up in-app purchases and subscriptions in Capacitor apps. |
 | [`capacitor-mcp`](./skills/capacitor-mcp/) | Connect an MCP client to the hosted Capacitor MCP Server for the current Capacitor documentation and plugin list. |
@@ -196,7 +196,6 @@ Migrate my app from Capgo to Capawesome Cloud.
 
 | Skill | Description |
 | ----- | ----------- |
-| [`capawesome-capacitor-plugin-upgrades`](./skills/capawesome-capacitor-plugin-upgrades/) | Upgrade the Capawesome plugins, Premium SDKs, Capacitor Firebase plugins, and Capacitor ML Kit plugins of an app to their version for a newer Capacitor major version. |
 | [`capawesome-cli`](./skills/capawesome-cli/) | Run, authenticate, and use the Capawesome CLI: every command in a form without terminal questions, Git linking, and CI/CD integration. |
 | [`capawesome-cloud`](./skills/capawesome-cloud/) | Set up and manage live updates, native builds, automations, and app store publishing for Capacitor and Cordova apps using Capawesome Cloud. |
 | [`capawesome-mcp`](./skills/capawesome-mcp/) | Connect an MCP client to the hosted Capawesome MCP Server for always-current documentation and Capawesome Cloud management. |

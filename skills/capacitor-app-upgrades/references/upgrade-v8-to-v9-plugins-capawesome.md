@@ -1,6 +1,6 @@
 # Upgrade 8 → 9: Capawesome plugins
 
-This file lists the breaking changes of the Capawesome plugins between their version for Capacitor 8 and their version for Capacitor 9. Apply `upgrade-v8-to-v9.md` first. Then read only the blocks of the plugins that are in the app's `package.json`, and run every `grep` command from the project root.
+This file lists the breaking changes of the Capawesome plugins between their version for Capacitor 8 and their version for Capacitor 9. Part 4 of the procedure in `upgrade-v8-to-v9-plugins.md` uses this file. Read only the blocks of the plugins that are in the app's `package.json`, and run every `grep` command from the project root.
 
 ## Contents
 
@@ -67,11 +67,11 @@ This file lists the breaking changes of the Capawesome plugins between their ver
 
 ### Android Gradle variables
 
-The plugin no longer reads `androidPlayAgeSignalsVersion` (`com.google.android.play:age-signals`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `androidPlayAgeSignalsVersion` (`com.google.android.play:age-signals`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Error codes
 
-On iOS, `getRegulatoryRequirements()`, `requestAgeRange(...)` and `showSignificantUpdateAcknowledgment(...)` now reject with `UNAVAILABLE` if the iOS version is too old for the called method. Before, they rejected with `NOT_SUPPORTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On iOS, `getRegulatoryRequirements()`, `requestAgeRange(...)` and `showSignificantUpdateAcknowledgment(...)` now reject with `UNAVAILABLE` if the iOS version is too old for the called method. Before, they rejected with `NOT_SUPPORTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "NOT_SUPPORTED|NotSupported" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -90,7 +90,7 @@ Check each hit. Change only the hits that handle an error of these three methods
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Alarm\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -112,11 +112,11 @@ On Android, the default of the `androidxWebkitVersion` variable is now `1.17.1`.
 
 ### Google Play services
 
-On Android, the `com.google.android.gms:play-services-auth` library has been updated to version `22.0.0`. This version no longer contains the legacy Google Sign-In API. If another library in the app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` with a constraint in `android/app/build.gradle`. "Removed Gradle variables" in `upgrade-v8-to-v9.md` shows the constraint.
+On Android, the `com.google.android.gms:play-services-auth` library has been updated to version `22.0.0`. This version no longer contains the legacy Google Sign-In API. If another library in the app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` with a constraint in `android/app/build.gradle`. "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md` shows the constraint.
 
 ### Android Gradle variables
 
-The plugin no longer reads `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`) and `playServicesAuthApiPhoneVersion` (`com.google.android.gms:play-services-auth-api-phone`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`) and `playServicesAuthApiPhoneVersion` (`com.google.android.gms:play-services-auth-api-phone`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-app-icon`
 
@@ -124,7 +124,7 @@ The plugin no longer reads `playServicesAuthVersion` (`com.google.android.gms:pl
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "AppIcon\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -134,7 +134,7 @@ If the app catches the error of one of these calls to find out that the plugin i
 
 ### `setIcon` and `resetIcon` on iOS
 
-On iOS, the `setIcon` and `resetIcon` methods now reject with `UNAVAILABLE` if the system does not allow changing the app icon. Before, they rejected with `ICON_NOT_FOUND` or `CHANGE_FAILED` in this case. See "Error codes" in `upgrade-v8-to-v9.md`.
+On iOS, the `setIcon` and `resetIcon` methods now reject with `UNAVAILABLE` if the system does not allow changing the app icon. Before, they rejected with `ICON_NOT_FOUND` or `CHANGE_FAILED` in this case. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "AppIcon\.(setIcon|resetIcon)\(|ICON_NOT_FOUND|CHANGE_FAILED|IconNotFound|ChangeFailed" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -148,11 +148,11 @@ Check each hit. Change only the hits that handle an error of `AppIcon`, because 
 
 ### Android Gradle variables
 
-The plugin no longer reads `playIntegrityVersion` (`com.google.android.play:integrity`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `playIntegrityVersion` (`com.google.android.play:integrity`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "AppIntegrity\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -166,7 +166,7 @@ If the app catches the error of one of these calls to find out that the plugin i
 
 ### Android Gradle variables
 
-The plugin no longer reads `androidPlayReviewVersion` (`com.google.android.play:review`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `androidPlayReviewVersion` (`com.google.android.play:review`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Error codes
 
@@ -234,7 +234,7 @@ If `ios/App/Podfile` exists, the project uses CocoaPods. Then the import line is
 
 ### Android Gradle variables
 
-The plugin no longer reads `androidPlayAppUpdateVersion` (`com.google.android.play:app-update`) and `androidPlayServicesBaseVersion` (`com.google.android.gms:play-services-base`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `androidPlayAppUpdateVersion` (`com.google.android.play:app-update`) and `androidPlayServicesBaseVersion` (`com.google.android.gms:play-services-base`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Error codes
 
@@ -243,7 +243,7 @@ The plugin no longer reads `androidPlayAppUpdateVersion` (`com.google.android.pl
 - On iOS, the `performImmediateUpdate`, `startFlexibleUpdate` and `completeFlexibleUpdate` methods now reject with `UNIMPLEMENTED`. Before, they rejected without a code.
 - On Web, all methods now reject with `UNIMPLEMENTED`. Before, they rejected without a code.
 
-See "Error codes" in `upgrade-v8-to-v9.md`.
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "AppUpdate\.(getAppUpdateInfo|openAppStore|performImmediateUpdate|startFlexibleUpdate|completeFlexibleUpdate)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -257,11 +257,11 @@ If the app handles these errors, check for the codes named above at each hit. Th
 
 ### Android Gradle variables
 
-The plugin no longer reads `shortcutBadgerVersion` (`me.leolin:ShortcutBadger`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `shortcutBadgerVersion` (`me.leolin:ShortcutBadger`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Browsers without badges
 
-On Web, all methods except `isAvailable` and `isSupported` now reject with `UNAVAILABLE` if the browser has no Badging API. Before, `set`, `increase` and `clear` failed there with a `TypeError`. `decrease` resolved, because the count was always 0 there. `get`, `checkPermissions` and `requestPermissions` resolved too. On Android and iOS, nothing changes. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, all methods except `isAvailable` and `isSupported` now reject with `UNAVAILABLE` if the browser has no Badging API. Before, `set`, `increase` and `clear` failed there with a `TypeError`. `decrease` resolved, because the count was always 0 there. `get`, `checkPermissions` and `requestPermissions` resolved too. On Android and iOS, nothing changes. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Badge\.(set|increase|decrease|clear|get|checkPermissions|requestPermissions)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -275,7 +275,7 @@ If the app runs on the Web, call `isAvailable` first or catch `UNAVAILABLE` at e
 
 ### Error code
 
-On Web, the `getBatteryLevel` and `getBatteryState` methods now reject with `UNAVAILABLE` if the browser does not support the Battery Status API. Before, they rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `getBatteryLevel` and `getBatteryState` methods now reject with `UNAVAILABLE` if the browser does not support the Battery Status API. Before, they rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Battery\.(getBatteryLevel|getBatteryState)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -313,7 +313,7 @@ Check each hit. Change only the hits that read the code of an error from this pl
 
 ### Android Gradle variables
 
-The plugin no longer reads `cloudinaryAndroidVersion` (`com.cloudinary:cloudinary-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `cloudinaryAndroidVersion` (`com.cloudinary:cloudinary-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-compass`
 
@@ -321,7 +321,7 @@ The plugin no longer reads `cloudinaryAndroidVersion` (`com.cloudinary:cloudinar
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Compass\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -335,7 +335,7 @@ If the app catches the error of one of these calls to find out that the plugin i
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### iOS Dependencies
 
@@ -375,7 +375,7 @@ Check each hit. Change only the hits that read the code of an error from this pl
 
 ### Android Gradle variables
 
-The plugin no longer reads `crispSdkVersion` (`im.crisp:crisp-sdk`) and `firebaseMessagingVersion` (`com.google.firebase:firebase-messaging`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `crispSdkVersion` (`im.crisp:crisp-sdk`) and `firebaseMessagingVersion` (`com.google.firebase:firebase-messaging`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-dialog`
 
@@ -417,7 +417,7 @@ Check each hit. Change only the hits that read the code of an error from this pl
 
 ### Android Gradle variables
 
-The plugin no longer reads `facebookLoginVersion` (`com.facebook.android:facebook-login`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `facebookLoginVersion` (`com.facebook.android:facebook-login`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### iOS Dependencies
 
@@ -434,7 +434,7 @@ Tell the user about both points.
 
 ### Android Gradle variables
 
-The plugin no longer reads `ferrostarVersion` (`com.stadiamaps.ferrostar:core`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `ferrostarVersion` (`com.stadiamaps.ferrostar:core`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 The `kotlin_version` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it.
 
@@ -458,7 +458,7 @@ If the app runs on the Web, make sure that each hit runs in a user gesture, such
 
 ### Error codes
 
-On iOS, the `checkPermissions` and `requestPermissions` methods now reject with `UNIMPLEMENTED`. Before, the promise of these calls never settled. See "Error codes" in `upgrade-v8-to-v9.md`.
+On iOS, the `checkPermissions` and `requestPermissions` methods now reject with `UNIMPLEMENTED`. Before, the promise of these calls never settled. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "FilePicker\.(checkPermissions|requestPermissions)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -472,7 +472,7 @@ Make sure that each hit runs only on Android.
 
 ### Android Gradle variables
 
-The plugin no longer reads `flic2libVersion` (`com.github.50ButtonsEach:flic2lib-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `flic2libVersion` (`com.github.50ButtonsEach:flic2lib-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-formbricks`
 
@@ -480,13 +480,13 @@ The plugin no longer reads `flic2libVersion` (`com.github.50ButtonsEach:flic2lib
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 If the folder `ios` exists, the plugin needs version `9.1.1` or later of the Capacitor CLI (`@capacitor/cli`). Older versions cannot resolve the Formbricks iOS SDK. Read the installed version with `npm ls @capacitor/cli`. If it is lower than `9.1.1`, tell the user that the Capacitor packages of the project must be updated first, and ask before the update.
 
 ### Android Gradle variables
 
-The plugin no longer reads `formbricksAndroidVersion` (`com.formbricks:android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `formbricksAndroidVersion` (`com.formbricks:android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 The `kotlin_version` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it.
 
@@ -530,11 +530,11 @@ If the user hosts Formbricks themselves, their instance must run Formbricks 5.0.
 
 ### Android Gradle variables
 
-The plugin no longer reads `androidPlayServicesBaseVersion` (`com.google.android.gms:play-services-base`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `androidPlayServicesBaseVersion` (`com.google.android.gms:play-services-base`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `isAvailable` on iOS and Web
 
-On iOS and Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On iOS and Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "GooglePlayServices\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -573,7 +573,7 @@ On **Android** and **iOS**, a `signIn(...)` call that is made while another `sig
 
 ### Android Gradle variables
 
-The plugin no longer reads `googleIdVersion` (`com.google.android.libraries.identity.googleid:googleid`) and `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `googleIdVersion` (`com.google.android.libraries.identity.googleid:googleid`) and `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Variables
 
@@ -583,7 +583,7 @@ On Android, the default of the `androidxCredentialsVersion` variable is now `1.6
 
 The plugin now uses version `22.0.0` of `com.google.android.gms:play-services-auth` and version `1.2.1` of `com.google.android.libraries.identity.googleid:googleid`. See the [release notes](https://developers.google.com/android/guides/releases) of Google Play services.
 
-Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in the app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` with a constraint in `android/app/build.gradle`. "Removed Gradle variables" in `upgrade-v8-to-v9.md` shows the constraint.
+Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in the app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` with a constraint in `android/app/build.gradle`. "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md` shows the constraint.
 
 On Android, the `email` property in the result of `signIn(...)` can now be `null` if the ID token contains no email address. Before, it was always a string on Android. Make sure that the app handles `email: null`.
 
@@ -597,7 +597,7 @@ The Google Sign-In SDK has been updated to version `10.1.0`. It uses AppAuth 3 a
 
 ### Android Gradle variables
 
-The plugin no longer reads `okhttp3Version` (`com.squareup.okhttp3:okhttp`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `okhttp3Version` (`com.squareup.okhttp3:okhttp`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-gyroscope`
 
@@ -605,7 +605,7 @@ The plugin no longer reads `okhttp3Version` (`com.squareup.okhttp3:okhttp`). See
 
 ### Devices without a gyroscope
 
-On Android and iOS, all methods except `isAvailable` now reject with `UNAVAILABLE` on a device without a gyroscope. Before, `checkPermissions` and `requestPermissions` resolved with `granted`, `stopMeasurementUpdates` resolved on Android, and the other methods rejected without a code. On Web, `checkPermissions` and `requestPermissions` now reject with `UNAVAILABLE` instead of a `TypeError` in a browser without the Gyroscope API. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Android and iOS, all methods except `isAvailable` now reject with `UNAVAILABLE` on a device without a gyroscope. Before, `checkPermissions` and `requestPermissions` resolved with `granted`, `stopMeasurementUpdates` resolved on Android, and the other methods rejected without a code. On Web, `checkPermissions` and `requestPermissions` now reject with `UNAVAILABLE` instead of a `TypeError` in a browser without the Gyroscope API. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Gyroscope\.[a-zA-Z]+\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -619,7 +619,7 @@ Call `isAvailable` first or handle `UNAVAILABLE` at each hit that is not a call 
 
 ### Devices without haptic feedback
 
-On Android and iOS, the `impact`, `notification`, `playPattern`, `selectionChanged`, `selectionEnd`, `selectionStart` and `vibrate` methods now reject with `UNAVAILABLE` on a device without haptic feedback. On Android, the same applies to `performAndroidHapticFeedback`. Before, these methods resolved without effect, except `playPattern` on iOS. On iOS, this affects every iPad, because iPads have no haptic hardware. On Android, it affects devices without a vibrator, which is common for tablets. `playAndroidComposition` already rejected with `UNAVAILABLE` on Android before. On Web, `selectionChanged`, `selectionEnd` and `selectionStart` now also reject with `UNAVAILABLE` in a browser without the Vibration API, as `impact`, `notification`, `playPattern` and `vibrate` already did. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Android and iOS, the `impact`, `notification`, `playPattern`, `selectionChanged`, `selectionEnd`, `selectionStart` and `vibrate` methods now reject with `UNAVAILABLE` on a device without haptic feedback. On Android, the same applies to `performAndroidHapticFeedback`. Before, these methods resolved without effect, except `playPattern` on iOS. On iOS, this affects every iPad, because iPads have no haptic hardware. On Android, it affects devices without a vibrator, which is common for tablets. `playAndroidComposition` already rejected with `UNAVAILABLE` on Android before. On Web, `selectionChanged`, `selectionEnd` and `selectionStart` now also reject with `UNAVAILABLE` in a browser without the Vibration API, as `impact`, `notification`, `playPattern` and `vibrate` already did. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 On such a device, a call without a `catch` now ends in an unhandled error. With `await`, the code after the call no longer runs.
 
@@ -711,7 +711,7 @@ The options of the four interfaces are now part of `OpenInSystemBrowserOptions` 
 
 ### Android Gradle variables
 
-The plugin no longer reads `installReferrerVersion` (`com.android.installreferrer:installreferrer`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `installReferrerVersion` (`com.android.installreferrer:installreferrer`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-intercom`
 
@@ -719,7 +719,7 @@ The plugin no longer reads `installReferrerVersion` (`com.android.installreferre
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `error.data.code` removed
 
@@ -738,7 +738,7 @@ Check each hit. Change only the hits that read the code of an error from this pl
 
 ### Android Gradle variables
 
-The plugin no longer reads `intercomSdkVersion` (`io.intercom.android:intercom-sdk-base`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `intercomSdkVersion` (`io.intercom.android:intercom-sdk-base`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-intune`
 
@@ -778,11 +778,11 @@ The Microsoft Intune App SDK for iOS has been updated to version 22, which requi
 
    Each iOS version needs a minimum Swift tools version: iOS 18 needs `6.0`, iOS 26 needs `6.2` and iOS 27 needs `6.4`. This option is experimental in Capacitor. It only changes the `ios/App/CapApp-SPM/Package.swift` file that the Capacitor CLI generates for the app, not any plugin. Do not edit that file by hand.
 
-4. Step 7 of `SKILL.md` runs `npx cap sync`, which applies the change.
+4. Step 5 of `SKILL.md` runs `npx cap sync`, which applies the change.
 
 ### Android Gradle variables
 
-The plugin no longer reads `intuneMamSdkVersion` (`com.microsoft.intune.mam:Microsoft.Intune.MAM.SDK`) and `msalVersion` (`com.microsoft.identity.client:msal`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `intuneMamSdkVersion` (`com.microsoft.intune.mam:Microsoft.Intune.MAM.SDK`) and `msalVersion` (`com.microsoft.identity.client:msal`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-libsql`
 
@@ -790,7 +790,7 @@ The plugin no longer reads `intuneMamSdkVersion` (`com.microsoft.intune.mam:Micr
 
 ### Android Gradle variables
 
-The plugin no longer reads `libsqlVersion` (`tech.turso.libsql:libsql`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `libsqlVersion` (`tech.turso.libsql:libsql`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 The `kotlin_version` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it.
 
@@ -800,7 +800,7 @@ The `kotlin_version` variable is no longer used either, because the Android Grad
 
 ### `isAvailable` on iOS and Web
 
-On iOS and Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On iOS and Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "LightSensor\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -814,7 +814,7 @@ If the app catches the error of one of these calls to find out that the plugin i
 
 ### Android Gradle variables
 
-The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads these variables. See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 - `okhttp3Version` (`com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:okhttp-brotli`)
 - `zip4jVersion` (`net.lingala.zip4j:zip4j`)
@@ -866,7 +866,7 @@ The app can still call `fetchLatestBundle()` first to check whether a new bundle
 
 ### Error codes
 
-On Web, the `getString`, `getNumber` and `getBoolean` methods now reject with `UNIMPLEMENTED`. Before, they rejected without a code. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `getString`, `getNumber` and `getBoolean` methods now reject with `UNIMPLEMENTED`. Before, they rejected without a code. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "ManagedConfigurations\.(getString|getNumber|getBoolean)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -880,7 +880,7 @@ If the app handles this error, check for `UNIMPLEMENTED` at each hit.
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### `error.data.code` removed
 
@@ -899,11 +899,11 @@ Check each hit. Change only the hits that read the code of an error from this pl
 
 ### Android Gradle variables
 
-The plugin no longer reads `mapLibreVersion` (`org.maplibre.gl:android-sdk-vulkan-opengl`) and `mapLibreAnnotationVersion` (`org.maplibre.gl:android-plugin-annotation`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `mapLibreVersion` (`org.maplibre.gl:android-sdk-vulkan-opengl`) and `mapLibreAnnotationVersion` (`org.maplibre.gl:android-plugin-annotation`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Error code
 
-On Web, the `setFrame` method now rejects with `UNIMPLEMENTED`. Before, it rejected with `UNAVAILABLE`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `setFrame` method now rejects with `UNIMPLEMENTED`. Before, it rejected with `UNAVAILABLE`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "MapLibre\.setFrame\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -944,7 +944,7 @@ Check each hit. Change only the hits that read the code of an error from this pl
 - On Android, the `createPasskey` and `getPasskey` methods now reject with `UNAVAILABLE` if the device runs Android 8.1 or lower.
 - On Web, the `createPasskey` and `getPasskey` methods now reject with `UNAVAILABLE` if the browser does not support WebAuthn. Before, they rejected with `NOT_SUPPORTED`.
 
-See "Error codes" in `upgrade-v8-to-v9.md`.
+See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "NOT_SUPPORTED|NotSupported" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -975,7 +975,7 @@ The `kotlin_version` variable is no longer used, because the Android Gradle Plug
 
 ### Error codes
 
-On Android, the `open` method now rejects with `UNAVAILABLE` if the device does not support PDF annotations. Before, it rejected with `NOT_SUPPORTED`. The `NOT_SUPPORTED` value has been removed from the `ErrorCode` enum. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Android, the `open` method now rejects with `UNAVAILABLE` if the device does not support PDF annotations. Before, it rejected with `NOT_SUPPORTED`. The `NOT_SUPPORTED` value has been removed from the `ErrorCode` enum. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "NOT_SUPPORTED|NotSupported" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -994,7 +994,7 @@ Check each hit. Change **every** hit that handles an error of this plugin:
 
 ### Android Gradle variables
 
-The plugin no longer reads `androidPdfViewerVersion` (`io.github.oothp:android-pdf-viewer`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `androidPdfViewerVersion` (`io.github.oothp:android-pdf-viewer`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-photo-editor`
 
@@ -1002,7 +1002,7 @@ The plugin no longer reads `androidPdfViewerVersion` (`io.github.oothp:android-p
 
 ### Errors of `editPhoto`
 
-On iOS and Web, the `editPhoto` method now rejects with `UNIMPLEMENTED`. Before, it rejected with an error without a code. See "Error codes" in `upgrade-v8-to-v9.md`.
+On iOS and Web, the `editPhoto` method now rejects with `UNIMPLEMENTED`. Before, it rejected with an error without a code. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "PhotoEditor\.editPhoto\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1043,7 +1043,7 @@ On Android, the default of the `androidxMediaVersion` variable is now `1.8.0`. I
 
 ### Android variables
 
-The plugin no longer reads `posthogVersion` (`com.posthog:posthog-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`. A constraint for this library must set another 4.x version.
+The plugin no longer reads `posthogVersion` (`com.posthog:posthog-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`. A constraint for this library must set another 4.x version.
 
 The `kotlin_version` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it.
 
@@ -1069,7 +1069,7 @@ grep -n "androidxCoreVersion" android/variables.gradle
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### PostHog SDK 4
 
@@ -1112,7 +1112,7 @@ Remove **every** hit from the `setup(...)` options and from `sessionReplayConfig
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `isAvailable` method now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "ProximitySensor\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1126,7 +1126,7 @@ If the app catches the error of one of these calls to find out that the plugin i
 
 ### Android Gradle variables
 
-The plugin no longer reads `realtimekitUiVersion` (`com.cloudflare.realtimekit:ui-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `realtimekitUiVersion` (`com.cloudflare.realtimekit:ui-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ### RealtimeKit SDKs 3
 
@@ -1160,7 +1160,7 @@ Each of the two package references also has a `requirement` block right below it
 
 ### Android Gradle variables
 
-The plugin no longer reads `rootbeerVersion` (`com.scottyab:rootbeer-lib`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `rootbeerVersion` (`com.scottyab:rootbeer-lib`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-screen-orientation`
 
@@ -1168,7 +1168,7 @@ The plugin no longer reads `rootbeerVersion` (`com.scottyab:rootbeer-lib`). See 
 
 ### `lock` and `unlock` on Web
 
-On Web, the `lock` and `unlock` methods now reject with `UNAVAILABLE` if the browser does not have these methods. Before, they rejected with the raw error of the browser. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `lock` and `unlock` methods now reject with `UNAVAILABLE` if the browser does not have these methods. Before, they rejected with the raw error of the browser. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "ScreenOrientation\.(lock|unlock)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1199,7 +1199,7 @@ The file must import the plugin: `import ScreenOrientationPlugin`, or `import Ca
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### IPv6 address collection
 
@@ -1207,7 +1207,7 @@ The Singular SDK now collects the IPv6 address of the device by default, on Andr
 
 ### Android Gradle variables
 
-The plugin no longer reads `singularSdkVersion` (`com.singular.sdk:singular_sdk`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `singularSdkVersion` (`com.singular.sdk:singular_sdk`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-square-mobile-payments`
 
@@ -1215,7 +1215,7 @@ The plugin no longer reads `singularSdkVersion` (`com.singular.sdk:singular_sdk`
 
 ### Android Gradle variables
 
-The plugin no longer reads `squareMobilePaymentsSdkVersion` (`com.squareup.sdk:mobile-payments-sdk`, `com.squareup.sdk:mockreader-ui`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`. A constraint for another version must name both libraries.
+The plugin no longer reads `squareMobilePaymentsSdkVersion` (`com.squareup.sdk:mobile-payments-sdk`, `com.squareup.sdk:mockreader-ui`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`. A constraint for another version must name both libraries.
 
 ### `paymentAttemptId` (Android)
 
@@ -1237,7 +1237,7 @@ On iOS, the app can get more `readerDidChange` events with the change `STATUS_DI
 
 ### CocoaPods
 
-The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9.md`.
+The plugin supports Swift Package Manager only. See "CocoaPods" in `upgrade-v8-to-v9-plugins.md`.
 
 ### Google Play Billing Library
 
@@ -1249,7 +1249,7 @@ Since version `2.9.0`, the Superwall Android SDK collects the public IP address 
 
 ### Android variables
 
-The plugin no longer reads `superwallAndroidVersion` (`com.superwall.sdk:superwall-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `superwallAndroidVersion` (`com.superwall.sdk:superwall-android`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 The `kotlin_version` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it.
 
@@ -1287,7 +1287,7 @@ On Android, the default of the `androidxWebkitVersion` variable is now `1.17.1`.
 
 ### Android Gradle variables
 
-The plugin no longer reads `installReferrerVersion` (`com.android.installreferrer:installreferrer`) and `tiktokBusinessSdkVersion` (`com.github.tiktok:tiktok-business-android-sdk`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `installReferrerVersion` (`com.android.installreferrer:installreferrer`) and `tiktokBusinessSdkVersion` (`com.github.tiktok:tiktok-business-android-sdk`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## `@capawesome/capacitor-torch`
 
@@ -1299,7 +1299,7 @@ On Android, the default of the `androidxCameraCoreVersion` variable is now `1.7.
 
 ### `isAvailable` on Web
 
-On Web, the `isAvailable` method now resolves with `isAvailable: false` if the browser does not provide `navigator.mediaDevices`. Before, it rejected with an error. In such a browser, the `enable`, `disable`, `toggle` and `isEnabled` methods now reject with `UNAVAILABLE` instead of a `TypeError`. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Web, the `isAvailable` method now resolves with `isAvailable: false` if the browser does not provide `navigator.mediaDevices`. Before, it rejected with an error. In such a browser, the `enable`, `disable`, `toggle` and `isEnabled` methods now reject with `UNAVAILABLE` instead of a `TypeError`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Torch\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1309,7 +1309,7 @@ If the app catches the error of one of these calls to find out that the torch is
 
 ### Devices without a torch
 
-On Android and iOS, the `isEnabled` method now rejects with `UNAVAILABLE` on a device without a torch. Before, it resolved with `enabled: false`. On iOS, the `enable`, `disable` and `toggle` methods now reject with `UNAVAILABLE` on such a device. Before, they resolved. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Android and iOS, the `isEnabled` method now rejects with `UNAVAILABLE` on a device without a torch. Before, it resolved with `enabled: false`. On iOS, the `enable`, `disable` and `toggle` methods now reject with `UNAVAILABLE` on such a device. Before, they resolved. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Torch\.(enable|disable|toggle|isEnabled)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1323,7 +1323,7 @@ Call `isAvailable` first or handle `UNAVAILABLE` at each hit.
 
 ### `setVolume` on Android
 
-On Android, the `setVolume` method now rejects with `UNAVAILABLE` on a device with a fixed volume. Before, it resolved without changing the volume. See "Error codes" in `upgrade-v8-to-v9.md`.
+On Android, the `setVolume` method now rejects with `UNAVAILABLE` on a device with a fixed volume. Before, it resolved without changing the volume. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
 
 ```bash
 grep -rnE "Volume\.setVolume\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
@@ -1352,7 +1352,7 @@ Check each hit. Change only the hits that read the code of an error from this pl
 
 ### Android Gradle variables
 
-The plugin no longer reads `androidYoutubePlayerVersion` (`com.pierfrancescosoffritti.androidyoutubeplayer:core`). See "Removed Gradle variables" in `upgrade-v8-to-v9.md`.
+The plugin no longer reads `androidYoutubePlayerVersion` (`com.pierfrancescosoffritti.androidyoutubeplayer:core`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
 
 ## Plugins without a breaking change of their own
 
