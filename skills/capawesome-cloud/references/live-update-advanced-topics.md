@@ -164,6 +164,8 @@ android {
 </platform>
 ```
 
+The iOS key needs Cordova iOS 8 or later. Cordova iOS 7 defines neither `MARKETING_VERSION` nor `CURRENT_PROJECT_VERSION`, and the channel would be `production-` without a version. Read the installed version with `grep -m1 '"version"' node_modules/cordova-ios/package.json`. With Cordova iOS 7, tell the user and use versioned bundles instead (see "Versioned Bundles").
+
 ### Version Code Instead of Version Name
 
 The channel can also be built from the version code (`versionCode` on Android, `CFBundleVersion` on iOS). Both ways are supported. Use the version name unless the user asks for the version code, the app already uses it, or the app ships native changes under the same version name. With the version code, Android and iOS usually have different channels, and every new version code starts a new channel. Tell the user never to use the same version code for two releases. On iOS the build number often starts again with each release, and then a bundle for the new release also reaches the old one.

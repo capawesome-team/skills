@@ -131,6 +131,16 @@ Use **versioned channels** unless the user asked for another approach:
 
 ### Option 1: Versioned Channels
 
+If `ios` is listed under `cordova.platforms` in `package.json`, read the installed Cordova iOS version first:
+
+```bash
+grep -m1 '"version"' node_modules/cordova-ios/package.json
+```
+
+- `8.0.0` or later: go on with the steps below.
+- `7.x`: the iOS step below does not work. Cordova iOS 7 defines neither `MARKETING_VERSION` nor `CURRENT_PROJECT_VERSION`, and the channel would be `production-` without a version. Tell the user that Option 1 needs Cordova iOS 8, and use Option 2 for the whole app.
+- No output: ask the user for the Cordova iOS version of the app.
+
 **Android**: create a `build-extras.gradle` file next to `config.xml`:
 
 ```groovy

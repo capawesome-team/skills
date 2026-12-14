@@ -215,6 +215,8 @@ On iOS, add this to `config.xml`:
 </platform>
 ```
 
+The iOS key needs Cordova iOS 8 or later. Cordova iOS 7 defines neither `MARKETING_VERSION` nor `CURRENT_PROJECT_VERSION`, and the channel would be `production-` without a version. Read the installed version with `grep -m1 '"version"' node_modules/cordova-ios/package.json`. With Cordova iOS 7, tell the user, skip this step and keep limits per bundle instead: pass `--android-min` and `--ios-min` with the version name on `apps:liveupdates:upload`.
+
 Then upload each bundle to the matching `production-<version>` channel.
 
 ### 6. Continue
