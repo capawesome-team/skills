@@ -44,7 +44,6 @@ console.log(text);
 
 ## Notes
 
-- The underlying ML Kit GenAI Prompt API is in **beta**.
 - Powered by Gemini Nano via Android AICore. Requires a Gemini-Nano-capable device with a locked bootloader; unsupported devices report `FeatureStatus.Unavailable`.
 - The feature model must be downloaded once via `downloadFeature()`; track progress with the `downloadProgress` event and stream partial output with `inferenceProgress`.
 - Supports an optional `imagePath` for multimodal prompts. Prompts should stay under ~4,000 tokens; output is not moderated. Validated for English and Korean.

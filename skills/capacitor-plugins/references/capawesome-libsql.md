@@ -69,7 +69,6 @@ try {
     connectionId: 'my-connection-id',
     statement: 'UPDATE my_table SET column1 = ? WHERE column2 = ?',
     values: ['new_value', 'value2'],
-    transactionId,
   });
   await Libsql.commitTransaction({
     connectionId: 'my-connection-id',
@@ -104,4 +103,4 @@ await Libsql.sync({
 
 - If no `path` or `url` is provided to `connect()`, an in-memory database is created.
 - Values bound to statements can be `string`, `number`, or `null`.
-- The `transactionId` option of `execute()` and `query()` is only available on Android.
+- Every statement that runs on the connection between `beginTransaction()` and the commit or rollback is part of the transaction. `execute()` and `query()` have no `transactionId` option. Version 0.3 removed it, because it never had an effect.

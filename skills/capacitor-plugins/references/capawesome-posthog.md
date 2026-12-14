@@ -135,6 +135,7 @@ await Posthog.reset();
 - If using Capacitor config for setup, do not call `setup()` at runtime. Without Capacitor config, call `setup()` before any other method.
 - `captureException({ message, name, stacktrace, properties })` reports a handled exception.
 - Other methods: `alias()`, `group()`, `register()` / `unregister()` (super properties), `setPersonProperties()`, `getDistinctId()`, `getSessionId()`, `getFeatureFlagPayload()`, `optIn()` / `optOut()` / `isOptOut()`, `startSessionRecording()` / `stopSessionRecording()`.
+- `register()` rejects with the message `value must be provided.` if the `value` is `null` or missing. Use `unregister()` to remove a super property.
 - `flush()` is only available on Android and iOS.
 - `screen()` is only available on Android and iOS.
 - For reverse proxy setups, set `apiHost` to the proxy URL and `uiHost` to the PostHog app host. `uiHost` is Web-only.

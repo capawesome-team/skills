@@ -44,7 +44,7 @@ A `@capawesome-team/*` package that has no block here and is not in the list at 
 
 ### Accelerometer not available
 
-`getMeasurement()`, `startMeasurementUpdates()`, `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()` now reject with the error code `UNAVAILABLE` if the device has no accelerometer, or on the Web if the browser does not support it. Before, on Android and iOS, the first three rejected with an error message and no error code, `stopMeasurementUpdates()` resolved on Android, and `checkPermissions()` and `requestPermissions()` returned `granted`. On the Web, the first three already rejected with `UNAVAILABLE`, and `checkPermissions()` and `requestPermissions()` asked the browser for the permission state, which fails with a browser error in most of these browsers. Use `isAvailable()` to check for the accelerometer before you call them.
+`getMeasurement()`, `startMeasurementUpdates()`, `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()` now reject with the error code `UNAVAILABLE` if the device has no accelerometer, or on the Web if the browser does not support it. Before, on Android and iOS, `getMeasurement()` and `startMeasurementUpdates()` rejected with an error message and no error code, `stopMeasurementUpdates()` did the same on iOS and resolved on Android, and `checkPermissions()` and `requestPermissions()` returned `granted`. On the Web, the first three already rejected with `UNAVAILABLE`, and `checkPermissions()` and `requestPermissions()` asked the browser for the permission state, which fails with a browser error in most of these browsers. Use `isAvailable()` to check for the accelerometer before you call them.
 
 See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls:
 
@@ -252,6 +252,16 @@ grep -n "androidxBiometricVersion" android/variables.gradle
 ```
 
 No hit means that the app uses the new default. For a hit, tell the user which version the app sets.
+
+### `isAvailable()`
+
+On Web, `isAvailable()` now resolves with `isAvailable: false`. Before, it rejected with `UNIMPLEMENTED`. See "Error codes" in `upgrade-v8-to-v9-plugins.md`.
+
+```bash
+grep -rnE "Biometrics\.isAvailable\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
+```
+
+If the app catches the error of one of these calls to find out that the plugin is not available, read `isAvailable` from the result instead.
 
 ## `@capawesome-team/capacitor-bluetooth-low-energy`
 
@@ -660,6 +670,27 @@ See "Error codes" in `upgrade-v8-to-v9-plugins.md`. The search finds the calls a
 grep -rnE "Nfc\.[a-zA-Z]+\(|scanSessionError" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
 ```
 
+### `scanSessionCanceled` event
+
+On iOS, the `scanSessionCanceled` event is now only fired when the user cancels the scan session. Before, it was also fired a moment after the app stopped the session with `stopScanSession(...)`.
+
+If the plugin cannot connect to a tag, it ends the session and now fires the `scanSessionError` event with the message "Could not connect to tag.". Before, it fired `scanSessionCanceled` in this case.
+
+The search finds the listeners for both events:
+
+```bash
+grep -rnE "scanSessionCanceled|scanSessionError" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
+```
+
+Check each `scanSessionCanceled` listener. If it does work that must also run after the app stops the session itself, for example hiding a scan screen, do that work after `stopScanSession(...)` resolves:
+
+```diff
+ await Nfc.stopScanSession();
++hideScanScreen();
+```
+
+If the app has a `scanSessionCanceled` listener and no `scanSessionError` listener, a failed connection to a tag no longer reaches the app. Show this to the user and ask whether the app should handle `scanSessionError` too.
+
 ## `@capawesome-team/capacitor-oauth`
 
 **Version:** `0.2` (Capacitor 8: `0.1`)
@@ -799,7 +830,7 @@ A file that contains `pendingShareFileName` is already the new one. Otherwise no
  }
 ```
 
-**4. `handleOpenUrl`.** Remove the `ShareTargetPlugin.handleOpenUrl(...)` calls and the import of the plugin from the `App.swift`, `SceneDelegate.swift` or `AppDelegate.swift` file. The method no longer exists. The plugin receives the URL from Capacitor.
+**4. `handleOpenUrl`.** Remove the `ShareTargetPlugin.handleOpenUrl(...)` calls and the import of the plugin from the `SceneDelegate.swift` or `AppDelegate.swift` file. The method no longer exists. The plugin receives the URL from Capacitor.
 
 ```bash
 grep -rnE "ShareTargetPlugin\.handleOpenUrl|import ShareTargetPlugin|import CapawesomeTeamCapacitorShareTarget" ios/App/App

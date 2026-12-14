@@ -80,12 +80,6 @@ If `package.json` lists `firebase` in a version below 13, run `npm install fireb
 
 The Firebase iOS SDK has been updated to version `13.3.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK. Another Swift package of the app that uses the Firebase iOS SDK must allow version `13.3.0` or later.
 
-### Screen class on iOS
-
-In a Capacitor 9 app, the Firebase SDK records a new screen class for the screen of the app on iOS. Before, it was `CAPBridgeViewController`. Now it is the name of the SwiftUI hosting controller of the app, which starts with `_TtGC7SwiftUI19UIHostingController`. This comes from the new entry point of Capacitor 9. You see it in `screen_view` events, unless you set the `screenClassOverride` option of `setCurrentScreen(...)`.
-
-Nothing to change in the code. Tell the user about the new screen class.
-
 ### `setConsent`
 
 This affects every app that calls `setConsent(...)`. The method now takes one optional property for each consent type, so that one call sets several consent types. This is how the Firebase SDKs work. The `type` and `status` options and the `ConsentType` enum have been removed.
@@ -737,7 +731,6 @@ The plugin no longer reads these variables. See "Removed Gradle variables" in `u
 
 - `firebaseAuthVersion` (`com.google.firebase:firebase-auth`)
 - `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`)
-- `playServicesGamesV2Version` (`com.google.android.gms:play-services-games-v2`)
 - `facebookLoginVersion` (`com.facebook.android:facebook-login`)
 - `librariesIdentityGoogleidVersion` (`com.google.android.libraries.identity.googleid:googleid`)
 

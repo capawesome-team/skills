@@ -19,6 +19,12 @@ This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project
 
 ### Android
 
+#### Variables
+
+Optionally define in `android/variables.gradle`:
+
+- `$androidxCoreVersion` version of `androidx.core:core` (default: `1.19.1`)
+
 #### Manifest
 
 Add required activities inside the `application` tag in `android/app/src/main/AndroidManifest.xml`:

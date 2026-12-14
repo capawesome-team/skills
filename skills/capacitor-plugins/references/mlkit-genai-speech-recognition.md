@@ -52,7 +52,7 @@ await GenAiSpeechRecognition.stopRecognition();
 
 ## Notes
 
-- The underlying ML Kit GenAI Speech Recognition API is in **alpha**; the API surface and behavior may change with breaking changes.
+- The underlying ML Kit GenAI Speech Recognition API is in **beta**. The API surface and behavior may change with breaking changes.
 - Powered by Gemini Nano via Android AICore. Requires a Gemini-Nano-capable device with a locked bootloader; unsupported devices report `FeatureStatus.Unavailable`.
 - `RecognitionMode.Advanced` (GenAI model) is limited to a few devices (e.g. Pixel 10); `RecognitionMode.Basic` uses the traditional model and needs API level 31+.
 - `startRecognition()` auto-requests the microphone permission; you can also manage it via `checkPermissions()` / `requestPermissions()`. Results stream through `partialResult` / `finalResult`, and failures through the `error` event.

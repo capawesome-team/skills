@@ -97,7 +97,7 @@ await Biometrics.enroll(); // Android only
 
 ## Notes
 
-- All methods are only available on Android and iOS. Guard calls on Web, for example with `Capacitor.isNativePlatform()`.
+- On Web, `isAvailable()` resolves with `isAvailable: false`. All other methods are only available on Android and iOS. Guard their calls on Web, for example with `Capacitor.isNativePlatform()`.
 - `allowDeviceCredential` lets users fall back to PIN/password if biometrics fail (default: `false`).
 - `androidBiometricStrength` can be `Strong` or `Weak` (default: `Weak`). On Android API 28-29, it is always `Weak` when `allowDeviceCredential` is `true`.
 - On iOS, the first authentication prompt will ask for biometric permission.

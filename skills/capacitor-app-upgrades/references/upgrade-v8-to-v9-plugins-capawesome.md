@@ -794,6 +794,29 @@ The plugin no longer reads `libsqlVersion` (`tech.turso.libsql:libsql`). See "Re
 
 The `kotlin_version` variable is no longer used either, because the Android Gradle Plugin now compiles Kotlin itself. The plugin ignores the variable if the app still sets it.
 
+### `transactionId` option
+
+The `transactionId` option of `execute(...)` and `query(...)` was removed. The option never had an effect: every statement that runs on a connection with an open transaction is part of that transaction. `commitTransaction(...)` and `rollbackTransaction(...)` still need the `transactionId`.
+
+```bash
+grep -rnE "transactionId" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
+```
+
+Check each hit. Remove the option only from calls of `Libsql.execute(...)` and `Libsql.query(...)`. Keep it in every other call:
+
+```diff
+ await Libsql.execute({
+   connectionId: 'my-connection-id',
+   statement: 'UPDATE my_table SET column1 = ? WHERE column2 = ?',
+   values: ['new_value', 'value2'],
+-  transactionId,
+ });
+ await Libsql.commitTransaction({
+   connectionId: 'my-connection-id',
+   transactionId,
+ });
+```
+
 ## `@capawesome/capacitor-light-sensor`
 
 **Version:** `0.2` (Capacitor 8: `0.1`)
@@ -819,6 +842,7 @@ The plugin no longer reads these variables. See "Removed Gradle variables" in `u
 - `okhttp3Version` (`com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:okhttp-brotli`)
 - `zip4jVersion` (`net.lingala.zip4j:zip4j`)
 - `ionicLiveUpdateProviderVersion` (`io.ionic:liveupdateprovider`)
+- `kotlinxCoroutinesVersion` (`org.jetbrains.kotlinx:kotlinx-coroutines-android`). The plugin no longer uses this library, so it needs no constraint. Other plugins read this variable too, for example `@capacitor/geolocation`.
 
 A constraint for another OkHttp version must name both libraries of `okhttp3Version`.
 
@@ -859,6 +883,37 @@ The `downloadLatestBundle()` method follows the rules of `sync()`, not the rules
 - It returns the bundle without a new download if the bundle is already on the device. It does not reject with `BUNDLE_ALREADY_EXISTS`.
 
 The app can still call `fetchLatestBundle()` first to check whether a new bundle is available.
+
+### Ionic Live Update Provider SDK integration
+
+This entry only applies if the app uses the plugin as the live update provider of **Ionic Portals** or **Federated Capacitor**. Check:
+
+```bash
+grep -rnE "LiveUpdateIonicManager|IonicProvider|liveUpdateConfig" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.json" --include="*.swift" --include="*.kt" --include="*.java" --include="Podfile" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=Pods .
+```
+
+No hit means the app does not use the integration. Skip this entry.
+
+The public API of `LiveUpdateIonicManager` is unchanged, so the code still compiles. The following behavior is different. Tell the user about each point that fits the app:
+
+- **Own bundle storage:** A manager now stores its bundles in its own folder, separate from the bundles of the JavaScript API. After the update of the plugin, each manager serves the seed content once and downloads its bundle again with the next `sync()`. The bundles that an older version of the plugin stored for the manager are deleted.
+- **JavaScript API:** `getBundles()`, `getDownloadedBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` no longer reach the bundles of a manager.
+- **State per app ID:** The state of a manager is now scoped by its app ID only, no longer by its app ID and channel. Managers with the same app ID share one bundle, so an app ID can use only one channel at a time. If one of these managers has already synced a bundle, `sync()` of the others returns no update for it, and `latestAppDirectory` returns the new bundle for all of them.
+- **Native app update:** A manager now forgets its synced bundle when the version code or the version name of the native app changes, on both platforms. Before, only a new version code (`CFBundleVersion` on iOS) had this effect. Set the new configuration key `versionName` or `versionCode` if a manager should keep its bundle across updates of the native app. The update check then sends this value in place of the value of the native app.
+- **Configuration keys:** Under Federated Capacitor, the keys `publicKey`, `serverDomain` and `httpTimeout` of the manager configuration are no longer ignored. A key with the wrong type now fails the manager construction there too. A key that is not set falls back to the configuration of the plugin as before.
+- **Download progress:** Under Federated Capacitor, the download of a manager no longer sends `downloadBundleProgress` events to the JavaScript API.
+- **App ID:** The manager construction now fails with `appId must be a UUID.` if the app ID is not a UUID.
+- **Manager that the app constructs itself:** A manager that is constructed without `createManager(...)` no longer uses the values set via `setConfig()` and `setChannel()`. Set `appId` in the manager configuration. Without `channel`, the manager still uses the native channel configuration.
+
+On Android, the constructor `LiveUpdate(LiveUpdateConfig, Context)` was removed. Search the native code:
+
+```bash
+grep -rnw "LiveUpdate" android --include="*.java" --include="*.kt" --exclude-dir=build
+```
+
+If a hit constructs `LiveUpdate` itself, the code no longer compiles. Use the native `LiveUpdateApp` class to update a web app without the plugin. Read the [native API guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/native-api.md) and show the change to the user before applying it.
+
+A native Ionic Portals host is not a Capacitor project, so the Capacitor upgrade does not raise its versions. The [setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) names what such a host needs: Ionic Portals `0.15.0` or later, version 9 of `@capacitor/android` and of this plugin in its `package.json`, `minSdkVersion` 26 or higher on Android and iOS 16 or later.
 
 ## `@capawesome/capacitor-managed-configurations`
 
@@ -1104,6 +1159,25 @@ Remove **every** hit from the `setup(...)` options and from `sessionReplayConfig
      maskAllTextInputs: true,
    },
  });
+```
+
+### `register(...)` method
+
+The `register(...)` method now rejects with the message `value must be provided.` on all platforms if the `value` is `null` or missing. Before, iOS registered a `null` value, and the Web registered a `null` or missing value.
+
+```bash
+grep -rnE "Posthog\.register\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
+```
+
+Check each hit. If the value can be `null` or `undefined`, call the `unregister(...)` method in that case. It removes the super property:
+
+```diff
+-await Posthog.register({ key: 'plan', value: plan });
++if (plan === null || plan === undefined) {
++  await Posthog.unregister({ key: 'plan' });
++} else {
++  await Posthog.register({ key: 'plan', value: plan });
++}
 ```
 
 ## `@capawesome/capacitor-proximity-sensor`

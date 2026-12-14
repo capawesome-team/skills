@@ -271,7 +271,8 @@ const insets = await EdgeToEdge.getInsets();
 
 // Switch to a dark theme
 await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
-await EdgeToEdge.setBackgroundColor({ color: '#000000' });
+await EdgeToEdge.setStatusBarColor({ color: '#000000' });
+await EdgeToEdge.setNavigationBarColor({ color: '#000000' });
 ```
 
 The plugin only works on Android. For full plugin setup, use the `capacitor-plugins` skill.

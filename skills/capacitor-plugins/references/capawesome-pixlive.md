@@ -21,6 +21,12 @@ This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project
 
 ### Android
 
+#### Variables
+
+Optionally define in `android/variables.gradle`:
+
+- `$androidxMediaVersion` version of `androidx.media:media` (default: `1.8.0`)
+
 #### SDK Setup
 
 Copy the `vdarsdk-release.aar` file into `android/app/libs/`.

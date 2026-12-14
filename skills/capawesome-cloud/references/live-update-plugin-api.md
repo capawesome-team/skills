@@ -13,6 +13,8 @@ The method signatures below use the Capacitor `LiveUpdate` object; for Cordova, 
 
 > All methods work on Android, iOS and Electron (Capacitor) and on Android and iOS (Cordova). They do not work on the web platform.
 
+> The methods below update the main web app. Version 9 of the Capacitor plugin also has the native class `LiveUpdateApp` for Android and iOS. It updates another web app in the same native app from native code. See "Native API" in `references/capawesome-live-update.md` of the `capacitor-plugins` skill.
+
 > The Cordova plugin has the events `downloadBundleProgress` and `nextBundleSet`. It has no `reloaded` event. `downloadLatestBundle()`, the error codes, `customProperties` in the result of `sync()` and `channel` in the result of `fetchLatestBundle()` need version 0.3.0 or newer of the Cordova plugin. Read the installed version with `npm ls @capawesome/cordova-live-update`.
 
 > `downloadLatestBundle()` needs version 9.0.0 or newer of the Capacitor plugin, and that version needs Capacitor 9. A Capacitor 6, 7 or 8 app has version 8.x or older. Never update the Capacitor plugin to 9.x in such an app to get the method.

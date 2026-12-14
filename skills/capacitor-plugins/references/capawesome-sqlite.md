@@ -389,7 +389,7 @@ Version 0.6 needs Capacitor 9. Upgrade the app first with the `capacitor-app-upg
    npm install @capawesome-team/capacitor-sqlite@0.6
    ```
 
-   If npm answers that the version does not exist, version 0.6 is not released yet. Tell the user and stop.
+   If the install fails with `401`, `403` or "not found", the registry or the license key is not set up. Use the table under "Install errors" in [premium-sdk-setup.md](premium-sdk-setup.md). Never retry with another registry.
 
 3. **Bundled SQLite on Android.** Search for the old variables:
 
