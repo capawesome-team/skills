@@ -802,7 +802,7 @@ The `transactionId` option of `execute(...)` and `query(...)` was removed. The o
 grep -rnE "transactionId" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
 ```
 
-Check each hit. Remove the option only from calls of `Libsql.execute(...)` and `Libsql.query(...)`. Keep it in every other call:
+Check each hit. Remove the option from every object that is passed to `Libsql.execute(...)` or `Libsql.query(...)`. Keep it in every other call:
 
 ```diff
  await Libsql.execute({
@@ -892,7 +892,7 @@ This entry only applies if the app uses the plugin as the live update provider o
 grep -rnE "LiveUpdateIonicManager|IonicProvider|liveUpdateConfig" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.json" --include="*.swift" --include="*.kt" --include="*.java" --include="Podfile" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=Pods .
 ```
 
-No hit means the app does not use the integration. Skip this entry.
+A hit for `liveUpdateConfig` counts only if its `pluginName` is `'LiveUpdate'`. No hit means the app does not use the integration. Skip this entry.
 
 The public API of `LiveUpdateIonicManager` is unchanged, so the code still compiles. The following behavior is different. Tell the user about each point that fits the app:
 
@@ -913,7 +913,7 @@ grep -rnw "LiveUpdate" android --include="*.java" --include="*.kt" --exclude-dir
 
 If a hit constructs `LiveUpdate` itself, the code no longer compiles. Use the native `LiveUpdateApp` class to update a web app without the plugin. Read the [native API guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/native-api.md) and show the change to the user before applying it.
 
-A native Ionic Portals host is not a Capacitor project, so the Capacitor upgrade does not raise its versions. The [setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) names what such a host needs: Ionic Portals `0.15.0` or later, version 9 of `@capacitor/android` and of this plugin in its `package.json`, `minSdkVersion` 26 or higher on Android and iOS 16 or later.
+A native Ionic Portals host is not a Capacitor project, so the Capacitor upgrade does not raise its versions. The [setup guide](https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md) names what such a host needs: Ionic Portals `0.15.0` or later, version 9 of this plugin in its `package.json`, version 9 of `@capacitor/android` in an Android host, `minSdkVersion` 26 or higher on Android and iOS 16 or later.
 
 ## `@capawesome/capacitor-managed-configurations`
 

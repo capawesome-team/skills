@@ -77,7 +77,7 @@ With Swift Package Manager, enable the `IonicProvider` package trait in `capacit
 
 The manager configuration accepts the keys `appId`, `channel`, `publicKey`, `serverDomain`, `httpTimeout`, `versionCode` and `versionName`. The `appId` must be a UUID. A manager keeps its bundles and its state per app ID, separate from the bundles of the JavaScript API. So `getDownloadedBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` never reach them.
 
-A native Ionic Portals host needs Ionic Portals `0.15.0` or later, because earlier releases are built for Capacitor 8. It also needs version 9 of `@capacitor/android` and of this plugin, `minSdkVersion` 26 or higher on Android and iOS 16 or later.
+A native Ionic Portals host needs Ionic Portals `0.15.0` or later, because earlier releases are built for Capacitor 8. It also needs version 9 of this plugin, version 9 of `@capacitor/android` in an Android host, `minSdkVersion` 26 or higher on Android and iOS 16 or later.
 
 Full guide, including native Ionic Portals hosts: https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md
 

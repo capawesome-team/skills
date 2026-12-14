@@ -120,7 +120,7 @@ await FirebaseAnalytics.setConsent({
 
 - `getAppInstanceId()`, `resetAnalyticsData()`, `setSessionTimeoutDuration()` are Android/iOS only.
 - `isEnabled()` is Web only.
-- The `screenClassOverride` option of `setCurrentScreen()` sets the class of the screen. If it is not set, the screen class on Android is the class of the activity. On iOS, it is the class of the view controller that shows the web view, which is `CAPBridgeViewController` unless the app uses a subclass. This is the same in a Capacitor 8 and a Capacitor 9 app. On the Web, no screen class is sent.
+- The `screenClassOverride` option of `setCurrentScreen()` sets the class of the screen. If it is not set, the screen class on Android is the class of the activity. On iOS, it is the class of the view controller that shows the web view, which is `CAPBridgeViewController` unless the app uses a subclass. On the Web, no screen class is sent.
 - `setEnabled()` takes effect on the next app run.
 - The `initiateOnDeviceConversionMeasurementWith...()` methods and `logTransaction()` are iOS only.
 - `setConsent()` with version 9: the properties are `adPersonalization`, `adStorage`, `adUserData`, `analyticsStorage`, `functionalityStorage`, `personalizationStorage` and `securityStorage`. The last three only exist on Web. On Android and iOS, setting them has no effect. A consent type that is not set keeps its status. By default, every consent type is granted. A call without any consent type rejects. That includes a call with the old options `type` and `status`. A status other than `ConsentStatus.Granted` or `ConsentStatus.Denied` rejects on all platforms. The `ConsentType` enum is removed.

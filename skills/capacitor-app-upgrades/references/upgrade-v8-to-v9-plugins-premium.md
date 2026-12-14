@@ -830,7 +830,7 @@ A file that contains `pendingShareFileName` is already the new one. Otherwise no
  }
 ```
 
-**4. `handleOpenUrl`.** Remove the `ShareTargetPlugin.handleOpenUrl(...)` calls and the import of the plugin from the `SceneDelegate.swift` or `AppDelegate.swift` file. The method no longer exists. The plugin receives the URL from Capacitor.
+**4. `handleOpenUrl`.** Remove the `ShareTargetPlugin.handleOpenUrl(...)` calls and the import of the plugin from the `App.swift`, `SceneDelegate.swift` or `AppDelegate.swift` file. The method no longer exists. The plugin receives the URL from Capacitor.
 
 ```bash
 grep -rnE "ShareTargetPlugin\.handleOpenUrl|import ShareTargetPlugin|import CapawesomeTeamCapacitorShareTarget" ios/App/App
