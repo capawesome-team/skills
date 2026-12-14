@@ -200,7 +200,7 @@ Pin each native release to its own channel. On Android, add a `build-extras.grad
 android {
     applicationVariants.all { variant ->
         variant.resValue "string", "capawesome_live_update_default_channel",
-                         "production-" + variant.versionCode
+                         "production-" + variant.versionName
     }
 }
 ```
@@ -210,7 +210,7 @@ On iOS, add this to `config.xml`:
 ```xml
 <platform name="ios">
   <config-file target="*-Info.plist" parent="CapawesomeLiveUpdateDefaultChannel">
-    <string>production-$(CURRENT_PROJECT_VERSION)</string>
+    <string>production-$(MARKETING_VERSION)</string>
   </config-file>
 </platform>
 ```

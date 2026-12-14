@@ -22,7 +22,7 @@ If both indicators are present (rare), ask the user which framework to target.
 - **A live update replaces only the web layer** (HTML, CSS, JavaScript, images). Native code, plugins, `Info.plist`, `AndroidManifest.xml`, icons, and splash screens need a new native build and a store release.
 - **The setup itself is a native change.** The plugin and the edits in the native projects reach users only with a new native build. Devices that run an older native version never check for updates. Tell the user that the next store release must contain the setup.
 - **Every app has a channel named `default`.** Capawesome Cloud creates it with the app. A bundle that is uploaded without a channel goes to the default channel of the app. A device that asks for no channel gets the bundle of the default channel.
-- **Each device gets updates from exactly one channel.** For production use one channel per native version (`production-<VERSION_CODE>`), so that a bundle only reaches native versions that can run it.
+- **Each device gets updates from exactly one channel.** For production use one channel per native version (`production-<VERSION_NAME>`), so that a bundle only reaches native versions that can run it.
 - **Publishing is one command** after the web build. Always pass all four options so that the CLI asks no question:
 
 ```bash

@@ -19,12 +19,12 @@ This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, 
 
 #### Channel (optional)
 
-For versioned channels, add to `android/app/build.gradle`:
+For versioned channels, add to `android/app/build.gradle`, below the `versionName` line:
 
 ```groovy
 android {
     defaultConfig {
-        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionCode
+        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionName
     }
 }
 ```
@@ -37,7 +37,7 @@ For versioned channels, add to `ios/App/App/Info.plist`:
 
 ```xml
 <key>CapawesomeLiveUpdateDefaultChannel</key>
-<string>production-$(CURRENT_PROJECT_VERSION)</string>
+<string>production-$(MARKETING_VERSION)</string>
 ```
 
 #### Privacy Manifest
@@ -146,7 +146,7 @@ Key config options:
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const sync = async () => {
-  const result = await LiveUpdate.sync({ channel: 'production-5' });
+  const result = await LiveUpdate.sync({ channel: 'production-1.2.3' });
   if (result.nextBundleId) {
     await LiveUpdate.reload();
   }
@@ -161,7 +161,7 @@ const sync = async () => {
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const downloadLatestBundle = async () => {
-  const result = await LiveUpdate.downloadLatestBundle({ channel: 'production-5' });
+  const result = await LiveUpdate.downloadLatestBundle({ channel: 'production-1.2.3' });
   if (result.bundleId) {
     await LiveUpdate.setNextBundle({ bundleId: result.bundleId });
   }

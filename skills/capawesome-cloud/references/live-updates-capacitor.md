@@ -275,7 +275,7 @@ Use **versioned channels** unless the user asked for another approach:
      defaultConfig {
          versionCode 1
          versionName "1.0"
-+        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionCode
++        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionName
      }
  }
 ```
@@ -285,7 +285,7 @@ Use **versioned channels** unless the user asked for another approach:
 ```diff
  <dict>
 +	<key>CapawesomeLiveUpdateDefaultChannel</key>
-+	<string>production-$(CURRENT_PROJECT_VERSION)</string>
++	<string>production-$(MARKETING_VERSION)</string>
 ```
 
 **Electron** (only if the `electron/` platform is installed): add to `electron/capacitor.electron.config.ts`. The `plugins` section is merged per plugin key over the `plugins` section of the Capacitor config and wins, so `defaultChannel` set here overrides `capacitor.config.ts` while the other `LiveUpdate` keys are kept:
@@ -304,18 +304,20 @@ export default defineConfig({
 });
 ```
 
-Read the current version codes. They are needed in Step 8 and Step 9:
+Read the current version names. They are needed in Step 8 and Step 9:
 
 ```bash
-grep -m1 "versionCode" android/app/build.gradle
-grep -m1 "CURRENT_PROJECT_VERSION" ios/App/App.xcodeproj/project.pbxproj
+grep -m1 "versionName" android/app/build.gradle
+grep -m1 "MARKETING_VERSION" ios/App/App.xcodeproj/project.pbxproj
 ```
 
 On Electron the value is `version` in `electron/package.json`.
 
-The channel name is built when the native app is built. If a build tool sets the version code at build time (for example Trapeze with `CI_BUILD_NUMBER`, or Fastlane), the files do not show the real value. Ask the user for the version code of the released app in that case.
+- If the second command prints nothing, the iOS project does not use `MARKETING_VERSION`. Read `CFBundleShortVersionString` in `ios/App/App/Info.plist` and ask the user how the version is set before going on.
+- A channel name may only contain letters, numbers, dots, hyphens and underscores. If a version name has another character (for example `1.2.3 staging` or `1.2.3+45`), tell the user. Either the user changes the version name, or the channel is built from the version code. Read "Version Code Instead of Version Name" in `live-update-advanced-topics.md` for that.
+- The channel name is built when the native app is built. If a build tool sets the version name at build time (for example Trapeze or Fastlane), the files do not show the real value. Ask the user for the version name of the released app in that case.
 
-From now on every bundle is uploaded to `production-<VERSION_CODE>`. After each native release with a new version code, create the new channel and upload to it.
+From now on every bundle is uploaded to `production-<VERSION_NAME>`. After each native release with a new version name, create the new channel and upload to it. All builds with the same version name share one channel, so tell the user to raise the version name with every native release.
 
 ### Option 2: Versioned Bundles
 
@@ -379,7 +381,7 @@ After a test bundle was uploaded, Step 9 must run in every case, also when the t
 ### Prepare the Channel
 
 1. Find the web assets folder. It is the value of `webDir` in the Capacitor config (often `dist`, `www`, or `build`). Use it as `<WEB_ASSETS_DIR>`.
-2. Name the channel that the local build reads. Use it as `<CHANNEL_NAME>`: `production-<VERSION_CODE>` (Option 1), `production` (Option 2), or `default` (Option 3). If Android and iOS have different version codes, there are two channels. Test on the channel of the platform that is tested.
+2. Name the channel that the local build reads. Use it as `<CHANNEL_NAME>`: `production-<VERSION_NAME>` (Option 1), `production` (Option 2), or `default` (Option 3). If Android and iOS have different version names, there are two channels. Test on the channel of the platform that is tested.
 3. List the channels of the app:
 
 ```bash
@@ -457,7 +459,7 @@ npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS
 
 The last block of the output is `{ "appBuildId": "<BUILD_ID>", "appBuildArtifactId": "<BUNDLE_ID>" }`. The command also prints a `Deployment URL`.
 
-5. If Android and iOS have different version codes, there are two channels. Deploy the same bundle to the second one:
+5. If Android and iOS have different version names, there are two channels. Deploy the same bundle to the second one:
 
 ```bash
 npx @capawesome/cli apps:deployments:create --app-id <APP_ID> --build-id <BUILD_ID> --channel <SECOND_CHANNEL_NAME> --json
