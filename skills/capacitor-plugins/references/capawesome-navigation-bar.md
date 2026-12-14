@@ -11,9 +11,11 @@ Customize the appearance and visibility of the Android system navigation bar (ba
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-navigation-bar
+npm install @capawesome/capacitor-navigation-bar@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 

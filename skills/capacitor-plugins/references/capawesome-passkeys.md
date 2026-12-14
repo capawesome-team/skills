@@ -9,9 +9,11 @@ Create and authenticate with passkeys based on the WebAuthn standard.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-passkeys
+npm install @capawesome/capacitor-passkeys@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -25,7 +27,7 @@ Passkeys require Android 9 (API level 28) or higher with an available credential
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth` (default: `1.5.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` and `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
 
 #### Digital Asset Links
 
@@ -52,8 +54,6 @@ Host a JSON file at `https://<your-domain>/.well-known/assetlinks.json` that del
 Replace `com.example.app` with your app's application ID and the fingerprint with the SHA-256 fingerprint of your app's signing certificate.
 
 ### iOS
-
-Passkeys require iOS 15 or higher.
 
 #### Associated Domains
 
@@ -123,7 +123,7 @@ const result = await Passkeys.getPasskey({
 ```typescript
 import { Passkeys } from '@capawesome/capacitor-passkeys';
 
-const { available } = await Passkeys.isAvailable();
+const { isAvailable } = await Passkeys.isAvailable();
 ```
 
 ## Notes
@@ -132,3 +132,4 @@ const { available } = await Passkeys.isAvailable();
 - Test on a real device with a screen lock configured. Domain association changes can take time to propagate because the files are cached by Apple and Google.
 - Conditional UI (passkey autofill) is not supported, because OS autofill targets native text fields, not HTML inputs in a web view.
 - `ErrorCode` values: `CANCELED`, `CREATE_FAILED`, `DOMAIN_NOT_ASSOCIATED`, `GET_FAILED`, `NO_CREDENTIAL`, `NOT_SUPPORTED`.
+- `createPasskey(...)` and `getPasskey(...)` reject with the code `UNAVAILABLE` on Android 8.1 or lower and in a browser without WebAuthn. `UNAVAILABLE` is not a member of `ErrorCode`. Compare `error.code` with the string `'UNAVAILABLE'`.

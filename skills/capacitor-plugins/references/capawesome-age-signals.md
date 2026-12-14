@@ -9,21 +9,17 @@ Request age signals using the Play Age Signals API (Android) and DeclaredAgeRang
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-age-signals
+npm install @capawesome/capacitor-age-signals@0.6
 npx cap sync
 ```
+
+This installs version 0.6, the version for Capacitor 9. In a Capacitor 8 project, use `@0.5`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Variables
-
-Optionally define in `android/variables.gradle`:
-
-- `$androidPlayAgeSignalsVersion` version of `com.google.android.play:age-signals` (default: `0.0.6`)
-
-The `FakeAgeSignalsManager` testing API is part of the same library. No extra dependency is needed for testing.
+No configuration is required. The `FakeAgeSignalsManager` testing API is part of the `com.google.android.play:age-signals` library that the plugin includes. No extra dependency is needed for testing.
 
 ### iOS
 
@@ -43,7 +39,7 @@ The app needs the `com.apple.developer.declared-age-range` entitlement. Add the 
 ```typescript
 import { AgeRangeStatus, AgeSignals } from '@capawesome/capacitor-age-signals';
 
-const { available } = await AgeSignals.isAvailable();
+const { isAvailable } = await AgeSignals.isAvailable();
 
 const result = await AgeSignals.requestAgeRange(); // May show a system prompt
 if (result.status === AgeRangeStatus.Shared) {
@@ -111,4 +107,5 @@ await AgeSignals.setUseFakeManager({ useFake: false });
 - `isAvailable()` checks for the Google Play Store on Android and for iOS 26.0 or later on iOS. A result of `true` does not guarantee that an age range can be retrieved.
 - `getRegulatoryRequirements()` is available on Android and iOS 26.2+. On Android it needs a newer Play Store app and may reject with `PLAY_STORE_VERSION_OUTDATED` while `requestAgeRange(...)` still works.
 - `showSignificantUpdateAcknowledgment(...)` is available on iOS 26.4+ only.
+- On iOS, `getRegulatoryRequirements()`, `requestAgeRange(...)` and `showSignificantUpdateAcknowledgment(...)` reject with the error code `UNAVAILABLE` if the iOS version is too old for the called method.
 - In release builds, `setUseFakeManager(...)` rejects with `FAKE_MANAGER_NOT_ALLOWED`. More fake manager methods: `setNextAgeSignalsException(...)`, `setNextRequestAgeSignalsAccessException(...)`, `setNextApplicableAgeFeaturesResult(...)`, `setNextApplicableAgeFeaturesException(...)`.

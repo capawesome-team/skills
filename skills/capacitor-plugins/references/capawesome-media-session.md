@@ -12,9 +12,11 @@ Capacitor plugin to interact with media controllers, volume keys, and media butt
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-media-session
+npm install @capawesome-team/capacitor-media-session@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -22,7 +24,7 @@ npx cap sync
 
 Optional variable in `android/variables.gradle`:
 
-- `$androidMediaVersion` version of `androidx.media:media` (default: `1.7.1`)
+- `$androidMediaVersion` version of `androidx.media:media` (default: `1.8.0`)
 
 ## Configuration
 
@@ -121,7 +123,7 @@ await MediaSession.setPositionState({
 - `setPlaybackState()`: Set state to `None`, `Paused`, or `Playing`.
 - `setPositionState()`: Set duration, playback rate, and current position (in seconds).
 - `setSeekOffset()`: Set `seekBackwardOffset` and `seekForwardOffset` in seconds for the `SeekBackward` and `SeekForward` actions (default `10`, Android and iOS only, since 8.3.0).
-- `setCameraActive()` / `setMicrophoneActive()`: Web only.
+- `setCameraActive()` / `setMicrophoneActive()`: Web only. On Android and iOS they reject with the error code `UNIMPLEMENTED`. On the Web they reject with `UNAVAILABLE` if the browser does not support them.
 - `addListener('action', ...)`: Listen for media action events (play, pause, seek, stop, etc.). The event carries `seekOffset` for `SeekBackward` and `SeekForward`, and `seekTime` for `SeekTo`.
 
 ## Notes

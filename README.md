@@ -16,7 +16,7 @@ See the [documentation](https://capawesome.io/docs/ai/skills/) for installation 
 
 - 🤖 **Agent-optimized**: Every instruction is unambiguous and machine-actionable for AI agents.
 - 📱 **Cross-platform**: Covers both Android and iOS platform specifics.
-- 🔄 **Capacitor Upgrades**: Upgrade Capacitor apps and plugins across major versions (4 → 8).
+- 🔄 **Capacitor Upgrades**: Upgrade Capacitor apps and plugins across major versions (4 → 9). For the step to Capacitor 9, the Capawesome, Firebase, and ML Kit plugins of an app are upgraded with it.
 - 📦 **Plugin Setup**: Install and configure 240+ Capacitor plugins from official and community sources.
 - ☁️ **Cloud Integration**: Set up native builds, live updates, and app store publishing with Capawesome Cloud.
 - 🚀 **Automated First**: Tries automated upgrade before falling back to manual steps.
@@ -179,7 +179,7 @@ Migrate my app from Capgo to Capawesome Cloud.
 | [`capacitor-app-creation`](./skills/capacitor-app-creation/) | Create a new Capacitor app from scratch with platform setup and optional integrations. |
 | [`capacitor-app-development`](./skills/capacitor-app-development/) | General Capacitor app development — core concepts, CLI usage, app configuration, troubleshooting, and best practices. |
 | [`capacitor-app-spm-migration`](./skills/capacitor-app-spm-migration/) | Migrate a Capacitor app's iOS dependency management from CocoaPods to Swift Package Manager (SPM). |
-| [`capacitor-app-upgrades`](./skills/capacitor-app-upgrades/) | Upgrade a Capacitor app to a newer major version. |
+| [`capacitor-app-upgrades`](./skills/capacitor-app-upgrades/) | Upgrade a Capacitor app to a newer major version, together with its Capawesome, Firebase, and ML Kit plugins. |
 | [`capacitor-expert`](./skills/capacitor-expert/) | Comprehensive Capacitor expert reference — core concepts, CLI, plugins, framework integration, best practices, and Capawesome Cloud. |
 | [`capacitor-in-app-purchases`](./skills/capacitor-in-app-purchases/) | Set up in-app purchases and subscriptions in Capacitor apps. |
 | [`capacitor-mcp`](./skills/capacitor-mcp/) | Connect an MCP client to the hosted Capacitor MCP Server for the current Capacitor documentation and plugin list. |

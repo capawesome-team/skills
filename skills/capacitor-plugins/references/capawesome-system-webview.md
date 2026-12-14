@@ -9,15 +9,17 @@ Detect an outdated Android System WebView and guide users to update it.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-system-webview
+npm install @capawesome/capacitor-system-webview@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
 Optional variable in `android/variables.gradle`:
 
-- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.14.0`)
+- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.17.1`)
 
 ## Usage
 

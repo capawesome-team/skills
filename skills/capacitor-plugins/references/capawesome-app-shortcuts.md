@@ -9,9 +9,11 @@ Manage app shortcuts and quick actions on Android and iOS.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-app-shortcuts
+npm install @capawesome/capacitor-app-shortcuts@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -31,57 +33,28 @@ In `capacitor.config.json`:
 
 ### iOS
 
-Check whether `ios/App/App/SceneDelegate.swift` exists. If it does, the app uses the UIScene lifecycle (default since Capacitor 8.5). Apply only the matching variant.
+#### Scene Delegate
 
-**UIScene lifecycle.** Add to `ios/App/App/SceneDelegate.swift`:
+Pass the shortcut that the user tapped to the plugin. Add the import and both methods to `ios/App/App/SceneDelegate.swift`:
 
 ```diff
 + import AppShortcutsPlugin
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        guard let windowScene = scene as? UIWindowScene else { return }
-
-        window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
-        window?.makeKeyAndVisible()
-
++    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
 +        if let shortcutItem = connectionOptions.shortcutItem {
-+            NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
++            AppShortcutsPlugin.handleShortcutItem(shortcutItem)
 +        }
-
-        SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
-    }
-
++    }
++
 +    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
-+        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
++        AppShortcutsPlugin.handleShortcutItem(shortcutItem)
 +        completionHandler(true)
 +    }
+}
 ```
 
-**No UIScene lifecycle.** Add to `ios/App/App/AppDelegate.swift` instead:
-
-```diff
-+ import AppShortcutsPlugin
-
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-+        if let shortcutItem = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
-+            NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+            return false
-+        }
-        return true
-    }
-
-+    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
-+        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil, userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcutItem])
-+        completionHandler(true)
-+    }
-```
+If the class already has one of the two methods, add only the lines with `AppShortcutsPlugin.handleShortcutItem(shortcutItem)` to the existing method.
 
 **CocoaPods.** If the project uses CocoaPods (`ios/App/Podfile` exists) instead of Swift Package Manager, import `CapawesomeCapacitorAppShortcuts` in place of `AppShortcutsPlugin`:
 
@@ -132,7 +105,7 @@ await AppShortcuts.addListener('click', (event) => {
 
 ## Notes
 
-- On iOS, the `SceneDelegate.swift` or `AppDelegate.swift` modifications are required for handling shortcuts when the app is launched from a shortcut.
+- On iOS, the `click` event needs the `SceneDelegate.swift` changes above. With them, the event also arrives when a shortcut starts the app.
 - The `shortcuts` config option is only available on Android and iOS.
 - On iOS, the `icon` and `description` must be used together on each shortcut.
 - `icon` supports platform-specific values:

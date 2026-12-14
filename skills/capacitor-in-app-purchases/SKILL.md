@@ -14,9 +14,9 @@ Set up in-app purchases and subscriptions in Capacitor apps, covering store conf
 
 ## Prerequisites
 
-1. A Capacitor app. **Capawesome Purchases** (`@capawesome-team/capacitor-purchases` 0.4.x) requires **Capacitor 8** or later. For **RevenueCat**, read the supported Capacitor version from the package itself: `npm view @revenuecat/purchases-capacitor peerDependencies`. Capacitor 9 is not covered by this skill yet.
+1. A Capacitor app. **Capawesome Purchases** (`@capawesome-team/capacitor-purchases`) requires **Capacitor 8** or later. Version 0.5 of the plugin is for **Capacitor 9**. Version 0.4 is for **Capacitor 8**. For **RevenueCat**, read the supported Capacitor version from the package itself: `npm view @revenuecat/purchases-capacitor peerDependencies`.
 2. Node.js and npm installed.
-3. For **iOS**: A paid [Apple Developer Program](https://developer.apple.com/programs/) membership, Xcode installed, and an app created in [App Store Connect](https://appstoreconnect.apple.com). Capawesome Purchases needs **Xcode 26.5 or later** to build and **iOS 15.0 or later** on the device.
+3. For **iOS**: A paid [Apple Developer Program](https://developer.apple.com/programs/) membership, Xcode installed, and an app created in [App Store Connect](https://appstoreconnect.apple.com). Capawesome Purchases needs **Xcode 26.5 or later** to build. A Capacitor 9 app needs Xcode 27.0 or later. Version 0.5 of the plugin needs **iOS 16.0 or later** on the device, version 0.4 needs **iOS 15.0 or later**.
 4. For **Android**: A [Google Play Developer](https://play.google.com/console) account, Android Studio installed, and an app created in Google Play Console.
 5. For **Capawesome Purchases**: A [Capawesome Cloud](https://capawesome.io/pricing/) plan. The plugin is a Premium SDK. See Step 4.
 
@@ -55,7 +55,7 @@ Neither server needs an account or a token for documentation. See the `capawesom
 Auto-detect the following by reading project files — do **not** ask the user for information that can be inferred:
 
 1. **Platforms**: Check which directories exist (`android/`, `ios/`). These are the platforms to configure.
-2. **Capacitor version**: Read `@capacitor/core` version from `package.json`. If the major version is below 8, Capawesome Purchases cannot be installed. Offer the `capacitor-app-upgrades` skill or RevenueCat.
+2. **Capacitor version**: Read `@capacitor/core` version from `package.json`. If the major version is below 8, Capawesome Purchases cannot be installed. Offer the `capacitor-app-upgrades` skill or RevenueCat. The major version also decides the version of Capawesome Purchases in Step 5: 0.5 for Capacitor 9, 0.4 for Capacitor 8.
 3. **Existing purchases plugins**: Check if `@capawesome-team/capacitor-purchases`, `@revenuecat/purchases-capacitor`, or any other in-app purchase plugin is already in `package.json`. If found, inform the user and ask whether to continue with the existing plugin or switch.
 4. **Xcode version** (only if `ios/` exists): Run `xcodebuild -version`. Capawesome Purchases needs Xcode 26.5 or later.
 
@@ -189,12 +189,12 @@ Other common problems:
 - **`npm install` fails with `401 Unauthorized` or `403 Forbidden`**: The Capawesome npm registry rejected the request. Use the table "Install errors" in `references/premium-sdk-setup.md` of the `capacitor-plugins` skill.
 - **iOS build fails after installing Capawesome Purchases**: Run `xcodebuild -version`. The plugin needs Xcode 26.5 or later.
 - **Plugin not found at runtime**: Ensure `npx cap sync` was run after installation.
-- **Capacitor version mismatch**: Capawesome Purchases requires Capacitor 8 or later. Check `@capacitor/core` version in `package.json`.
+- **Capacitor version mismatch**: Version 0.5 of Capawesome Purchases requires Capacitor 9. Version 0.4 requires Capacitor 8. Check the `@capacitor/core` version in `package.json` and install the plugin version that fits it. See `references/capawesome-purchases-setup.md`.
 
 ## Related Skills
 
 - **`capacitor-plugins`**: For general Capacitor plugin installation and configuration. Its step "Set Up Access to a Premium SDK" (Step 4 of its `SKILL.md`, described in its `references/premium-sdk-setup.md`) holds the full setup of the Capawesome npm registry for Premium SDKs.
 - **`capawesome-cloud`**: For Capawesome Cloud plans, native builds, and app store publishing after in-app purchases are configured.
-- **`capacitor-app-upgrades`**: Upgrade the app to Capacitor 8 before installing Capawesome Purchases.
+- **`capacitor-app-upgrades`**: Upgrade an app on Capacitor 7 or older before installing Capawesome Purchases.
 - **`capawesome-mcp`** — Connect an MCP client to the hosted Capawesome MCP server for always-current documentation and Capawesome Cloud management.
 - **`capacitor-mcp`**: Connect an MCP client to the hosted Capacitor MCP server for the current Capacitor documentation.

@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for the TikTok App Events SDK to track installs, pur
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-tiktok-app-events
+npm install @capawesome/capacitor-tiktok-app-events@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 Requires a [TikTok for Business](https://ads.tiktok.com/) account. Connect the app in the **TikTok Events Manager** and generate a **TikTok App ID** and an **Access Token** (see [TikTok's guide](https://ads.tiktok.com/help/article/how-to-integrate-tiktok-app-events-sdk)).
 
@@ -23,22 +25,19 @@ Use of the SDK is governed by the [TikTok for Business Commercial Terms of Servi
 
 #### Repositories
 
-The SDK is resolved from [JitPack](https://jitpack.io/). The plugin already declares the repository in its `build.gradle`. If the app restricts repositories to the settings file (`dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`), add it to `android/settings.gradle`:
+The [TikTok App Events SDK for Android](https://github.com/tiktok/tiktok-business-android-sdk) is not published on Maven Central. Add the [JitPack](https://jitpack.io/) repository to the `allprojects` block in `android/build.gradle`:
 
-```groovy
-dependencyResolutionManagement {
-    repositories {
-        maven { url 'https://jitpack.io' }
-    }
-}
+```diff
+ allprojects {
+     repositories {
+         google()
+         mavenCentral()
++        maven { url = 'https://jitpack.io' }
+     }
+ }
 ```
 
-#### Variables
-
-Defined in your app's `android/variables.gradle`:
-
-- `$tiktokBusinessSdkVersion` version of `com.github.tiktok:tiktok-business-android-sdk` (default: `1.7.1`)
-- `$installReferrerVersion` version of `com.android.installreferrer:installreferrer` (default: `2.2`)
+If the app declares its repositories in `android/settings.gradle` instead (via `dependencyResolutionManagement`), add the repository there.
 
 ### iOS
 

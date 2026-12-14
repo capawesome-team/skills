@@ -8,7 +8,7 @@ The public guide is [Alternative to the Ionic Identity Vault Plugin](https://cap
 
 Requirements of the Capawesome plugins:
 
-- Capacitor 8 or later.
+- Capacitor 9 with version 0.3 of Vault and version 0.6 of Biometrics, or Capacitor 8 with version 0.2 of Vault and version 0.5 of Biometrics.
 - `@capawesome-team/capacitor-vault` 0.2.5 or later. This guide reads error codes from `error.code`, which older versions do not set.
 - Vault and Biometrics are two Premium SDKs. Each one that is used must be selected (Step 2 of `SKILL.md`).
 - The secure vault exists on Android and iOS only. On the web, values are stored unencrypted in `localStorage`, for development only.
@@ -38,7 +38,7 @@ Requirements of the Capawesome plugins:
 | Unlock event                 | `vault.onUnlock(cb)`            | `Vault.addListener('unlock', cb)`                      |
 | Update configuration         | `vault.updateConfig(config)`    | Re-call `Vault.initialize(options)`. `type` and `invalidateOnBiometricEnrollment` are fixed at creation. Other values for them are ignored for a vault that exists. Switching to or from `CustomPasscode` rejects with `VaultTypeMismatch` (0.2.5 or later) once the vault holds values or a passcode. |
 | Multiple vaults              | Several `Vault` instances, each with its own `key` | `vaultId` option on every method (default `'default'`) |
-| Key invalidation when the biometric set changes | Built in             | `invalidateOnBiometricEnrollment: true` in `Vault.initialize`. `unlock()` then rejects with `ErrorCode.KeyInvalidated` |
+| Key invalidation when the biometric set changes | Built in             | `invalidateOnBiometricEnrollment: true` in `Vault.initialize`. `unlock()` then rejects with `ErrorCode.KeyInvalidated`. For a `VaultType.BiometricOrDevicePasscode` vault, see "Key invalidation with `BiometricOrDevicePasscode`" in Key Differences |
 | Set custom passcode          | `vault.setCustomPasscode(passcode)` in `onPasscodeRequested` | `Vault.setPasscode({ passcode })` |
 | Unlock with custom passcode  | `vault.unlock()` → `onPasscodeRequested` | `Vault.unlock({ passcode })`                  |
 | Failed passcode limit        | `shouldClearVaultAfterTooManyFailedAttempts: true` + `customPasscodeInvalidUnlockAttempts` (default `5`) | `failedUnlockCountLimit` option of `Vault.setPasscode` |
@@ -77,18 +77,18 @@ If the app uses an Identity Vault `type` that is not in this table, stop and ask
 
 ### Check the Android version before using the mapping
 
-`VaultType.DevicePasscode` and `VaultType.BiometricOrDevicePasscode` need Android 11 (API 30) or later. The plugin itself and Capacitor 8 allow API 24. Do this check for both strategies, before any code is changed:
+`VaultType.DevicePasscode` and `VaultType.BiometricOrDevicePasscode` need Android 11 (API 30) or later. Version 0.3 of the plugin and Capacitor 9 allow API 26. Version 0.2 of the plugin and Capacitor 8 allow API 24. Do this check for both strategies, before any code is changed:
 
 1. Read `minSdkVersion` in `android/variables.gradle`.
 2. If it is 30 or higher, or the mapped type is `VaultType.Biometric` or `VaultType.CustomPasscode`, go on.
-3. If it is below 30 and the mapped type is `VaultType.DevicePasscode` or `VaultType.BiometricOrDevicePasscode`, **stop and tell the user**: on Android 7 to 10, `Vault.initialize()` rejects with `AUTHENTICATOR_UNAVAILABLE` for these two types. Neither the vault nor the data migration of step 2 works there. The migration fails at every app start, and the old data of these devices is lost once Identity Vault is removed.
+3. If it is below 30 and the mapped type is `VaultType.DevicePasscode` or `VaultType.BiometricOrDevicePasscode`, **stop and tell the user**: on Android 10 and older, `Vault.initialize()` rejects with `AUTHENTICATOR_UNAVAILABLE` for these two types. Neither the vault nor the data migration of step 2 works there. The migration fails at every app start, and the old data of these devices is lost once Identity Vault is removed.
 
 Ask the user to choose one of these. Do not choose for them:
 
-- **Raise `minSdkVersion` to 30** in `android/variables.gradle`. Devices with Android 7 to 10 then get no newer version of the app.
+- **Raise `minSdkVersion` to 30** in `android/variables.gradle`. Devices with Android 10 or older then get no newer version of the app.
 - **Fall back to `VaultType.CustomPasscode` on a device that does not support the mapped type.** The app then needs its own screens to set and to enter a passcode (see "Custom passcode vaults" in step 4). The function below does this. It follows the Vault plugin documentation.
 - **Use `VaultType.CustomPasscode` on all devices**, with the same screens.
-- **Use `VaultType.Biometric` on all devices.** It works from API 24, but only on a device with an enrolled strong biometric. On every other device `initialize()` rejects in the same way, so this choice alone does not cover all devices.
+- **Use `VaultType.Biometric` on all devices.** It works on all supported Android versions, but only on a device with an enrolled strong biometric. On every other device `initialize()` rejects in the same way, so this choice alone does not cover all devices.
 
 ```typescript
 import { ErrorCode, Vault, VaultType } from '@capawesome-team/capacitor-vault';
@@ -131,6 +131,7 @@ Rules for the fallback:
 - **Two plugins only when needed**: Add the Biometrics plugin only if the app uses the Identity Vault `Device` class. For pure vault storage/unlock, the Vault plugin alone is sufficient.
 - **Initialize first**: Call `Vault.initialize(...)` once per app session before any other `Vault` method. `Vault.exists()` also reports a vault of an earlier session when `initialize()` has not been called yet in the current one.
 - **Android version for device passcode types**: `VaultType.DevicePasscode` and `VaultType.BiometricOrDevicePasscode` need Android 11 (API 30) or later. On older versions `initialize()` rejects with `ErrorCode.AuthenticatorUnavailable`. `VaultType.Biometric` and `VaultType.CustomPasscode` work on all supported Android versions. The check in "Check the Android version before using the mapping" is mandatory.
+- **Key invalidation with `BiometricOrDevicePasscode`**: With version 0.3 of the plugin, a `VaultType.BiometricOrDevicePasscode` vault that is created with `invalidateOnBiometricEnrollment: true` checks before every `unlock()` whether the biometric set of the device has changed. After a change, `unlock()` rejects with `ErrorCode.KeyInvalidated`. The app must then call `Vault.destroy()` and initialize the vault again. Such a vault can only be created while a biometric is enrolled, which must be a Strong biometric on Android. Otherwise `initialize()` rejects with `ErrorCode.AuthenticatorUnavailable`. On a device without an enrolled biometric, create the vault without the option or with another vault type. This applies to vaults created with version 0.3.0 or later.
 - **Face ID usage description**: The file `ios/App/App/Info.plist` must hold the key `NSFaceIDUsageDescription`. Check that it is there after the installation.
 
 ## Choose a Migration Strategy First
@@ -214,7 +215,7 @@ Match the `key`, `type`, and `deviceSecurityType` of the legacy vault to the app
 Two notes on the safety of this function:
 
 - **The flag in `localStorage` can get lost**, because the system can clear web storage. That does no harm here. The old vault is emptied in point 5, so a run without the flag finds an empty old vault in point 2, sets the flag again, and changes nothing. Keep `legacyVault.clear()` before the flag is set. Without it, a lost flag would copy old values over newer ones.
-- **A device on which `Vault.initialize()` rejects with `ErrorCode.AuthenticatorUnavailable` never finishes the copy.** The old vault stays untouched, but its data is lost once Identity Vault is removed in step 9. Do the check of the section "Check the Android version before using the mapping" before writing this function, and use the vault type that the user chose there.
+- **A device on which `Vault.initialize()` rejects with `ErrorCode.AuthenticatorUnavailable` never finishes the copy.** The old vault stays untouched, but its data is lost once Identity Vault is removed in step 9. Do the check of the section "Check the Android version before using the mapping" before writing this function, and use the vault type that the user chose there. That check does not cover every case. With version 0.3 of the plugin, `Vault.initialize()` rejects in the same way on every device without an enrolled biometric, on Android and on iOS, if the vault has the type `VaultType.BiometricOrDevicePasscode` and the option `invalidateOnBiometricEnrollment: true`. So for such a vault, either leave the option out in the data migration, or call `initializeVault()` of that section in place of `Vault.initialize()`. Never remove Identity Vault in step 9 while a device can still fail here.
 
 **If the Identity Vault uses `VaultType.CustomPasscode`**, create the legacy vault with `type: IdentityVaultType.CustomPasscode` and without `deviceSecurityType`, and replace steps 3 and 4 of the function above. Keep the passcode the user enters to unlock the legacy vault, and create the new vault with the same passcode. The user keeps their passcode, and `setPasscode()` leaves the new vault unlocked for `importData()`:
 

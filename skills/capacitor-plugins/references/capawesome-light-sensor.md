@@ -9,19 +9,15 @@ Read the device's ambient light sensor in lux.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-light-sensor
+npm install @capawesome/capacitor-light-sensor@0.2
 npx cap sync
 ```
 
-This plugin is Android-only. iOS provides no public API to read the ambient light sensor, so it is not implemented there (the closest signal is screen brightness via the Screen Brightness plugin). On iOS and Web, all methods reject as unimplemented.
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
-### Android
+This plugin is Android-only. iOS provides no public API to read the ambient light sensor, so it is not implemented there (the closest signal is screen brightness via the Screen Brightness plugin). On iOS and Web, `isAvailable()` resolves with `isAvailable: false` and all other methods reject as unimplemented.
 
-If the app uses Proguard, add the following rule to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+No additional permissions or configuration are required.
 
 ## Usage
 
@@ -30,7 +26,7 @@ If the app uses Proguard, add the following rule to `android/app/proguard-rules.
 ```typescript
 import { LightSensor } from '@capawesome/capacitor-light-sensor';
 
-const { available } = await LightSensor.isAvailable();
+const { isAvailable } = await LightSensor.isAvailable();
 
 const measurement = await LightSensor.getMeasurement();
 console.log('Illuminance:', measurement.illuminance); // lux (lx)

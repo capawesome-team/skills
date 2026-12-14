@@ -12,9 +12,11 @@ Discover and advertise services on the local network using mDNS/DNS-SD (Zeroconf
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-zeroconf
+npm install @capawesome-team/capacitor-zeroconf@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -25,14 +27,6 @@ npx cap sync
 No configuration is required. The plugin declares the permissions it needs in its own manifest, so nothing is added to `android/app/src/main/AndroidManifest.xml`.
 
 Starting with Android 17 (API level 37), access to the local network needs the `ACCESS_LOCAL_NETWORK` permission. The plugin declares it. The app only has to request it at runtime with `requestPermissions()` once it targets SDK 37 or newer. The permission exists on Android 16 (API level 36) and newer. On older versions `checkPermissions()` and `requestPermissions()` always report `granted`. As an alternative, use the system picker (see below), which requires no permission at all.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 

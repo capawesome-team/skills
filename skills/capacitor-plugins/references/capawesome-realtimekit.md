@@ -9,21 +9,21 @@ Unofficial Capacitor plugin for using the Cloudflare RealtimeKit SDK for video/a
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-realtimekit
+npm install @capawesome/capacitor-realtimekit@0.3
 npx cap sync
 ```
 
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ### Android
 
-Requires Android SDK 24+.
-
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$realtimekitUiVersion` version of `com.cloudflare.realtimekit:ui-android` (default: `0.3.1`)
+Requires Android SDK 26 or newer. No additional configuration is required.
 
 ### iOS
+
+#### Swift Package Manager
+
+This plugin supports Swift Package Manager only. It does not support CocoaPods. If `ios/App/Podfile` exists, the project must move to Swift Package Manager first. Use the skill `capacitor-app-spm-migration` for that, then install this plugin.
 
 #### Privacy Descriptions
 
@@ -72,7 +72,7 @@ await RealtimeKit.startMeeting({
 
 ## Notes
 
-- `initialize()` must be called before any other method.
+- `initialize()` must be called before any other method. On Android, the plugin needs no setup, so `initialize()` resolves at once.
 - `startMeeting()` launches the built-in meeting UI and is only available on Android and iOS.
 - `enableAudio` and `enableVideo` both default to `true`.
 - This project is not affiliated with Cloudflare, Inc.

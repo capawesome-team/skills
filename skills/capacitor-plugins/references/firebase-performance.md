@@ -67,5 +67,6 @@ const { enabled } = await FirebasePerformance.isEnabled();
 - `getAttribute()`, `getAttributes()` and `removeAttribute()` read and remove trace attributes.
 - Read the result of `getAttributes()` from the key `attributes`. Version 9 no longer returns the old key `result` on Android and iOS.
 - `getAttribute()` with version 9 returns `value: null` on every platform for an attribute that is not set. With version 8, `value` was missing on Android.
+- `incrementMetric()` with version 9: on Android, a whole number above `2147483647` or below `-2147483648` as `incrementBy` changes the metric by that number, as on iOS and Web. With version 8, Android ignored such a number and the metric grew by `1`.
 - `record()` is Web only.
 - `setEnabled()` takes effect on the next app start.

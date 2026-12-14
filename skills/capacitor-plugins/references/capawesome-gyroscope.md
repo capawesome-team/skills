@@ -9,21 +9,17 @@ Read the device's gyroscope sensor (rotation rate around the x, y, and z axes).
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-gyroscope
+npm install @capawesome/capacitor-gyroscope@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Proguard
-
-If you are using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+No additional configuration is required.
 
 ### iOS
 
@@ -76,4 +72,5 @@ if (status.gyroscope !== 'granted') {
 
 - Rotation rate values `x`, `y`, and `z` are in radians per second (rad/s).
 - `getMeasurement()` returns the most recent measurement from the sensor.
+- On an Android or iOS device without a gyroscope, all methods except `isAvailable()` reject with the error code `UNAVAILABLE`. On Web, `checkPermissions()` and `requestPermissions()` reject with `UNAVAILABLE` in a browser without the Gyroscope API. Call `isAvailable()` first or handle `UNAVAILABLE`.
 - The permission status (`status.gyroscope`) can be `'prompt'`, `'prompt-with-rationale'`, `'granted'`, `'denied'`, or `'limited'`.

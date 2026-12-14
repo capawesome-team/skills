@@ -9,9 +9,11 @@ Launch arbitrary Android intents and read their results.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-android-intent-launcher
+npm install @capawesome/capacitor-android-intent-launcher@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 This plugin is Android-only. On iOS and Web, all methods reject as unimplemented. No additional configuration is required.
 

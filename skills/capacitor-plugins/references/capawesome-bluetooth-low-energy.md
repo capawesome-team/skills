@@ -14,9 +14,11 @@ Capacitor plugin for Bluetooth Low Energy (BLE) communication in central and per
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-bluetooth-low-energy
+npm install @capawesome-team/capacitor-bluetooth-low-energy@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -59,14 +61,6 @@ Add **inside** the `application` tag in `android/app/src/main/AndroidManifest.xm
 
 ```xml
 <service android:name="io.capawesome.capacitorjs.plugins.bluetoothle.BluetoothLowEnergyService" android:foregroundServiceType="connectedDevice" />
-```
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
 ```
 
 ### iOS
@@ -152,5 +146,8 @@ await BluetoothLowEnergy.startCharacteristicNotifications({
 - Foreground service keeps connections alive in the background (Android only, use `startForegroundService()`).
 - Auto-reconnection supported via `autoReconnect: true` in `connect()` (Android, iOS 17.0+).
 - Headless task support on Android for running native code on BLE events: create a Java class named `BluetoothLowEnergyHeadlessTask` in the same package as `MainActivity`. See the documentation page for the methods to implement.
-- Utility class `BluetoothLowEnergyUtils` provides helpers like `convertBytesToHex()`.
+- The `BluetoothLowEnergyUtils` object provides helpers like `convertBytesToHex()`. Import it and call its methods directly.
 - Events: `deviceScanned`, `deviceConnected`, `deviceDisconnected`, `characteristicChanged`, `characteristicWriteRequest`.
+- The `deviceScanned` event fires for every advertisement packet, so the same device is reported again with each of its packets. If the app needs one entry per device, keep the last event per `event.id`. Call `stopScan()` as soon as the device is found.
+- On an Android device without Bluetooth LE, all methods except `isAvailable()` and `isExtendedAdvertisingAvailable()` reject with the error code `UNAVAILABLE`. Call `isAvailable()` first.
+- On Android, `startScan()` rejects if Bluetooth is turned off. Check `isEnabled()` first.

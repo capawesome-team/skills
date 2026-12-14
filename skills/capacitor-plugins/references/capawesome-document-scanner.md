@@ -13,9 +13,11 @@ Capacitor plugin for scanning documents with the native, full-screen scanner on 
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-document-scanner
+npm install @capawesome-team/capacitor-document-scanner@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -24,22 +26,6 @@ No `capacitor.config.ts` configuration is required for this plugin.
 ### Android
 
 No `android/app/src/main/AndroidManifest.xml` changes are required. The Google-provided scanner activity requests the camera permission itself.
-
-#### Variables
-
-Optionally define in `android/variables.gradle` inside the `ext` block:
-
-- `$playServicesMlkitDocumentScannerVersion` version of `com.google.android.gms:play-services-mlkit-document-scanner` (default: `16.0.0`)
-
-This is only needed to resolve dependency conflicts with other plugins.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -61,7 +47,7 @@ If the key is missing, `scanDocument(...)` rejects with a clear error message.
 ```typescript
 import { DocumentScanner } from '@capawesome-team/capacitor-document-scanner';
 
-const { available } = await DocumentScanner.isAvailable();
+const { isAvailable } = await DocumentScanner.isAvailable();
 ```
 
 ### Scan a document
@@ -98,8 +84,9 @@ const { scannedImages } = await DocumentScanner.scanDocument({
 
 ## Notes
 
-- `isAvailable()` and `scanDocument(...)` are only available on Android and iOS. On the web both methods reject with an unimplemented error.
+- `scanDocument(...)` is only available on Android and iOS. On the Web it rejects with the error code `UNIMPLEMENTED`, and `isAvailable()` resolves with `isAvailable: false`.
 - `scanDocument(...)` rejects with the `SCAN_CANCELED` error code if the user cancels the scan.
+- On iOS, `scanDocument(...)` rejects with the error code `UNAVAILABLE` if the device cannot scan documents. Call `isAvailable()` first.
 - `scanDocument(...)` options: `imageQuality` (0–100, default `100`), `pageLimit` (>= 1, default `10`), `generatePdf` (default `false`), `androidScannerMode` (default `ScannerMode.Full`), `androidGalleryImportAllowed` (default `false`, Android only).
 - `ScannerMode` values: `Base` (crop and rotate), `BaseWithFilter` (adds grayscale and auto enhancement), `Full` (adds ML-based cleaning of stains, fingers and shadows).
 - `scanDocument(...)` resolves with `scannedImages` (paths of the JPEG files) and `pdf` (path of the PDF, or `null` if `generatePdf` is not `true`).

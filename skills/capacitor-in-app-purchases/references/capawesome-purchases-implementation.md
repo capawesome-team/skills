@@ -2,7 +2,7 @@
 
 API reference: https://capawesome.io/docs/sdks/capacitor/purchases/
 
-The plugin supports Android and iOS 15.0 and later. In an app that also runs in the browser, guard the calls with `Capacitor.isNativePlatform()`.
+The plugin supports Android and iOS. Version 0.5 of the plugin needs iOS 16.0 or later, version 0.4 needs iOS 15.0 or later. In an app that also runs in the browser, guard the calls with `Capacitor.isNativePlatform()`.
 
 ## API Overview
 
@@ -197,7 +197,7 @@ const purchaseWithErrorHandling = async (productId: string) => {
 
 Check for unfinished transactions at least once on every app launch and every time the app returns to the foreground. This picks up pending purchases that completed in the meantime and purchases that were interrupted before `finishTransaction(...)` ran.
 
-The `resume` event comes from `@capacitor/app`. Install it if `package.json` does not list it: `npm install @capacitor/app@8`. The npm tag `latest` of the official Capacitor packages no longer fits a Capacitor 8 project, so always pin the version.
+The `resume` event comes from `@capacitor/app`. Install it if `package.json` does not list it: `npm install @capacitor/app@9`. In a Capacitor 8 project, use `@capacitor/app@8`. Do not use the `latest` tag and do not leave the version out.
 
 ```typescript
 import { App } from '@capacitor/app';

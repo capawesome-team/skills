@@ -9,9 +9,11 @@ Read from and write to the system clipboard, including images, HTML, and URLs.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-clipboard
+npm install @capawesome/capacitor-clipboard@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No additional permissions or configuration are required on any platform.
 

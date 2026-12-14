@@ -14,27 +14,21 @@ Capacitor plugin for biometric authentication (face recognition, fingerprint, ir
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-biometrics
+npm install @capawesome-team/capacitor-biometrics@0.6
 npx cap sync
 ```
+
+This installs version 0.6, the version for Capacitor 9. In a Capacitor 8 project, use `@0.5`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 #### Variables
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.1.0`)
+- `$androidxBiometricVersion` version of `androidx.biometric:biometric` (default: `1.4.0`)
 
 ### iOS
 
@@ -103,7 +97,7 @@ await Biometrics.enroll(); // Android only
 
 ## Notes
 
-- All methods are only available on Android and iOS. Guard calls on Web, for example with `Capacitor.isNativePlatform()`.
+- On Web, `isAvailable()` resolves with `isAvailable: false`. All other methods are only available on Android and iOS. Guard their calls on Web, for example with `Capacitor.isNativePlatform()`.
 - `allowDeviceCredential` lets users fall back to PIN/password if biometrics fail (default: `false`).
 - `androidBiometricStrength` can be `Strong` or `Weak` (default: `Weak`). On Android API 28-29, it is always `Weak` when `allowDeviceCredential` is `true`.
 - On iOS, the first authentication prompt will ask for biometric permission.

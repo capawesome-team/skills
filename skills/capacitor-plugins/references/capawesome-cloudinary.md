@@ -10,9 +10,11 @@ Unofficial Capacitor plugin for the Cloudinary SDK. Upload and download files us
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-cloudinary
+npm install @capawesome/capacitor-cloudinary@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -37,12 +39,6 @@ Add **inside** the `application` tag in `android/app/src/main/AndroidManifest.xm
   </intent-filter>
 </receiver>
 ```
-
-#### Variables
-
-Optionally define in `android/variables.gradle`:
-
-- `$cloudinaryAndroidVersion` version of `com.cloudinary:cloudinary-android` (default: `3.1.2`)
 
 ## Usage
 

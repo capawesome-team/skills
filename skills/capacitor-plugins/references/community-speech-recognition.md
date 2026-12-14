@@ -10,9 +10,11 @@ Capacitor community plugin for speech recognition.
 ## Installation
 
 ```bash
-npm install @capacitor-community/speech-recognition
+npm install @capacitor-community/speech-recognition@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`.
 
 ## Configuration
 

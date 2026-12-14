@@ -13,9 +13,11 @@ Capacitor plugin for scanning barcodes and QR codes with a themeable native full
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-barcode-scanner
+npm install @capawesome-team/capacitor-barcode-scanner@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -25,20 +27,11 @@ The plugin declares the camera permission in its own manifest, so no changes to 
 
 #### Variables
 
-Optionally define these variables in `android/variables.gradle` to override the default dependency versions (useful when other plugins cause dependency conflicts):
+Optionally define this variable in `android/variables.gradle` to override the default dependency version (useful when other plugins cause dependency conflicts):
 
-- `$androidxCameraVersion` version of the `androidx.camera` dependencies (default: `1.6.1`)
-- `$mlkitBarcodeScanningVersion` version of `com.google.mlkit:barcode-scanning` (default: `17.3.0`)
+- `$androidxCameraVersion` version of the `androidx.camera` dependencies (default: `1.7.0`)
 
 The default versions are compatible with the 16 KB page size requirement of Google Play.
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -68,7 +61,7 @@ import 'barcode-detector/side-effects';
 ```typescript
 import { BarcodeScanner } from '@capawesome-team/capacitor-barcode-scanner';
 
-const { available } = await BarcodeScanner.isAvailable();
+const { isAvailable } = await BarcodeScanner.isAvailable();
 const { camera } = await BarcodeScanner.requestPermissions();
 if (camera === 'denied') {
   await BarcodeScanner.openSettings();
@@ -161,11 +154,13 @@ On Web, `path` must be a URL that can be fetched by the browser.
 
 - `scan(...)`, `openSettings()` and torch/zoom control (`setTorchEnabled(...)`, `setZoomRatio(...)`, `getZoomRatioRange()`) are Android and iOS only. `startScan(...)` and `readBarcodesFromImage(...)` also work on Web.
 - Error codes: `SCAN_CANCELED` (user closed the fullscreen scanner), `ALREADY_SCANNING` (session already active), `NOT_SCANNING` (no active session).
+- `scan(...)` and `startScan(...)` reject with the error code `UNAVAILABLE` if the device has no camera with the requested `lensFacing`. `setTorchEnabled(...)` rejects with `UNAVAILABLE` if the active camera has no torch.
+- On an Android or iOS device without any camera, `checkPermissions()`, `requestPermissions()`, `getZoomRatioRange()`, `pauseScan()`, `resumeScan()`, `setScanFrame(...)`, `setTorchEnabled(...)`, `setZoomRatio(...)` and `stopScan()` reject with `UNAVAILABLE`. On the Web, `checkPermissions()`, `requestPermissions()`, `pauseScan()`, `resumeScan()`, `setScanFrame(...)`, `startScan(...)` and `stopScan()` reject with `UNAVAILABLE` if the browser has no camera access or no `BarcodeDetector` API. Call `isAvailable()` and `getAvailableCameras()` (Android and iOS only) first.
 - Events: `barcodesScanned` and `scanError`. `pauseScan()` / `resumeScan()` stop and restart detection without stopping the camera preview.
 - `startScan(...)` options: `detectionArea` (region of interest inside the frame), `duplicateTimeout` (default `1500` ms before the same barcode is emitted again), `formats`, `frame`, `lensFacing`, `placement` (default `PreviewPlacement.Above`).
 - `ui` options for `scan(...)`: `accentColor`, `beep` (default `false`), `hapticFeedback` (default `true`), `instructions`, `showFlipCameraButton` (default `false`), `showTorchButton` (default `true`), `title`. Only barcodes fully inside the viewfinder are detected.
 - Always set `formats` to only the formats you need to improve detection performance.
 - `Barcode` result: `displayValue`, `rawValue`, `format`, `cornerPoints` (CSS pixels relative to the scan frame, the screen, or the image), `bytes` (Android only, `null` on iOS and Web).
-- `BarcodeFormat` members: `Aztec`, `Codabar`, `Code39`, `Code93`, `Code128`, `DataMatrix`, `Ean8`, `Ean13`, `Itf`, `Pdf417`, `QrCode`, `UpcA`, `UpcE`. On iOS, camera scanning of Codabar requires iOS 15.4+. On Web, supported formats depend on the browser or polyfill.
+- `BarcodeFormat` members: `Aztec`, `Codabar`, `Code39`, `Code93`, `Code128`, `DataMatrix`, `Ean8`, `Ean13`, `Itf`, `Pdf417`, `QrCode`, `UpcA`, `UpcE`. On Web, supported formats depend on the browser or polyfill.
 - Scanning works offline: Android uses the bundled ML Kit model (no Google Play services required, increases app size by a few megabytes), iOS uses AVFoundation and Vision (no third-party pods).
 - Structured payload parsing (WiFi credentials, vCard, etc.) is not supported. Parse `rawValue` yourself.

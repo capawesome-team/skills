@@ -9,9 +9,11 @@ Add passes to Apple Wallet and Google Wallet.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-wallet
+npm install @capawesome/capacitor-wallet@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 

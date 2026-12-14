@@ -13,9 +13,11 @@ Capacitor plugin for reliable background geolocation tracking. Provides one-shot
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-background-geolocation
+npm install @capawesome-team/capacitor-background-geolocation@0.3
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -30,20 +32,6 @@ The plugin already declares the location and foreground service permissions in i
 ```
 
 Only declare it if the app really needs background tracking: Google Play requires a policy declaration and review for it.
-
-#### Variables
-
-Optionally define in `android/variables.gradle`:
-
-- `$playServicesLocationVersion` version of `com.google.android.gms:play-services-location` (default: `21.4.0`)
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -166,5 +154,4 @@ await BackgroundGeolocation.resetConfig();
 - The queue is a local SQLite database that survives app restarts and is uploaded whenever the app process is alive, with or without an active watch session. Drain it yourself with `getQueuedPositions(...)` (`limit` defaults to `100`) plus `deleteQueuedPositions({ upToId })`; the uploader and your drain loop share one queue, so use one or the other. While the web view is alive every position arrives via `positionChange` **and** the queue, so treat the queue as the single source of truth.
 - Uploads `POST` `{ positions: [...], extras: {...} }` where each position carries an extra `id`. Delivery is at-least-once, so deduplicate by `id` per device on the server. The response body is always ignored. The `INTERNET` permission it needs is already declared by the Capacitor app template.
 - Upload responses: `2xx` acknowledges and deletes the batch; `401`, `408`, `429`, `5xx`, network errors and timeouts retry with exponential backoff (5s up to 10min, 30s request timeout); **any other status code drops the batch permanently** and counts it in `droppedCount`. `401` is retried so a rotated token can be applied with `setConfig(...)`. Answer with a retryable code (e.g. `503`) when temporarily unavailable.
-- Upgrading from `0.1.x`: the queue database was renamed to `capawesome_capacitor_background_geolocation_queue.db`, so positions queued by an older version are **not** carried over and can no longer be read. Upload or read them before upgrading. See the plugin's `BREAKING.md` for the renamed methods and events.
 - Tracking stops when the user force-quits the app on both platforms. Use the Geofences plugin if the app must be relaunched after termination.

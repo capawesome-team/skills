@@ -12,9 +12,11 @@ Securely store key/value pairs such as passwords, tokens, or other sensitive inf
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-secure-preferences
+npm install @capawesome-team/capacitor-secure-preferences@0.5
 npx cap sync
 ```
+
+This installs version 0.5, the version for Capacitor 9. In a Capacitor 8 project, use `@0.4`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -22,53 +24,9 @@ npx cap sync
 
 #### Backup Rules (optional)
 
-No backup rule is required. The encryption key in the Android Keystore is never backed up. The encrypted values are part of Android Auto Backup by default, but they are unusable on another device without the key. Only add the rules below if the preferences file (`CAPAWESOME_SECURE_PREFERENCES.xml`) must stay out of the backup. If the app already has backup rule files, add the `<exclude>` line to them instead of creating new files.
+No backup rule is required. The encryption key in the Android Keystore is never backed up. The encrypted values are part of Android Auto Backup by default, but they are unusable on another device without the key.
 
-For Android 11 and lower, add the `android:fullBackupContent` attribute to the `<application>` tag in `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<application
-  android:fullBackupContent="@xml/full_backup_content">
-</application>
-```
-
-Create `android/app/src/main/res/xml/full_backup_content.xml`:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<full-backup-content>
-  <include domain="sharedpref" path="."/>
-  <exclude domain="sharedpref" path="CAPAWESOME_SECURE_PREFERENCES.xml"/>
-</full-backup-content>
-```
-
-For Android 12 and higher, add the `android:dataExtractionRules` attribute to the `<application>` tag in `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<application
-  android:dataExtractionRules="@xml/data_extraction_rules">
-</application>
-```
-
-Create `android/app/src/main/res/xml/data_extraction_rules.xml`:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<data-extraction-rules>
- <cloud-backup>
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="CAPAWESOME_SECURE_PREFERENCES.xml"/>
- </cloud-backup>
-</data-extraction-rules>
-```
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+If the preferences file (`CAPAWESOME_SECURE_PREFERENCES.xml`) must stay out of the backup, add one `<exclude domain="sharedpref" path="CAPAWESOME_SECURE_PREFERENCES.xml"/>` line to the backup rule files that the app already has. Never add an `<include>` line for this. One `<include>` line ends the default rule that backs up all files of the app. If the app has no backup rule files, tell the user and follow the [Android documentation](https://developer.android.com/identity/data/autobackup#IncludingFiles).
 
 ## Usage
 
@@ -125,7 +83,8 @@ try {
 
 - On Web, values are stored unencrypted in `localStorage`. This is for development purposes only and should not be used in production.
 - On Android, the encryption key is stored in the Android Keystore and the encrypted values in a `SharedPreferences` file (`CAPAWESOME_SECURE_PREFERENCES.xml`).
-- On iOS, the values are stored as Keychain items. They are not synced to iCloud.
+- On iOS, the values are stored as Keychain items with the accessibility `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. They are not synced to iCloud and they stay on the device. A backup does not restore them on another device, so the app must handle a missing value after the user moves to a new device. A value that a version before 0.5.0 stored can still be restored on another device until it is set again.
+- On iOS, the values can only be read while the device is unlocked. On a locked device, `get(...)` rejects with the Keychain error. A `null` value means that the key does not exist.
 - `ErrorCode` values: `DECRYPTION_FAILED`, `KEY_INVALIDATED` (both Android only, since 0.4.0).
 - On Android an uninstall removes all values. On iOS Keychain items survive an uninstall. To start empty after a reinstall, keep a marker with `@capacitor/preferences` and call `clear()` on the first launch when the marker is missing.
 - Compatible with the Biometrics and SQLite plugins.

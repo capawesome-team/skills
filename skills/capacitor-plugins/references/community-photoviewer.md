@@ -10,9 +10,11 @@ Capacitor community plugin for displaying photos in a fullscreen viewer with zoo
 ## Installation
 
 ```bash
-npm install @capacitor-community/photoviewer
+npm install @capacitor-community/photoviewer@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`.
 
 ## Configuration
 
@@ -48,44 +50,53 @@ Add to `ios/App/App/Info.plist`:
 <files-path name="files" path="."/>
 ```
 
-2. In `android/build.gradle` (project-level), ensure Kotlin is declared:
+2. In `android/app/build.gradle` (module-level), add the JitPack repository before the `dependencies` block. If the file already has a `repositories` block, add only the `maven` line to it:
 
-```groovy
-buildscript {
-    ext.kotlin_version = '1.9.25'
-    dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
-}
+```diff
++repositories {
++    maven { url = 'https://jitpack.io' }
++}
++
+ dependencies {
 ```
 
-3. In `android/app/build.gradle` (module-level):
+3. The app needs no Kotlin setup and no data binding for this plugin. A Capacitor 9 app does not build with the `kotlin-android` plugin. Check that the app has none of these lines:
+
+```bash
+grep -n "kotlin-android\|kotlin-kapt\|dataBinding\|core-ktx\|kotlin-stdlib-jdk7" android/app/build.gradle
+grep -n "kotlin_version\|kotlin-gradle-plugin" android/build.gradle
+```
+
+If a command prints a line, remove these lines. The version numbers in the project can differ. If the app's own code or another plugin uses one of the lines, tell the user before removing it.
+
+In `android/app/build.gradle`:
 
 ```diff
  apply plugin: 'com.android.application'
-+apply plugin: 'kotlin-android'
-+apply plugin: 'kotlin-kapt'
+-apply plugin: 'kotlin-android'
+-apply plugin: 'kotlin-kapt'
 ```
 
-Add to the `android` block:
-
-```groovy
-buildFeatures {
-    dataBinding = true
-}
+```diff
+-    buildFeatures {
+-        dataBinding = true
+-    }
 ```
 
-Add to `repositories`:
-
-```groovy
-maven { url 'https://jitpack.io' }
+```diff
+-    implementation "androidx.core:core-ktx:1.15.0"
+-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
 ```
 
-Add to `dependencies`:
+In `android/build.gradle` (project-level):
 
-```groovy
-implementation "androidx.core:core-ktx:1.15.0"
-implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+```diff
+ buildscript {
+-    ext.kotlin_version = '1.9.25'
+     dependencies {
+-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+     }
+ }
 ```
 
 ### Web

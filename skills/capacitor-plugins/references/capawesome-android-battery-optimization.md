@@ -9,9 +9,11 @@ Manage battery optimization settings, request exemptions, and enhance app perfor
 ## Installation
 
 ```bash
-npm install @capawesome-team/capacitor-android-battery-optimization
+npm install @capawesome-team/capacitor-android-battery-optimization@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 

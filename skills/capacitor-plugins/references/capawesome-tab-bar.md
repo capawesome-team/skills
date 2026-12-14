@@ -11,9 +11,11 @@ Display a native tab bar on iOS, on top of the web view. Renders the Liquid Glas
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-tab-bar
+npm install @capawesome/capacitor-tab-bar@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 

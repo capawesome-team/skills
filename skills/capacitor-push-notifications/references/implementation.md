@@ -16,6 +16,7 @@ API reference: https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messagin
 | `notificationReceived` listener | Yes | Yes | Yes |
 | `notificationActionPerformed` listener | Yes | Yes | No |
 | `apnsTokenReceived` listener (plugin 8.2.0+) | No | Yes | No |
+| `completeNotification(...)` (plugin 9.0.0+) | No | Yes | No |
 | `subscribeToTopic(...)`, `unsubscribeFromTopic(...)` | Yes | Yes | No |
 | `getDeliveredNotifications()`, `removeDeliveredNotifications(...)`, `removeAllDeliveredNotifications()` | Yes | Yes | No |
 | `createChannel(...)`, `deleteChannel(...)`, `listChannels()` | SDK 26+ | No | No |
@@ -170,7 +171,7 @@ When `notificationReceived` fires:
 
 - **Foreground**: for every push notification, on Android and iOS.
 - **Background on Android**: only for data push notifications.
-- **Background on iOS**: only for silent push notifications (messages with the `content-available` key).
+- **Background on iOS**: only for silent push notifications (messages with the `content-available` key). This needs the `remote-notification` background mode and the third `AppDelegate.swift` method of the installed plugin version, see `references/ios-setup.md`.
 
 Fields of `event.notification`: `id`, `title`, `body`, `data`, plus `clickAction`, `link` and `tag` on Android, `subtitle` on iOS, and `image` on the Web. `notificationActionPerformed` also carries `actionId` and, on iOS, `inputValue`.
 
@@ -355,6 +356,31 @@ await FirebaseMessaging.addListener('apnsTokenReceived', (event) => {
   console.log('APNs token:', event.token); // uppercase hex-encoded string
 });
 ```
+
+### Complete a Silent Push Notification (iOS Only)
+
+`completeNotification()` exists since plugin version 9.0.0. It tells iOS that the app has finished handling a silent push notification, so that iOS can suspend the app again. Call it at the end of the `notificationReceived` listener, with the `id` of the notification:
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+await FirebaseMessaging.addListener('notificationReceived', async (event) => {
+  // Await the work of the app for this notification first.
+  const id = event.notification.id;
+  if (Capacitor.getPlatform() === 'ios' && id) {
+    await FirebaseMessaging.completeNotification({ id });
+  }
+});
+```
+
+Things to know:
+
+- Add the lines to the `notificationReceived` listener that the app already has. Never add a second listener for them.
+- The call is optional. If the app never calls it, the plugin tells iOS itself, 25 seconds after the notification was received.
+- On Android and the Web the call rejects with `UNIMPLEMENTED`. Keep the platform check.
+- The call resolves without effect if no notification with this `id` waits to be completed.
+- The call needs the `completionHandler` in the third `AppDelegate.swift` method of plugin version 9, see `references/ios-setup.md`. If that method passes `nil`, the call has no effect.
 
 ### Delivered Notifications Management (Android/iOS Only)
 

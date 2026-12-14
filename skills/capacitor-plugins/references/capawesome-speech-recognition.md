@@ -12,21 +12,13 @@ Transcribe speech into text (speech-to-text) with silence detection, contextual 
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-speech-recognition
+npm install @capawesome-team/capacitor-speech-recognition@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
-
-### Android
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -98,11 +90,14 @@ const { languages } = await SpeechRecognition.getLanguages();
 
 ## Notes
 
-- `startListening()` options include `language` (BCP-47 tag), `silenceThreshold` (ms, default `2000`, Android SDK 33+ and iOS), `contextualStrings` (Android SDK 33+, iOS), `enableFormatting` (Android SDK 33+, iOS 16+), and `requireOnDeviceRecognition` (Android SDK 33+, iOS, since 8.1.0, default `false`).
+- `startListening()` options include `language` (BCP-47 tag), `silenceThreshold` (ms, default `2000`, Android SDK 33+ and iOS), `contextualStrings` (Android SDK 33+, iOS), `enableFormatting` (Android SDK 33+, iOS), and `requireOnDeviceRecognition` (Android SDK 33+, iOS, since 8.1.0, default `false`).
 - iOS-only options of `startListening()`: `audioSessionCategory`, `audioSessionMode`, `deactivateAudioSessionOnStop`, `taskHint`, and `useSpeechTranscriber` (iOS 26+).
 - The `silenceThreshold` option may not work reliably on all devices due to platform limitations.
 - `getLanguages()` is only available on Android and iOS and is not supported on all Android devices; set a timeout for the promise.
 - On-device models (since 8.1.0, Android SDK 33+ and iOS 26+): `getOnDeviceLanguages()` lists them. `downloadOnDeviceLanguage({ language }, callback)` downloads one. On Android SDK 33 the callback is never called, so check `getOnDeviceLanguages()` to see when the download is done.
 - The plugin declares the `RECORD_AUDIO` permission in its own `AndroidManifest.xml`. No manifest change is needed.
 - Events: `start`, `end`, `speechStart` (Android/Web), `speechEnd` (Android/Web), `partialResult`, `result`, `error`, `soundLevel` (Android/iOS).
+- Call `isAvailable()` first. On an Android device without a speech recognition service, `checkPermissions()`, `getLanguages()`, `isListening()`, `requestPermissions()`, `startListening(...)` and `stopListening(...)` reject with the error code `UNAVAILABLE`. On the Web, `checkPermissions()`, `isListening()`, `requestPermissions()` and `stopListening(...)` reject with `UNAVAILABLE` when the browser does not support speech recognition.
+- `getOnDeviceLanguages()`, `downloadOnDeviceLanguage(...)` and `startListening(...)` with `requireOnDeviceRecognition` reject with `UNAVAILABLE` on an Android device that does not support on-device speech recognition. On iOS below 26, `getOnDeviceLanguages()`, `downloadOnDeviceLanguage(...)` and `startListening(...)` with `useSpeechTranscriber` reject with `UNAVAILABLE`.
+- On iOS, `isAvailable()` does not check the `NSSpeechRecognitionUsageDescription` and `NSMicrophoneUsageDescription` keys. Add both keys to `ios/App/App/Info.plist` before calling the other methods.
 - Compatible with the Audio Player, Audio Recorder, and Speech Synthesis plugins.

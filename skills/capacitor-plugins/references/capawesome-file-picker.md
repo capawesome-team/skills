@@ -10,9 +10,11 @@ Capacitor plugin to select files, directories, images, or videos from the device
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-file-picker
+npm install @capawesome/capacitor-file-picker@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -87,7 +89,7 @@ const pickDirectory = async () => {
 ## Key Options
 
 - `pickFiles` options: `types` (MIME type array), `limit` (0=unlimited, 1=single), `readData` (boolean, default false).
-- `pickImages`/`pickVideos`/`pickMedia` options: `limit`, `readData`, `skipTranscoding` (iOS, default true), `ordered` (iOS 15+).
+- `pickImages`/`pickVideos`/`pickMedia` options: `limit`, `readData`, `skipTranscoding` (iOS, default true), `ordered` (iOS only).
 - `copyFile`: Copy a file from one path to another with optional `overwrite` flag.
 - `convertHeicToJpeg`: Convert HEIC to JPEG (iOS only).
 - `convertRawToJpeg`: Convert a RAW image to JPEG (iOS only).
@@ -97,6 +99,5 @@ const pickDirectory = async () => {
 - `pickDirectory()` is only available on Android and iOS. On iOS the result also holds a `bookmark` (base64-encoded security-scoped bookmark) to retain access to the directory across app launches.
 - The `pickerDismissed` event is only available on iOS.
 - `pickImages()`/`pickVideos()`/`pickMedia()` are only available on Android and iOS.
-- On iOS 13 and older, media pickers allow selecting only one item.
 - Reading large files with `readData: true` can cause app crashes; prefer the fetch API with blob instead.
-- Permissions (`checkPermissions`/`requestPermissions`) are Android only.
+- Permissions (`checkPermissions`/`requestPermissions`) are Android only. On iOS, both methods reject with the error code `UNIMPLEMENTED`.

@@ -9,9 +9,11 @@ Capacitor plugin to access managed configuration settings (MDM/EMM).
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-managed-configurations
+npm install @capawesome/capacitor-managed-configurations@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 

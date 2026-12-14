@@ -12,9 +12,11 @@ Manage Wi-Fi connectivity: add, connect, disconnect networks, scan for available
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-wifi
+npm install @capawesome-team/capacitor-wifi@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -28,19 +30,18 @@ Add to `android/app/src/main/AndroidManifest.xml` before or after the `applicati
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 ```
 
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
 ### iOS
 
 #### Entitlements
 
-The `App` target needs the `Access Wi-Fi Information` and `Hotspot` capabilities. They are added in Xcode under Signing & Capabilities, so ask the user to add them. See [Add a capability to a target](https://help.apple.com/xcode/mac/current/#/dev88ff319e7).
+The app needs the **Access Wi-Fi Information** and **Hotspot** capabilities. Add their entitlements by the rule in [ios-entitlements.md](ios-entitlements.md). The entitlements file must contain both keys:
+
+```xml
+<key>com.apple.developer.networking.wifi-info</key>
+<true/>
+<key>com.apple.developer.networking.HotspotConfiguration</key>
+<true/>
+```
 
 #### Privacy Descriptions
 
@@ -122,3 +123,4 @@ const { networks } = await Wifi.getAvailableNetworks();
 - `getAvailableNetworks()`, `getRssi()`, `isEnabled()`, and `startScan()` are Android-only.
 - On iOS 14+, `getSsid()` requires the network to have been connected via the plugin or the app to have precise location permission.
 - Scan requests may be throttled on Android due to platform limitations.
+- On an Android device without Wi-Fi, all methods reject with the error code `UNAVAILABLE`. The plugin has no `isAvailable()` method, so handle this error code where the methods are called.

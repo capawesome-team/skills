@@ -9,9 +9,11 @@ Open URLs in the external browser, the system browser (Custom Tabs / `SFSafariVi
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-in-app-browser
+npm install @capawesome/capacitor-in-app-browser@0.3
 npx cap sync
 ```
+
+This installs version 0.3, the version for Capacitor 9. In a Capacitor 8 project, use `@0.2`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -21,7 +23,7 @@ npx cap sync
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxBrowserVersion` version of `androidx.browser:browser` (default: `1.9.0`)
+- `$androidxBrowserVersion` version of `androidx.browser:browser` (default: `1.10.0`)
 
 #### Permissions
 
@@ -54,7 +56,7 @@ Only required if web pages opened in the embedded web view should access the cam
 ### Open a URL in the three browser modes
 
 ```typescript
-import { InAppBrowser } from '@capawesome/capacitor-in-app-browser';
+import { InAppBrowser, IosDismissButtonStyle } from '@capawesome/capacitor-in-app-browser';
 
 // Default browser app of the device (available on Web too).
 await InAppBrowser.openInExternalBrowser({ url: 'https://capawesome.io' });
@@ -62,14 +64,15 @@ await InAppBrowser.openInExternalBrowser({ url: 'https://capawesome.io' });
 // System browser (Custom Tabs on Android, SFSafariViewController on iOS).
 await InAppBrowser.openInSystemBrowser({
   url: 'https://capawesome.io',
-  android: { showTitle: true, toolbarColor: '#008080' },
-  ios: { dismissButtonStyle: 'close', toolbarColor: '#008080' },
+  iosDismissButtonStyle: IosDismissButtonStyle.Close, // iOS only
+  showTitle: true, // Android only
+  toolbarBackgroundColor: '#008080',
 });
 
 // Embedded web view with a native toolbar.
 await InAppBrowser.openInWebView({
   url: 'https://capawesome.io',
-  toolbar: { backgroundColor: '#008080', color: '#FFFFFF', showNavigationButtons: true },
+  toolbar: { backgroundColor: '#008080', textColor: '#FFFFFF', showNavigationButtons: true },
 });
 
 await InAppBrowser.close();
@@ -119,15 +122,20 @@ import { InAppBrowser } from '@capawesome/capacitor-in-app-browser';
 await InAppBrowser.addListener('browserPageLoaded', async () => {
   await InAppBrowser.show();
 });
-await InAppBrowser.openInWebView({ url: 'https://capawesome.io', visible: false });
+await InAppBrowser.openInWebView({ url: 'https://capawesome.io', preload: true });
 ```
 
 ## Notes
 
 - On Web, only `openInExternalBrowser(...)` is supported. All other methods are Android/iOS only.
 - `executeScript(...)`, `postMessage(...)`, `show()`, `browserNavigationCompleted`, and `browserMessageReceived` are only available for browsers opened with `openInWebView(...)`.
-- On iOS, `getCookies(...)` only returns cookies from the shared data store. Cookies from a web view opened with `dataStore: 'isolated'` are not included.
+- All options of `openInSystemBrowser(...)` and `openInWebView(...)` are set directly on the options object. There are no `android` and `ios` option objects. An unknown option name or a lower case enum value is ignored without an error.
+- `openInSystemBrowser(...)` options: `enterReaderMode` (iOS only, default `false`), `hideToolbarOnScroll` (default `false`, on iOS the toolbar collapses instead of being hidden), `iosDismissButtonStyle` (iOS only, `IosDismissButtonStyle.Cancel`, `Close` or `Done`, default `Done`), `showTitle` (Android only, default `false`), `toolbarBackgroundColor` (hex color code, no effect on iOS 26 and later).
+- `openInWebView(...)` options: `acceptThirdPartyCookies` (Android only), `allowOverscroll` (iOS only, default `true`), `allowZoom` (Android only, default `false`), `androidGoBackOnBackPress` (Android only, default `true`), `dataStoreMode` (iOS only), `headers`, `iosAllowBackForwardNavigationGestures` (iOS only, default `false`), `pauseMediaInBackground` (Android only, default `true`), `preload` (default `false`), `requireUserActionForMediaPlayback` (default `false`), `toolbar`, `userAgent`.
+- `toolbar` options: `backgroundColor`, `closeButtonText` (default `'Close'`), `show` (default `true`), `showNavigationButtons` (default `false`), `showUrl` (default `false`), `textColor`, `title`.
+- With `preload: true`, the web view loads the URL and stays hidden until `show()` is called. The `browserPageLoaded` event is still emitted and `close()` can be called while the web view is hidden.
+- On iOS, `getCookies(...)` only returns cookies from the shared data store. Cookies from a web view opened with `dataStoreMode: DataStoreMode.Isolated` are not included.
 - System browser: visited URLs cannot be tracked by design. On Android, `browserPageLoaded` is not emitted for the system browser, and `browserClosed` fires when the user returns to the app.
-- Embedded web view: the `dataStore` option (`'isolated'` | `'shared'`) is iOS-only; on Android the web view always uses the app-global `shared` store. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed via `close(...)`.
+- Embedded web view: the `dataStoreMode` option (`DataStoreMode.Isolated` | `DataStoreMode.Shared`, default `Shared`) is iOS-only. On Android the web view always uses the app-global `SHARED` store. On iOS, hiding the toolbar removes the close button, so the browser can then only be closed via `close(...)`.
 - External browser: no events are emitted and `close(...)` has no effect.
 - `ErrorCode` values: `BROWSER_NOT_FOUND`, `NO_BROWSER_OPEN`.

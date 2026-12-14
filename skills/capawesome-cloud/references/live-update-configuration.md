@@ -2,7 +2,7 @@
 
 > **Capacitor vs Cordova:** The options below apply to both frameworks. In **Capacitor**, they are set under `plugins.LiveUpdate` in `capacitor.config.ts`/`capacitor.config.json`. In **Cordova**, they are set as `<preference>` elements in `config.xml` (see the [Cordova Preference Mapping](#cordova-preference-mapping) below).
 
-> **"Since" versions:** The "Since" column shows when an option was introduced on the main line of the plugin. It does not say what a Capacitor 6 or 7 release holds. The `v6-lts` and `v7-lts` releases can lack features of the v8 line, for example Electron support. On Capacitor 6 or 7, check the README of the installed version (`node_modules/@capawesome/capacitor-live-update/README.md`) before using an option whose "Since" version is higher than the installed version, for example an option marked 8.x. Always install the latest release of the app's dist-tag.
+> **"Since" versions:** The "Since" column shows when an option was introduced on the main line of the plugin. It does not say what a Capacitor 6 or 7 release holds. The `v6-lts` and `v7-lts` releases can lack features of the newer lines, for example Electron support. On Capacitor 6 or 7, check the README of the installed version (`node_modules/@capawesome/capacitor-live-update/README.md`) before using an option whose "Since" version is higher than the installed version, for example an option marked 8.x. Always install the latest release of the app's dist-tag.
 
 ## Capacitor
 

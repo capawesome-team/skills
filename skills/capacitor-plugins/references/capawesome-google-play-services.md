@@ -9,17 +9,13 @@ Check whether Google Play Services is available on the device, find out why it i
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-google-play-services
+npm install @capawesome/capacitor-google-play-services@0.2
 npx cap sync
 ```
 
-### Android
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$androidPlayServicesBaseVersion` version of `com.google.android.gms:play-services-base` (default: `18.10.1`)
+No additional configuration is required.
 
 ## Usage
 
@@ -28,7 +24,7 @@ Defined in `android/variables.gradle`:
 ```typescript
 import { GooglePlayServices } from '@capawesome/capacitor-google-play-services';
 
-const { available } = await GooglePlayServices.isAvailable();
+const { isAvailable } = await GooglePlayServices.isAvailable();
 ```
 
 ### Detect devices without Google Play Services
@@ -68,10 +64,10 @@ const { version } = await GooglePlayServices.getVersion();
 
 ## Notes
 
-- Android-only. All methods reject with the `UNIMPLEMENTED` error code on iOS and Web, so guard calls with `Capacitor.getPlatform() === 'android'` in cross-platform apps.
+- Android-only. On iOS and Web, `isAvailable()` resolves with `isAvailable: false` and all other methods reject with the `UNIMPLEMENTED` error code, so guard calls with `Capacitor.getPlatform() === 'android'` in cross-platform apps.
+- `Capacitor.isPluginAvailable('GooglePlayServices')` returns `true` on iOS and Web. Never use it to find out whether the plugin works. Check the platform with `Capacitor.getPlatform()` instead.
 - `Status` values: `SUCCESS`, `SERVICE_MISSING`, `SERVICE_DISABLED`, `SERVICE_VERSION_UPDATE_REQUIRED`, `SERVICE_UPDATING`, `SERVICE_INVALID`. `isAvailable()` resolves to `true` only for `SUCCESS`.
 - `getVersion()` resolves to `0` if Google Play Services is not installed.
 - `makeAvailable()` shows Google's system dialog and resolves once Google Play Services is usable. It cannot install Google Play Services on devices without the Google Play Store (e.g. Huawei with HMS), so check `getStatus()` first and only call it for `SERVICE_DISABLED`, `SERVICE_VERSION_UPDATE_REQUIRED` or `SERVICE_UPDATING`. Dismissing the dialog rejects with the `CANCELED` error code; unresolvable cases reject with Google's error message.
 - The availability check runs in the bundled `play-services-base` client library, so it does not crash on devices without Google Play Services.
-- The `$androidPlayServicesBaseVersion` variable is shared with the App Update plugin, so one override applies to both.
 - `ErrorCode` values: `CANCELED`.

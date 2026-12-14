@@ -9,9 +9,11 @@ Check and request device permissions with a single unified API.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-permissions
+npm install @capawesome/capacitor-permissions@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 

@@ -14,9 +14,11 @@ Capacitor plugin to play audio with background support, playlists and system med
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-audio-player
+npm install @capawesome-team/capacitor-audio-player@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
@@ -26,8 +28,8 @@ npx cap sync
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxMedia3ExoPlayerVersion` version of `androidx.media3:media3-exoplayer` (default: `1.6.1`)
-- `$androidxMedia3SessionVersion` version of `androidx.media3:media3-session` (default: `1.6.1`)
+- `$androidxMedia3ExoPlayerVersion` version of `androidx.media3:media3-exoplayer` (default: `1.11.1`)
+- `$androidxMedia3SessionVersion` version of `androidx.media3:media3-session` (default: `1.11.1`)
 
 #### Media Session (optional)
 
@@ -176,7 +178,7 @@ await AudioPlayer.resume();
 await AudioPlayer.stop();
 await AudioPlayer.seekTo({ position: 30_000 }); // 30 seconds
 await AudioPlayer.setVolume({ volume: 50 });
-await AudioPlayer.setRate({ rate: 1.5 }); // Android SDK 23+, iOS, Web
+await AudioPlayer.setRate({ rate: 1.5 });
 
 const { position } = await AudioPlayer.getCurrentPosition();
 const { duration } = await AudioPlayer.getDuration();
@@ -198,7 +200,8 @@ await AudioPlayer.addListener('stop', () => {
 - `blob` is only available on Web.
 - Priority: `blob` > `uri` > `src`.
 - Volume range is 0-100 (default: 100).
-- Playback rate range 0.5-2.0 recommended (available on Android SDK 23+, iOS, Web).
+- Playback rate range 0.5-2.0 recommended (available on Android, iOS and Web).
+- On Android, the `androidx.media3:media3-exoplayer` library adds the `WAKE_LOCK` permission to the app manifest and holds a wake lock during playback by default.
 - `RepeatMode` values: `All`, `None`, `One`. `PlaybackState` values: `Paused`, `Playing`, `Stopped`.
 - The system media controls on Android need the Media Session service and permissions from the Configuration section. On iOS the controls on the lock screen and in the Control Center are rendered by the system and cannot be customized.
 - When calling `play()` shortly after `stop()`, pass `{ deactivateAudioSession: false }` to `stop()` to avoid `CoreMediaErrorDomain -16042` errors on iOS.

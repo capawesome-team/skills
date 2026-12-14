@@ -9,9 +9,11 @@ Unofficial Capacitor plugin for the Crisp live chat and customer support platfor
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-crisp crisp-sdk-web@1
+npm install @capawesome/capacitor-crisp@0.2 crisp-sdk-web@1
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 Keep the version of `crisp-sdk-web`. The plugin only accepts version 1 (`^1.2.0`).
 
@@ -20,19 +22,6 @@ Requires an active [Crisp](https://crisp.chat/) account. The **Website ID** is i
 ## Configuration
 
 ### Android
-
-#### Variables
-
-Defined in `android/variables.gradle`:
-
-- `$crispSdkVersion` version of `im.crisp:crisp-sdk` (default: `2.0.22`)
-- `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `24.1.1`)
-
-`@capacitor-firebase/messaging` reads the same `firebaseMessagingVersion` variable. If the app also uses version 9 of that plugin, never set the variable below `26.0.2` (see [firebase-messaging.md](firebase-messaging.md)).
-
-#### Minimum SDK Version
-
-The Crisp Android SDK requires `minSdkVersion` `24` or higher in `android/variables.gradle`.
 
 #### Multidex
 
@@ -44,6 +33,39 @@ android {
     multiDexEnabled true
   }
 }
+```
+
+#### FileProvider
+
+The Crisp Android SDK declares the same `FileProvider` as the Capacitor app (used for chat attachments). In `android/app/src/main/AndroidManifest.xml`, add the `xmlns:tools` attribute to the `manifest` tag and add the authority of the Crisp SDK to the `FileProvider` of the app:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider;${applicationId}.im.crisp.client.uploadfileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            tools:replace="android:authorities">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"
+                tools:replace="android:resource" />
+        </provider>
+    </application>
+</manifest>
+```
+
+Then add the path of the Crisp SDK to `android/app/src/main/res/xml/file_paths.xml`:
+
+```diff
+ <paths xmlns:android="http://schemas.android.com/apk/res/android">
+     <external-path name="my_images" path="." />
+     <cache-path name="my_cache_images" path="." />
++    <files-path name="crisp_sdk_attachments" path="im.crisp.client/attachments/" />
+ </paths>
 ```
 
 #### Push Notifications
@@ -77,13 +99,19 @@ FirebaseMessaging.addListener('notificationReceived', async ({ notification }) =
 
 ### iOS
 
+#### Swift Package Manager
+
+This plugin supports Swift Package Manager only. If `ios/App/Podfile` exists, the project uses CocoaPods and must move to Swift Package Manager first with the skill `capacitor-app-spm-migration`.
+
 #### Privacy Descriptions
 
-Required for chat attachments. Add to `ios/App/App/Info.plist`:
+The Crisp chatbox lets users send photos and voice messages and take audio and video calls from an operator. Add all three keys to `ios/App/App/Info.plist`. The chat does not start if `NSCameraUsageDescription` or `NSMicrophoneUsageDescription` is missing:
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>The app needs access to your camera to send photos in the chat.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>The app needs access to your microphone to send voice messages in the chat.</string>
 <key>NSPhotoLibraryAddUsageDescription</key>
 <string>The app needs access to your photo library to send photos in the chat.</string>
 ```
@@ -151,8 +179,7 @@ await Crisp.addListener('messageReceived', ({ content }) => {
 - `setTokenId(...)` (or `tokenId` in `configure(...)`) restores a session across devices and logins. `resetSession()` starts a new session.
 - Android only: `isCrispPushNotification(...)`, `handlePushNotification(...)`, `setNotificationsEnabled(...)`. iOS only: `setShouldPromptForNotificationPermission(...)` — the iOS SDK handles its own notifications once the APNs token is forwarded.
 - Helpdesk: `searchHelpdesk()` opens the search view, `openHelpdeskArticle(...)` a specific article.
-- Crisp stops publishing CocoaPods releases in September 2026; prefer Swift Package Manager on iOS.
 - `setLocale(...)` is Web only. The native chatbox follows the language of the app.
 - More session data methods: `setSessionBool(...)` and `setSessionInt(...)`.
-- Unread message count, bot scenarios, and audio/video calls are not part of the plugin.
+- Unread message count, bot scenarios, and an API for audio/video calls are not part of the plugin. On iOS, the chatbox itself supports calls that an operator starts.
 - The Crisp Android and iOS SDKs are proprietary closed-source binaries; the plugin only declares them as dependencies. This project is not affiliated with Crisp IM SAS.

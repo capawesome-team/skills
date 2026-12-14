@@ -27,7 +27,7 @@ npm install @capacitor-firebase/app@9 @capacitor-firebase/messaging@9 firebase@1
 
 The rules for these versions are in the file `references/firebase-sdk-setup.md` of the `capacitor-plugins` skill, section "Plugin version".
 
-Version 9 has breaking changes. The file `BREAKING.md` of each package lists them, for example https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/messaging/BREAKING.md. Read it for every updated plugin and tell the user which changes touch the app. Then go on with "Version 9".
+Version 9 has breaking changes. The file `BREAKING.md` of each package lists them, for example https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/messaging/BREAKING.md. The `capacitor-app-upgrades` skill applies them: after this migration, run that skill from its Step 1 and tell it that this migration raised the Firebase plugins to version 9 without applying their breaking changes. If that skill is not available, read `BREAKING.md` for every updated plugin and tell the user which changes touch the app. Then go on with "Version 9".
 
 ## Version 9
 

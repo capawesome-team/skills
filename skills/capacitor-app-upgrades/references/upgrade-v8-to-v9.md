@@ -40,7 +40,7 @@ Both packages must show a version that starts with `9.`.
 
 Update the Capacitor plugins as well (see Step 9).
 
-If an `npm i` command fails with `ERESOLVE`, an installed plugin does not allow `@capacitor/core` 9 in its peer dependencies. Find the version of that plugin for Capacitor 9 (Step 9) and add it to the same command, for example `npm i @capacitor/core@9 @capacitor/android@9 @capacitor/ios@9 <plugin>@<version>`. If no such version exists, stop and tell the user which plugin blocks the upgrade. Do not use `--force` or `--legacy-peer-deps` without the user's consent.
+If an `npm i` command fails with `ERESOLVE`, an installed plugin does not allow `@capacitor/core` 9 in its peer dependencies. Find the version of that plugin for Capacitor 9 (Step 9, or `plugin-versions.md` for a plugin of the scopes `@capawesome`, `@capawesome-team`, `@capacitor-firebase` and `@capacitor-mlkit`) and add it to the same command, for example `npm i @capacitor/core@9 @capacitor/android@9 @capacitor/ios@9 <plugin>@<version>`. If no such version exists, stop and tell the user which plugin blocks the upgrade. Do not use `--force` or `--legacy-peer-deps` without the user's consent.
 
 ## Step 3: Update Android Project Variables
 
@@ -151,7 +151,7 @@ AGP 9 removed `proguard-android.txt`. In `android/app/build.gradle`:
 
 ### 4g: Turn on R8 in release builds
 
-New Capacitor 9 apps build the release with R8. R8 shrinks, optimizes and obfuscates the code. In `android/app/build.gradle`:
+New Capacitor 9 apps build the release with R8. R8 shrinks, optimizes and obfuscates the code. Google Play will require code optimization for larger apps from February 2027. In `android/app/build.gradle`:
 
 ```diff
  buildTypes {
@@ -227,7 +227,7 @@ If `mavenCentral()` is already listed in the same block, only delete the `jcente
 
 ### 4k: Remove the fixed Cordova references
 
-Capacitor 9 adds the Cordova compatibility layer only when a Cordova plugin is installed. The files that `npx cap sync` generates (`android/capacitor.settings.gradle` and `android/app/capacitor.build.gradle`) now add the Cordova module when it is needed. Remove the fixed references from the files that the CLI does not regenerate.
+Capacitor 9 adds the Cordova compatibility layer only when a Cordova plugin is installed. The Cordova runtime moved into its own Android module, `capacitor-cordova-android`. The files that `npx cap sync` generates (`android/capacitor.settings.gradle` and `android/app/capacitor.build.gradle`) now add the Cordova module when it is needed. Remove the fixed references from the files that the CLI does not regenerate.
 
 In `android/settings.gradle`:
 
@@ -292,7 +292,7 @@ Apply this sub-step only if the file `ios/App/Podfile` exists. In `ios/App/Podfi
 +platform :ios, '16.0'
 ```
 
-CocoaPods still works with Capacitor 9. Swift Package Manager is the default for new projects. To move the project to Swift Package Manager, use the `capacitor-app-spm-migration` skill. This is not part of this upgrade.
+CocoaPods still works with Capacitor 9. CocoaPods Trunk was expected to become read-only on December 2, 2026. After that, no new pod versions can be published. Swift Package Manager is the default for new projects. To move the project to Swift Package Manager, use the `capacitor-app-spm-migration` skill. This is not part of this upgrade.
 
 ### 5c: Apply the recommended Xcode build settings (only on request)
 
@@ -410,7 +410,7 @@ Capacitor 9 starts an iOS app from a SwiftUI `App` struct. Every app needs this 
 | ---------------------- | ------ |
 | `App.swift` | New. Holds `@main`. |
 | `CapacitorView.swift` | New. Makes `CAPBridgeViewController` available to SwiftUI. |
-| `SceneDelegate.swift` | Emptied. Only the class declaration stays. |
+| `SceneDelegate.swift` | Emptied. Only the class declaration stays, plus per-scene code of the app that 7c keeps. |
 | `AppDelegate.swift` | No `@main`, no `window`, no URL methods. One new method. |
 | `Info.plist` | Scene manifest reduced, `UIMainStoryboardFile` removed. |
 | `Base.lproj/Main.storyboard` | Deleted. |
@@ -497,9 +497,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {}
 
 The class must exist even though it is empty. `AppDelegate.swift` names it as the delegate class of the scene.
 
-Do **not** keep or add `scene(_:willConnectTo:options:)`, `scene(_:openURLContexts:)` or `scene(_:continue:)` in this class. A scene delegate that implements the URL or activity methods takes the links away from `.onOpenURL` and `.onContinueUserActivity` in `App.swift`, and links stop reaching the app.
+Do **not** keep or add `scene(_:openURLContexts:)` or `scene(_:continue:)` in this class. A scene delegate that implements the URL or activity methods takes the links away from `.onOpenURL` and `.onContinueUserActivity` in `App.swift`, and links stop reaching the app.
 
-If the old file has other per-scene UIKit methods with code of the app, keep these methods in the class. Remove only the three methods above and the property `var window: UIWindow?`.
+Remove the old body of `scene(_:willConnectTo:options:)` as well: the window setup and the call of `SceneDelegateProxy`. Both moved to `App.swift`. Remove the property `var window: UIWindow?`.
+
+If the old file has other per-scene UIKit methods with code of the app, keep these methods in the class. This also holds for code in `scene(_:willConnectTo:options:)` that reads something other than a URL or a user activity, for example a shortcut item that a plugin asks for. Keep the method with only that code.
 
 ### 7d: Rework AppDelegate.swift
 
@@ -759,7 +761,7 @@ Search `ios/App/` and the native code of local plugins for these patterns:
 
 | Pattern | Action |
 | ------- | ------ |
-| A `UIWindow` that is created or configured outside `App.swift` | The SwiftUI `App` struct owns the window. Move root view controller changes into `CapacitorView.swift` and window changes into the scene body in `App.swift`. |
+| A `UIWindow` that is created or configured outside `App.swift`. Search for `UIWindow(` and ignore the files that Step 7 wrote | The SwiftUI `App` struct owns the window. Move root view controller changes into `CapacitorView.swift` and window changes into the scene body in `App.swift`. |
 | `UIApplication.shared.applicationState` | Read the `activationState` of the window scene instead. |
 | `tmpWindow` or `TmpViewController` | Both were removed in Capacitor 8.5. Use the `viewController` of the bridge to present screens. |
 | `CAPBridge.handleOpenUrl`, `CAPBridge.handleContinueActivity` or other `CAPBridge.` calls | The `CAPBridge` class was removed. See the table of removed iOS APIs in the `capacitor-plugin-upgrades` skill, file `references/upgrade-v8-to-v9.md`, or the [official list](https://capacitorjs.com/docs/v9/updating/plugins/9-0#ios). |
@@ -801,7 +803,7 @@ These official plugins have their own version numbers and no major version `9`. 
 
 If `npm i <package>@9` fails with `ETARGET` for a package that is not in the table, list the versions with `npm view <package> versions` and read the peer dependency of a version with `npm view <package>@<version> peerDependencies`. Install the version that the plugin documentation names for Capacitor 9. If the documentation does not name one, pick the newest version whose `@capacitor/core` peer dependency allows version 9 and name the exact version in the command, for example `npm i <package>@<version>`. If it is not clear which version is built for Capacitor 9, ask the user.
 
-For plugins from other sources, read the plugin documentation for the version that supports Capacitor 9. The `capacitor-plugins` skill has a reference file for many plugins. To see which Capacitor versions the newest release of a plugin allows, run `npm view <package> peerDependencies`. If a plugin has no release for Capacitor 9 yet, tell the user which plugin it is.
+For plugins from other sources, read the plugin documentation for the version that supports Capacitor 9. The `capacitor-plugins` skill has a reference file for many plugins. To see which Capacitor versions the newest release of a plugin allows, run `npm view <package> peerDependencies`. If a plugin has no release for Capacitor 9 yet, tell the user which plugin it is. Leave the plugins of the scopes `@capawesome`, `@capawesome-team`, `@capacitor-firebase` and `@capacitor-mlkit` as they are in this step. Step 4 of `SKILL.md` upgrades them with `upgrade-v8-to-v9-plugins.md`, which has their breaking changes.
 
 ### Official Plugin Breaking Changes
 
@@ -854,6 +856,7 @@ For plugins from other sources, read the plugin documentation for the version th
 #### System Bars
 
 - The default of `insetsHandling` on Android changed from `'css'` to `'native'`. `'native'` no longer injects the CSS variables `--safe-area-inset-*` into the web view. Search the web code for `--safe-area-inset-`. If it is used, either change the CSS to the standard values `env(safe-area-inset-*)`, or set `plugins.SystemBars.insetsHandling` to `'css'` in the Capacitor config file to keep the old behavior.
+- An unknown `insetsHandling` value now also falls back to `'native'`.
 - Both `'native'` and `'css'` need edge-to-edge in `MainActivity` (Step 8a).
 
 ## Step 10: Sync and Test
@@ -863,13 +866,15 @@ npm install
 npx cap sync
 ```
 
-`npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9).
+`npx cap sync` regenerates the native files that depend on the installed plugins, including `ios/App/CapApp-SPM/Package.swift` and the entries in `ios/App/Podfile`. If the command warns that a plugin `is built for Capacitor 8`, update that plugin (Step 9). For a plugin of the four scopes that Step 9 leaves alone, the warning goes away after Step 4 of `SKILL.md`.
 
 If the folder `android/` exists, regenerate the Gradle wrapper JAR and the wrapper scripts for the version from Step 4c. Run the command from the project root. The parentheses run it in a subshell, so the shell stays in the project root:
 
 ```bash
 (cd android && ./gradlew wrapper --gradle-version 9.8.2 --distribution-type all)
 ```
+
+The command configures the Android project, so it can fail inside a plugin of the four scopes that is still on its version for Capacitor 8. If Step 4 of `SKILL.md` applies and the error names such a plugin, go on. Run the command again after that step.
 
 Build and run on both platforms to verify:
 
@@ -903,8 +908,8 @@ Confirm these points on iOS. Ask the user to check the ones that need a person:
 * If Xcode fails to resolve the Swift packages, run `npm install` and `npx cap sync ios` first. If it still fails, reset the package caches as described in the [SPM troubleshooting section](https://capacitorjs.com/docs/v9/ios/spm#troubleshooting).
 * If links no longer reach the app on iOS, `SceneDelegate.swift` still implements `scene(_:openURLContexts:)` or `scene(_:continue:)`. Remove both methods (Step 7c).
 * If the Gradle build fails with `Could not get unknown property 'cdvPluginPostBuildExtras'`, the fixed Cordova references are still in place (Step 4k).
-* If the Gradle build fails with a duplicate plugin or duplicate class error, a `build.gradle` file still applies `kotlin-android` or depends on an old `core-ktx` (Steps 4i and 4j). The file can belong to an old plugin in `node_modules`. In that case update the plugin.
-* If the Gradle build fails at configuration time with an error about `proguard-android.txt` or `jcenter()`, apply Steps 4f and 4j. The file can belong to an old plugin in `node_modules`. In that case update the plugin.
+* If the Gradle build fails with a duplicate plugin or duplicate class error, a `build.gradle` file still applies `kotlin-android` or depends on an old `core-ktx` (Steps 4i and 4j). The file can belong to an old plugin in `node_modules`. In that case update the plugin. A plugin of the four scopes that Step 9 leaves alone is updated in Step 4 of `SKILL.md`.
+* If the Gradle build fails at configuration time with an error about `proguard-android.txt` or `jcenter()`, apply Steps 4f and 4j. The file can belong to an old plugin in `node_modules`. In that case update the plugin. A plugin of the four scopes that Step 9 leaves alone is updated in Step 4 of `SKILL.md`.
 * If the user ran the AGP Upgrade Assistant of Android Studio and the Gradle build fails after it, the assistant wrote flags into `android/gradle.properties`. Remove them (Step 4d).
 * If a feature works in the debug build and fails in the Android release build, R8 removed code that is still in use. See [Using R8](https://capacitorjs.com/docs/v9/android/troubleshooting#using-r8), or set `minifyEnabled false` (Step 4g).
 * If the web view on Android 17 shows `net::ERR_LOCAL_NETWORK_PERMISSION_MISSING` during live reload, start the app with `npx cap run android --url <dev-server-url> --target <android-target-id>`. The CLI then grants the local network permission with `adb`. See [Live Reload on Android 17](https://capacitorjs.com/docs/v9/guides/live-reload#live-reload-on-android-17).

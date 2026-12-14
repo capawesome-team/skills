@@ -10,21 +10,17 @@ Unofficial Capacitor plugin to sign in with Facebook. Supports classic login (ac
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-facebook-sign-in
+npm install @capawesome/capacitor-facebook-sign-in@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 This plugin requires a Facebook app. If you don't have one, create it in the [Meta App Dashboard](https://developers.facebook.com/apps/) and add the Facebook Login product. Note your App ID and Client Token from the app settings.
 
 ## Configuration
 
 ### Android
-
-#### Variables
-
-This project variable can be set in `android/variables.gradle`:
-
-- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.3.0`)
 
 #### Resources
 
@@ -120,4 +116,5 @@ const signOut = async () => {
 - Limited Login (`limitedLogin: true`) and the `nonce` option are iOS only. With Limited Login no access token is returned (`accessToken` is `null`); an `authenticationToken` (JWT) is returned instead.
 - If the user has not granted App Tracking Transparency permission, the Facebook SDK may fall back to Limited Login even when classic login was requested, leaving `accessToken` as `null`.
 - `authenticationToken` is Android and iOS only. Verify it server-side against [Facebook's public keys](https://www.facebook.com/.well-known/oauth/openid/jwks/); validate access tokens via the Facebook Graph API. Never make authorization decisions from client-side token data.
+- On iOS, the plugin limits the Facebook SDK to version `18.0.x`. If the app or another package needs a newer version of the Facebook SDK, the dependencies cannot be resolved.
 - Error code: `SIGN_IN_CANCELED`.

@@ -9,9 +9,11 @@ Read the user's localization preferences: preferred locales, regional formatting
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-localization
+npm install @capawesome/capacitor-localization@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 No additional permissions or configuration are required on any platform.
 

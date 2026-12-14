@@ -103,6 +103,14 @@ App.addListener('resume', async () => {
 });
 ```
 
+This code is for version 8 or older of the Live Update plugin. With version 9 or newer, `fetchLatestBundle()` returns `downloadUrl` only for a self-hosted bundle, so this code skips every bundle on Capawesome Cloud. Replace the body of the listener with one call:
+
+```typescript
+App.addListener('resume', async () => {
+  await LiveUpdate.downloadLatestBundle();
+});
+```
+
 A simpler option is one `sync()` call in place of the whole flow. It downloads the latest bundle and sets it as the next bundle, which is applied at the next app start.
 
 ## 5. Periodic Checks (Capgo `periodCheckDelay`)

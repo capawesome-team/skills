@@ -14,28 +14,19 @@ On iOS the plugin supports only Swift Package Manager (SPM), because the Ferrost
 - If `ios/App/Podfile` exists, the project uses CocoaPods. Migrate it to SPM first, for example with the `capacitor-app-spm-migration` skill. Do not install the plugin before that.
 
 ```bash
-npm install @capawesome/capacitor-ferrostar-navigation
+npm install @capawesome/capacitor-ferrostar-navigation@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
 
-#### Minimum SDK Version
-
-The Ferrostar core requires Android 7.1 (API level 25) or higher. If `minSdkVersion` in `android/variables.gradle` is lower than `25`, raise it:
-
-```diff
- ext {
--    minSdkVersion = 24
-+    minSdkVersion = 25
- }
-```
-
 #### Desugaring
 
-The Ferrostar core uses the `java.time` API, which needs Android 8.0 (API level 26). If `minSdkVersion` is lower than `26`, enable Java 8+ API desugaring in `android/app/build.gradle`. Add the lines to the existing `android` and `dependencies` blocks:
+The Ferrostar core requires Java 8+ API desugaring. Enable it in `android/app/build.gradle`. Add the lines to the existing `android` and `dependencies` blocks:
 
 ```groovy
 android {
@@ -73,22 +64,7 @@ And add this service **inside** the `application` tag:
 
 An app that declares `FOREGROUND_SERVICE_LOCATION` must complete the foreground service declaration in the Google Play Console. Tell the user. The plugin already declares the notification permission for the foreground service.
 
-#### Variables
-
-Optionally defined in `android/variables.gradle` to resolve dependency conflicts:
-
-- `$ferrostarVersion` version of `com.stadiamaps.ferrostar:core` (default: `0.59.0`)
-
 ### iOS
-
-#### Minimum Deployment Target
-
-The Ferrostar core requires iOS 16 or higher. Replace **all** occurrences of a lower value in `ios/App/App.xcodeproj/project.pbxproj`. Leave a value of `16.0` or higher as it is:
-
-```diff
--IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-+IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-```
 
 #### Privacy Descriptions
 

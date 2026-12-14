@@ -105,7 +105,7 @@ The app needs the **Push Notifications** capability. It is the `aps-environment`
 
 The user must upload the APNs certificate or the APNs auth key to Firebase. See [Upload the APNS Certificate or Key to Firebase](https://capacitorjs.com/docs/guides/push-notifications-firebase#upload-the-apns-certificate-or-key-to-firebase). Take only that section from the guide. The other iOS steps of the guide are for `@capacitor/push-notifications`. For this plugin, follow the README of the plugin.
 
-Add to `ios/App/App/AppDelegate.swift`:
+The `AppDelegate` class in `ios/App/App/AppDelegate.swift` needs three methods. Add each one that the class does not have yet. Never add a method a second time. An app that comes from version 8 already has all three, and only the body of the third one changes (see the check below). The first two are the same for version 9 and version 8:
 
 ```swift
 func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -115,13 +115,60 @@ func application(_ application: UIApplication, didRegisterForRemoteNotifications
 func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
   NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
 }
+```
 
+The third method depends on the plugin version.
+
+**Version 9.** Add this import at the top of `ios/App/App/AppDelegate.swift`:
+
+```swift
+import FirebaseMessagingPlugin
+```
+
+Then add the third method. It passes the notification to the plugin:
+
+```swift
+func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+  FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: completionHandler)
+}
+```
+
+- The plugin calls `completionHandler` itself. It does so when the app calls `completeNotification()` for the notification (see "Usage"), and at the latest 25 seconds after the notification was received. If the app calls `completionHandler` in its own code, pass `nil` instead: `FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: nil)`.
+- Version 9 does not listen for the `didReceiveRemoteNotification` notification of version 8. An app that comes from version 8 still has the old line. Search for it after the update to version 9:
+
+  ```bash
+  grep -n '"didReceiveRemoteNotification"' ios/App/App/AppDelegate.swift
+  ```
+
+  If the command prints a line, add the import above and replace the line:
+
+  ```diff
+   func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+  -  NotificationCenter.default.post(name: Notification.Name.init("didReceiveRemoteNotification"), object: completionHandler, userInfo: userInfo)
+  +  FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: completionHandler)
+   }
+  ```
+
+  With the old line the `notificationReceived` listener is not called for silent push notifications on iOS.
+
+**Version 8.** Add the third method without an import:
+
+```swift
 func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
   NotificationCenter.default.post(name: Notification.Name.init("didReceiveRemoteNotification"), object: completionHandler, userInfo: userInfo)
 }
 ```
 
 These three methods stay in `AppDelegate.swift`, also in an app with the UIScene lifecycle and in a Capacitor 9 project.
+
+Only if the app must receive silent push notifications while it is in the background: add the `remote-notification` background mode to `ios/App/App/Info.plist`. If the file already has the `UIBackgroundModes` key, add only the `<string>` line to its array:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>remote-notification</string>
+</array>
+```
 
 Version 9, only for the Installation ID flow: the switch must be on. If the key is missing, add it only with the user's yes (see "Registration: Installation ID or FCM token" above). Set `FirebaseMessagingInstallationIdEnabled` to `YES` in `ios/App/App/Info.plist`:
 
@@ -267,6 +314,21 @@ await FirebaseMessaging.subscribeToTopic({ topic: 'news' });
 await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
 ```
 
+Version 9, iOS only. Tell iOS when the app has finished handling a silent push notification, so that iOS can suspend the app again. The call is optional. If the app never calls it, the plugin tells iOS itself, 25 seconds after the notification was received. Add the lines to the `notificationReceived` listener that the app already has:
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+await FirebaseMessaging.addListener('notificationReceived', async (event) => {
+  // Await the work of the app for this notification first.
+  const id = event.notification.id;
+  if (Capacitor.getPlatform() === 'ios' && id) {
+    await FirebaseMessaging.completeNotification({ id });
+  }
+});
+```
+
 ## Notes
 
 - `register()` does not return the FID. The FID comes with the `registered` event. The event is emitted after every successful `register()` call, also if the FID has not changed. Send the FID to the server of the app and remove an FCM token that the server stored for this app instance.
@@ -282,6 +344,7 @@ await FirebaseMessaging.unsubscribeFromTopic({ topic: 'news' });
 - Version 9 with the Installation ID flow and callable functions (`@capacitor-firebase/functions`): on Android, a callable function no longer receives an FCM registration token (`instanceIdToken`). On the Web, a call of a callable function can stop the delivery of messages to the FID, because the Firebase JavaScript SDK then requests an FCM registration token on its own. See https://github.com/firebase/firebase-js-sdk/issues/10135. Tell the user if the app uses both on the Web.
 - The `tokenReceived` and `notificationActionPerformed` listeners are Android/iOS only. The `apnsTokenReceived` listener is iOS only. On Android and iOS, `registered` and `unregistered` are only emitted while the switch is on.
 - With the app in the background, `notificationReceived` is only called for data push notifications on Android and for silent push notifications on iOS.
+- `completeNotification()` exists since version 9 and is iOS only. On Android and the Web it rejects with `UNIMPLEMENTED`, so keep the platform check. It takes the `id` of the notification from the `notificationReceived` listener. It resolves without effect if no notification with this `id` waits to be completed.
 - Notification channels (`createChannel()`, `deleteChannel()`, `listChannels()`) are Android only. With version 8 they need Android SDK 26 or newer.
 - On Android, `checkPermissions()` / `requestPermissions()` only needed on Android 13+.
 - For a full push notification setup, use the `capacitor-push-notifications` skill.

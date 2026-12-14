@@ -12,7 +12,7 @@ For **Cordova** apps, read `live-updates-cordova.md` instead.
 - Step 2: Configure the Plugin
 - Step 3: Call `ready()` for Rollback Protection
 - Step 4: Add Update Logic
-- Step 5: Add the iOS Privacy Manifest Entry
+- Step 5: Add the iOS Privacy Manifest Entry (Only With Version 8 or Older of the Plugin)
 - Step 6: Set Up Version Handling
 - Step 7: Sync the Capacitor Project
 - Check Whether Released Apps Read a Channel
@@ -26,9 +26,12 @@ For **Cordova** apps, read `live-updates-cordova.md` instead.
 
 Read the major version of `@capacitor/core` in `package.json`, then install:
 
-- **Capacitor 8**: `npm install @capawesome/capacitor-live-update@latest`
+- **Capacitor 9**: `npm install @capawesome/capacitor-live-update@9`
+- **Capacitor 8**: `npm install @capawesome/capacitor-live-update@8`
 - **Capacitor 7**: `npm install @capawesome/capacitor-live-update@v7-lts`
 - **Capacitor 6**: `npm install @capawesome/capacitor-live-update@v6-lts`
+
+Do not use the `latest` tag and do not leave the version out. Version 9 of the plugin needs Capacitor 9.
 
 ## Step 2: Configure the Plugin
 
@@ -125,10 +128,10 @@ Use this only when the user wants to control the update check. Set `autoUpdateSt
 The code needs the `@capacitor/app` plugin. If `package.json` does not list it, install it in the major version of `@capacitor/core`, then run `npx cap sync`:
 
 ```bash
-npm install @capacitor/app@8
+npm install @capacitor/app@9
 ```
 
-For a Capacitor 6 or 7 project, use `@capacitor/app@6` or `@capacitor/app@7`. Do not use the `latest` tag and do not leave the version out.
+For a Capacitor 6, 7 or 8 project, use `@capacitor/app@6`, `@capacitor/app@7` or `@capacitor/app@8`. Do not use the `latest` tag and do not leave the version out.
 
 ```typescript
 import { App } from "@capacitor/app";
@@ -149,9 +152,11 @@ App.addListener("resume", async () => {
 
 Read `update-strategies.md` for the other strategies.
 
-## Step 5: Add the iOS Privacy Manifest Entry
+## Step 5: Add the iOS Privacy Manifest Entry (Only With Version 8 or Older of the Plugin)
 
 Skip this step if the project has no `ios/` folder.
+
+Skip this step if the installed plugin has version 9 or newer. That version ships its own privacy manifest with this entry. Read the version with `npm ls @capawesome/capacitor-live-update`.
 
 The plugin uses the `UserDefaults` API. Apple requires a declared reason for it in the privacy manifest of the app (`PrivacyInfo.xcprivacy`) when the app is submitted to App Store Connect. A missing entry does not block local tests.
 
@@ -481,7 +486,7 @@ Skip unless the app targets desktop via `@capawesome/capacitor-electron`. Live U
 
 Prerequisites (verify in `package.json` and `electron/package.json`):
 
-- Capacitor **8** (the `v6-lts`/`v7-lts` plugin releases have no Electron implementation)
+- Capacitor **8 or later** (the `v6-lts`/`v7-lts` plugin releases have no Electron implementation)
 - `@capawesome/capacitor-electron` **>= 0.2.0**
 - `@capawesome/capacitor-live-update` **>= 8.5.0**
 

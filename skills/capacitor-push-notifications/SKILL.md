@@ -23,9 +23,10 @@ Set up and use push notifications in Capacitor apps using Firebase Cloud Messagi
    | 7 | 7.x | `firebase@11` | Deprecated |
    | 6 | 6.x | `firebase@11` | Deprecated |
 
-   Plugin version 9 differs from version 8 in three points that this skill handles:
+   Plugin version 9 differs from version 8 in four points that this skill handles:
 
    - On iOS it supports **Swift Package Manager only**. It has no CocoaPods support.
+   - On iOS the app delegate passes a received remote notification to the plugin with `FirebaseMessagingPlugin.handleRemoteNotificationReceived(...)`. Version 8 uses a `NotificationCenter` post for this. See `references/ios-setup.md`.
    - It registers a device with a **Firebase Installation ID** (`register()`). The FCM token API (`getToken()`) is deprecated and still works.
    - On the Web it needs version 13 of the `firebase` package.
 
@@ -251,6 +252,7 @@ Ask the user which optional features to enable:
 3. **Token refresh listener**: Listen for FCM token changes (Android/iOS only, token flow only). The Installation ID flow needs no extra listener. A new ID arrives in the `registered` event.
 4. **APNs token listener**: Receive the native APNs token (iOS only, plugin 8.2.0 or later).
 5. **Delivered notifications**: List and remove the notifications on the notifications screen (Android/iOS only).
+6. **Silent push completion**: Tell iOS when the app has finished handling a silent push notification (iOS only, plugin 9.0.0 or later).
 
 For each selected feature, read `references/implementation.md` and apply the relevant code.
 
@@ -274,6 +276,7 @@ For each selected feature, read `references/implementation.md` and apply the rel
 - **Plugin version 8 on iOS with Swift Package Manager: package identity collision while resolving packages**: Add the `packageOptions` entry with `symlink: true` from `references/ios-setup.md`. It needs Capacitor CLI 8.4.0 or later.
 - **Plugin version 9 on iOS: the build stops because of a `symlink` entry**: Plugin version 9 needs no `symlink` entry for `@capacitor-firebase/messaging`, and with Capacitor CLI 9.0.0 the entry stops the iOS build. Remove it as described in `references/ios-setup.md`.
 - **iOS: No push notifications received**: Verify the APNs key is uploaded to the Firebase console. Verify `aps-environment` is in the entitlements file of the app and `remote-notification` is in `ios/App/App/Info.plist`, with the checks in `references/ios-setup.md`. Verify `ios/App/App/AppDelegate.swift` contains the three methods from `references/ios-setup.md`.
+- **Plugin version 9 on iOS: `notificationReceived` is not called for silent push notifications**: `ios/App/App/AppDelegate.swift` still has the line of plugin version 8 that posts the `didReceiveRemoteNotification` notification. Plugin version 9 does not listen for it. Replace the line with the `FirebaseMessagingPlugin.handleRemoteNotificationReceived(...)` call and add `import FirebaseMessagingPlugin`, as described in `references/ios-setup.md`, section "AppDelegate.swift". Silent push notifications in the background also need `remote-notification` in `ios/App/App/Info.plist`.
 - **iOS: `didRegisterForRemoteNotificationsWithDeviceToken` not called**: Ensure the Push Notifications capability is enabled. Check that the app's bundle ID matches the one registered in Firebase and in the Apple Developer portal.
 - **iOS: Firebase is not configured at startup**: `GoogleService-Info.plist` exists on disk but is not part of the Xcode project. Run the `grep` check from Step 2.
 - **Android: No push notifications received**: Verify `google-services.json` is at `android/app/google-services.json`. Verify the Google services Gradle plugin is applied, see `references/firebase-setup.md`.
@@ -282,6 +285,7 @@ For each selected feature, read `references/implementation.md` and apply the rel
 - **Android, plugin version 9: a topic call fails and the API key of the app has API restrictions**: The FCM Registration API and the Firebase Installations API must be on the allowlist of the key. The user sets this for the API key in the Google Cloud console.
 - **Web: `register()` or `getToken()` fails**: Ensure the VAPID key is correct. Ensure `firebase-messaging-sw.js` exists at the root of the domain or pass a `serviceWorkerRegistration`. Call `isAvailable()` (plugin version 9) or `isSupported()` (plugin version 8 and older) to check that the browser supports the required APIs. `register()` also rejects when the user has denied the notification permission.
 - **Web: a method rejects with `UNIMPLEMENTED`**: Topic subscriptions, notification channels and the delivered notification methods do not exist on the Web. Guard the calls with `Capacitor.isNativePlatform()`.
+- **Android or Web: `completeNotification()` rejects with `UNIMPLEMENTED`**: The method exists on iOS only. Guard the call with `Capacitor.getPlatform() === 'ios'`, as in `references/implementation.md`, section "Complete a Silent Push Notification (iOS Only)".
 - **FCM token is `null`** (token flow): Ensure `requestPermissions()` was called and returned `granted` before calling `getToken()`. On iOS, verify the device is not a simulator (simulators cannot receive push notifications).
 - **`notificationReceived` does not fire in the background**: This is the expected behavior. In the background the listener is only called for data push notifications on Android and for silent push notifications (messages with the `content-available` key) on iOS.
 - **`checkPermissions()` returns `denied`**: The user has denied notification permissions. Guide them to re-enable via device settings (Settings > App > Notifications).

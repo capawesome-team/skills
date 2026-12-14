@@ -13,23 +13,15 @@ Capacitor plugin to read, write and aggregate health data via Apple HealthKit an
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-health
+npm install @capawesome-team/capacitor-health@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 
 ### Android
-
-#### Minimum SDK Version
-
-Health Connect requires `minSdkVersion` `26`. In `android/variables.gradle`, set:
-
-```groovy
-ext {
-    minSdkVersion = 26
-}
-```
 
 #### Permissions
 
@@ -63,16 +55,7 @@ Add **inside** the `application` tag in `android/app/src/main/AndroidManifest.xm
 Optional overrides in `android/variables.gradle` for dependency conflicts:
 
 - `$healthConnectVersion` version of `androidx.health.connect:connect-client` (default: `1.1.0`)
-- `$kotlinVersion` version of `org.jetbrains.kotlin:kotlin-gradle-plugin` (default: `2.1.20`)
-- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.10.2`)
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
 
 #### Google Play Health Apps Declaration
 
@@ -109,8 +92,8 @@ Add to `ios/App/App/Info.plist`:
 ```typescript
 import { Health } from '@capawesome-team/capacitor-health';
 
-const { available, reason } = await Health.isAvailable();
-if (!available && reason === 'health-connect-not-installed') {
+const { isAvailable, reason } = await Health.isAvailable();
+if (!isAvailable && reason === 'health-connect-not-installed') {
   await Health.installHealthConnect();
 }
 ```
@@ -179,7 +162,8 @@ await Health.writeRecord({
 ## Notes
 
 - No plugin configuration in `capacitor.config.ts` is required.
-- All methods reject with an unimplemented error on the web — there is no web API for health data.
+- There is no web API for health data. On the web, `isAvailable()` resolves with `isAvailable: false` and the reason `not-supported`. All other methods reject with an unimplemented error.
+- Health Connect needs Android 9 (API level 28) or higher. On Android 8, `isAvailable()` resolves with the reason `not-supported` and `installHealthConnect()` rejects with the error code `UNAVAILABLE`. Call `isAvailable()` first.
 - The `DataType` enum covers roughly 20 types across activity (steps, distance, floors climbed, active/total calories), vitals (heart rate, heart rate variability, resting heart rate, blood pressure, blood glucose, oxygen saturation, respiratory rate, body temperature, VO2 max), body measurements (weight, height, body fat), hydration, sleep and workouts. See the `DataType`, `WritableDataType`, `SleepStage` and `WorkoutType` types of the plugin for the full list and the fixed unit of each type.
 - Each data type has a fixed unit (e.g. steps `count`, distance `m`, weight `kg`, hydration `L`, calories `kcal`, sleep duration `min`). `BLOOD_PRESSURE` uses `systolic`/`diastolic` instead of `value`.
 - Writable data types are limited to `BLOOD_GLUCOSE`, `BLOOD_PRESSURE`, `HEIGHT`, `HYDRATION`, `STEPS`, `WEIGHT` and `WORKOUT`.

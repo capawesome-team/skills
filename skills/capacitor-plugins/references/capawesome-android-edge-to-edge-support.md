@@ -9,9 +9,11 @@ Support edge-to-edge display on Android with proper insets handling and configur
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-android-edge-to-edge-support
+npm install @capawesome/capacitor-android-edge-to-edge-support@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -53,7 +55,6 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "EdgeToEdge": {
-      "backgroundColor": "#ffffff",
       "navigationBarColor": "#000000",
       "statusBarColor": "#ffffff"
     }
@@ -63,9 +64,9 @@ In `capacitor.config.json`:
 
 | Property             | Description                                                |
 | -------------------- | ---------------------------------------------------------- |
-| `backgroundColor`    | Hex color for both status bar and navigation bar           |
 | `navigationBarColor` | Hex color for navigation bar area only                     |
 | `statusBarColor`     | Hex color for status bar area only                         |
+| `backgroundColor`    | Hex color for both status bar and navigation bar. Deprecated. Use `statusBarColor` and `navigationBarColor` instead. |
 
 ## Usage
 
@@ -92,7 +93,6 @@ console.log('Top:', insets.top, 'Bottom:', insets.bottom);
 ```typescript
 import { EdgeToEdge } from '@capawesome/capacitor-android-edge-to-edge-support';
 
-await EdgeToEdge.setBackgroundColor({ color: '#000000' });
 await EdgeToEdge.setNavigationBarColor({ color: '#000000' });
 await EdgeToEdge.setStatusBarColor({ color: '#ffffff' });
 ```
@@ -104,11 +104,13 @@ import { EdgeToEdge } from '@capawesome/capacitor-android-edge-to-edge-support';
 import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
-await EdgeToEdge.setBackgroundColor({ color: '#000000' });
+await EdgeToEdge.setStatusBarColor({ color: '#000000' });
+await EdgeToEdge.setNavigationBarColor({ color: '#000000' });
 ```
 
 ## Notes
 
 - Despite its name, this plugin does **not** enable edge-to-edge mode by default. It preserves traditional app behavior by applying proper insets to the webview.
-- The plugin is partially compatible with Capacitor 8's SystemBars API (e.g., `setStyle()` works alongside this plugin).
+- `setBackgroundColor(...)` sets both colors at once and is deprecated. Use `setStatusBarColor(...)` and `setNavigationBarColor(...)` instead.
+- The plugin is partially compatible with the Capacitor SystemBars API (e.g., `setStyle()` works alongside this plugin).
 - Android-only. On iOS, edge-to-edge is handled natively.

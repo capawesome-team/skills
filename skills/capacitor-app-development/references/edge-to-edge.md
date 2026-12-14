@@ -15,7 +15,7 @@ Pick the approach by the major version of `@capacitor/core` in `package.json`:
 | Capacitor | Approach |
 | --------- | -------- |
 | 9 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. The default of `insetsHandling` is `native`. |
-| 9, legacy app that should keep its old layout | Built-in `SystemBars` plugin with the default `insetsHandling` and no `viewport-fit=cover` in the viewport meta tag. `@capawesome/capacitor-android-edge-to-edge-support` has no release for Capacitor 9. See "Capacitor 9: Keep the Old Layout Without the Plugin". |
+| 9, legacy app that should keep its old layout | `@capawesome/capacitor-android-edge-to-edge-support` 9.x with `insetsHandling: 'disable'`. Without the plugin: built-in `SystemBars` plugin with the default `insetsHandling` and no `viewport-fit=cover` in the viewport meta tag. See "Capacitor 9: Keep the Old Layout Without the Plugin". |
 | 8 | Built-in `SystemBars` plugin of `@capacitor/core` plus safe-area CSS. No extra plugin needed. The default of `insetsHandling` is `css`. |
 | 8, legacy app that should keep its old layout | `@capawesome/capacitor-android-edge-to-edge-support` 8.x with `insetsHandling: 'disable'`. |
 | 7 | `@capawesome/capacitor-android-edge-to-edge-support` 7.x (deprecated) or `@capacitor-community/safe-area`. |
@@ -197,23 +197,22 @@ Despite its name, this plugin does not turn edge-to-edge on. It applies the syst
 
 | Plugin version | Capacitor version | Status |
 | -------------- | ----------------- | ------ |
-| 8.x | 8 | Active support |
+| 9.x | 9 | Active support |
+| 8.x | 8 | Deprecated |
 | 7.x | 7 | Deprecated |
 
-The plugin has no release for Capacitor 9. In a Capacitor 9 project (`@capacitor/core` 9 in `package.json`), use the built-in handling instead. See "Capacitor 9: Keep the Old Layout Without the Plugin" below.
+In a Capacitor 9 project (`@capacitor/core` 9 in `package.json`), the built-in handling can also keep the old layout without the plugin. See "Capacitor 9: Keep the Old Layout Without the Plugin" below.
 
 ### Installation
 
-In a Capacitor 8 project:
-
 ```bash
-npm install @capawesome/capacitor-android-edge-to-edge-support@8
+npm install @capawesome/capacitor-android-edge-to-edge-support@9
 npx cap sync
 ```
 
-This installs version 8, the version for Capacitor 8. On Capacitor 7, install version 7 instead: `npm install @capawesome/capacitor-android-edge-to-edge-support@7`.
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. On Capacitor 7, use `@7`.
 
-On Capacitor 8, the built-in insets handling of `SystemBars` is always on by default. Turn it off, so the two mechanisms do not run at the same time:
+On Capacitor 8 and 9, the built-in insets handling of `SystemBars` is always on by default. Turn it off, so the two mechanisms do not run at the same time:
 
 ```typescript
 const config: CapacitorConfig = {
@@ -272,7 +271,8 @@ const insets = await EdgeToEdge.getInsets();
 
 // Switch to a dark theme
 await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
-await EdgeToEdge.setBackgroundColor({ color: '#000000' });
+await EdgeToEdge.setStatusBarColor({ color: '#000000' });
+await EdgeToEdge.setNavigationBarColor({ color: '#000000' });
 ```
 
 The plugin only works on Android. For full plugin setup, use the `capacitor-plugins` skill.

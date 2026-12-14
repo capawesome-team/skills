@@ -9,9 +9,11 @@ Read SIM card and carrier information.
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-sim
+npm install @capawesome/capacitor-sim@0.2
 npx cap sync
 ```
+
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ## Configuration
 

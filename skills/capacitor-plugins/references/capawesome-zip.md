@@ -12,44 +12,15 @@ Zip and unzip files and directories with support for password-based encryption.
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-zip
+npm install @capawesome-team/capacitor-zip@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
 
-### Android
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
-
-#### Variables
-
-The `$zip4jVersion` variable in `android/variables.gradle` can override the default `net.lingala.zip4j:zip4j` version (default: `2.11.5`).
-
-### iOS
-
-#### Minimum Deployment Target
-
-The iOS deployment target must be at least `16.0`. If `ios/App/Podfile` exists, the project uses CocoaPods. Otherwise it uses Swift Package Manager.
-
-With Swift Package Manager, replace **all** occurrences of a lower value in `ios/App/App.xcodeproj/project.pbxproj`. Leave a value of `16.0` or higher as it is:
-
-```diff
--IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-+IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-```
-
-With CocoaPods, set in `ios/App/Podfile`:
-
-```ruby
-platform :ios, '16.0'
-```
+No configuration required for this plugin.
 
 ## Usage
 
@@ -82,3 +53,4 @@ await Zip.zip({
 - Both `source` and `destination` use file URIs.
 - The `password` parameter is optional; omit it for unencrypted archives.
 - Compatible with the File Compressor plugin.
+- On the Web, `zip(...)` and `unzip(...)` reject with the error code `UNIMPLEMENTED`.

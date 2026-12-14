@@ -13,21 +13,13 @@ Capture acceleration force along the x, y, and z axes with real-time measurement
 The registry and the license key are set up in Step 4 of `SKILL.md`. Then install the package:
 
 ```bash
-npm install @capawesome-team/capacitor-accelerometer
+npm install @capawesome-team/capacitor-accelerometer@9
 npx cap sync
 ```
 
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
+
 ## Configuration
-
-### Android
-
-#### Proguard
-
-If using Proguard, add to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
 
 ### iOS
 
@@ -93,3 +85,4 @@ const { isAvailable } = await Accelerometer.isAvailable();
 - Acceleration values are measured in G's (gravitational force).
 - The `measurement` event listener requires calling `startMeasurementUpdates()` to begin emitting events.
 - Call `stopMeasurementUpdates()` to stop receiving events.
+- On a device without an accelerometer, `getMeasurement()`, `startMeasurementUpdates()`, `stopMeasurementUpdates()`, `checkPermissions()` and `requestPermissions()` reject with the error code `UNAVAILABLE`. Call `isAvailable()` first.

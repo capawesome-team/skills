@@ -10,9 +10,11 @@ Protect app content from appearing in screenshots and the app switcher/recents s
 ## Installation
 
 ```bash
-npm install @capacitor-community/privacy-screen
+npm install @capacitor-community/privacy-screen@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`.
 
 ## Configuration
 

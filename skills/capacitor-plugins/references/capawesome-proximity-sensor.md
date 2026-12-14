@@ -9,17 +9,13 @@ Read the device's proximity sensor to detect whether an object is close to the s
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-proximity-sensor
+npm install @capawesome/capacitor-proximity-sensor@0.2
 npx cap sync
 ```
 
-### Android
+This installs version 0.2, the version for Capacitor 9. In a Capacitor 8 project, use `@0.1`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
-If the app uses Proguard, add the following rule to `android/app/proguard-rules.pro`:
-
-```
--keep class io.capawesome.capacitorjs.plugins.** { *; }
-```
+No additional permissions or configuration are required.
 
 ## Usage
 
@@ -28,7 +24,7 @@ If the app uses Proguard, add the following rule to `android/app/proguard-rules.
 ```typescript
 import { ProximitySensor } from '@capawesome/capacitor-proximity-sensor';
 
-const { available } = await ProximitySensor.isAvailable();
+const { isAvailable } = await ProximitySensor.isAvailable();
 
 const measurement = await ProximitySensor.getMeasurement();
 console.log('Near:', measurement.near); // boolean
@@ -58,4 +54,4 @@ await ProximitySensor.removeAllListeners();
   - `getMeasurement()` enables monitoring, reads the state, then disables it again.
   - `startMeasurementUpdates()` keeps monitoring (and the dimming behavior) enabled until `stopMeasurementUpdates()` or `removeAllListeners()` is called. Only start updates when you actually want this behavior.
 - On Android, reading the proximity sensor has no effect on the screen.
-- All methods are only available on Android and iOS; there is no web implementation.
+- On Web, `isAvailable()` resolves with `isAvailable: false` and all other methods reject as unimplemented.

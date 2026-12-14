@@ -3,15 +3,17 @@
 Capacitor plugin for Over-the-Air (OTA) updates. Download and apply web asset bundles without app store submissions.
 
 **Package:** `@capawesome/capacitor-live-update`
-**Platforms:** Android, iOS, Electron (Capacitor 8 only; `@capawesome/capacitor-electron` >= 0.2.0, plugin >= 8.5.0)
+**Platforms:** Android, iOS, Electron (`@capawesome/capacitor-electron` >= 0.2.0)
 **Documentation:** https://capawesome.io/docs/sdks/capacitor/live-update/
 
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-live-update
+npm install @capawesome/capacitor-live-update@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -27,15 +29,6 @@ android {
 }
 ```
 
-#### Variables
-
-Optional variables in `android/variables.gradle`:
-
-- `$ionicLiveUpdateProviderVersion` version of `io.ionic:liveupdateprovider` (default: `1.0.0`)
-- `$kotlinxCoroutinesVersion` version of `org.jetbrains.kotlinx:kotlinx-coroutines-android` (default: `1.11.0`)
-- `$okhttp3Version` version of `com.squareup.okhttp3:okhttp` and `com.squareup.okhttp3:okhttp-brotli` (default: `5.3.2`)
-- `$zip4jVersion` version of `net.lingala.zip4j:zip4j` (default: `2.11.5`)
-
 ### iOS
 
 #### Channel (optional)
@@ -49,31 +42,7 @@ For versioned channels, add to `ios/App/App/Info.plist`:
 
 #### Privacy Manifest
 
-Add `NSPrivacyAccessedAPICategoryUserDefaults` with the reason `CA92.1` to the privacy manifest (usually `ios/App/PrivacyInfo.xcprivacy`).
-
-- If the file exists, add only the inner `<dict>` entry to its `NSPrivacyAccessedAPITypes` array.
-- If the file does not exist, create `ios/App/PrivacyInfo.xcprivacy` with the content below. The file must also be part of the Xcode project. See https://capacitorjs.com/docs/ios/privacy-manifest and ask the user to add it in Xcode. The Live Update setup of the `capawesome-cloud` skill holds the full step.
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-  <dict>
-    <key>NSPrivacyAccessedAPITypes</key>
-    <array>
-      <!-- Add this dict entry to the array if the file already exists. -->
-      <dict>
-        <key>NSPrivacyAccessedAPIType</key>
-        <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-        <key>NSPrivacyAccessedAPITypeReasons</key>
-        <array>
-          <string>CA92.1</string>
-        </array>
-      </dict>
-    </array>
-  </dict>
-</plist>
-```
+The plugin ships its own privacy manifest. Do not add an entry for the plugin to the privacy manifest of the app.
 
 #### Ionic Live Update Provider SDK (optional)
 
@@ -89,7 +58,7 @@ If `ios/App/Podfile` exists (CocoaPods), add the `IonicProvider` subspec outside
  end
 ```
 
-With Swift Package Manager, enable the `IonicProvider` package trait in `capacitor.config.json` (or the same keys in `capacitor.config.ts`). This needs Capacitor CLI 8.3.0 or later and Xcode 16.3 or later:
+With Swift Package Manager, enable the `IonicProvider` package trait in `capacitor.config.json` (or the same keys in `capacitor.config.ts`):
 
 ```json
 {
@@ -106,11 +75,15 @@ With Swift Package Manager, enable the `IonicProvider` package trait in `capacit
 }
 ```
 
+The manager configuration accepts the keys `appId`, `channel`, `publicKey`, `serverDomain`, `httpTimeout`, `versionCode` and `versionName`. The `appId` must be a UUID. A manager keeps its bundles and its state per app ID, separate from the bundles of the JavaScript API. So `getDownloadedBundles()`, `deleteBundle()` and `ready()` with `autoDeleteBundles` never reach them.
+
+A native Ionic Portals host needs Ionic Portals `0.15.0` or later, because earlier releases are built for Capacitor 8. It also needs version 9 of this plugin, version 9 of `@capacitor/android` in an Android host, `minSdkVersion` 26 or higher on Android and iOS 16 or later.
+
 Full guide, including native Ionic Portals hosts: https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/ionic-live-update-provider-sdk-integration.md
 
 ### Electron
 
-Requires Capacitor 8, `@capawesome/capacitor-electron` >= 0.2.0, and plugin version >= 8.5.0. No additional configuration is required; sync with the full package name (`npx cap sync @capawesome/capacitor-electron`). The app version is `version` in `electron/package.json`, only `zip` bundles are delivered, and the rollback is kill-safe (performed on the next start if the app quits before `ready()`). Bundles and state are stored in the `capawesome-live-update` directory inside the app's `userData` directory.
+Requires `@capawesome/capacitor-electron` >= 0.2.0. No additional configuration is required; sync with the full package name (`npx cap sync @capawesome/capacitor-electron`). The app version is `version` in `electron/package.json`, only `zip` bundles are delivered, and the rollback is kill-safe (performed on the next start if the app quits before `ready()`). Bundles and state are stored in the `capawesome-live-update` directory inside the app's `userData` directory.
 
 #### Channel (optional)
 
@@ -180,6 +153,23 @@ const sync = async () => {
 };
 ```
 
+### Download the latest bundle without applying it
+
+`downloadLatestBundle()` downloads and verifies the latest bundle from Capawesome Cloud without setting it as the next bundle. Use it instead of `sync()` if the app decides on its own when a bundle is used, for example after the user has confirmed the update.
+
+```typescript
+import { LiveUpdate } from '@capawesome/capacitor-live-update';
+
+const downloadLatestBundle = async () => {
+  const result = await LiveUpdate.downloadLatestBundle({ channel: 'production-5' });
+  if (result.bundleId) {
+    await LiveUpdate.setNextBundle({ bundleId: result.bundleId });
+  }
+};
+```
+
+`bundleId` is `null` if no bundle is available, the latest bundle is blocked or the app already runs it. A bundle that is already on the device is not downloaded again. The call rejects with `SYNC_IN_PROGRESS` while a sync or another download of the latest bundle runs. If `autoDeleteBundles` is enabled, call `setNextBundle(...)` before the next `ready()` call. Otherwise the downloaded bundle is deleted as unused.
+
 ### Manual Bundle Management
 
 ```typescript
@@ -212,12 +202,100 @@ const ready = async () => {
 
 ### Other methods
 
-- `fetchLatestBundle()` returns the latest bundle of the channel without downloading it. Compare its `bundleId` with `getCurrentBundle()`.
+- `fetchLatestBundle()` returns the latest bundle of the channel without downloading it. Compare its `bundleId` with the `bundleId` of `getCurrentBundle()` and of `getNextBundle()`. Its `artifactType`, `checksum`, `downloadUrl` and `signature` are only set for a self-hosted bundle. Pass them to `downloadBundle()`. For a bundle hosted on Capawesome Cloud they are not set. Use `downloadLatestBundle()` to download such a bundle.
 - `getChannel()`, `setChannel()`, `fetchChannels()`: read, persist and list channels. `fetchChannels()` only works for apps with public channels enabled.
 - `getConfig()`, `setConfig()`, `resetConfig()`: runtime configuration. It persists across app restarts and is reset when the native app is updated.
 - `getBlockedBundles()`, `clearBlockedBundles()`: bundles blocked by `autoBlockRolledBackBundles`.
 - `isSyncing()`, `getDownloadedBundles()`, `deleteBundle()`, `getDeviceId()`, `setCustomId()`, `getVersionCode()`, `getVersionName()`. `getBundles()` is deprecated. Use `getDownloadedBundles()`.
 - Events: `downloadBundleProgress`, `nextBundleSet`, `reloaded`.
+
+## Native API
+
+Skip this section unless the native app shows a second web app, for example a web app that another Capacitor plugin shows in its own web view. The JavaScript API only updates the main web app. The native class `LiveUpdateApp` updates every other web app in the same native app. It is available on Android and iOS from version 9 on. For Ionic Portals or Federated Capacitor, use the Ionic Live Update Provider SDK integration instead.
+
+- Each web app is its own app in Capawesome Cloud, with its own bundles, its own channel and its own state on the device. The JavaScript API never changes them.
+- The native API needs no `LiveUpdate` configuration in the Capacitor configuration file, and it works next to the JavaScript API.
+- `sync()` downloads the latest bundle of the app and saves it as the bundle in use. It never reloads a web view.
+- `getBundleDirectory()` on Android and `bundleDirectory` on iOS return the folder of the bundle in use. Load the `index.html` of this folder into the web view. Without a bundle the value is `null` or `nil`. Then load the web app that ships with the native code.
+- `fetchLatestBundle()` returns the latest bundle without a download. `rollback(...)` blocks a bundle on the device. There is no automatic rollback.
+- Configuration values: `appId` (required, a UUID), `channel`, `httpTimeout`, `publicKey`, `serverDomain`, `versionCode` and `versionName`.
+
+Android:
+
+```java
+import android.content.Context;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdateApp;
+import io.capawesome.capacitorjs.plugins.liveupdate.LiveUpdateAppConfig;
+import io.capawesome.capacitorjs.plugins.liveupdate.classes.results.SyncResult;
+import io.capawesome.capacitorjs.plugins.liveupdate.interfaces.NonEmptyCallback;
+import java.io.File;
+
+public class CheckoutWebApp {
+
+    private final LiveUpdateApp app;
+
+    public CheckoutWebApp(@NonNull Context context) throws Exception {
+        LiveUpdateAppConfig config = new LiveUpdateAppConfig("6e351b4f-69a7-415e-a057-4567df7ffe94").setChannel("production");
+        app = new LiveUpdateApp(context, config);
+    }
+
+    /** Returns the folder to load, or null to load the web app that ships with the native code. */
+    @Nullable
+    public File getDirectory() {
+        return app.getBundleDirectory();
+    }
+
+    public void sync() {
+        app.sync(
+            new NonEmptyCallback<SyncResult>() {
+                @Override
+                public void success(@NonNull SyncResult result) {
+                    // The ID of the new bundle, or null if there was no new bundle.
+                    String nextBundleId = result.getNextBundleId();
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    // The bundle in use stays as it is.
+                }
+            }
+        );
+    }
+}
+```
+
+The callbacks can be called on a background thread.
+
+iOS. With Swift Package Manager the module is `LiveUpdatePlugin`. With CocoaPods, import `CapawesomeCapacitorLiveUpdate` instead:
+
+```swift
+import Foundation
+import LiveUpdatePlugin
+
+final class CheckoutWebApp {
+    private let app: LiveUpdateApp
+
+    init() throws {
+        let config = LiveUpdateAppConfig(appId: "6e351b4f-69a7-415e-a057-4567df7ffe94", channel: "production")
+        app = try LiveUpdateApp(config: config)
+    }
+
+    /// The folder to load, or nil to load the web app that ships with the native code.
+    var directory: URL? {
+        return app.bundleDirectory
+    }
+
+    func sync() async throws {
+        let result = try await app.sync()
+        // The ID of the new bundle, or nil if there was no new bundle.
+        print(result.nextBundleId ?? "No new bundle")
+    }
+}
+```
+
+Read the full guide before writing more code. It covers the use in another plugin, the download progress, the rollback, the native version and the bundle storage: https://github.com/capawesome-team/capacitor-plugins/blob/main/packages/live-update/docs/native-api.md
 
 ## Notes
 

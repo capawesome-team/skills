@@ -9,9 +9,11 @@ Enable correct behavior of the `prefers-color-scheme` CSS media feature on Andro
 ## Installation
 
 ```bash
-npm install @capawesome/capacitor-android-dark-mode-support
+npm install @capawesome/capacitor-android-dark-mode-support@9
 npx cap sync
 ```
+
+This installs version 9, the version for Capacitor 9. In a Capacitor 8 project, use `@8`. For Capacitor 7 or 6, see the Compatibility table on the Documentation page.
 
 ### Android
 
@@ -19,7 +21,7 @@ npx cap sync
 
 Optionally define in `android/variables.gradle`:
 
-- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.9.0`)
+- `$androidxWebkitVersion` version of `androidx.webkit:webkit` (default: `1.17.1`)
 
 ## Usage
 

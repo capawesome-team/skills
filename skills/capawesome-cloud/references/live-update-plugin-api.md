@@ -7,11 +7,13 @@ The Capacitor and Cordova plugins share the same methods. The runtime access dif
 
 The method signatures below use the Capacitor `LiveUpdate` object; for Cordova, replace `LiveUpdate` with `cordova.plugins.LiveUpdate`.
 
-> **"Since" versions:** These markers show when a feature was introduced on the main line of the plugin. They do not say what a Capacitor 6 or 7 release holds. The `v6-lts` and `v7-lts` releases can lack features of the v8 line, for example Electron support. On Capacitor 6 or 7, check the README of the installed version (`node_modules/@capawesome/capacitor-live-update/README.md`) before using a feature whose "Since" version is higher than the installed version, for example a feature marked 8.x. Always install the latest release of the app's dist-tag.
+> **"Since" versions:** These markers show when a feature was introduced on the main line of the plugin. They do not say what a Capacitor 6 or 7 release holds. The `v6-lts` and `v7-lts` releases can lack features of the newer lines, for example Electron support. On Capacitor 6 or 7, check the README of the installed version (`node_modules/@capawesome/capacitor-live-update/README.md`) before using a feature whose "Since" version is higher than the installed version, for example a feature marked 8.x. Always install the latest release of the app's dist-tag.
 
 > `getBundles()` is deprecated — use `getDownloadedBundles()` instead.
 
 > All methods work on Android, iOS and Electron (Capacitor) and on Android and iOS (Cordova). They do not work on the web platform.
+
+> The methods below update the main web app. Version 9 of the Capacitor plugin also has the native class `LiveUpdateApp` for Android and iOS. It updates another web app in the same native app from native code. See "Native API" in `references/capawesome-live-update.md` of the `capacitor-plugins` skill.
 
 > The Cordova plugin has the events `downloadBundleProgress` and `nextBundleSet`. It has no `reloaded` event. `downloadLatestBundle()`, the error codes, `customProperties` in the result of `sync()` and `channel` in the result of `fetchLatestBundle()` need version 0.3.0 or newer of the Cordova plugin. Read the installed version with `npm ls @capawesome/cordova-live-update`.
 
