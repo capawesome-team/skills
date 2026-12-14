@@ -267,7 +267,7 @@ On Web, all methods except `isAvailable` and `isSupported` now reject with `UNAV
 grep -rnE "Badge\.(set|increase|decrease|clear|get|checkPermissions|requestPermissions)\(" --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" --include="*.vue" --include="*.svelte" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
 ```
 
-If the app runs on the Web, call `isAvailable` first or catch `UNAVAILABLE` at each hit. If the app calls one of these methods with `await` and without a `catch`, the code after the call no longer runs in such a browser.
+If the app is also served in a browser, call `isAvailable` first or catch `UNAVAILABLE` at each hit. Ask the user if the project does not show whether it is. If the app calls one of these methods with `await` and without a `catch`, the code after the call no longer runs in such a browser.
 
 ## `@capawesome/capacitor-battery`
 

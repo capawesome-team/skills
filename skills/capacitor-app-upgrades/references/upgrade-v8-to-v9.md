@@ -761,7 +761,7 @@ Search `ios/App/` and the native code of local plugins for these patterns:
 
 | Pattern | Action |
 | ------- | ------ |
-| A `UIWindow` that is created or configured outside `App.swift` | The SwiftUI `App` struct owns the window. Move root view controller changes into `CapacitorView.swift` and window changes into the scene body in `App.swift`. |
+| A `UIWindow` that is created or configured outside `App.swift`. Search for `UIWindow(` and ignore the files that Step 7 wrote | The SwiftUI `App` struct owns the window. Move root view controller changes into `CapacitorView.swift` and window changes into the scene body in `App.swift`. |
 | `UIApplication.shared.applicationState` | Read the `activationState` of the window scene instead. |
 | `tmpWindow` or `TmpViewController` | Both were removed in Capacitor 8.5. Use the `viewController` of the bridge to present screens. |
 | `CAPBridge.handleOpenUrl`, `CAPBridge.handleContinueActivity` or other `CAPBridge.` calls | The `CAPBridge` class was removed. See the table of removed iOS APIs in the `capacitor-plugin-upgrades` skill, file `references/upgrade-v8-to-v9.md`, or the [official list](https://capacitorjs.com/docs/v9/updating/plugins/9-0#ios). |
@@ -873,6 +873,8 @@ If the folder `android/` exists, regenerate the Gradle wrapper JAR and the wrapp
 ```bash
 (cd android && ./gradlew wrapper --gradle-version 9.8.2 --distribution-type all)
 ```
+
+The command configures the Android project, so it can fail inside a plugin of the four scopes that is still on its version for Capacitor 8. If Step 4 of `SKILL.md` applies and the error names such a plugin, go on. Run the command again after that step.
 
 Build and run on both platforms to verify:
 
