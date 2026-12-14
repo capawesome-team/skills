@@ -1023,8 +1023,6 @@ Use the hits of the search in [Query limits above `2147483647`](#query-limits-ab
 + { type: 'limit', limit: Math.floor(pageSize / 2) }
 ```
 
-A `limit` of `Infinity` is no whole number and is rejected on all platforms as well. Tell the user about such a hit.
-
 ### Android Gradle variables
 
 The plugin no longer reads `firebaseFirestoreVersion` (`com.google.firebase:firebase-firestore`). See "Removed Gradle variables" in `upgrade-v8-to-v9-plugins.md`.
