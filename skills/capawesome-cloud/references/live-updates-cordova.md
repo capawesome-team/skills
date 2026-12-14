@@ -138,7 +138,7 @@ Use **versioned channels** unless the user asked for another approach:
 android {
     applicationVariants.all { variant ->
         variant.resValue "string", "capawesome_live_update_default_channel",
-                         "production-" + variant.versionCode
+                         "production-" + variant.versionName
     }
 }
 ```
@@ -158,18 +158,18 @@ Include it via `config.xml`:
 <!-- config.xml -->
 <platform name="ios">
   <config-file target="*-Info.plist" parent="CapawesomeLiveUpdateDefaultChannel">
-    <string>production-$(CURRENT_PROJECT_VERSION)</string>
+    <string>production-$(MARKETING_VERSION)</string>
   </config-file>
 </platform>
 ```
 
-Find the version codes of the native app. They are needed in Step 8 and Step 9:
+Find the version name of the native app. It is needed in Step 8 and Step 9:
 
-- Android: the attribute `android-versionCode` of the `<widget>` element in `config.xml`, if it is set. After a build, the value is also in `platforms/android/app/src/main/AndroidManifest.xml` as `android:versionCode`.
-- iOS: the attribute `ios-CFBundleVersion` of the `<widget>` element in `config.xml`, if it is set.
-- If the values are not set there, ask the user for the version codes of the released app. Do not guess them.
+- The version name is the attribute `version` of the `<widget>` element in `config.xml`. Android and iOS both use it.
+- A channel name may only contain letters, numbers, dots, hyphens and underscores. If the version name has another character (for example `1.2.3 staging` or `1.2.3+45`), tell the user. Either the user changes the version name, or the channel is built from the version code. Read "Version Code Instead of Version Name" in `live-update-advanced-topics.md` for that.
+- If a build tool sets the version at build time, `config.xml` does not show the real value. Ask the user for the version name of the released app in that case. Do not guess it.
 
-From now on every bundle is uploaded to `production-<VERSION_CODE>`. After each native release with a new version code, create the new channel and upload to it.
+From now on every bundle is uploaded to `production-<VERSION_NAME>`. After each native release with a new version name, create the new channel and upload to it. All builds with the same version name share one channel, so tell the user to raise the version name with every native release.
 
 ### Option 2: Versioned Bundles
 
@@ -229,7 +229,7 @@ After a test bundle was uploaded, Step 9 must run in every case, also when the t
 
 ### Prepare the Channel
 
-1. Name the channel that the local build reads. Use it as `<CHANNEL_NAME>`: `production-<VERSION_CODE>` (Option 1), `production` (Option 2), or `default` (Option 3). If Android and iOS have different version codes, there are two channels. Test on the channel of the platform that is tested.
+1. Name the channel that the local build reads. Use it as `<CHANNEL_NAME>`: `production-<VERSION_NAME>` (Option 1), `production` (Option 2), or `default` (Option 3). If Android and iOS have different version names, there are two channels. Test on the channel of the platform that is tested.
 2. List the channels of the app:
 
 ```bash
@@ -310,7 +310,7 @@ npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path www --chann
 
 The last block of the output is `{ "appBuildId": "<BUILD_ID>", "appBuildArtifactId": "<BUNDLE_ID>" }`.
 
-5. If Android and iOS have different version codes, there are two channels. Deploy the same bundle to the second one:
+5. If Android and iOS have different version names, there are two channels. Deploy the same bundle to the second one:
 
 ```bash
 npx @capawesome/cli apps:deployments:create --app-id <APP_ID> --build-id <BUILD_ID> --channel <SECOND_CHANNEL_NAME> --json

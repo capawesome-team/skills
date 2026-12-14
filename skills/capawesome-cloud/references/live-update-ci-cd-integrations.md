@@ -25,7 +25,7 @@ npx cordova prepare
 npx @capawesome/cli@4.30.0 apps:liveupdates:upload --app-id <APP_ID> --channel <CHANNEL> --path www --yes
 ```
 
-With versioned channels the channel name holds the native version code (`production-<VERSION_CODE>`). Pass the channel as an input of the pipeline, as the examples do, or compute it in a step.
+With versioned channels the channel name holds the native version name (`production-<VERSION_NAME>`). Pass the channel as an input of the pipeline, as the examples do, or compute it in a step.
 
 ## GitHub Actions
 

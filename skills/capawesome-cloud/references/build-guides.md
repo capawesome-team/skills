@@ -38,7 +38,7 @@ The default value `1` is used for local development. In Capawesome Cloud, `CI_BU
 
 On Android the mapping reaches the phone module only. A Wear OS, Android TV, or Automotive module needs a version code of its own.
 
-If the app uses versioned Live Update channels (`production-<VERSION_CODE>`), every build with a new build number subscribes to a new channel. Create that channel and upload the bundle to it after each native release.
+Versioned Live Update channels (`production-<VERSION_NAME>`) are built from the version name, so a new build number does not change the channel. Only an app that builds its channels from the version code subscribes to a new channel with every new build number. For such an app, create that channel and upload the bundle to it after each native release.
 
 ### Combine with Version Name
 

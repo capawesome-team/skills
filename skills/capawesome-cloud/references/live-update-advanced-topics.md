@@ -22,7 +22,7 @@ All commands need `--app-id <APP_ID>`. Without it the CLI asks for the app or fa
 
 ## Channels
 
-A channel is a named stream of bundles. Each device gets updates from exactly one channel. Use channels for groups of users (`production`, `staging`, `beta`) or for native versions (`production-<VERSION_CODE>`).
+A channel is a named stream of bundles. Each device gets updates from exactly one channel. Use channels for groups of users (`production`, `staging`, `beta`) or for native versions (`production-<VERSION_NAME>`).
 
 Every new app has a channel named `default`. It is the default channel of the app: a bundle that is uploaded without `--channel` goes there, and a device that asks for no channel gets its bundle.
 
@@ -77,11 +77,11 @@ Alternatively, persist the channel with `setChannel()`. This is not recommended,
 await LiveUpdate.setChannel({ channel: "beta" });
 ```
 
-A common pattern builds the channel from the native version code:
+A common pattern builds the channel from the native version name:
 
 ```typescript
-const { versionCode } = await LiveUpdate.getVersionCode();
-await LiveUpdate.sync({ channel: `production-${versionCode}` });
+const { versionName } = await LiveUpdate.getVersionName();
+await LiveUpdate.sync({ channel: `production-${versionName}` });
 ```
 
 ### Channel Discovery
@@ -94,16 +94,19 @@ npx @capawesome/cli apps:update --app-id <APP_ID> --channel-discovery true
 
 ## Versioned Channels
 
-Restrict bundles to specific native versions by tying channel names to version codes.
+Restrict bundles to specific native versions by tying channel names to the version name of the app, such as `production-1.2.3`. The version name is `versionName` on Android and `CFBundleShortVersionString` on iOS. Android and iOS usually share it, so both platforms use one channel.
+
+- A channel name may only contain letters, numbers, dots, hyphens and underscores. A version name such as `1.2.3` works. A version name with other characters, such as `1.2.3 staging` or `1.2.3+45`, gives a channel name that cannot be created. Tell the user in that case and use the version code (see "Version Code Instead of Version Name").
+- All builds with the same version name share one channel. Tell the user to raise the version name with every native release.
 
 ### Capacitor
 
-**Android** (`android/app/build.gradle`):
+**Android** (`android/app/build.gradle`, below the `versionName` line):
 
 ```groovy
 android {
     defaultConfig {
-        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionCode
+        resValue "string", "capawesome_live_update_default_channel", "production-" + defaultConfig.versionName
     }
 }
 ```
@@ -112,7 +115,7 @@ android {
 
 ```xml
 <key>CapawesomeLiveUpdateDefaultChannel</key>
-<string>production-$(CURRENT_PROJECT_VERSION)</string>
+<string>production-$(MARKETING_VERSION)</string>
 ```
 
 **Electron** (`electron/capacitor.electron.config.ts`). The value overrides `defaultChannel` from `capacitor.config.ts`. The version is `version` from `electron/package.json`:
@@ -139,7 +142,7 @@ export default defineConfig({
 android {
     applicationVariants.all { variant ->
         variant.resValue "string", "capawesome_live_update_default_channel",
-                         "production-" + variant.versionCode
+                         "production-" + variant.versionName
     }
 }
 ```
@@ -156,24 +159,36 @@ android {
 ```xml
 <platform name="ios">
   <config-file target="*-Info.plist" parent="CapawesomeLiveUpdateDefaultChannel">
-    <string>production-$(CURRENT_PROJECT_VERSION)</string>
+    <string>production-$(MARKETING_VERSION)</string>
   </config-file>
 </platform>
 ```
+
+### Version Code Instead of Version Name
+
+The channel can also be built from the version code (`versionCode` on Android, `CFBundleVersion` on iOS). Both ways are supported. Use the version name unless the user asks for the version code, the app already uses it, or the app ships native changes under the same version name. With the version code, Android and iOS usually have different channels, and every new version code starts a new channel. Tell the user never to use the same version code for two releases. On iOS the build number often starts again with each release, and then a bundle for the new release also reaches the old one.
+
+In the file of each snippet above, replace the version name value with the version code value:
+
+| File | Version name | Version code |
+| --- | --- | --- |
+| `android/app/build.gradle` (Capacitor) | `defaultConfig.versionName` | `defaultConfig.versionCode` |
+| `build-extras.gradle` (Cordova) | `variant.versionName` | `variant.versionCode` |
+| `ios/App/App/Info.plist` (Capacitor), `config.xml` (Cordova) | `$(MARKETING_VERSION)` | `$(CURRENT_PROJECT_VERSION)` |
 
 ### Publish With Versioned Channels
 
 Create the channel of a native version once, then upload to it:
 
 ```bash
-npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name production-<VERSION_CODE> --json
-npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS_DIR> --channel production-<VERSION_CODE> --yes --json
+npx @capawesome/cli apps:channels:create --app-id <APP_ID> --name production-<VERSION_NAME> --json
+npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS_DIR> --channel production-<VERSION_NAME> --yes --json
 ```
 
 To put the same bundle on a second channel, deploy the build of the upload again. `<BUILD_ID>` is `appBuildId` from the JSON output of the upload:
 
 ```bash
-npx @capawesome/cli apps:deployments:create --app-id <APP_ID> --build-id <BUILD_ID> --channel production-<OTHER_VERSION_CODE> --json
+npx @capawesome/cli apps:deployments:create --app-id <APP_ID> --build-id <BUILD_ID> --channel production-<OTHER_VERSION_NAME> --json
 ```
 
 ## Versioned Bundles

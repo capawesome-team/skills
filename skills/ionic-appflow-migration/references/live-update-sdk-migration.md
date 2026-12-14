@@ -162,15 +162,15 @@ See [Rollbacks](https://capawesome.io/docs/cloud/live-updates/rollbacks/) for de
 
 ## 4. Make Updates Version-Compatible (Do This Before Shipping to Production)
 
-A live update can only change the web layer — it must stay compatible with the native binary already installed on the device. In Appflow this was handled with "minimum native version" semantics (`appflow live-update set-native-versions`). In Capawesome Cloud, the recommended approach is **versioned channels**: pin each native release to its own channel, derived from the version code, so a bundle only ever reaches compatible devices.
+A live update can only change the web layer. It must stay compatible with the native binary already installed on the device. In Appflow this was handled with "minimum native version" semantics (`appflow live-update set-native-versions`). In Capawesome Cloud, the recommended approach is **versioned channels**: pin each native release to its own channel, derived from the version name, so a bundle only ever reaches compatible devices.
 
-Configure the channel natively at build time. On Android, add to `android/app/build.gradle`:
+Configure the channel natively at build time. On Android, add to `android/app/build.gradle`, below the `versionName` line:
 
 ```groovy
 android {
     defaultConfig {
         resValue "string", "capawesome_live_update_default_channel",
-                 "production-" + defaultConfig.versionCode
+                 "production-" + defaultConfig.versionName
     }
 }
 ```
@@ -179,10 +179,10 @@ On iOS, add to `ios/App/App/Info.plist`:
 
 ```xml
 <key>CapawesomeLiveUpdateDefaultChannel</key>
-<string>production-$(CURRENT_PROJECT_VERSION)</string>
+<string>production-$(MARKETING_VERSION)</string>
 ```
 
-The native channel has priority over `defaultChannel` in the Capacitor config. Then upload each bundle to the matching `production-<versionCode>` channel.
+The native channel has priority over `defaultChannel` in the Capacitor config. Then upload each bundle to the matching `production-<versionName>` channel.
 
 Alternatively, keep limits per bundle as in Appflow. Pass them on `apps:liveupdates:upload`, or set them after the upload with `apps:liveupdates:setnativeversions` (see `ci-cd-migration.md`):
 

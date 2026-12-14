@@ -260,7 +260,7 @@ npx @capawesome/cli apps:automations:create \
   --json
 ```
 
-Every matching push builds the web assets in the cloud and deploys the bundle to the channels. Devices get it at their next update check. Use a versioned channel such as `production-<VERSION_CODE>` so that a bundle only reaches native versions that can run it. With versioned channels the channel name in the automation must be changed after every native release. Do this with `apps:automations:update`.
+Every matching push builds the web assets in the cloud and deploys the bundle to the channels. Devices get it at their next update check. Use a versioned channel such as `production-<VERSION_NAME>` so that a bundle only reaches native versions that can run it. With versioned channels the channel name in the automation must be changed after every native release. Do this with `apps:automations:update`.
 
 ## Change, List, and Delete Automations
 
