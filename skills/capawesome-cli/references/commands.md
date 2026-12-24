@@ -1,6 +1,6 @@
 # CLI Commands Reference
 
-Every command of `@capawesome/cli` version 4.30.0, with every option.
+Every command of `@capawesome/cli` version 4.33.0, with every option.
 
 Usage: `npx @capawesome/cli <command> [options]`
 
@@ -18,6 +18,7 @@ The installed version can differ from this file. `npx @capawesome/cli <command> 
 - Authentication: `login`, `logout`, `whoami`
 - Apps: `apps:create`, `apps:delete`, `apps:get`, `apps:import`, `apps:link`, `apps:list`, `apps:transfer`, `apps:unlink`, `apps:update`
 - Automations: `apps:automations:create`, `apps:automations:delete`, `apps:automations:get`, `apps:automations:list`, `apps:automations:update`
+- Build Presets: `apps:buildpresets:create`, `apps:buildpresets:delete`, `apps:buildpresets:get`, `apps:buildpresets:list`, `apps:buildpresets:update`
 - Builds: `apps:builds:cancel`, `apps:builds:create`, `apps:builds:download`, `apps:builds:failure-summary`, `apps:builds:get`, `apps:builds:list`, `apps:builds:logs`, `apps:builds:run`, `apps:builds:share`, `apps:builds:unshare`
 - Certificates: `apps:certificates:create`, `apps:certificates:delete`, `apps:certificates:get`, `apps:certificates:list`, `apps:certificates:update`
 - Channels: `apps:channels:create`, `apps:channels:delete`, `apps:channels:get`, `apps:channels:list`, `apps:channels:pause`, `apps:channels:resume`, `apps:channels:update`
@@ -72,6 +73,7 @@ Two questions appear in many commands. The tables name them like this:
 | `<CHANNEL_ID>` | `npx @capawesome/cli apps:channels:get --app-id <APP_ID> --name <CHANNEL_NAME> --json` |
 | `<DEPLOYMENT_ID>` | `npx @capawesome/cli apps:deployments:list --app-id <APP_ID> --json` |
 | `<AUTOMATION_ID>` | `npx @capawesome/cli apps:automations:get --app-id <APP_ID> --name <AUTOMATION_NAME> --json` |
+| `<BUILD_PRESET_ID>` | `npx @capawesome/cli apps:buildpresets:list --app-id <APP_ID> --json` |
 | `<CERTIFICATE_ID>` | `npx @capawesome/cli apps:certificates:list --app-id <APP_ID> --json` |
 | `<CONFIGURATION_ID>` | `npx @capawesome/cli apps:configurations:get --app-id <APP_ID> --name <CONFIGURATION_NAME> --json` |
 | `<DESTINATION_ID>` | `npx @capawesome/cli apps:destinations:list --app-id <APP_ID> --json` |
@@ -392,7 +394,7 @@ npx @capawesome/cli apps:automations:update --app-id <APP_ID> --automation-id <A
 | `--name` | string | No | New name of the automation. |
 | `--trigger-type` | `branch`, `tag` | No | Git event that starts the build. |
 | `--platform` | `android`, `ios`, `web` | No | Platform of the build. |
-| `--type` | `app-store`, `ad-hoc`, `debug`, `development`, `enterprise`, `release`, `simulator` | No | Build type. |
+| `--type` | `app-store`, `ad-hoc`, `debug`, `development`, `enterprise`, `release`, `simulator` | No | Build type. An empty string clears it. |
 | `--trigger-pattern` | string[] | No | New list of patterns. Repeatable. An empty string (`--trigger-pattern ""`) removes all patterns. |
 | `--commit-message-pattern` | string | No | Commit message filter. An empty string clears it. |
 | `--certificate` | string | No | Name of the signing certificate. An empty string clears it. |
@@ -404,6 +406,104 @@ npx @capawesome/cli apps:automations:update --app-id <APP_ID> --automation-id <A
 | `--json` | boolean | No | Print `{ "id": "<AUTOMATION_ID>" }`. |
 
 An automation is turned on or off in the Capawesome Cloud Console only. The CLI has no option for it.
+
+## Build Presets
+
+A build preset saves the settings of a build under a name: platform, Git reference, build type, build stack, environment, native configuration, signing certificate, and the store destination or the Live Update channels. It belongs to one app and one platform. The name is unique per platform, so every lookup by name also needs `--platform`. Start a build from a preset with `apps:builds:create --preset`.
+
+### apps:buildpresets:create
+
+Create a build preset.
+
+```bash
+npx @capawesome/cli apps:buildpresets:create --app-id <APP_ID> --name "<BUILD_PRESET_NAME>" --platform android --type release --git-ref main --json
+```
+
+| Option | Type | Required | Description and terminal question |
+| --- | --- | --- | --- |
+| `--app-id` | string | Yes | App question. |
+| `--name` | string | Yes | Name of the build preset. Unique per app and platform. Asks `Enter the name of the build preset:`. |
+| `--platform` | `android`, `ios`, `web` | Yes for apps of type `capacitor` or `cordova` | Platform of the build. Taken from the app type for apps of type `android` or `ios`. Cannot be changed later. Asks `Select the platform for the build:`. |
+| `--git-ref` | string | No | Branch, tag or commit SHA to build. |
+| `--type` | `app-store`, `ad-hoc`, `debug`, `development`, `enterprise`, `release`, `simulator` | No | Build type. Android uses `debug` or `release`. iOS uses the other values. |
+| `--certificate` | string | No | Name of the signing certificate. |
+| `--environment` | string | No | Name of the environment. |
+| `--configuration` | string | No | Name of the native configuration. Android and iOS only. |
+| `--destination` | string | No | Name of the store destination to deploy to after the build. Android and iOS only. |
+| `--channel` | string[] | No | Name of a Live Update channel to deploy to after the build. Web only. Repeatable or comma-separated. |
+| `--stack` | `macos-sequoia`, `macos-tahoe`, `macos-golden-gate` | No | Build stack. Default: the default build stack of the app. |
+| `--json` | boolean | No | Print `{ "id": "<BUILD_PRESET_ID>" }`. |
+
+### apps:buildpresets:delete
+
+Delete a build preset.
+
+```bash
+npx @capawesome/cli apps:buildpresets:delete --app-id <APP_ID> --build-preset-id <BUILD_PRESET_ID> --yes
+```
+
+| Option | Type | Required | Description and terminal question |
+| --- | --- | --- | --- |
+| `--app-id` | string | Yes | App question. |
+| `--build-preset-id` | string | One of the two | ID of the build preset. |
+| `--name` | string | One of the two | Name of the build preset. Needs `--platform`. If both are missing, asks `Select the build preset to delete:`. |
+| `--platform` | `android`, `ios`, `web` | With `--name` | Platform of the build preset. |
+| `--yes`, `-y` | boolean | No | Skip the question `Are you sure you want to delete this build preset?`. |
+
+### apps:buildpresets:get
+
+Print one build preset.
+
+```bash
+npx @capawesome/cli apps:buildpresets:get --app-id <APP_ID> --name "<BUILD_PRESET_NAME>" --platform android --json
+```
+
+| Option | Type | Required | Description and terminal question |
+| --- | --- | --- | --- |
+| `--app-id` | string | Yes | App question. |
+| `--build-preset-id` | string | One of the two | ID of the build preset. |
+| `--name` | string | One of the two | Name of the build preset. Needs `--platform`. If both are missing, asks `Select the build preset:`. |
+| `--platform` | `android`, `ios`, `web` | With `--name` | Platform of the build preset. |
+| `--json` | boolean | No | Print the build preset as JSON. |
+
+### apps:buildpresets:list
+
+List the build presets of an app.
+
+```bash
+npx @capawesome/cli apps:buildpresets:list --app-id <APP_ID> --json
+```
+
+| Option | Type | Required | Description and terminal question |
+| --- | --- | --- | --- |
+| `--app-id` | string | Yes | App question. |
+| `--platform` | `android`, `ios`, `web` | No | List only build presets for this platform. |
+| `--limit` | number | No | Maximum number of build presets. |
+| `--offset` | number | No | Number of build presets to skip. |
+| `--json` | boolean | No | Print the build presets as a JSON array. |
+
+### apps:buildpresets:update
+
+Change a build preset. Only the options that are passed change. The build preset is selected by ID only. `--name` sets a new name. The platform cannot be changed.
+
+```bash
+npx @capawesome/cli apps:buildpresets:update --app-id <APP_ID> --build-preset-id <BUILD_PRESET_ID> --git-ref release --json
+```
+
+| Option | Type | Required | Description and terminal question |
+| --- | --- | --- | --- |
+| `--app-id` | string | Yes | App question. |
+| `--build-preset-id` | string | Yes | ID of the build preset. Asks `Select the build preset to update:`. |
+| `--name` | string | No | New name of the build preset. |
+| `--git-ref` | string | No | Branch, tag or commit SHA to build. An empty string clears it. |
+| `--type` | `app-store`, `ad-hoc`, `debug`, `development`, `enterprise`, `release`, `simulator` | No | Build type. An empty string clears it. |
+| `--certificate` | string | No | Name of the signing certificate. An empty string clears it. |
+| `--environment` | string | No | Name of the environment. An empty string clears it. |
+| `--configuration` | string | No | Name of the native configuration. An empty string clears it. |
+| `--destination` | string | No | Name of the store destination. An empty string clears it. |
+| `--channel` | string[] | No | Live Update channels. Repeatable or comma-separated. An empty string clears them. |
+| `--stack` | `macos-sequoia`, `macos-tahoe`, `macos-golden-gate` | No | Build stack. An empty string uses the default build stack of the app. |
+| `--json` | boolean | No | Print `{ "id": "<BUILD_PRESET_ID>" }`. |
 
 ## Builds
 
@@ -457,6 +557,7 @@ npx @capawesome/cli apps:builds:create --app-id <APP_ID> --platform android --ty
 | `--git-ref` | string | One source is required | Branch, tag or commit SHA to build. Not together with `--path` or `--url`. If all three are missing, asks `Enter the Git reference (branch, tag, or commit SHA):`. |
 | `--path` | string | One source is required | Local source to upload. A folder that holds a `package.json` file, or a `.zip` file. Not together with `--git-ref` or `--url`. |
 | `--url` | string | One source is required | URL of a zip file to use as the source. Not together with `--git-ref` or `--path`. |
+| `--preset` | string | No | Name of the build preset to take the build settings from. The preset is found by this name and the platform of the build. Every other option replaces the value of the preset for this build. An option cannot remove a value of the preset. With `--preset` a terminal does not ask the three `Do you want to select …?` questions. A preset with a store destination cannot be combined with `--detached`. See `apps:buildpresets:create`. |
 | `--type` | string | No | Android: `debug` or `release`. iOS: `simulator`, `development`, `ad-hoc`, `app-store` or `enterprise`. Web: no type. Default: `debug` for Android, `simulator` for iOS. |
 | `--certificate` | string | No | Name of the signing certificate. Without it a terminal asks `Do you want to select a certificate?`. |
 | `--environment` | string | No | Name of the environment. Without it a terminal asks `Do you want to select an environment?`. |

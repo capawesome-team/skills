@@ -89,7 +89,7 @@
       "name": "capawesome-cloud",
       "source": "./plugins/capawesome-cloud",
       "description": "Capawesome Cloud skills — MCP server, CLI setup, native builds, live updates, automations, and app store publishing.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "author": {
         "name": "Capawesome",
         "email": "support@capawesome.io"

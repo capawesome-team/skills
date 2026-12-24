@@ -352,6 +352,7 @@ Do these only when the project or the user needs them:
 
 ## Next Steps
 
+- **Start the same build again without passing every option**: save the settings with `apps:buildpresets:create` and pass `--preset "<BUILD_PRESET_NAME>"` to `apps:builds:create`. Read the Build Presets part of `cli-commands.md`.
 - **Build on every push or tag**: read `automations.md`.
 - **Submit the build to a store**: read `app-store-publishing.md`.
 - **Start builds from an external pipeline**: read `native-build-ci-cd-integrations.md`.
