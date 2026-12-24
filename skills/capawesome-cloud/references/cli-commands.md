@@ -13,6 +13,7 @@ Public reference: https://capawesome.io/docs/cloud/cli/commands/
 - Organizations
 - Apps
 - Automations
+- Build Presets
 - Builds
 - Certificates
 - Channels
@@ -291,7 +292,7 @@ npx @capawesome/cli apps:automations:update --app-id <APP_ID> --automation-id <A
 
 Required: `--app-id`, `--automation-id`.
 
-Options: the same as `apps:automations:create`. `--name` sets a new name. It does not select the automation. An empty string clears `--certificate`, `--channel`, `--commit-message-pattern`, `--configuration`, `--destination`, `--environment`, `--stack` and `--trigger-pattern`. JSON output: `{ "id": "<AUTOMATION_ID>" }`.
+Options: the same as `apps:automations:create`. `--name` sets a new name. It does not select the automation. An empty string clears `--certificate`, `--channel`, `--commit-message-pattern`, `--configuration`, `--destination`, `--environment`, `--stack`, `--trigger-pattern` and `--type`. JSON output: `{ "id": "<AUTOMATION_ID>" }`.
 
 ### apps:automations:delete
 
@@ -300,6 +301,74 @@ npx @capawesome/cli apps:automations:delete --app-id <APP_ID> --name "<AUTOMATIO
 ```
 
 Required: `--app-id` and one of `--automation-id` or `--name`. Options: `--yes`, `-y`.
+
+## Build Presets
+
+A build preset saves the settings of a build under a name, for one platform. The name is unique per platform, so a lookup by name also needs `--platform`. Start a build from a preset with `apps:builds:create --preset`.
+
+### apps:buildpresets:create
+
+```bash
+npx @capawesome/cli apps:buildpresets:create \
+  --app-id <APP_ID> \
+  --name "<BUILD_PRESET_NAME>" \
+  --platform android \
+  --type release \
+  --git-ref main \
+  --json
+```
+
+Required: `--app-id`, `--name`, `--platform`. The platform is taken from the app when the app type is `android` or `ios`. It cannot be changed later.
+
+Options:
+
+- `--certificate`: Name of the signing certificate for the build.
+- `--channel`: Name of a Live Update channel to deploy to. Web only. Repeat it or pass a comma-separated list.
+- `--configuration`: Name of the native configuration. Android and iOS only.
+- `--destination`: Name of the destination to deploy to. Android and iOS only.
+- `--environment`: Name of the environment for the build.
+- `--git-ref`: Git branch, tag or commit SHA to build.
+- `--json`: Print `{ "id": "<BUILD_PRESET_ID>" }`.
+- `--name`: Name of the build preset.
+- `--platform`: `android`, `ios` or `web`.
+- `--stack`: `macos-sequoia`, `macos-tahoe` or `macos-golden-gate`.
+- `--type`: `app-store`, `ad-hoc`, `debug`, `development`, `enterprise`, `release` or `simulator`.
+
+### apps:buildpresets:list
+
+```bash
+npx @capawesome/cli apps:buildpresets:list --app-id <APP_ID> --json
+```
+
+Required: `--app-id`. Options: `--json`, `--limit`, `--offset`, `--platform` (`android`, `ios` or `web`).
+
+Each entry holds `id`, `name`, `platform`, `gitRef`, `buildType`, `buildStack`, `appCertificateId`, `appChannelIds`, `appConfigurationId`, `appDestinationId` and `appEnvironmentId`.
+
+### apps:buildpresets:get
+
+```bash
+npx @capawesome/cli apps:buildpresets:get --app-id <APP_ID> --name "<BUILD_PRESET_NAME>" --platform android --json
+```
+
+Required: `--app-id` and one of `--build-preset-id` or `--name`. `--name` needs `--platform`. Options: `--json`.
+
+### apps:buildpresets:update
+
+```bash
+npx @capawesome/cli apps:buildpresets:update --app-id <APP_ID> --build-preset-id <BUILD_PRESET_ID> --git-ref release --json
+```
+
+Required: `--app-id`, `--build-preset-id`.
+
+Options: the same as `apps:buildpresets:create`, without `--platform`. `--name` sets a new name. It does not select the build preset. An empty string clears `--certificate`, `--channel`, `--configuration`, `--destination`, `--environment`, `--git-ref`, `--stack` and `--type`. JSON output: `{ "id": "<BUILD_PRESET_ID>" }`.
+
+### apps:buildpresets:delete
+
+```bash
+npx @capawesome/cli apps:buildpresets:delete --app-id <APP_ID> --name "<BUILD_PRESET_NAME>" --platform android --yes
+```
+
+Required: `--app-id` and one of `--build-preset-id` or `--name`. `--name` needs `--platform`. Options: `--yes`, `-y`.
 
 ## Builds
 
@@ -339,6 +408,7 @@ Options:
 - `--json`: Print `{ "id": "<BUILD_ID>", "numberAsString": "<BUILD_NUMBER>" }` as the last block. With `--share` the object also holds `appBuildShare`.
 - `--path`: Path to local source files to upload. A folder with a `package.json` file or a zip file. Experimental.
 - `--platform`: `android`, `ios` or `web`.
+- `--preset`: Name of the build preset to take the build settings from. It is found by this name and the platform of the build. Every other option replaces the value of the preset for this build. An option cannot remove a value of the preset. A preset with a destination cannot be combined with `--detached`.
 - `--release-notes`: Release notes for the deployment (default text). Needs `--destination`.
 - `--release-notes-file`: Path to a JSON file with release notes by locale, for example `{"default": "…", "de-DE": "…"}`. Needs `--destination`.
 - `--release-notes-locale`: Translated release notes as `<locale>=<text>`. Repeat it for more locales. Needs `--destination`.

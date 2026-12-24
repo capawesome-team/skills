@@ -35,6 +35,7 @@ Opt in with `?toolsets=cloud` or by name. Each requires an API token. A toolset 
 | Toolset | Tools | Description |
 | ------- | ----- | ----------- |
 | `cloud-app-automations` | 5 | Manage automations that build on Git events. |
+| `cloud-app-build-presets` | 5 | Manage build presets that save the settings of a build. |
 | `cloud-app-builds` | 5 | Trigger app builds and share them. |
 | `cloud-app-certificates` | 5 | Manage signing certificates and provisioning profiles. |
 | `cloud-app-channels` | 5 | Manage live update channels. |
@@ -92,7 +93,7 @@ The server cannot upload files. To publish a live update from a local folder, or
 
 ## Tool Reference
 
-All 86 tools, grouped by toolset.
+All 91 tools, grouped by toolset.
 
 ### docs
 
@@ -112,13 +113,23 @@ All 86 tools, grouped by toolset.
 | `cloud_update_app_automation` | Update an automation. |
 | `cloud_delete_app_automation` | Delete an automation. |
 
+### cloud-app-build-presets
+
+| Tool | Description |
+| ---- | ----------- |
+| `cloud_list_app_build_presets` | List the build presets of an app. |
+| `cloud_get_app_build_preset` | Get a single build preset. |
+| `cloud_create_app_build_preset` | Create a build preset. |
+| `cloud_update_app_build_preset` | Update a build preset. |
+| `cloud_delete_app_build_preset` | Delete a build preset. |
+
 ### cloud-app-builds
 
 | Tool | Description |
 | ---- | ----------- |
 | `cloud_list_app_builds` | List builds, filtered by platform or build number. |
 | `cloud_get_app_build` | Get a build with its job status and artifact download links. |
-| `cloud_create_app_build` | Start a build from a Git ref or a ZIP URL. |
+| `cloud_create_app_build` | Start a build from a Git ref or a ZIP URL, with the settings of a build preset if `appBuildPresetId` is passed. |
 | `cloud_create_app_build_share` | Create a share link with QR code for a build. |
 | `cloud_delete_app_build_share` | Revoke a share link immediately. |
 

@@ -187,6 +187,7 @@ Read `references/native-builds.md` for the full procedure. It covers:
 - Reading the build state, the logs, and the failure summary
 - Downloading artifacts, running a build on an emulator or simulator, and share links
 - Signing certificates, environments, native configurations, build hooks, and build settings
+- Build presets, which save the settings of a build and start it again with `--preset`
 
 Facts to keep in mind:
 
