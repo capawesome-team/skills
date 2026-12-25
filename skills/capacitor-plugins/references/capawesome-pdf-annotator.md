@@ -4,7 +4,7 @@ Let the user annotate a local PDF file in a fullscreen native viewer with the pl
 
 **Package:** `@capawesome/capacitor-pdf-annotator`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/pdf-annotator/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/pdf-annotator.md
 
 ## Installation
 

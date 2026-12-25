@@ -196,7 +196,7 @@ Rules:
 
 ## Commit Message Filter and Skip Keywords
 
-`--commit-message-pattern "<PATTERN>"` limits a branch automation to pushes whose head commit message matches the pattern. It works only with `--trigger-type branch`. Read https://capawesome.io/docs/cloud/automations/filter-by-commit-message/ before choosing a pattern.
+`--commit-message-pattern "<PATTERN>"` limits a branch automation to pushes whose head commit message matches the pattern. It works only with `--trigger-type branch`. Read https://capawesome.io/docs/cloud/automations/filter-by-commit-message.md before choosing a pattern.
 
 A push is skipped when the message of its head commit holds one of these keywords. Upper and lower case do not count:
 
@@ -214,7 +214,7 @@ A triggered build takes the same settings as a manual build. All of them are ref
 | Setting | Option | Notes |
 | --- | --- | --- |
 | Build type | `--type` | See `build-types.md`. |
-| Build stack | `--stack` | `macos-sequoia`, `macos-tahoe`, or `macos-golden-gate`. Without it the default build stack of the app is used. See `build-stacks.md`. |
+| Build stack | `--stack` | `macos-sequoia`, `macos-tahoe`, or `macos-golden-gate`. Without it the default build stack of the app is used. See https://capawesome.io/docs/cloud/native-builds/build-stacks.md. |
 | Signing certificate | `--certificate` | Android and iOS. |
 | Native configuration | `--configuration` | Android and iOS. The default native configuration of the app is not applied to automation builds. Pass it here when it is needed. |
 | Environment | `--environment` | Variables and secrets for the build. See `environments.md`. |
@@ -307,4 +307,4 @@ An automation does not start a build. Check in this order:
 
 A build started and failed: this is a build problem. Read `build-troubleshooting.md`.
 
-Public documentation: https://capawesome.io/docs/cloud/automations/
+Public documentation: https://capawesome.io/docs/cloud/automations.md

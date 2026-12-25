@@ -339,7 +339,7 @@ npx @capawesome/cli apps:liveupdates:upload --app-id <APP_ID> --path <WEB_ASSETS
 - `--android-min` / `--android-max`: the minimum and maximum Android version name (`versionName`) that the bundle supports, such as `1.2.0`.
 - `--ios-min` / `--ios-max`: the minimum and maximum iOS version name (`CFBundleShortVersionString`) that the bundle supports, such as `1.2.0`.
 - `--android-eq` / `--ios-eq`: the exact version name of the native binary that already includes this bundle. Devices on that version do not download it while they run their built-in bundle.
-- An app that still uses version codes passes version codes (`versionCode`, `CFBundleVersion`) for these options. Read the version type of the app with `npx @capawesome/cli api /v1/apps/<APP_ID>` (field `liveUpdateNativeVersionType`). See [Migrate from version codes](https://capawesome.io/docs/cloud/live-updates/bundles/#migrate-from-version-codes).
+- An app that still uses version codes passes version codes (`versionCode`, `CFBundleVersion`) for these options. Read the version type of the app with `npx @capawesome/cli api /v1/apps/<APP_ID>` (field `liveUpdateNativeVersionType`). See [Migrate from version codes](https://capawesome.io/docs/cloud/live-updates/bundles.md#migrate-from-version-codes).
 
 If the `electron/` platform is installed, also pass `--electron-min <VERSION>` and `--electron-max <VERSION>` (`--electron-eq` for the version whose binary already includes the bundle). The value is the `version` from `electron/package.json` in the format `major[.minor[.patch]]` without prerelease suffix. The Electron options are independent of the Android and iOS options: a bundle without Electron constraints is delivered to every Electron version.
 

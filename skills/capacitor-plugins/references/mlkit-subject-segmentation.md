@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Subject Segmentation. Segments any foregr
 **Package:** `@capacitor-mlkit/subject-segmentation`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/subject-segmentation/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/subject-segmentation.md
 
 ## Installation
 

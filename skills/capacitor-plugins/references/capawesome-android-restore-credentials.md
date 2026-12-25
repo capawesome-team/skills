@@ -5,7 +5,7 @@ Capacitor plugin for zero-tap sign-in restoration on Android via the Restore Cre
 **Package:** `@capawesome/capacitor-android-restore-credentials`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/android-restore-credentials/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/android-restore-credentials.md
 
 ## Installation
 

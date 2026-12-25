@@ -4,7 +4,7 @@ Capacitor plugin to interact with media controllers, volume keys, and media butt
 
 **Package:** `@capawesome-team/capacitor-media-session`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/media-session/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/media-session.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

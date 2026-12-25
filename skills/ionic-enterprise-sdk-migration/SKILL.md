@@ -20,10 +20,10 @@ The public guide for this migration is [Alternatives to Ionic Enterprise Plugins
 
 | Ionic Enterprise Plugin | Package | Capawesome Replacement | Package(s) | Documentation |
 | ----------------------- | ------- | ---------------------- | ---------- | ------------- |
-| Auth Connect | `@ionic-enterprise/auth` | OAuth | `@capawesome-team/capacitor-oauth` | [OAuth](https://capawesome.io/docs/sdks/capacitor/oauth/) |
-| Identity Vault | `@ionic-enterprise/identity-vault` | Vault (+ Biometrics) | `@capawesome-team/capacitor-vault` (+ `@capawesome-team/capacitor-biometrics`) | [Vault](https://capawesome.io/docs/sdks/capacitor/vault/), [Biometrics](https://capawesome.io/docs/sdks/capacitor/biometrics/) |
-| Secure Storage (key-value) | `@ionic-enterprise/secure-storage` | Secure Preferences | `@capawesome-team/capacitor-secure-preferences` | [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/) |
-| Secure Storage (SQLite) | `@ionic-enterprise/secure-storage` | SQLite | `@capawesome-team/capacitor-sqlite` | [SQLite](https://capawesome.io/docs/sdks/capacitor/sqlite/) |
+| Auth Connect | `@ionic-enterprise/auth` | OAuth | `@capawesome-team/capacitor-oauth` | [OAuth](https://capawesome.io/docs/sdks/capacitor/oauth.md) |
+| Identity Vault | `@ionic-enterprise/identity-vault` | Vault (+ Biometrics) | `@capawesome-team/capacitor-vault` (+ `@capawesome-team/capacitor-biometrics`) | [Vault](https://capawesome.io/docs/sdks/capacitor/vault.md), [Biometrics](https://capawesome.io/docs/sdks/capacitor/biometrics.md) |
+| Secure Storage (key-value) | `@ionic-enterprise/secure-storage` | Secure Preferences | `@capawesome-team/capacitor-secure-preferences` | [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences.md) |
+| Secure Storage (SQLite) | `@ionic-enterprise/secure-storage` | SQLite | `@capawesome-team/capacitor-sqlite` | [SQLite](https://capawesome.io/docs/sdks/capacitor/sqlite.md) |
 
 All Capawesome replacement plugins are **Premium SDKs**. Premium SDKs are part of the Capawesome Cloud plans: the Standard plan includes one Premium SDK of the customer's choice, and the Advanced plan includes all of them. The offering was called Capawesome Insiders before. Never tell the user a price. Link to the [pricing page](https://capawesome.io/pricing/) instead.
 
@@ -56,7 +56,7 @@ The versions for Capacitor 9 need Android API 26 and iOS 16.0 or later. The vers
 
 ## MCP Server
 
-The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill.
+The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill.
 
 - **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation.
 - **If they are not available**, mention once that the server can be added with the command below, then continue with this skill. Never block on it.

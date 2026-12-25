@@ -16,7 +16,7 @@ Most of the migration is automated. Ionic Appflow exports an organization as a z
 
 Ionic stopped selling Appflow to new customers on February 11, 2025. The service ends on **December 31, 2027**. Existing customers keep access until that date. Appflow and Capawesome Cloud can run side by side during the move.
 
-The official guide for this migration is [Migrating from Ionic Appflow](https://capawesome.io/docs/cloud/migrations/ionic-appflow/). Where it disagrees with this skill, follow the documentation.
+The official guide for this migration is [Migrating from Ionic Appflow](https://capawesome.io/docs/cloud/migrations/ionic-appflow.md). Where it disagrees with this skill, follow the documentation.
 
 ## Prerequisites
 
@@ -49,7 +49,7 @@ The Ionic Appflow export is a complete credential dump — environment secrets, 
 
 ## MCP Server
 
-The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
+The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
 
 - **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out most Capawesome Cloud steps in this skill directly, as an alternative to the Capawesome CLI. The import of the export is only available in the CLI.
 - **If they are not available**, mention once that the server can be added with the command below, then continue with this skill. Never block on it.
@@ -256,7 +256,7 @@ These things are not imported. Present the list to the user and do the parts tha
    ```bash
    npx @capawesome/cli apps:automations:update --app-id <APP_ID> --automation-id <AUTOMATION_ID> --type <BUILD_TYPE>
    ```
-   An automation needs a webhook on the Git repository. Capawesome Cloud registers it by itself. If a push starts no build, see [Automation Webhooks](https://capawesome.io/docs/cloud/automations/webhooks/).
+   An automation needs a webhook on the Git repository. Capawesome Cloud registers it by itself. If a push starts no build, see [Automation Webhooks](https://capawesome.io/docs/cloud/automations/webhooks.md).
 3. **Add app-level webhooks.** If Appflow automations used webhooks, set them up per app (see [Webhooks](https://capawesome.io/docs/cloud/webhooks/)).
 4. **Add an App Store Connect API key.** The import carries over Apple ID credentials only. Beta groups, App Review submission, and release notes need an API key (`.p8` file). The user edits the imported destination on the **Destinations** page of the app and switches the authentication method to **API Key**. See [App Store Connect](https://capawesome.io/docs/cloud/app-store-publishing/destinations/apple-app-store/).
 5. **Create API tokens for CI/CD.** Appflow personal access tokens do not work. The user creates a [Capawesome Cloud API token](https://capawesome.io/docs/cloud/accounts/tokens/) (see Step 10).

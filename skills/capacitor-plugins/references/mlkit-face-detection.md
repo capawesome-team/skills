@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Face Detection. Detects faces in images w
 **Package:** `@capacitor-mlkit/face-detection`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/face-detection/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/face-detection.md
 
 ## Installation
 

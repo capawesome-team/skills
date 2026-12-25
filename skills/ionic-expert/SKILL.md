@@ -16,8 +16,8 @@ Comprehensive reference for Ionic Framework development — core concepts, compo
 
 Two hosted MCP servers serve the current documentation, so both are always ahead of the guidance bundled with this skill:
 
-- **[Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/)** — the Capawesome plugins, the Capawesome CLI, and Capawesome Cloud.
-- **[Ionic Framework MCP server](https://capawesome.io/docs/ai/mcp/ionic-framework/)** (unofficial) — the Ionic Framework UI components, their API reference, and the official usage examples per framework.
+- **[Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md)** — the Capawesome plugins, the Capawesome CLI, and Capawesome Cloud.
+- **[Ionic Framework MCP server](https://capawesome.io/docs/ai/mcp/ionic-framework.md)** (unofficial) — the Ionic Framework UI components, their API reference, and the official usage examples per framework.
 
 Both expose `search_docs` and `get_doc_page`, so pick the server by topic before calling either.
 

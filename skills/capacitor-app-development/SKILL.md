@@ -40,8 +40,8 @@ General guidance for developing cross-platform apps with Capacitor, covering cor
 
 Two hosted MCP servers serve the current documentation, so both are always ahead of the guidance bundled with this skill:
 
-- The **[Capacitor MCP server](https://capawesome.io/docs/ai/mcp/capacitor/)** (unofficial) covers Capacitor itself: the CLI, the `capacitor.config` file, the native Android and iOS projects, and the official plugin APIs.
-- The **[Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/)** covers the Capawesome plugins, the Capawesome CLI, and Capawesome Cloud.
+- The **[Capacitor MCP server](https://capawesome.io/docs/ai/mcp/capacitor.md)** (unofficial) covers Capacitor itself: the CLI, the `capacitor.config` file, the native Android and iOS projects, and the official plugin APIs.
+- The **[Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md)** covers the Capawesome plugins, the Capawesome CLI, and Capawesome Cloud.
 
 If the MCP tools are available, call `search_docs` on the server that owns the topic and read the matching page with `get_doc_page` before applying the guidance below. Pass the `version` that matches the major version of `@capacitor/core`: `v6`, `v7` or `v8`. For Capacitor 9, pass `v9` if the `version` parameter of the tool offers it, otherwise `next`. Where the documentation and this skill disagree, follow the documentation. If the tools are not available, continue with this skill. See the `capacitor-mcp` and `capawesome-mcp` skills for the setup.
 

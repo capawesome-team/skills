@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for the Singular Mobile SDK to attribute installs, t
 
 **Package:** `@capawesome/capacitor-singular`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/singular/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/singular.md
 
 ## Installation
 

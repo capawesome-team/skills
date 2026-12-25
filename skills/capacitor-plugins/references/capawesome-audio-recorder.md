@@ -5,7 +5,7 @@ Capacitor plugin for audio recording using the device's microphone.
 **Package:** `@capawesome-team/capacitor-audio-recorder`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/audio-recorder/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/audio-recorder.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

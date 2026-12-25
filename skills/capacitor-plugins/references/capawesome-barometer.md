@@ -5,7 +5,7 @@ Capacitor plugin to obtain static air pressure in hectopascals (hPa).
 **Package:** `@capawesome-team/capacitor-barometer`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/barometer/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/barometer.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

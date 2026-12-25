@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for the ML Kit GenAI Prompt API. Runs on-device text
 **Package:** `@capacitor-mlkit/genai-prompt`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-prompt/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-prompt.md
 
 ## Installation
 

@@ -4,7 +4,7 @@ Unofficial Capacitor plugin to create native [MapLibre](https://maplibre.org/) m
 
 **Package:** `@capawesome/capacitor-maplibre`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/maplibre/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/maplibre.md
 
 ## Installation
 

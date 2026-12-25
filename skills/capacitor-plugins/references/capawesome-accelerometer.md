@@ -4,7 +4,7 @@ Capture acceleration force along the x, y, and z axes with real-time measurement
 
 **Package:** `@capawesome-team/capacitor-accelerometer`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/accelerometer/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/accelerometer.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

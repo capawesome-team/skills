@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Translation. On-device text translation b
 **Package:** `@capacitor-mlkit/translation`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/translation/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/translation.md
 
 ## Installation
 

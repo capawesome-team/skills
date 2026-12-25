@@ -4,7 +4,7 @@ Capacitor plugin for printing. Supports base64 data, files, HTML content, PDFs, 
 
 **Package:** `@capawesome-team/capacitor-printer`
 **Platforms:** Android, iOS, Web (web view printing only)
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/printer/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/printer.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

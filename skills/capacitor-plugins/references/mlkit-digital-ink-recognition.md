@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Digital Ink Recognition. Recognizes handw
 **Package:** `@capacitor-mlkit/digital-ink-recognition`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/digital-ink-recognition/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/digital-ink-recognition.md
 
 ## Installation
 

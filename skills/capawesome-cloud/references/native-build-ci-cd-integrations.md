@@ -228,4 +228,4 @@ npx @capawesome/cli@4.30.0 apps:builds:create --app-id <APP_ID> --platform andro
 
 The option is experimental. The build shows no Git data in the Console.
 
-Public documentation: https://capawesome.io/docs/cloud/native-builds/integrations/
+Public documentation: https://capawesome.io/docs/cloud/native-builds/integrations.md

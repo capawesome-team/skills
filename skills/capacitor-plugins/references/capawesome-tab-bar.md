@@ -4,7 +4,7 @@ Display a native tab bar on iOS, on top of the web view. Renders the Liquid Glas
 
 **Package:** `@capawesome/capacitor-tab-bar`
 **Platforms:** iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/tab-bar/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/tab-bar.md
 
 > The plugin is only available on iOS. On Android and Web, all methods reject as unimplemented.
 

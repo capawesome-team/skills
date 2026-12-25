@@ -292,9 +292,9 @@ The commands are the same on every platform. Only the way a secret becomes the e
 
 | Platform | Native builds | Live updates |
 | --- | --- | --- |
-| GitLab CI/CD | `https://capawesome.io/docs/cloud/native-builds/integrations/gitlab-ci/` | `https://capawesome.io/docs/cloud/live-updates/integrations/gitlab-ci/` |
-| Bitbucket Pipelines | `https://capawesome.io/docs/cloud/native-builds/integrations/bitbucket-pipelines/` | `https://capawesome.io/docs/cloud/live-updates/integrations/bitbucket-pipelines/` |
-| Azure DevOps | `https://capawesome.io/docs/cloud/native-builds/integrations/azure-devops/` | `https://capawesome.io/docs/cloud/live-updates/integrations/azure-devops/` |
+| GitLab CI/CD | `https://capawesome.io/docs/cloud/native-builds/integrations/gitlab-ci.md` | `https://capawesome.io/docs/cloud/live-updates/integrations/gitlab-ci.md` |
+| Bitbucket Pipelines | `https://capawesome.io/docs/cloud/native-builds/integrations/bitbucket-pipelines.md` | `https://capawesome.io/docs/cloud/live-updates/integrations/bitbucket-pipelines.md` |
+| Azure DevOps | `https://capawesome.io/docs/cloud/native-builds/integrations/azure-devops.md` | `https://capawesome.io/docs/cloud/live-updates/integrations/azure-devops.md` |
 
 The pipeline needs Node.js 20 or later.
 

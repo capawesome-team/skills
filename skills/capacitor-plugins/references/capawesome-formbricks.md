@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for Formbricks to run in-app surveys, identify users
 
 **Package:** `@capawesome/capacitor-formbricks`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/formbricks/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/formbricks.md
 
 ## Installation
 

@@ -4,7 +4,7 @@ Capacitor plugin to retrieve motion data such as step count, distance, pace, cad
 
 **Package:** `@capawesome-team/capacitor-pedometer`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/pedometer/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/pedometer.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

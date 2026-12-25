@@ -5,7 +5,7 @@ Capacitor plugin to play audio with background support, playlists and system med
 **Package:** `@capawesome-team/capacitor-audio-player`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/audio-player/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/audio-player.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

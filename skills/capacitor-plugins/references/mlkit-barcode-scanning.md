@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Barcode Scanning. Scanning via camera or 
 **Package:** `@capacitor-mlkit/barcode-scanning`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/barcode-scanning/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/barcode-scanning.md
 
 ## Installation
 

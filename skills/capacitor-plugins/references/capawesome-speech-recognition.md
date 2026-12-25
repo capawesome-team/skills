@@ -4,7 +4,7 @@ Transcribe speech into text (speech-to-text) with silence detection, contextual 
 
 **Package:** `@capawesome-team/capacitor-speech-recognition`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/speech-recognition/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/speech-recognition.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

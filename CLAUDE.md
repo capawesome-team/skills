@@ -39,7 +39,7 @@ Key conventions:
 
 Skills are executed by AI agents, not humans. Every instruction must be unambiguous and machine-actionable:
 
-- **The docs are the source.** When a docs page covers a task, the skill links the Markdown address of that page and does not copy its steps. A skill holds only what the docs do not.
+- **The docs are the source.** When a docs page covers a task, the skill links the Markdown address of that page and does not copy its steps. A skill holds only what the docs do not. A link that the user opens has the normal address, without `.md`.
 - **Reference exact file paths** — e.g., `ios/App/App.xcodeproj/project.pbxproj`, not "in Xcode".
 - **Never use IDE-only instructions** — agents can't click menus. Always provide the file path and the exact text/property to change.
 - **Use diff blocks** for all file changes so the agent knows the exact before/after.

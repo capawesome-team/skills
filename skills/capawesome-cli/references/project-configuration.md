@@ -217,4 +217,4 @@ In a workspace monorepo the dependencies are installed once at the workspace roo
 - **The web build fails with a missing script:** `package.json` has neither a `build` script nor a `capawesome:build` script. Add one, or set `webBuildCommand`.
 - **`npm error EEXIST` during the install step:** `dependencyInstallCommand` installs a package manager that exists already. Remove that part of the command.
 
-More details: `https://capawesome.io/docs/cloud/native-builds/configuration/`.
+More details: `https://capawesome.io/docs/cloud/native-builds/configuration.md`.

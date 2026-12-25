@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Cloud Storage. Upload, download, delete
 **Package:** `@capacitor-firebase/storage`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/cloud-storage/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/cloud-storage.md
 
 ## Prerequisites
 

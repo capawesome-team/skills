@@ -4,7 +4,7 @@ Capacitor plugin for monetizing apps with Google AdMob ads. Supports banner, int
 
 **Package:** `@capawesome-team/capacitor-admob`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/admob/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/admob.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

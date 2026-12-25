@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Entity Extraction. Detects structured dat
 **Package:** `@capacitor-mlkit/entity-extraction`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/entity-extraction/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/entity-extraction.md
 
 ## Installation
 

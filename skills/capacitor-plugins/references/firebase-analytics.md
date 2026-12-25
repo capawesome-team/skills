@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Analytics. Tracks events, user properti
 **Package:** `@capacitor-firebase/analytics`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/analytics/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/analytics.md
 
 ## Prerequisites
 

@@ -4,7 +4,7 @@ Build augmented reality experiences with the PixLive SDK by Vidinoti: synchroniz
 
 **Package:** `@capawesome/capacitor-pixlive`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/pixlive/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/pixlive.md
 
 ## Installation
 

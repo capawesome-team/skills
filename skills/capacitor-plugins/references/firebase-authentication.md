@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Authentication. Supports many sign-in p
 **Package:** `@capacitor-firebase/authentication`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/authentication/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/authentication.md
 
 ## Prerequisites
 

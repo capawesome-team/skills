@@ -4,7 +4,7 @@ Synthesize speech from text (text-to-speech) with voice selection, pitch, rate, 
 
 **Package:** `@capawesome-team/capacitor-speech-synthesis`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/speech-synthesis/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/speech-synthesis.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

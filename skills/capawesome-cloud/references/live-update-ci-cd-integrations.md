@@ -203,4 +203,4 @@ npx @capawesome/cli@4.30.0 apps:liveupdates:create --app-id <APP_ID> --git-ref <
 
 Add `--rollout-percentage 10` to the upload. Raise it later with `apps:liveupdates:rollout --app-id <APP_ID> --channel <CHANNEL> --percentage 50`.
 
-Public documentation: https://capawesome.io/docs/cloud/live-updates/integrations/
+Public documentation: https://capawesome.io/docs/cloud/live-updates/integrations.md

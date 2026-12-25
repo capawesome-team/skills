@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for the Crisp live chat and customer support platfor
 
 **Package:** `@capawesome/capacitor-crisp`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/crisp/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/crisp.md
 
 ## Installation
 

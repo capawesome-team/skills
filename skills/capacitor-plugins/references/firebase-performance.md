@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Performance Monitoring. Custom traces w
 **Package:** `@capacitor-firebase/performance`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/performance-monitoring/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/performance-monitoring.md
 
 ## Prerequisites
 

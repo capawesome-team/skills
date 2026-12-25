@@ -4,7 +4,7 @@ Migrate from `@ionic-enterprise/secure-storage` to `@capawesome-team/capacitor-s
 
 Ionic Secure Storage offered both key-value storage and SQLite database functionality. Determine which features the project uses and migrate accordingly — one or both plugins may be needed.
 
-The public guide is [Alternative to the Ionic Secure Storage Plugin](https://capawesome.io/blog/alternative-to-ionic-secure-storage-plugin/). The API references are the [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences/) and [SQLite](https://capawesome.io/docs/sdks/capacitor/sqlite/) plugin documentation.
+The public guide is [Alternative to the Ionic Secure Storage Plugin](https://capawesome.io/blog/alternative-to-ionic-secure-storage-plugin/). The API references are the [Secure Preferences](https://capawesome.io/docs/sdks/capacitor/secure-preferences.md) and [SQLite](https://capawesome.io/docs/sdks/capacitor/sqlite.md) plugin documentation.
 
 Requirements of the Capawesome plugins:
 
@@ -267,7 +267,7 @@ Do **not** uninstall `@ionic-enterprise/secure-storage` in this step, with eithe
 
 ### 2. Enable encryption
 
-Ionic Secure Storage encrypts its database. To keep the data encrypted, SQLCipher must be included in the native projects. The exact changes are in `references/capawesome-sqlite.md` of the `capacitor-plugins` skill and in the [Encryption](https://capawesome.io/docs/sdks/capacitor/sqlite/#encryption) section of the plugin documentation. In short:
+Ionic Secure Storage encrypts its database. To keep the data encrypted, SQLCipher must be included in the native projects. The exact changes are in `references/capawesome-sqlite.md` of the `capacitor-plugins` skill and in the [Encryption](https://capawesome.io/docs/sdks/capacitor/sqlite.md#encryption) section of the plugin documentation. In short:
 
 - **Android**: set `capawesomeCapacitorSqliteIncludeSqlcipher = true` in the `ext` block of `android/variables.gradle`.
 - **iOS with CocoaPods** (`ios/App/Podfile` exists), only with version 0.5 of the plugin: add the `CapawesomeTeamCapacitorSqlite/SQLCipher` pod under the comment `# Add your Pods here`. Version 0.6 has no pods. With version 0.6, move the iOS project to Swift Package Manager first with the `capacitor-app-spm-migration` skill, then use the next point.

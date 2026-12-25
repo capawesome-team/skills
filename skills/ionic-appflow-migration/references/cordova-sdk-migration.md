@@ -133,7 +133,7 @@ Then continue with sections 2 to 7 of `live-update-sdk-migration.md`.
 
 ## Pure Cordova Apps
 
-The official setup is described in [Getting Started with Live Updates](https://capawesome.io/docs/cloud/live-updates/setup/) (Cordova tab) and in the `capawesome-cloud` skill's `references/live-updates-cordova.md`. Where they differ from this section, follow them.
+The official setup is described in [Getting Started with Live Updates](https://capawesome.io/docs/cloud/live-updates/setup.md) (Cordova tab) and in the `capawesome-cloud` skill's `references/live-updates-cordova.md`. Where they differ from this section, follow them.
 
 ### 1. Check the WebView Scheme
 

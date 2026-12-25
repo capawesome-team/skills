@@ -1,6 +1,6 @@
 # Update Strategies: Capgo → Capawesome
 
-Apply the section that the table in Step 6 of `SKILL.md` names for the recorded Capgo `autoUpdate` value. The Capawesome strategies are described in [Update Strategies](https://capawesome.io/docs/cloud/live-updates/update-strategies/).
+Apply the section that the table in Step 6 of `SKILL.md` names for the recorded Capgo `autoUpdate` value. The Capawesome strategies are described in [Update Strategies](https://capawesome.io/docs/cloud/live-updates/update-strategies.md).
 
 One rule holds for every strategy: call `LiveUpdate.ready()` as early as possible at app start, and always before `sync()` or any other method that changes the bundle.
 

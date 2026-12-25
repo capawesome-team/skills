@@ -355,4 +355,4 @@ Read `cli-commands.md` for every option.
 - **Huawei: a version is under review** → AppGallery Connect accepts no new submission while another version is in review. The user withdraws it there, then deploy again.
 - **Firebase: an iOS App Store build fails** → Testers cannot install `app-store` builds. Use an `ad-hoc`, `development`, or `enterprise` build.
 
-Public documentation: https://capawesome.io/docs/cloud/app-store-publishing/
+Public documentation: https://capawesome.io/docs/cloud/app-store-publishing.md

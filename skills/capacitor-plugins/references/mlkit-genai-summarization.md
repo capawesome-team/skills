@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit GenAI Summarization. Summarizes text into
 **Package:** `@capacitor-mlkit/genai-summarization`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-summarization/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-summarization.md
 
 ## Installation
 

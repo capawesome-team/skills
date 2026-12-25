@@ -61,7 +61,7 @@ Ask the user before these actions: `git commit`, `git push`, deleting anything i
 
 ## MCP Server
 
-The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
+The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
 
 - **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out the Capawesome Cloud steps of this skill as an alternative to the Capawesome CLI. Examples: `cloud_create_app`, `cloud_set_app_repository`, `cloud_create_app_build`, `cloud_get_job_logs`, `cloud_diagnose_job`, `cloud_create_app_automation`, `cloud_create_app_channel`, `cloud_create_app_deployment`. Use the CLI and not the MCP tools for everything that holds a secret (signing certificates, environment secrets, store credentials) and for everything that uploads local files (`apps:liveupdates:upload`, `apps:builds:create --path`). A value that is passed to an MCP tool becomes part of the conversation.
 - **If they are not available**, mention once that the server can be added with the command below, then continue with this skill. Never block on it.

@@ -127,7 +127,7 @@ Rules for the options:
 - `--trigger-type` is `branch` or `tag`. Repeat `--trigger-pattern` for more patterns. A pattern that starts with `!` excludes the names it matches.
 - Leave out `--certificate`, `--environment`, `--configuration`, `--destination`, and `--channel` when the Appflow automation did not use them. `--destination` and `--configuration` are for Android and iOS only. `--channel` is for `web` only.
 
-See [Automations](https://capawesome.io/docs/cloud/automations/) for the full reference. The `capawesome-cloud` skill covers automations in its `references/automations.md`.
+See [Automations](https://capawesome.io/docs/cloud/automations.md) for the full reference. The `capawesome-cloud` skill covers automations in its `references/automations.md`.
 
 ## F.9 Continue
 

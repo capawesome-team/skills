@@ -4,7 +4,7 @@ Store secrets behind biometric, device-passcode, or app-passcode authentication 
 
 **Package:** `@capawesome-team/capacitor-vault`
 **Platforms:** Android, iOS, Web (Web for development only, values are not encrypted)
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/vault/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/vault.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

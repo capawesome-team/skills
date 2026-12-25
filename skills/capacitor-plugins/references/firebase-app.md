@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase App. Provides access to the Firebase ap
 **Package:** `@capacitor-firebase/app`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/app/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/app.md
 
 ## Prerequisites
 

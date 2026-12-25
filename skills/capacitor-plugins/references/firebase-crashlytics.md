@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Crashlytics. Reports crashes and non-fa
 **Package:** `@capacitor-firebase/crashlytics`
 
 **Platforms:** Android, iOS. Web only with version 9, and there only `recordException()` and `log()`.
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/crashlytics/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/crashlytics.md
 
 ## Prerequisites
 

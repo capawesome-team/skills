@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Pose Detection. Detects the pose of a per
 **Package:** `@capacitor-mlkit/pose-detection`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/pose-detection/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/pose-detection.md
 
 ## Installation
 

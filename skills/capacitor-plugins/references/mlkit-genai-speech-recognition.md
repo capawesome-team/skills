@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit GenAI Speech Recognition. Transcribes spe
 **Package:** `@capacitor-mlkit/genai-speech-recognition`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-speech-recognition/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-speech-recognition.md
 
 ## Installation
 

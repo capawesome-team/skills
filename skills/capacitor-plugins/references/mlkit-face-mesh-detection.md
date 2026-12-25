@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Face Mesh Detection. Generates 468 3D fac
 **Package:** `@capacitor-mlkit/face-mesh-detection`
 
 **Platforms:** Android only
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/face-mesh-detection/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/face-mesh-detection.md
 
 ## Installation
 

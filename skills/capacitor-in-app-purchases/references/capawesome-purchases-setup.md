@@ -1,6 +1,6 @@
 # Capawesome Purchases — Installation and Configuration
 
-Package: `@capawesome-team/capacitor-purchases`. Documentation: https://capawesome.io/docs/sdks/capacitor/purchases/
+Package: `@capawesome-team/capacitor-purchases`. Documentation: https://capawesome.io/docs/sdks/capacitor/purchases.md
 
 ## Prerequisites
 

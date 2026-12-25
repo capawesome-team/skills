@@ -4,7 +4,7 @@ Integrate the Microsoft Intune App SDK for Mobile Application Management (MAM): 
 
 **Package:** `@capawesome/capacitor-intune`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/intune/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/intune.md
 
 ## Installation
 
@@ -258,6 +258,6 @@ await Intune.addListener('wipeRequested', async () => {
 - More methods: `acquireTokenSilent(...)`, `remediateCompliance(...)` (App Protection Conditional Access), `protectFile(...)`, `decryptFile(...)`, `isFileEncrypted(...)`, `getSdkVersion()` and `showDiagnosticConsole()`. See the documentation page for their options.
 - The `wipeRequested` event is persisted and replayed on the next launch if no listener was registered, and may be delivered more than once — keep the handler idempotent.
 - Microsoft blocks apps that ship outdated Intune App SDK versions, which is why the plugin tracks the current SDK line and requires iOS 18.
-- This plugin covers the **MAM channel** (no device enrollment). For the MDM channel use the [Managed Configurations](https://capawesome.io/docs/sdks/capacitor/managed-configurations/) plugin.
+- This plugin covers the **MAM channel** (no device enrollment). For the MDM channel use the [Managed Configurations](https://capawesome.io/docs/sdks/capacitor/managed-configurations.md) plugin.
 - Microsoft's `IntuneMAMConfigurator` tool (shipped with the iOS SDK repo) applies the minimum required `Info.plist`/entitlements changes and is idempotent — recommended before shipping.
 - No web implementation; all methods reject with `unimplemented` on the web. This project is not affiliated with or endorsed by Microsoft Corporation.

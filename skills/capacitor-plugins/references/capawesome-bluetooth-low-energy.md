@@ -5,7 +5,7 @@ Capacitor plugin for Bluetooth Low Energy (BLE) communication in central and per
 **Package:** `@capawesome-team/capacitor-bluetooth-low-energy`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/bluetooth-low-energy/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/bluetooth-low-energy.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

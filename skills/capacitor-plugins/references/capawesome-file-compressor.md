@@ -5,7 +5,7 @@ Capacitor plugin for image compression supporting PNG, JPEG, and WebP formats.
 **Package:** `@capawesome-team/capacitor-file-compressor`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-compressor/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-compressor.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

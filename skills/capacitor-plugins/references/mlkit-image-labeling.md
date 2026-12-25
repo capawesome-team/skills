@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Image Labeling. Detects labels for object
 **Package:** `@capacitor-mlkit/image-labeling`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/image-labeling/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/image-labeling.md
 
 ## Installation
 

@@ -110,7 +110,7 @@ To build for PWA, configure a service worker and web manifest using the framewor
 
 ## Desktop (Electron & Tauri)
 
-Capacitor apps can target desktop platforms (macOS, Windows, Linux) via the Capawesome platforms [`@capawesome/capacitor-electron`](https://capawesome.io/docs/sdks/capacitor/electron/) and [`@capawesome/capacitor-tauri`](https://capawesome.io/docs/sdks/capacitor/tauri/).
+Capacitor apps can target desktop platforms (macOS, Windows, Linux) via the Capawesome platforms [`@capawesome/capacitor-electron`](https://capawesome.io/docs/sdks/capacitor/electron.md) and [`@capawesome/capacitor-tauri`](https://capawesome.io/docs/sdks/capacitor/tauri.md).
 
 - **Electron**: maximum plugin compatibility (Node-based plugin implementations plus automatic web fallback) and web-bundle update support through Capawesome Cloud Live Updates, with larger binaries (bundled Chromium). Supports Capacitor 6+ and Electron 28+. Native project: `electron/`.
 - **Tauri**: tiny system-webview binaries and a deny-by-default Rust core, with a scoped plugin story (built-in `@capacitor/app`, curated shims, web fallback). Requires Capacitor 8+ and the Rust toolchain. Native project: `src-tauri/`.

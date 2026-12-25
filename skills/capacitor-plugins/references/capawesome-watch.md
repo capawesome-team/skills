@@ -4,7 +4,7 @@ Capacitor plugin for communicating with native Apple Watch and Wear OS apps. Pro
 
 **Package:** `@capawesome-team/capacitor-watch`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/watch/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/watch.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

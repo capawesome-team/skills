@@ -2,7 +2,7 @@
 
 Migrate from `@ionic-enterprise/auth` to `@capawesome-team/capacitor-oauth`.
 
-The public guide is [Alternative to the Ionic Auth Connect Plugin](https://capawesome.io/blog/alternative-to-ionic-auth-connect-plugin/). The API reference is the [OAuth plugin documentation](https://capawesome.io/docs/sdks/capacitor/oauth/).
+The public guide is [Alternative to the Ionic Auth Connect Plugin](https://capawesome.io/blog/alternative-to-ionic-auth-connect-plugin/). The API reference is the [OAuth plugin documentation](https://capawesome.io/docs/sdks/capacitor/oauth.md).
 
 ## Feature Mapping
 
@@ -83,7 +83,7 @@ Delete the `AuthConnect.setup(...)` call. The Capawesome OAuth plugin needs no s
 -});
 ```
 
-Options of the setup call have no direct counterpart. The login options of the Capawesome plugin that control the browser on iOS are `prefersEphemeralWebBrowserSession` (a session that shares no cookies with the browser of the user) and `browserMode`. Read the [`LoginOptions`](https://capawesome.io/docs/sdks/capacitor/oauth/#loginoptions) before setting one of them.
+Options of the setup call have no direct counterpart. The login options of the Capawesome plugin that control the browser on iOS are `prefersEphemeralWebBrowserSession` (a session that shares no cookies with the browser of the user) and `browserMode`. Read the [`LoginOptions`](https://capawesome.io/docs/sdks/capacitor/oauth.md#loginoptions) before setting one of them.
 
 ### 3. Replace login
 
@@ -256,4 +256,4 @@ If the `AuthResult` is stored in Identity Vault or Secure Storage, migrate that 
 - **Swift Package Manager cannot resolve the packages of the iOS project (version 0.2)**: Another package of the app depends on AppAuth 2. Version 0.2 of the plugin uses AppAuth 3. Update that package to a version that supports AppAuth 3. For example, Google Sign-In supports AppAuth 3 from version 10.0.0.
 - **The Android build complains about `appAuthRedirectScheme`, or the redirect does not come back to the app on Android**: The `appAuthRedirectScheme` placeholder is missing or does not match the scheme of `redirectUrl` (step 1).
 - **`handleRedirectCallback()` fails on Android or iOS**: The method is only available on the web (step 4).
-- More cases are in the Troubleshooting section of the [OAuth plugin documentation](https://capawesome.io/docs/sdks/capacitor/oauth/#troubleshooting).
+- More cases are in the Troubleshooting section of the [OAuth plugin documentation](https://capawesome.io/docs/sdks/capacitor/oauth.md#troubleshooting).
