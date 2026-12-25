@@ -47,7 +47,7 @@ Opt in with `?toolsets=cloud` or by name. Each requires an API token. A toolset 
 | `cloud-app-repository` | 3 | Link an app to a Git repository, and see which one it uses. |
 | `cloud-app-statistics` | 3 | Read how live updates perform and what devices run. |
 | `cloud-app-webhooks` | 9 | Manage and test webhooks, and read and resend their deliveries. |
-| `cloud-apps` | 4 | Create, list, and update apps. |
+| `cloud-apps` | 6 | Create, list, update, transfer, and delete apps. |
 | `cloud-audit-logs` | 2 | Read the audit logs of an organization. |
 | `cloud-git` | 6 | Manage the Git connections of an organization and browse their repositories. |
 | `cloud-jobs` | 5 | Track, cancel, and diagnose builds and deployments, and read their logs. |
@@ -102,7 +102,7 @@ The server cannot upload files. To publish a live update from a local folder, or
 
 ## Tool Reference
 
-All 112 tools, grouped by toolset.
+All 114 tools, grouped by toolset.
 
 ### docs
 
@@ -249,6 +249,8 @@ All 112 tools, grouped by toolset.
 | `cloud_list_apps` | List the apps of an organization. |
 | `cloud_get_app` | Get a single app. |
 | `cloud_update_app` | Update an app. |
+| `cloud_transfer_app` | Transfer an app to another organization. |
+| `cloud_delete_app` | Delete an app. |
 
 ### cloud-audit-logs
 
