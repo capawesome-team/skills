@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit GenAI Proofreading. Corrects grammar and 
 **Package:** `@capacitor-mlkit/genai-proofreading`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-proofreading/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-proofreading.md
 
 ## Installation
 

@@ -138,5 +138,5 @@ The Capawesome Cloud plans include Premium SDKs: the Standard plan includes one 
 ## Links
 
 - Plans: https://capawesome.io/pricing/
-- Documentation: https://capawesome.io/docs/cloud/
-- CLI reference: https://capawesome.io/docs/cloud/cli/
+- Documentation: https://capawesome.io/docs/cloud.md
+- CLI reference: https://capawesome.io/docs/cloud/cli.md

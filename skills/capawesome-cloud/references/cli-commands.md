@@ -4,7 +4,7 @@ Reference for every command of the Capawesome CLI (`@capawesome/cli`) version **
 
 Usage: `npx @capawesome/cli <command> [options]`
 
-Public reference: https://capawesome.io/docs/cloud/cli/commands/
+Public reference: https://capawesome.io/docs/cloud/cli/commands.md
 
 ## Contents
 

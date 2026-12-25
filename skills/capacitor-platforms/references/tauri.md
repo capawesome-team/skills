@@ -1,6 +1,6 @@
 # Tauri Platform Reference
 
-Package: [`@capawesome/capacitor-tauri`](https://capawesome.io/docs/sdks/capacitor/tauri/) (MIT) + the [`capacitor-tauri`](https://crates.io/crates/capacitor-tauri) Rust crate (version-locked to the npm package). Lean, secure desktop apps with tiny system-webview binaries and a deny-by-default Rust core, with a deliberately scoped plugin story.
+Package: [`@capawesome/capacitor-tauri`](https://capawesome.io/docs/sdks/capacitor/tauri.md) (MIT) + the [`capacitor-tauri`](https://crates.io/crates/capacitor-tauri) Rust crate (version-locked to the npm package). Lean, secure desktop apps with tiny system-webview binaries and a deny-by-default Rust core, with a deliberately scoped plugin story.
 
 ## Compatibility
 
@@ -63,7 +63,7 @@ Detection scans the app `package.json` `dependencies` only — a curated plugin 
 | `@capacitor/local-notifications` | Curated | `tauri-plugin-notification` |
 | Any plugin with a web implementation, e.g. `@capacitor/device` | Web fallback | The plugin's own `web` implementation |
 
-Plugins needing native functionality beyond this require a bespoke Rust implementation (Tier 3). Before recommending Tauri, list the app's plugins and verify coverage; if a required plugin is uncovered, recommend the [Electron platform](https://capawesome.io/docs/sdks/capacitor/electron/) instead. Requests for new curated plugins go to the [issue tracker](https://github.com/capawesome-team/capacitor-tauri/issues).
+Plugins needing native functionality beyond this require a bespoke Rust implementation (Tier 3). Before recommending Tauri, list the app's plugins and verify coverage; if a required plugin is uncovered, recommend the [Electron platform](https://capawesome.io/docs/sdks/capacitor/electron.md) instead. Requests for new curated plugins go to the [issue tracker](https://github.com/capawesome-team/capacitor-tauri/issues).
 
 `Capacitor.getPlatform()` returns `'tauri'` and `Capacitor.isNativePlatform()` returns `true`.
 

@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Text Recognition. Recognizes text in an i
 **Package:** `@capacitor-mlkit/text-recognition`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/text-recognition/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/text-recognition.md
 
 ## Installation
 

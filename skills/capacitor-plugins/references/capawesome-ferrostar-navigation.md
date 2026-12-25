@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for headless turn-by-turn navigation based on the [F
 
 **Package:** `@capawesome/capacitor-ferrostar-navigation`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/ferrostar-navigation/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/ferrostar-navigation.md
 
 ## Installation
 

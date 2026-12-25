@@ -4,7 +4,7 @@ Embed and control inline YouTube players positioned by CSS pixel frames on Andro
 
 **Package:** `@capawesome/capacitor-youtube-player`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/youtube-player/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/youtube-player.md
 
 ## Installation
 

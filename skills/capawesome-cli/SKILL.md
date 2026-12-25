@@ -33,7 +33,7 @@ An agent cannot answer a question in the terminal. The CLI asks such questions w
 
 ## MCP Server
 
-The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
+The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
 
 - **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can do many steps of this skill without the CLI, for example `cloud_create_app`, `cloud_create_app_build`, `cloud_create_app_deployment`, `cloud_create_app_automation` and `cloud_diagnose_job`.
 - **Use the CLI and not the MCP tools** for a secret (environment secrets, signing certificates, store credentials) and for anything that uploads local files (`apps:liveupdates:upload`, `apps:builds:create --path`). A value that is passed to an MCP tool becomes part of the conversation.

@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for the Intercom live chat and customer support plat
 
 **Package:** `@capawesome/capacitor-intercom`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/intercom/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/intercom.md
 
 ## Installation
 

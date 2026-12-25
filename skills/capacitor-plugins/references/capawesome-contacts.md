@@ -5,7 +5,7 @@ Capacitor plugin to read, write, and select device contacts.
 **Package:** `@capawesome-team/capacitor-contacts`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/contacts/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/contacts.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

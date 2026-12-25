@@ -4,7 +4,7 @@ Capacitor plugin to read, write and aggregate health data via Apple HealthKit an
 
 **Package:** `@capawesome-team/capacitor-health`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/health/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/health.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

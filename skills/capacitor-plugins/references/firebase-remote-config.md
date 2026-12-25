@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Remote Config. Fetch, activate, and rea
 **Package:** `@capacitor-firebase/remote-config`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/remote-config/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/remote-config.md
 
 ## Prerequisites
 

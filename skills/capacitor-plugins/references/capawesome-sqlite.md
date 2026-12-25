@@ -4,7 +4,7 @@ Access SQLite databases with support for encryption, transactions, schema migrat
 
 **Package:** `@capawesome-team/capacitor-sqlite`
 **Platforms:** Android, iOS, Web, Electron
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/sqlite/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/sqlite.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

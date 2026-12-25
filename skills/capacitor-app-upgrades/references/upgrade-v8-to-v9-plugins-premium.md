@@ -816,7 +816,7 @@ The share extension now passes the shared content to your app through the App Gr
 grep -rl "class ShareViewController" ios/App
 ```
 
-A file that contains `pendingShareFileName` is already the new one. Otherwise note the values of the constants `appGroupIdentifier` and `urlScheme` of the file. If a value is still a placeholder such as `group.<YOUR_APP_IDENTIFIER>`, stop and ask the user for the real value. If the file holds other code of the app than the code of the old README, show it to the user before the replacement, because the replacement removes it. Then replace the whole content of the file with the Swift code for `ShareViewController.swift` from the [Installation](https://capawesome.io/docs/sdks/capacitor/share-target/#installation) section. After the install of version 9, the same section is in `node_modules/@capawesome-team/capacitor-share-target/README.md` under "Share Extension". Set the two constants to the noted values again.
+A file that contains `pendingShareFileName` is already the new one. Otherwise note the values of the constants `appGroupIdentifier` and `urlScheme` of the file. If a value is still a placeholder such as `group.<YOUR_APP_IDENTIFIER>`, stop and ask the user for the real value. If the file holds other code of the app than the code of the old README, show it to the user before the replacement, because the replacement removes it. Then replace the whole content of the file with the Swift code for `ShareViewController.swift` from the [Installation](https://capawesome.io/docs/sdks/capacitor/share-target.md#installation) section. After the install of version 9, the same section is in `node_modules/@capawesome-team/capacitor-share-target/README.md` under "Share Extension". Set the two constants to the noted values again.
 
 **3. `iosAppGroupId`.** Set the option in the Capacitor configuration (`capacitor.config.json` or `capacitor.config.ts`). It must be the same value as the `appGroupIdentifier` constant of step 2:
 
@@ -870,7 +870,7 @@ Find the service worker file of the app (`sw.js` in the setup of the plugin):
 grep -rnE "handleShareTarget" --include="*.js" --include="*.ts" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=www --exclude-dir=build --exclude-dir=ios --exclude-dir=android .
 ```
 
-A function that contains `capawesome_capacitor_share_target_pending_share` is already the new one. Otherwise replace the whole `handleShareTarget` function with the one from the [Web](https://capawesome.io/docs/sdks/capacitor/share-target/#web) section. After the install of version 9, the same function is in `node_modules/@capawesome-team/capacitor-share-target/README.md` under "Service Worker". Keep the other functions of the file.
+A function that contains `capawesome_capacitor_share_target_pending_share` is already the new one. Otherwise replace the whole `handleShareTarget` function with the one from the [Web](https://capawesome.io/docs/sdks/capacitor/share-target.md#web) section. After the install of version 9, the same function is in `node_modules/@capawesome-team/capacitor-share-target/README.md` under "Service Worker". Keep the other functions of the file.
 
 ## `@capawesome-team/capacitor-speech-recognition`
 
@@ -947,7 +947,7 @@ To enable the trait, add the following to `capacitor.config.json` (or `capacitor
  }
 ```
 
-See the [Swift Package Manager](https://capawesome.io/docs/sdks/capacitor/sqlite/#swift-package-manager) section for the setup.
+See the [Swift Package Manager](https://capawesome.io/docs/sdks/capacitor/sqlite.md#swift-package-manager) section for the setup.
 
 ### SQLite libraries
 

@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Language Identification. Determines the l
 **Package:** `@capacitor-mlkit/language-identification`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/language-identification/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/language-identification.md
 
 ## Installation
 

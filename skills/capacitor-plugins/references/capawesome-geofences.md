@@ -4,7 +4,7 @@ Capacitor plugin for monitoring OS-managed geofences (region monitoring). Detect
 
 **Package:** `@capawesome-team/capacitor-geofences`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/geofences/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/geofences.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

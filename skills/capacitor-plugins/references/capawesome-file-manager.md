@@ -4,7 +4,7 @@ Capacitor plugin to manage files and directories with a URI-based API. Persists 
 
 **Package:** `@capawesome-team/capacitor-file-manager`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-manager/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-manager.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

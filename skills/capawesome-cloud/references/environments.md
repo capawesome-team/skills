@@ -57,7 +57,7 @@ Can be set to customize build behavior.
 | `JAVA_VERSION`                 | `int`    | Java major version (e.g., `17` or `21`).                                   |
 | `XCODE_VERSION`                | `int`    | Xcode major version (e.g., `16`, `26`, or `27`).                           |
 
-The versions of Node.js, Java, and Xcode that can be chosen depend on the build stack. See `build-stacks.md`.
+The versions of Node.js, Java, and Xcode that can be chosen depend on the build stack. Read https://capawesome.io/docs/cloud/native-builds/build-stacks.md.
 
 Other useful variables that tools read on their own: `NODE_OPTIONS` (for example `--max-old-space-size=4096`), `NPM_CONFIG_USERCONFIG` (path of another `.npmrc` file), `GIT_LFS_SKIP_SMUDGE` (`1` skips Git LFS files).
 

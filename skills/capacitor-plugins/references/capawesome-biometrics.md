@@ -5,7 +5,7 @@ Capacitor plugin for biometric authentication (face recognition, fingerprint, ir
 **Package:** `@capawesome-team/capacitor-biometrics`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/biometrics/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/biometrics.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

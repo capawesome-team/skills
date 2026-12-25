@@ -154,7 +154,7 @@ More options:
 - `--environment <ENVIRONMENT_NAME>`: use an environment. See `environments.md`.
 - `--variable KEY=value`: set a variable for this build only. Not for secrets.
 - `--configuration <CONFIGURATION_NAME>`: apply a native configuration. See `build-configuration.md`.
-- `--stack <STACK>`: select a build stack. See `build-stacks.md`.
+- `--stack <STACK>`: select a build stack. Do not select `macos-sequoia` for a new setup, because it is deprecated. Read https://capawesome.io/docs/cloud/native-builds/build-stacks.md for the software versions of each stack.
 
 Read `build-types.md` for all build types.
 
@@ -347,7 +347,7 @@ Do these only when the project or the user needs them:
 - **A command before or after the build**, for example to upload the finished app to a test service: add a build hook to `capawesome.config.json`. Read the Build Hooks part of `build-configuration.md`.
 - **Another app name or package name per build**: use a native configuration. Read `build-configuration.md`.
 - **Version numbers and other native settings**: use Trapeze. Read `build-configuration.md` and `build-guides.md`.
-- **Xcode, Node.js, or Java version**: read `build-stacks.md`.
+- **Xcode, Node.js, or Java version**: read https://capawesome.io/docs/cloud/native-builds/build-stacks.md for the versions of each stack. Set one with the variable `XCODE_VERSION`, `NODE_VERSION`, or `JAVA_VERSION`.
 - **Premium SDKs or other private npm packages**: read `build-guides.md`.
 
 ## Next Steps

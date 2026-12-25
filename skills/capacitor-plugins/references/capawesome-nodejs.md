@@ -4,7 +4,7 @@ Run a full Node.js runtime inside a Capacitor app and exchange messages with it 
 
 **Package:** `@capawesome/capacitor-nodejs`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/nodejs/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/nodejs.md
 
 ## Installation
 

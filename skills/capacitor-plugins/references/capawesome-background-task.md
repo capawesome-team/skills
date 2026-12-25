@@ -5,7 +5,7 @@ Capacitor plugin for running background tasks.
 **Package:** `@capawesome/capacitor-background-task`
 
 **Platforms:** iOS (the methods also exist on Android, but there is no ready implementation yet)
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/background-task/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/background-task.md
 
 ## Installation
 

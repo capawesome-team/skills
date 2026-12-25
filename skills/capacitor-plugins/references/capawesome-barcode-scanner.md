@@ -4,7 +4,7 @@ Capacitor plugin for scanning barcodes and QR codes with a themeable native full
 
 **Package:** `@capawesome-team/capacitor-barcode-scanner`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/barcode-scanner/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/barcode-scanner.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase App Check. Protects backend resources f
 **Package:** `@capacitor-firebase/app-check`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/app-check/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/app-check.md
 
 ## Prerequisites
 

@@ -4,7 +4,7 @@ Capacitor plugin for in-app purchases. Supports subscriptions, consumables, and 
 
 **Package:** `@capawesome-team/capacitor-purchases`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/purchases/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/purchases.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

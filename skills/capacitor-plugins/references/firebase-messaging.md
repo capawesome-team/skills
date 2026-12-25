@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Cloud Messaging. Push notifications, to
 **Package:** `@capacitor-firebase/messaging`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messaging/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messaging.md
 
 ## Prerequisites
 

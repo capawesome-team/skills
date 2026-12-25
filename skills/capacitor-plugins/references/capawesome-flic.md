@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for Flic smart buttons: pair, connect, and receive b
 
 **Package:** `@capawesome/capacitor-flic`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/flic/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/flic.md
 
 ## Installation
 

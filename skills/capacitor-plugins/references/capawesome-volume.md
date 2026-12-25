@@ -4,7 +4,7 @@ Control the volume and observe hardware volume button presses.
 
 **Package:** `@capawesome/capacitor-volume`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/volume/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/volume.md
 
 ## Installation
 

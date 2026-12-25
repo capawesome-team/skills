@@ -4,7 +4,7 @@ Capacitor plugin to manage calendars and events on the device. Create, read, upd
 
 **Package:** `@capawesome-team/capacitor-calendar`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/calendar/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/calendar.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

@@ -4,7 +4,7 @@ Unofficial Capacitor plugin for the TikTok App Events SDK to track installs, pur
 
 **Package:** `@capawesome/capacitor-tiktok-app-events`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/tiktok-app-events/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/tiktok-app-events.md
 
 ## Installation
 

@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit GenAI Rewriting. Rewrites text in a diffe
 **Package:** `@capacitor-mlkit/genai-rewriting`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-rewriting/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-rewriting.md
 
 ## Installation
 

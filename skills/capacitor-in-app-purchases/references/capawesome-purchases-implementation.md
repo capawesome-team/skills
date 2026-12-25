@@ -1,6 +1,6 @@
 # Capawesome Purchases — Implementation
 
-API reference: https://capawesome.io/docs/sdks/capacitor/purchases/
+API reference: https://capawesome.io/docs/sdks/capacitor/purchases.md
 
 The plugin supports Android and iOS. Version 0.5 of the plugin needs iOS 16.0 or later, version 0.4 needs iOS 15.0 or later. In an app that also runs in the browser, guard the calls with `Capacitor.isNativePlatform()`.
 

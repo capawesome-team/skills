@@ -4,7 +4,7 @@ Zip and unzip files and directories with support for password-based encryption.
 
 **Package:** `@capawesome-team/capacitor-zip`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/zip/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/zip.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

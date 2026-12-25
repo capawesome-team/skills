@@ -78,7 +78,7 @@ Rules:
 - In a Cordova app, change the native project in a Cordova `after_prepare` hook and not in `preBuild`. `cordova prepare` creates the native project after the `preBuild` hook.
 - A hook runs on every build of the app, also on a web build. Read `CI_PLATFORM` and `CI_BUILD_TYPE` in the script to limit it to some builds.
 - The `postBuild` hook gets `CI_IPA_PATH` for an iOS build and `CI_APK_PATH` and `CI_AAB_PATH` for an Android build. A variable is not set when the build has no such file, as for a web build or an iOS simulator build.
-- No hook runs after a failed build or during a store submission. To react to the result of a build or a submission, use a webhook with the `job.finished` event. The user creates it in the Console, see https://capawesome.io/docs/cloud/webhooks/.
+- No hook runs after a failed build or during a store submission. To react to the result of a build or a submission, use a webhook with the `job.finished` event. The user creates it in the Console, see https://capawesome.io/docs/cloud/webhooks.md.
 
 Example of `scripts/after-build.sh` as a `postBuild` script that uploads the app to BrowserStack. Store `BROWSERSTACK_USERNAME` as a variable and `BROWSERSTACK_ACCESS_KEY` as a secret of the environment of the build:
 

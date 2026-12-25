@@ -1,6 +1,6 @@
 # Capgo → Capawesome API Mapping
 
-Complete mapping from `@capgo/capacitor-updater` (the `CapacitorUpdater` class) to `@capawesome/capacitor-live-update` (the `LiveUpdate` class). The Capgo side was checked against `@capgo/capacitor-updater` v8.50.2. The Capawesome side was checked against `@capawesome/capacitor-live-update` 8.10.0 and its [API reference](https://capawesome.io/docs/sdks/capacitor/live-update/).
+Complete mapping from `@capgo/capacitor-updater` (the `CapacitorUpdater` class) to `@capawesome/capacitor-live-update` (the `LiveUpdate` class). The Capgo side was checked against `@capgo/capacitor-updater` v8.50.2. The Capawesome side was checked against `@capawesome/capacitor-live-update` 8.10.0 and its [API reference](https://capawesome.io/docs/sdks/capacitor/live-update.md).
 
 All `LiveUpdate` methods are available on Android, iOS, and Electron. They are not available on the web.
 

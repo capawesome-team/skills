@@ -4,7 +4,7 @@ Receive content such as text, links, and files from other apps.
 
 **Package:** `@capawesome-team/capacitor-share-target`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/share-target/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/share-target.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation
@@ -126,7 +126,7 @@ A new target can only be created in Xcode. Ask the user to do steps 1 and 2. The
    </plist>
    ```
 
-4. Replace the content of `ShareViewController.swift` of the share extension (usually `ios/App/AppShare/ShareViewController.swift`) with the code from the "Share Extension" section of https://capawesome.io/docs/sdks/capacitor/share-target/. The code is too long to repeat here. Fetch the page and copy the Swift block that starts with `import MobileCoreServices`. The right block declares the constants `appGroupIdentifier`, `pendingShareFileName`, `sharedFilesDirectoryName` and `urlScheme` in the class `ShareViewController`. In the copied code, replace `<YOUR_URL_SCHEME>` with the URL scheme from above and `<YOUR_APP_IDENTIFIER>` with the app identifier (e.g. `com.example.app`). Keep the `group.` prefix.
+4. Replace the content of `ShareViewController.swift` of the share extension (usually `ios/App/AppShare/ShareViewController.swift`) with the code from the "Share Extension" section of https://capawesome.io/docs/sdks/capacitor/share-target.md. The code is too long to repeat here. Fetch the page and copy the Swift block that starts with `import MobileCoreServices`. The right block declares the constants `appGroupIdentifier`, `pendingShareFileName`, `sharedFilesDirectoryName` and `urlScheme` in the class `ShareViewController`. In the copied code, replace `<YOUR_URL_SCHEME>` with the URL scheme from above and `<YOUR_APP_IDENTIFIER>` with the app identifier (e.g. `com.example.app`). Keep the `group.` prefix.
 
 The plugin receives the URL that the share extension opens from Capacitor. Do not add code for it to `AppDelegate.swift`, `SceneDelegate.swift` or `App.swift` of the app. The plugin ignores a share from a share extension that does not store the content in the App Group.
 
@@ -197,7 +197,7 @@ Add a `share_target` entry to the web manifest (`manifest.json`):
 }
 ```
 
-Create a service worker file `sw.js` in the root directory of the project with the code from the "Service Worker" section of https://capawesome.io/docs/sdks/capacitor/share-target/. It handles `POST` requests to `/_share-target` and serves the shared files under `/_share-file/`. Its `handleShareTarget` function stores the shared content in the cache `capawesome_capacitor_share_target_pending_share` under the key `/pending-share` and then redirects to `/`. The plugin reads the content from this cache. It ignores a share from a service worker that does not store the content there. Then register the service worker in the main JavaScript file:
+Create a service worker file `sw.js` in the root directory of the project with the code from the "Service Worker" section of https://capawesome.io/docs/sdks/capacitor/share-target.md. It handles `POST` requests to `/_share-target` and serves the shared files under `/_share-file/`. Its `handleShareTarget` function stores the shared content in the cache `capawesome_capacitor_share_target_pending_share` under the key `/pending-share` and then redirects to `/`. The plugin reads the content from this cache. It ignores a share from a service worker that does not store the content there. Then register the service worker in the main JavaScript file:
 
 ```javascript
 if ('serviceWorker' in navigator) {

@@ -105,4 +105,4 @@ After verifying the new pipeline works:
 ## More Help
 
 - The `capawesome-cli` skill covers CI/CD usage of the CLI in detail.
-- Official actions and pipeline examples for GitHub Actions, GitLab CI, Azure DevOps, and Bitbucket Pipelines: [Live Updates](https://capawesome.io/docs/cloud/live-updates/integrations/) and [Native Builds](https://capawesome.io/docs/cloud/native-builds/integrations/).
+- Official actions and pipeline examples for GitHub Actions, GitLab CI, Azure DevOps, and Bitbucket Pipelines: [Live Updates](https://capawesome.io/docs/cloud/live-updates/integrations.md) and [Native Builds](https://capawesome.io/docs/cloud/native-builds/integrations.md).

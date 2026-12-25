@@ -5,7 +5,7 @@ Capacitor plugin for geocoding (address to coordinates) and reverse geocoding (c
 **Package:** `@capawesome-team/capacitor-geocoder`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/geocoder/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/geocoder.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

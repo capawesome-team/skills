@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Document Scanner. Opens the ML Kit docume
 **Package:** `@capacitor-mlkit/document-scanner`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/document-scanner/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/document-scanner.md
 
 ## Installation
 

@@ -4,7 +4,7 @@ Capacitor plugin for reliable background file uploads and downloads that survive
 
 **Package:** `@capawesome-team/capacitor-file-transfer`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-transfer/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/file-transfer.md
 
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 

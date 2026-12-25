@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Smart Reply. Generates suggested replies 
 **Package:** `@capacitor-mlkit/smart-reply`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/smart-reply/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/smart-reply.md
 
 ## Installation
 

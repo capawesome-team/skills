@@ -4,7 +4,7 @@ Securely store key/value pairs such as passwords, tokens, or other sensitive inf
 
 **Package:** `@capawesome-team/capacitor-secure-preferences`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/secure-preferences/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/secure-preferences.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

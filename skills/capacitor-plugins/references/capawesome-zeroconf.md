@@ -4,7 +4,7 @@ Discover and advertise services on the local network using mDNS/DNS-SD (Zeroconf
 
 **Package:** `@capawesome-team/capacitor-zeroconf`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/zeroconf/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/zeroconf.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

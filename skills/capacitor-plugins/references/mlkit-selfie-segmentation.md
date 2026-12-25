@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Selfie Segmentation. Separates person fro
 **Package:** `@capacitor-mlkit/selfie-segmentation`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/selfie-segmentation/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/selfie-segmentation.md
 
 ## Installation
 

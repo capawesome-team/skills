@@ -4,7 +4,7 @@ Manage Wi-Fi connectivity: add, connect, disconnect networks, scan for available
 
 **Package:** `@capawesome-team/capacitor-wifi`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/wifi/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/wifi.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

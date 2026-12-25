@@ -1,6 +1,6 @@
 # Electron Platform Reference
 
-Package: [`@capawesome/capacitor-electron`](https://capawesome.io/docs/sdks/capacitor/electron/) (MIT). Maximum plugin compatibility and web-bundle update support, at the cost of larger binaries (bundled Chromium).
+Package: [`@capawesome/capacitor-electron`](https://capawesome.io/docs/sdks/capacitor/electron.md) (MIT). Maximum plugin compatibility and web-bundle update support, at the cost of larger binaries (bundled Chromium).
 
 ## Compatibility
 
@@ -352,7 +352,7 @@ Troubleshooting:
 - **Reading the plugin logs**: The plugin logs with a `[LiveUpdate]` prefix to the main process output, which is the terminal that started `npx cap run @capawesome/capacitor-electron`.
 - **Resetting the plugin state**: Quit the app and delete the `capawesome-live-update` directory inside the app's `userData` directory.
 
-Docs: https://capawesome.io/docs/cloud/live-updates/electron/
+Docs: https://capawesome.io/docs/cloud/live-updates/electron.md
 
 ## Migration from `@capacitor-community/electron`
 

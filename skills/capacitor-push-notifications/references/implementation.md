@@ -1,6 +1,6 @@
 # Push Notification Implementation
 
-API reference: https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messaging/
+API reference: https://capawesome.io/docs/sdks/capacitor/firebase/cloud-messaging.md
 
 ## Platform Support
 

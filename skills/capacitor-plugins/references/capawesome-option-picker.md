@@ -4,7 +4,7 @@ Let the user pick an option from a list using a native picker: a wheel picker on
 
 **Package:** `@capawesome/capacitor-option-picker`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/option-picker/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/option-picker.md
 
 ## Installation
 

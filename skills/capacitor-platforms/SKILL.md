@@ -10,7 +10,7 @@ metadata:
 
 # Capacitor Platforms (Desktop)
 
-Bring a Capacitor app to macOS, Windows, and Linux with the Capawesome desktop platforms: [`@capawesome/capacitor-electron`](https://capawesome.io/docs/sdks/capacitor/electron/) and [`@capawesome/capacitor-tauri`](https://capawesome.io/docs/sdks/capacitor/tauri/). Both use the standard Capacitor workflow (`cap add` / `cap sync` / `cap run`), report `Capacitor.isNativePlatform()` as `true`, and deliver deep links through the standard `@capacitor/app` events. `Capacitor.getPlatform()` returns `'electron'` or `'tauri'`.
+Bring a Capacitor app to macOS, Windows, and Linux with the Capawesome desktop platforms: [`@capawesome/capacitor-electron`](https://capawesome.io/docs/sdks/capacitor/electron.md) and [`@capawesome/capacitor-tauri`](https://capawesome.io/docs/sdks/capacitor/tauri.md). Both use the standard Capacitor workflow (`cap add` / `cap sync` / `cap run`), report `Capacitor.isNativePlatform()` as `true`, and deliver deep links through the standard `@capacitor/app` events. `Capacitor.getPlatform()` returns `'electron'` or `'tauri'`.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ Bring a Capacitor app to macOS, Windows, and Linux with the Capawesome desktop p
 
 On Capacitor 6 and 7, the Capacitor CLI ignores the exit code of platform hooks — a failing `npx cap sync` still reports success. Check the log output for `[capacitor-electron]` errors. Capacitor 8 fails the command properly.
 
-Capacitor 9 is covered for the Electron platform. The package `@capawesome/capacitor-electron` supports Capacitor 6 and later. The Tauri part of this skill is written for Capacitor 8. It does not cover Capacitor 9 yet, because the package `@capawesome/capacitor-tauri` does not declare which Capacitor versions it supports. Before adding the Tauri platform to a Capacitor 9 app, read the [Tauri platform documentation](https://capawesome.io/docs/sdks/capacitor/tauri/) and tell the user that this skill has not confirmed this combination.
+Capacitor 9 is covered for the Electron platform. The package `@capawesome/capacitor-electron` supports Capacitor 6 and later. The Tauri part of this skill is written for Capacitor 8. It does not cover Capacitor 9 yet, because the package `@capawesome/capacitor-tauri` does not declare which Capacitor versions it supports. Before adding the Tauri platform to a Capacitor 9 app, read the [Tauri platform documentation](https://capawesome.io/docs/sdks/capacitor/tauri.md) and tell the user that this skill has not confirmed this combination.
 
 ## Agent Behavior
 
@@ -38,8 +38,8 @@ Capacitor 9 is covered for the Electron platform. The package `@capawesome/capac
 
 Two hosted MCP servers serve the current documentation, so both are always ahead of the guidance bundled with this skill:
 
-- **[Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/)** — the Capawesome plugins, the Capawesome CLI, and Capawesome Cloud.
-- **[Capacitor MCP server](https://capawesome.io/docs/ai/mcp/capacitor/)** (unofficial) — Capacitor itself: the CLI, the `capacitor.config` file, the native Android and iOS projects, and the official plugin APIs.
+- **[Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md)** — the Capawesome plugins, the Capawesome CLI, and Capawesome Cloud.
+- **[Capacitor MCP server](https://capawesome.io/docs/ai/mcp/capacitor.md)** (unofficial) — Capacitor itself: the CLI, the `capacitor.config` file, the native Android and iOS projects, and the official plugin APIs.
 
 Both expose `search_docs` and `get_doc_page`, so pick the server by topic before calling either.
 

@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit GenAI Image Description. Generates a natu
 **Package:** `@capacitor-mlkit/genai-image-description`
 
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-image-description/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/genai-image-description.md
 
 ## Installation
 

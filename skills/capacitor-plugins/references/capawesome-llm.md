@@ -4,7 +4,7 @@ Capacitor plugin for running on-device large language models using the system-pr
 
 **Package:** `@capawesome-team/capacitor-llm`
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/llm/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/llm.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

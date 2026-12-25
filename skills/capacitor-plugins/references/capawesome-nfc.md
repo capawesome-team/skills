@@ -4,7 +4,7 @@ Capacitor plugin for NFC tag reading, writing, and emulation. Supports NDEF, Hos
 
 **Package:** `@capawesome-team/capacitor-nfc`
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/nfc/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/nfc.md
 **Availability:** [Premium SDK](https://capawesome.io/sdks/). Needs a Capawesome Cloud plan and a license key.
 
 ## Installation

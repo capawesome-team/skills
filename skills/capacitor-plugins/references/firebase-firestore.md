@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for Firebase Cloud Firestore. CRUD, queries, batch w
 **Package:** `@capacitor-firebase/firestore`
 
 **Platforms:** Android, iOS, Web
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/cloud-firestore/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/firebase/cloud-firestore.md
 
 ## Prerequisites
 

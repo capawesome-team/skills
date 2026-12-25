@@ -158,7 +158,7 @@ import { LiveUpdate } from '@capawesome/capacitor-live-update';
 void LiveUpdate.ready();
 ```
 
-See [Rollbacks](https://capawesome.io/docs/cloud/live-updates/rollbacks/) for details.
+See [Rollbacks](https://capawesome.io/docs/cloud/live-updates/rollbacks.md) for details.
 
 ## 4. Make Updates Version-Compatible (Do This Before Shipping to Production)
 
@@ -209,7 +209,7 @@ The command prints a `publicKey` snippet without line breaks. Add it to the `Liv
      }
 ```
 
-Never open, print, or commit the private key file. If it lies inside the repository, add its name to `.gitignore`. Sign every upload with `--private-key <PRIVATE_KEY_PATH>` (see `ci-cd-migration.md`). The path must end in `.pem`. From then on the app only applies bundles that are signed with this key. See [Code Signing](https://capawesome.io/docs/cloud/live-updates/code-signing/).
+Never open, print, or commit the private key file. If it lies inside the repository, add its name to `.gitignore`. Sign every upload with `--private-key <PRIVATE_KEY_PATH>` (see `ci-cd-migration.md`). The path must end in `.pem`. From then on the app only applies bundles that are signed with this key. See [Code Signing](https://capawesome.io/docs/cloud/live-updates/code-signing.md).
 
 ## 6. Configure the iOS Privacy Manifest (Only With Version 8 or Older of the Plugin)
 

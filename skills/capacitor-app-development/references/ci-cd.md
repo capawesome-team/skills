@@ -34,7 +34,7 @@ npx @capawesome/cli apps:automations:create \
   --json
 ```
 
-The app must be connected to a Git repository first. Docs: https://capawesome.io/docs/cloud/automations/
+The app must be connected to a Git repository first. Docs: https://capawesome.io/docs/cloud/automations.md
 
 ### Use the Capawesome CLI in a Pipeline
 

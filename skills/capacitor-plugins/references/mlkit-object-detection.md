@@ -5,7 +5,7 @@ Unofficial Capacitor plugin for ML Kit Object Detection and Tracking. Detects an
 **Package:** `@capacitor-mlkit/object-detection`
 
 **Platforms:** Android, iOS
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/object-detection/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/mlkit/object-detection.md
 
 ## Installation
 

@@ -4,7 +4,7 @@ Migrate from `@ionic-enterprise/identity-vault` to `@capawesome-team/capacitor-v
 
 Use `@capawesome-team/capacitor-biometrics` in addition only when the app calls Identity Vault's `Device` class directly to inspect biometric hardware, enrollment, or lockout state.
 
-The public guide is [Alternative to the Ionic Identity Vault Plugin](https://capawesome.io/blog/alternative-to-ionic-identity-vault-plugin/). The API references are the [Vault](https://capawesome.io/docs/sdks/capacitor/vault/) and [Biometrics](https://capawesome.io/docs/sdks/capacitor/biometrics/) plugin documentation.
+The public guide is [Alternative to the Ionic Identity Vault Plugin](https://capawesome.io/blog/alternative-to-ionic-identity-vault-plugin/). The API references are the [Vault](https://capawesome.io/docs/sdks/capacitor/vault.md) and [Biometrics](https://capawesome.io/docs/sdks/capacitor/biometrics.md) plugin documentation.
 
 Requirements of the Capawesome plugins:
 
@@ -309,7 +309,7 @@ await Vault.lock();
 const { isLocked } = await Vault.isLocked();
 ```
 
-`ErrorCode.AuthenticatorLockedOut` exists from version 0.2.4. For all error codes, see the [Vault plugin documentation](https://capawesome.io/docs/sdks/capacitor/vault/) or `references/capawesome-vault.md` in the `capacitor-plugins` skill.
+`ErrorCode.AuthenticatorLockedOut` exists from version 0.2.4. For all error codes, see the [Vault plugin documentation](https://capawesome.io/docs/sdks/capacitor/vault.md) or `references/capawesome-vault.md` in the `capacitor-plugins` skill.
 
 **Custom passcode vaults.** Identity Vault calls `onPasscodeRequested` during `unlock()`, and `isPasscodeSetRequest` tells whether to show the setup or the unlock screen. Replace this with an explicit `Vault.exists()` check. Reuse the app's existing setup and unlock screens. Initialize the vault as in step 3 with `type: VaultType.CustomPasscode` first.
 

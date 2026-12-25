@@ -36,7 +36,7 @@ After a fix in the project, commit and push it before the next Git build. A Git 
 
 **Cause:** Wrong Java version for the build.
 
-**Fix:** Set `JAVA_VERSION` environment variable to a supported version (e.g., `17` or `21`). For Capacitor 7, Java 21 is the default. See `build-stacks.md` for available versions. For one build: `--variable JAVA_VERSION=21`.
+**Fix:** Set `JAVA_VERSION` environment variable to a supported version (e.g., `17` or `21`). For Capacitor 7, Java 21 is the default. Read https://capawesome.io/docs/cloud/native-builds/override-java-version.md for the version that fits the Android Gradle Plugin. For one build: `--variable JAVA_VERSION=21`.
 
 ## Error: `JavaScript heap out of memory`
 

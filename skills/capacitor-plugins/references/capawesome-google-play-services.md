@@ -4,7 +4,7 @@ Check whether Google Play Services is available on the device, find out why it i
 
 **Package:** `@capawesome/capacitor-google-play-services`
 **Platforms:** Android
-**Documentation:** https://capawesome.io/docs/sdks/capacitor/google-play-services/
+**Documentation:** https://capawesome.io/docs/sdks/capacitor/google-play-services.md
 
 ## Installation
 

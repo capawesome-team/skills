@@ -12,7 +12,7 @@ metadata:
 
 Migrate an existing Capacitor project from Capgo to Capawesome Cloud.
 
-The public guide for this migration is [Migrating from Capgo to Capawesome Cloud](https://capawesome.io/blog/migrating-from-capgo-to-capawesome-cloud/). The Capawesome documentation is at [capawesome.io/docs/cloud](https://capawesome.io/docs/cloud/). Where they disagree with this skill, follow them.
+The public guide for this migration is [Migrating from Capgo to Capawesome Cloud](https://capawesome.io/blog/migrating-from-capgo-to-capawesome-cloud/). The Capawesome documentation is at [capawesome.io/docs/cloud](https://capawesome.io/docs/cloud.md). Where they disagree with this skill, follow them.
 
 ## Prerequisites
 
@@ -34,7 +34,7 @@ The public guide for this migration is [Migrating from Capgo to Capawesome Cloud
 
 ## MCP Server
 
-The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome/) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
+The [Capawesome MCP server](https://capawesome.io/docs/ai/mcp/capawesome.md) serves the current Capawesome documentation, so it is always ahead of the guidance bundled with this skill. With an API token it also exposes the Capawesome Cloud management API.
 
 - **If the Capawesome MCP tools are available**, call `search_docs` for the topic and read the matching page with `get_doc_page` before applying the guidance below. Where the two disagree, follow the documentation. The `cloud_*` tools can carry out most Capawesome Cloud steps in this skill directly, as an alternative to the Capawesome CLI. Uploading a bundle is only possible with the CLI.
 - **If they are not available**, mention once that the server can be added with the command below, then continue with this skill. Never block on it.
@@ -158,7 +158,7 @@ npx @capawesome/cli apps:update --app-id <APP_ID> --channel <CHANNEL_NAME>
 Some Capgo channel settings have no channel-level equivalent in Capawesome Cloud:
 
 - `--self-assign`: not needed. The Live Update SDK can ask for any channel with `sync({ channel })` or `setChannel()`, without a setting on the server.
-- `--disable-auto-update` (blocks updates by version type): there is no bundle version to compare. Native compatibility is handled with versioned channels or with native version limits per bundle (`--android-min`, `--ios-min`, and related options of the upload). See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes/).
+- `--disable-auto-update` (blocks updates by version type): there is no bundle version to compare. Native compatibility is handled with versioned channels or with native version limits per bundle (`--android-min`, `--ios-min`, and related options of the upload). See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes.md).
 - `--ios`, `--android`, `--dev`, `--emulator`: there is no platform or device type switch per channel. Use separate channels. To put one test device on another channel, use `apps:devices:forcechannel`.
 
 Read `references/feature-mapping.md` for the full list of Capgo features and their Capawesome Cloud counterparts.
@@ -183,7 +183,7 @@ Do not use the `latest` tag and do not leave the version out. Version 9 of the p
 The plugin has two native settings that this skill does not repeat. Apply them with the `capawesome-cloud` skill (Live Updates) or the `capacitor-plugins` skill (`references/capawesome-live-update.md`):
 
 1. **iOS privacy manifest (only with version 8 or older of the plugin).** The plugin uses the `UserDefaults` API, which needs an entry in `PrivacyInfo.xcprivacy`. Version 9 of the plugin ships its own privacy manifest with this entry.
-2. **Versioned channels.** A bundle must only reach native versions that can run it. Set this up before the first production release. It replaces Capgo's `--min-update-version` and `--disable-auto-update`. See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes/).
+2. **Versioned channels.** A bundle must only reach native versions that can run it. Set this up before the first production release. It replaces Capgo's `--min-update-version` and `--disable-auto-update`. See [Binary-Compatible Changes](https://capawesome.io/docs/cloud/live-updates/binary-compatible-changes.md).
 
 ### Step 4: Update the Capacitor Configuration
 

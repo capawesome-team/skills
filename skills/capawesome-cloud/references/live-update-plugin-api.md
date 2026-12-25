@@ -339,4 +339,4 @@ const sync = async () => {
 
 Before 0.3.0, a rejected call of the Cordova plugin gives a plain string and no code, so `error.code` is `undefined`. After an update to 0.3.0, replace every use of the rejected value as a string with `error.message`.
 
-Full reference: https://capawesome.io/docs/sdks/capacitor/live-update/
+Full reference: https://capawesome.io/docs/sdks/capacitor/live-update.md
