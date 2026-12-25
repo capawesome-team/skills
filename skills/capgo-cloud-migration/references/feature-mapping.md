@@ -27,7 +27,7 @@ Use this file to answer what a Capgo feature is called in Capawesome Cloud and h
 | Native builds in the cloud (`build request`) | Native Builds | `apps:builds:create` | [Native Builds](https://capawesome.io/docs/cloud/native-builds.md) |
 | Build credentials (`build credentials`) | Signing certificates and environments | `apps:certificates:create`, `apps:environments:set` | [Signing Certificates](https://capawesome.io/docs/cloud/native-builds/certificates.md) |
 | Store submission after a build | App Store Publishing with destinations | `apps:destinations:create`, `apps:deployments:create --destination`, `--destination` on `apps:builds:create` | [App Store Publishing](https://capawesome.io/docs/cloud/app-store-publishing.md) |
-| API key for the CLI | API token, read by the CLI from `CAPAWESOME_TOKEN` or `CAPAWESOME_CLOUD_TOKEN` | Console | [API Tokens](https://capawesome.io/docs/cloud/accounts/tokens.md) |
+| API key for the CLI | API token, read by the CLI from `CAPAWESOME_TOKEN` or `CAPAWESOME_CLOUD_TOKEN` | Console | [API Tokens](https://capawesome.io/docs/cloud/accounts/tokens/) |
 
 ## Capgo Features Without a Counterpart
 

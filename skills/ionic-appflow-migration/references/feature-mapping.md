@@ -23,10 +23,10 @@ Use this file to answer what an Appflow feature is called in Capawesome Cloud an
 | Destination | Destination | `apps:destinations:create`, `apps:destinations:list`, `apps:destinations:update`, `apps:destinations:delete` | [Destinations](https://capawesome.io/docs/cloud/app-store-publishing/destinations.md) |
 | Deploy a native build to a store | Deployment to a destination | `apps:deployments:create --build-number <N> --destination "<NAME>"`, or `--destination` on `apps:builds:create` | [App Store Publishing](https://capawesome.io/docs/cloud/app-store-publishing.md) |
 | Build automation (native and web) | Automation. A Git push starts a build inside Capawesome Cloud, without an external CI. | `apps:automations:create`, `apps:automations:list`, `apps:automations:get`, `apps:automations:update`, `apps:automations:delete` | [Automations](https://capawesome.io/docs/cloud/automations.md) |
-| Webhook of an automation | Webhook at the app level | Console | [Webhooks](https://capawesome.io/docs/cloud/webhooks.md) |
-| Connection to the Git host | Git connection of the organization, plus a repository link per app | `apps:link`, `apps:unlink` (the connection itself is created in the Console) | [Integrations](https://capawesome.io/docs/cloud/integrations.md) |
-| Personal access token for CI/CD | API token, read by the CLI from `CAPAWESOME_TOKEN` or `CAPAWESOME_CLOUD_TOKEN` | Console | [API Tokens](https://capawesome.io/docs/cloud/accounts/tokens.md) |
-| Members of the organization | Members, teams, and roles | Console | [Members](https://capawesome.io/docs/cloud/organizations/memberships.md) |
+| Webhook of an automation | Webhook at the app level | Console | [Webhooks](https://capawesome.io/docs/cloud/webhooks/) |
+| Connection to the Git host | Git connection of the organization, plus a repository link per app | `apps:link`, `apps:unlink` (the connection itself is created in the Console) | [Integrations](https://capawesome.io/docs/cloud/integrations/) |
+| Personal access token for CI/CD | API token, read by the CLI from `CAPAWESOME_TOKEN` or `CAPAWESOME_CLOUD_TOKEN` | Console | [API Tokens](https://capawesome.io/docs/cloud/accounts/tokens/) |
+| Members of the organization | Members, teams, and roles | Console | [Members](https://capawesome.io/docs/cloud/organizations/memberships/) |
 | Web preview | No counterpart | | |
 
 ## What the Import Does Not Carry Over

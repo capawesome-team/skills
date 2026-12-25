@@ -129,7 +129,7 @@ Use the `id` of the target organization as `<ORGANIZATION_ID>` below. If the lis
 
 The import links the Git repository of each app, but only if the target organization already has a connection for that provider. Without it, the import prints a warning and continues **without linking** those repositories.
 
-Ask the user to connect the provider of the repositories (GitHub, GitLab, Bitbucket, Azure DevOps, Gitea, or a Git server over HTTP/S) at organization level in the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/git). See [Integrations](https://capawesome.io/docs/cloud/integrations.md) for the setup of each provider. This step needs the Console and a person.
+Ask the user to connect the provider of the repositories (GitHub, GitLab, Bitbucket, Azure DevOps, Gitea, or a Git server over HTTP/S) at organization level in the [Capawesome Cloud Console](https://console.cloud.capawesome.io/organizations/_/git). See [Integrations](https://capawesome.io/docs/cloud/integrations/) for the setup of each provider. This step needs the Console and a person.
 
 Tell the user one limit: a Git (HTTP/S) connection has no webhooks, so automations do not run for a repository that is connected this way.
 
@@ -257,9 +257,9 @@ These things are not imported. Present the list to the user and do the parts tha
    npx @capawesome/cli apps:automations:update --app-id <APP_ID> --automation-id <AUTOMATION_ID> --type <BUILD_TYPE>
    ```
    An automation needs a webhook on the Git repository. Capawesome Cloud registers it by itself. If a push starts no build, see [Automation Webhooks](https://capawesome.io/docs/cloud/automations/webhooks.md).
-3. **Add app-level webhooks.** If Appflow automations used webhooks, set them up per app (see [Webhooks](https://capawesome.io/docs/cloud/webhooks.md)).
-4. **Add an App Store Connect API key.** The import carries over Apple ID credentials only. Beta groups, App Review submission, and release notes need an API key (`.p8` file). The user edits the imported destination on the **Destinations** page of the app and switches the authentication method to **API Key**. See [App Store Connect](https://capawesome.io/docs/cloud/app-store-publishing/destinations/apple-app-store.md).
-5. **Create API tokens for CI/CD.** Appflow personal access tokens do not work. The user creates a [Capawesome Cloud API token](https://capawesome.io/docs/cloud/accounts/tokens.md) (see Step 10).
+3. **Add app-level webhooks.** If Appflow automations used webhooks, set them up per app (see [Webhooks](https://capawesome.io/docs/cloud/webhooks/)).
+4. **Add an App Store Connect API key.** The import carries over Apple ID credentials only. Beta groups, App Review submission, and release notes need an API key (`.p8` file). The user edits the imported destination on the **Destinations** page of the app and switches the authentication method to **API Key**. See [App Store Connect](https://capawesome.io/docs/cloud/app-store-publishing/destinations/apple-app-store/).
+5. **Create API tokens for CI/CD.** Appflow personal access tokens do not work. The user creates a [Capawesome Cloud API token](https://capawesome.io/docs/cloud/accounts/tokens/) (see Step 10).
 6. **Invite the team.** Team and member assignments are not imported. The user invites members on the [Invitations](https://console.cloud.capawesome.io/organizations/_/invitations) page of the organization.
 
 Not migrated at all: build history, live update deployment history, team and member assignments, dependency caching settings, and web previews. The apps in Ionic Appflow stay untouched.
