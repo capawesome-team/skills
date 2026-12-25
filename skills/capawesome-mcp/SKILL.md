@@ -1,6 +1,6 @@
 ---
 name: capawesome-mcp
-description: "Guides the agent through connecting an MCP client to the hosted Capawesome MCP server, which exposes always-current Capawesome documentation search and the Capawesome Cloud management API (apps, builds, deployments, automations, channels, devices, environments, certificates, destinations, license keys, organizations). Covers setup for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Zed and stdio-only clients, API token creation, toolset selection, read-only mode, secret handling, verification, and troubleshooting. Do not use for installing Capacitor plugins, migrating apps or plugins to a newer version, running Capawesome CLI commands, or MCP servers other than Capawesome."
+description: "Guides the agent through connecting an MCP client to the hosted Capawesome MCP server, which exposes always-current Capawesome documentation search and the Capawesome Cloud management API (apps, builds, deployments, automations, channels, devices, environments, certificates, destinations, webhooks, audit logs, license keys, organizations). Covers setup for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Zed and stdio-only clients, API token creation, toolset selection, read-only mode, secret handling, verification, and troubleshooting. Do not use for installing Capacitor plugins, migrating apps or plugins to a newer version, running Capawesome CLI commands, or MCP servers other than Capawesome."
 license: MIT
 compatibility: "Designed for MCP clients such as Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, and Zed. Requires network access to https://mcp.capawesome.io. The Capawesome Cloud tools additionally require a Capawesome Cloud API token. Stdio-only clients additionally require Node.js 22 or later."
 metadata:
@@ -21,7 +21,7 @@ https://mcp.capawesome.io/mcp
 It serves two things:
 
 - **Documentation** — search and read the current Capawesome documentation and blog. No token required. This is always more up to date than any reference file bundled with a skill.
-- **Capawesome Cloud**: manage apps, builds, deployments, automations, channels, devices, environments, certificates, native configurations, store destinations, Git connections, license keys, organizations, teams and jobs. Requires an API token.
+- **Capawesome Cloud**: manage apps, builds, deployments, automations, channels, devices, environments, certificates, native configurations, store destinations, Git connections, webhooks, audit logs, the telemetry export, license keys, organizations, teams and jobs. Requires an API token.
 
 ## Prerequisites
 
@@ -121,7 +121,7 @@ Capawesome Cloud tools (`cloud_*`). Read `references/toolsets.md` for the full t
 
 ## Handling Tokens
 
-A few Cloud tools accept sensitive values — environment secrets, signing certificates, and app store credentials. Anything passed to a tool becomes part of the conversation and is sent to the AI provider, and it may end up in chat history or logs outside the user's control.
+A few Cloud tools accept sensitive values — environment secrets, signing certificates, app store credentials, and webhook URLs of chat channels. Anything passed to a tool becomes part of the conversation and is sent to the AI provider, and it may end up in chat history or logs outside the user's control.
 
 Apply these rules:
 
