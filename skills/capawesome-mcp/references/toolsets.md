@@ -16,7 +16,7 @@ Every tool carries MCP annotations that mark it as read-only or destructive, whi
 
 Without a token the server registers the documentation tools only, whatever the `toolsets` parameter says.
 
-Every tool takes up context in the client, and fewer tools makes it pick the right one more often. Name the specific toolsets needed for the task instead of registering all 86 tools, and keep `docs` for documentation search.
+Every tool takes up context in the client, and fewer tools makes it pick the right one more often. Name the specific toolsets needed for the task instead of registering every tool, and keep `docs` for documentation search.
 
 Quote the URL when passing it on the command line, otherwise the shell interprets the query parameters.
 
@@ -45,12 +45,15 @@ Opt in with `?toolsets=cloud` or by name. Each requires an API token. A toolset 
 | `cloud-app-devices` | 5 | Inspect devices and control which update they receive. |
 | `cloud-app-environments` | 5 | Manage build environments, variables, and secrets. |
 | `cloud-app-repository` | 3 | Link an app to a Git repository, and see which one it uses. |
+| `cloud-app-webhooks` | 9 | Manage and test webhooks, and read and resend their deliveries. |
 | `cloud-apps` | 4 | Create, list, and update apps. |
+| `cloud-audit-logs` | 2 | Read the audit logs of an organization. |
 | `cloud-git` | 6 | Manage the Git connections of an organization and browse their repositories. |
 | `cloud-jobs` | 5 | Track, cancel, and diagnose builds and deployments, and read their logs. |
 | `cloud-license-keys` | 6 | Manage license keys for the Premium SDKs. |
 | `cloud-organizations` | 10 | Identify the account, list organizations (and the IDs other tools need), manage members and invitations. |
 | `cloud-teams` | 5 | Manage teams and their apps and members. |
+| `cloud-telemetry-export` | 4 | Read and test the telemetry export and its deliveries. |
 
 Toolset names and tool counts change as the server grows. For the current list, call `get_doc_page` with `https://capawesome.io/docs/ai/mcp/capawesome.md` and read the Toolsets and Tool reference sections.
 
@@ -68,6 +71,8 @@ Pick the smallest set that covers the task.
 | Set up Git-triggered automations | `docs,cloud-apps,cloud-git,cloud-app-repository,cloud-app-automations` |
 | Investigate why a device is not updating | `docs,cloud-apps,cloud-app-channels,cloud-app-devices` |
 | Manage license keys for the Premium SDKs | `docs,cloud-organizations,cloud-license-keys` |
+| Set up a webhook or find out why one failed | `docs,cloud-apps,cloud-app-webhooks` |
+| Find out who changed something | `docs,cloud-organizations,cloud-audit-logs` |
 | Shared or unattended setup | Any of the above plus `readonly=true` |
 
 Add `cloud-organizations` to a recipe when the organization ID is not known. `cloud_list_apps` needs the organization ID, and `cloud_list_organizations` returns it.
@@ -93,7 +98,7 @@ The server cannot upload files. To publish a live update from a local folder, or
 
 ## Tool Reference
 
-All 91 tools, grouped by toolset.
+All 106 tools, grouped by toolset.
 
 ### docs
 
@@ -210,6 +215,20 @@ All 91 tools, grouped by toolset.
 | `cloud_set_app_repository` | Link an app to a repository. |
 | `cloud_delete_app_repository` | Unlink an app from its repository. |
 
+### cloud-app-webhooks
+
+| Tool | Description |
+| ---- | ----------- |
+| `cloud_list_app_webhooks` | List the webhooks of an app. |
+| `cloud_get_app_webhook` | Get a single webhook. |
+| `cloud_create_app_webhook` | Create a webhook. |
+| `cloud_update_app_webhook` | Change the name, URL or events of a webhook, or turn it on or off. |
+| `cloud_delete_app_webhook` | Delete a webhook. |
+| `cloud_test_app_webhook` | Send a test event and read the answer of the endpoint. |
+| `cloud_list_app_webhook_deliveries` | List the deliveries of a webhook, filtered by status. |
+| `cloud_get_app_webhook_delivery` | Get a delivery with the answer of the endpoint. |
+| `cloud_resend_app_webhook_delivery` | Send the event of a delivery again. |
+
 ### cloud-apps
 
 | Tool | Description |
@@ -218,6 +237,13 @@ All 91 tools, grouped by toolset.
 | `cloud_list_apps` | List the apps of an organization. |
 | `cloud_get_app` | Get a single app. |
 | `cloud_update_app` | Update an app. |
+
+### cloud-audit-logs
+
+| Tool | Description |
+| ---- | ----------- |
+| `cloud_list_audit_logs` | List the audit logs of an organization, filtered by type, app, user, object and time. |
+| `cloud_list_audit_log_types` | List the event types that an audit log can have. |
 
 ### cloud-git
 
@@ -275,3 +301,12 @@ All 91 tools, grouped by toolset.
 | `cloud_create_team` | Create a team. |
 | `cloud_update_team` | Rename a team and add or remove apps and members. |
 | `cloud_delete_team` | Delete a team. |
+
+### cloud-telemetry-export
+
+| Tool | Description |
+| ---- | ----------- |
+| `cloud_get_telemetry_export` | Get the telemetry export of an organization. |
+| `cloud_test_telemetry_export` | Send a test log and read the answer of the log system. |
+| `cloud_list_telemetry_export_deliveries` | List the deliveries of the export, filtered by status. |
+| `cloud_get_telemetry_export_delivery` | Get a delivery with the answer of the log system. |
