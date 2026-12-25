@@ -45,15 +45,17 @@ Opt in with `?toolsets=cloud` or by name. Each requires an API token. A toolset 
 | `cloud-app-devices` | 5 | Inspect devices and control which update they receive. |
 | `cloud-app-environments` | 5 | Manage build environments, variables, and secrets. |
 | `cloud-app-repository` | 3 | Link an app to a Git repository, and see which one it uses. |
+| `cloud-app-statistics` | 3 | Read how live updates perform and what devices run. |
 | `cloud-app-webhooks` | 9 | Manage and test webhooks, and read and resend their deliveries. |
 | `cloud-apps` | 4 | Create, list, and update apps. |
 | `cloud-audit-logs` | 2 | Read the audit logs of an organization. |
 | `cloud-git` | 6 | Manage the Git connections of an organization and browse their repositories. |
 | `cloud-jobs` | 5 | Track, cancel, and diagnose builds and deployments, and read their logs. |
 | `cloud-license-keys` | 6 | Manage license keys for the Premium SDKs. |
-| `cloud-organizations` | 10 | Identify the account, list organizations (and the IDs other tools need), manage members and invitations. |
+| `cloud-organizations` | 11 | Identify the account, list organizations (and the IDs other tools need), manage members and invitations. |
 | `cloud-teams` | 5 | Manage teams and their apps and members. |
 | `cloud-telemetry-export` | 4 | Read and test the telemetry export and its deliveries. |
+| `cloud-usage` | 2 | Read the usage of an organization and of its apps. |
 
 Toolset names and tool counts change as the server grows. For the current list, call `get_doc_page` with `https://capawesome.io/docs/ai/mcp/capawesome.md` and read the Toolsets and Tool reference sections.
 
@@ -72,6 +74,8 @@ Pick the smallest set that covers the task.
 | Investigate why a device is not updating | `docs,cloud-apps,cloud-app-channels,cloud-app-devices` |
 | Manage license keys for the Premium SDKs | `docs,cloud-organizations,cloud-license-keys` |
 | Set up a webhook or find out why one failed | `docs,cloud-apps,cloud-app-webhooks` |
+| Check how a live update performs | `docs,cloud-apps,cloud-app-channels,cloud-app-deployments,cloud-app-statistics` |
+| Find out which app causes the usage | `docs,cloud-organizations,cloud-usage` |
 | Find out who changed something | `docs,cloud-organizations,cloud-audit-logs` |
 | Shared or unattended setup | Any of the above plus `readonly=true` |
 
@@ -98,7 +102,7 @@ The server cannot upload files. To publish a live update from a local folder, or
 
 ## Tool Reference
 
-All 106 tools, grouped by toolset.
+All 112 tools, grouped by toolset.
 
 ### docs
 
@@ -215,6 +219,14 @@ All 106 tools, grouped by toolset.
 | `cloud_set_app_repository` | Link an app to a repository. |
 | `cloud_delete_app_repository` | Unlink an app from its repository. |
 
+### cloud-app-statistics
+
+| Tool | Description |
+| ---- | ----------- |
+| `cloud_get_app_live_update_statistics` | Count the applied, failed and rolled back live updates per day, with the reasons. |
+| `cloud_get_app_deployment_statistics` | Get the adoption of a deployment per day. |
+| `cloud_get_app_device_statistics` | Count the devices per day by build, native version, platform and SDK version. |
+
 ### cloud-app-webhooks
 
 | Tool | Description |
@@ -287,6 +299,7 @@ All 106 tools, grouped by toolset.
 | `cloud_create_organization` | Create an organization, optionally with a trial code. |
 | `cloud_update_organization` | Update an organization. |
 | `cloud_list_members` | List the members of an organization. |
+| `cloud_update_member` | Change the role of a member. |
 | `cloud_delete_member` | Remove a member from an organization. |
 | `cloud_list_invitations` | List the pending invitations of an organization. |
 | `cloud_create_invitation` | Invite someone to an organization with a given role. |
@@ -310,3 +323,10 @@ All 106 tools, grouped by toolset.
 | `cloud_test_telemetry_export` | Send a test log and read the answer of the log system. |
 | `cloud_list_telemetry_export_deliveries` | List the deliveries of the export, filtered by status. |
 | `cloud_get_telemetry_export_delivery` | Get a delivery with the answer of the log system. |
+
+### cloud-usage
+
+| Tool | Description |
+| ---- | ----------- |
+| `cloud_get_organization_usage` | Get the monthly active users and the build time of an organization per usage period. |
+| `cloud_list_app_usage` | List the usage of every app of an organization in one usage period. |
